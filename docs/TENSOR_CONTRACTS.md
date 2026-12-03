@@ -67,3 +67,10 @@ for the Rust 1.85 baseline with process-forking features disabled.
 ```sh
 cargo test -p rci-tensor --locked
 ```
+
+## Owning native storage
+
+`OwnedTensor<T>` now provides exact-length contiguous ownership, bounded retained
+Vec capacity and checked views. See [runtime core](RUNTIME_CORE.md) for allocation,
+mutation and execution-lifetime rules. Borrowed strided views remain available
+independently; owning strided or quantized storage is not implemented.

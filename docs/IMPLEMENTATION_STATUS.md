@@ -191,8 +191,57 @@ The foundation milestone is a provisional source snapshot. Cargo publishing
 remains disabled with repository licensing unresolved. No complete inference,
 stable API, SIMD, quantized execution or competitive performance is claimed.
 
+## M1 — Owning tensors and initial execution plans
+
+Implemented `OwnedTensor<T>` for contiguous native scalar storage, with exact
+length validation, checked retained-capacity budgets, initialized fallible
+payload allocation and borrowed checked views. Implemented immutable sequential
+FP32 execution plans with single-assignment IDs, shape inference, forward/self
+reference rejection, metadata/payload limits, actual input-capacity preflight,
+private owning intermediates and successful per-node registry reports. All seven
+existing scalar operations are supported; Dot results are rank-zero tensors.
+
+The synthetic projection/residual example produces `[8, 12]` and squared norm
+`208`, using 52 payload bytes with four reported scalar kernels. Inputs stay
+read-only, repeated executions have fresh storage and failed executions expose
+no partial result. All intermediates stay live until execution drop; buffer
+reuse and session lifecycle are not implemented. See [RUNTIME_CORE.md](RUNTIME_CORE.md)
+for APIs, budgets and limitations.
+
+On 2026-12-03, Rust 1.85.0 Linux x86-64 workspace formatting, strict all-target
+Clippy, 93 tests and nine doctests, release build, warning-free docs and
+all-target AArch64 cross-compilation passed. Fifteen new tests and three new
+doctests cover ownership, capacities, graph validation, all operations, repeated
+execution, empty reductions and lifetimes. The runnable example matches its
+expected values. No new unsafe code or external dependency was added. These M1
+changes are local/uncommitted; native ARM execution awaits the next push/CI.
+The pushed foundation tag's main/tag CI runs both passed at `ea1cbb0`.
+
+## M1 — Lifetime analysis and intermediate buffer reuse
+
+Added a deterministic exact-shape slot planner. Last-consumer analysis prevents
+reuse while an operand is still read; selected outputs are pinned through the
+end of execution. Plans expose read-only lifetime/slot diagnostics and logical
+versus planned payload sizes. Execution borrows inputs and owns reusable slots,
+checking actual capacities against the budget. No in-place operation, unsafe
+code, dead-node elimination or reuse across executions was added.
+
+A tested 100-node FP32 Scale chain needs 48 retained bytes (one input and two
+alternating intermediate buffers), versus 1,616 logical bytes without reuse.
+The 48-byte budget passes and 47 bytes fails. Six new tests cover chains,
+output pinning, late/repeated consumers, exact-shape constraints, zero-byte
+storage and 100 generated 40-node DAGs checked against an independent interpreter
+without reuse. Each generated plan runs twice; shared-slot lifetimes must not
+overlap. This is memory accounting evidence, not a performance speedup claim.
+
+On 2026-12-03, pinned Rust 1.85.0 Linux x86-64 formatting, strict all-target
+Clippy, 99 tests and nine doctests, release build, warning-free docs and
+all-target AArch64 cross-compilation passed. M1 changes remain local/uncommitted;
+native ARM execution awaits push/CI. See [RUNTIME_CORE.md](RUNTIME_CORE.md) for
+budget semantics and the conservative planner's limits.
+
 ## Next work
 
-Begin roadmap M1 runtime core with checked owning tensor storage, a deterministic
-execution plan over existing scalar operations, and lifetime/buffer validation.
-Qualify a synthetic graph before adding sessions, worker pools or model adapters.
+Continue M1 with session lifecycle and a fuller synthetic graph. Worker pools,
+tokenizer and architecture interfaces remain pending; no model execution is
+implemented.

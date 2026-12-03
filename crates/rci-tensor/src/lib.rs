@@ -1,4 +1,4 @@
-//! Checked tensor metadata and borrowed, typed storage views.
+//! Checked tensor metadata, owning native scalar storage and borrowed typed views.
 //!
 //! Strides are nonnegative and measured in elements. Rank-zero shapes are
 //! scalars; a shape with any zero dimension is empty. Packed quantization is a
@@ -18,11 +18,13 @@
 #![deny(unsafe_code)]
 
 mod metadata;
+mod owned;
 mod view;
 
 pub use metadata::{
     DType, Layout, QuantizationFormat, QuantizedBlockMetadata, TensorMetadata, TensorShape,
 };
+pub use owned::OwnedTensor;
 pub use view::{Alignment, TensorElement, TensorView, TensorViewMut};
 
 /// Errors in metadata construction or storage validation.
@@ -37,6 +39,15 @@ pub enum TensorError {
         strides: usize,
     },
     ArithmeticOverflow,
+    ElementCountMismatch {
+        expected: usize,
+        actual: usize,
+    },
+    AllocationFailed,
+    AllocationLimit {
+        required: u64,
+        limit: u64,
+    },
     UnsupportedDType(DType),
     DTypeMismatch {
         expected: DType,
@@ -68,6 +79,14 @@ impl std::fmt::Display for TensorError {
                 "{dimensions} dimensions require {dimensions} strides, got {strides}"
             ),
             Self::ArithmeticOverflow => write!(f, "tensor size or offset overflows usize"),
+            Self::ElementCountMismatch { expected, actual } => {
+                write!(f, "tensor needs {expected} elements, got {actual}")
+            }
+            Self::AllocationFailed => write!(f, "cannot allocate tensor storage"),
+            Self::AllocationLimit { required, limit } => write!(
+                f,
+                "tensor storage needs {required} bytes, exceeding limit {limit}"
+            ),
             Self::UnsupportedDType(dtype) => {
                 write!(f, "storage layout for {dtype:?} is not implemented")
             }

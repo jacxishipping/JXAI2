@@ -101,3 +101,14 @@ cargo bench -p rci-bench --bench scalar --locked
 
 See [benchmark harness](docs/BENCHMARK_HARNESS.md) for report fields, timing
 scope and limits. These commands measure kernels; model inference is pending.
+
+The first M1 runtime slice adds contiguous owning tensors and checked sequential
+FP32 execution plans. Run a synthetic projection/residual graph:
+
+```sh
+cargo run -p rci-runtime --example synthetic-plan --locked
+```
+
+See [initial runtime core](docs/RUNTIME_CORE.md) for IDs, shape inference, payload
+budgets, lifetime analysis and exact-shape buffer reuse. Sessions and model
+execution are pending.

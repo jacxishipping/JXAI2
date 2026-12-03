@@ -481,6 +481,10 @@ version = "0.1.0"
 [[package]]
 name = "rci-runtime"
 version = "0.1.0"
+dependencies = [
+ "rci-kernels",
+ "rci-tensor",
+]
 
 [[package]]
 name = "rci-scheduler"
