@@ -120,5 +120,29 @@ single-worker configuration are also available:
 cargo run -p rci-runtime --example synthetic-feed-forward --locked
 ```
 
-The graph is checked against independent f64 mathematics. Multiple runtime
-workers are explicitly unsupported until a bounded worker pool is implemented.
+The graph is checked against independent f64 mathematics. Direct/session execution uses one calling-thread worker. A bounded request pool
+can run independent graphs on multiple workers:
+
+```sh
+cargo run -p rci-runtime --example pooled-requests --locked
+```
+
+The request pool enforces an aggregate payload reservation budget across queued
+work, active requests and retained results. A diagnostic scaling command emits
+JSON with verified outputs and build/environment provenance:
+
+```sh
+cargo run --release -p rci-bench --example pool-scaling --locked
+```
+
+See the [benchmark guide](docs/BENCHMARK_HARNESS.md) for its timing scope and limits.
+
+Abstract decoder metadata, vocabulary/token-ID validation and tokenizer contracts
+are available, with a synthetic UTF-8 byte tokenizer for fixtures:
+
+```sh
+cargo run -p rci-model --example token-boundary --locked
+```
+
+See [model/token interfaces](docs/MODEL_TOKEN_INTERFACES.md). The architecture
+registry has no executable entries; real checkpoint tokenization is pending.

@@ -104,7 +104,7 @@ and any other live executions. Metadata counts are bounded; this is not a proces
 RSS or concurrency admission guarantee. Payload allocation is fallible; ordinary
 metadata/report allocations follow Rust allocation behavior.
 
-The runtime has no worker pool, cancellation, tokenizer,
+The runtime has no cancellation, tokenizer,
 architecture registry, attention, KV cache or model-loading path. M1 is partially
 implemented; a complete synthetic transformer graph remains a later acceptance
 criterion. This projection/residual graph exercises the initial execution slice:
@@ -133,7 +133,7 @@ Executable docs demonstrate
 plan construction, while compile-fail docs cover owner-view and execution-output
 lifetimes. Native ARM execution of this M1 slice awaits its next push/CI run.
 
-Next: an internal bounded worker pool, tokenizer/model interfaces and the
+Next: tokenizer/model interfaces and the
 remaining operators for a complete synthetic transformer graph.
 
 ## Session lifecycle
@@ -187,7 +187,8 @@ Existing execute/create_session methods use the same one-worker default.
 `worker_config()` on an execution or session reports that policy; reset preserves
 it. No internal threads, nested parallelism, affinity or NUMA placement are
 introduced. Independent caller-managed sessions can still run concurrently.
-An actual bounded worker pool and measured thread scaling remain M1 work.
+A separate request-level pool is documented below. A diagnostic scaling
+command is described in [the benchmark guide](BENCHMARK_HARNESS.md).
 
 ## Larger synthetic feed-forward graph
 
@@ -216,3 +217,77 @@ up to eight layers). Independent f64 mathematics checks outputs with absolute
 plus relative tolerance `2e-5 * (1 + abs(expected))`. Each graph also verifies
 per-node scalar/threading reports, planned versus actual retained capacity,
 unchanged passthrough input, direct/session parity and reset behavior.
+
+## Bounded request worker pool
+
+`WorkerPool::new(PoolConfig { workers, queue_capacity, max_payload_bytes })` creates a fixed set of
+named threads and a bounded FIFO request channel. Supported limits are 1–64
+workers and 1–1024 waiting requests. Queue access is serialized; execution runs
+outside the queue lock. Request completion order is unspecified. Within each
+request, declaration-order operators and scalar kernels remain single-threaded.
+This is request-level concurrency, not parallel GEMM or graph-node scheduling.
+Direct/session `WorkerConfig` therefore still accepts only one calling-thread
+worker. The pool creates no nested pools and does not infer CPU availability.
+
+`try_submit(Arc<ExecutionPlan>, Arc<KernelRegistry>, Vec<OwnedTensor<f32>>)` moves
+inputs into a request and returns a `JobHandle`. Input count, shapes and retained
+capacity are validated before queueing. Full queues return `QueueFull`
+immediately, dropping that rejected request's inputs. Active work is bounded
+by the worker count; queue slots count waiting requests. Completed results are
+outside the queue-count bound but remain inside the payload budget.
+
+Admission atomically reserves the entire per-plan `max_payload_bytes` allowance
+against the pool's aggregate budget before queueing. A request that cannot obtain
+that allowance returns `PayloadBudgetExceeded`. Using the full plan allowance
+conservatively covers slot allocation rounding and excess input capacity. Choose
+per-plan limits deliberately: a default 128 MiB plan reserves 128 MiB even for a
+small graph. This may reject work that a tighter plan could admit.
+
+Success shrinks the reservation to the result's actual input/slot Vec capacities.
+The result keeps that reservation until it drops, including while buffered in an
+unobserved handle or retained after pool shutdown. Queue rejection, failed work,
+unwinding panics and abandoned result handles release their reservations.
+`pool.reserved_payload_bytes()` reports current reserved bytes, not RSS. Atomic
+checked addition prevents concurrent over-admission; zero budgets accept only
+requests with zero plan allowance. There is no blocking admission or fairness
+promise among concurrent submitters.
+
+The budget excludes thread stacks, plan/registry data, metadata/reports, allocator
+overhead, OS memory and input buffers still owned outside the pool. It also
+does not reserve physical RAM or guarantee allocation success. Inputs must be
+constructed before submission, so their initial allocations cannot be governed
+by this pool's admission check. Other pools have independent budgets.
+
+`job.wait()` returns `OwnedExecution`, which owns input tensors and computed slots
+and exposes outputs/reports/capacity without borrowing a plan or registry. Shared
+resource Arcs are retained while a request runs. Duplicate output IDs share
+storage. Dropping a job handle abandons result observation, not execution; the
+worker finishes and releases an unobserved result. Invalid execution returns a
+structured `PoolError::Execution` without exposing partial state. Unwinding
+request panics become `WorkerPanicked` and the worker can process another request.
+The normal panic hook may still log. Abort builds and allocation aborts cannot
+be recovered by catch_unwind.
+
+Dropping the pool disconnects submission, drains accepted work and joins every
+worker. This can block until requests finish; there is no timeout or cancellation.
+Thread-spawn failure cleans up workers already created. Finished results and
+handles remain usable after the pool drops. No unsafe code or external thread
+runtime dependency was introduced.
+
+```sh
+cargo run -p rci-runtime --example pooled-requests --locked
+```
+
+The example submits four three-layer synthetic graphs to two workers and observes
+their owning results after pool shutdown. Every result has 19 scalar-node reports,
+444 retained payload bytes and squared norm near 0.14096543. It does not measure
+throughput or establish thread-scaling speedup.
+
+Thirteen pool tests cover configuration limits, parity with direct execution at
+one/two/four workers, reverse-order result observation, failure isolation,
+abandoned handles, result/resource lifetimes and repeated pool teardown. Private
+barrier-controlled tests verify concurrent work and nonblocking queue saturation,
+drain/join behavior and panic recovery. Admission tests cover retained result
+charges, shrink/release, queue rejection rollback, input validation, zero budgets
+and atomic admission from 16 simultaneous contenders. Native ARM execution of this pool awaits
+push/CI; affinity, NUMA placement and performance qualification remain pending.

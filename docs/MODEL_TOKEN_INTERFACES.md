@@ -1,0 +1,96 @@
+# Model metadata and token interfaces
+
+These initial M1 interfaces validate abstract decoder dimensions and token-ID
+boundaries. They do not load GGUF weights, implement model tokenizers or execute
+an architecture. They add no external dependency or unsafe code. `rci-model`
+depends on `rci-tokenizer`; neither depends on the runtime or GGUF parser.
+
+## Token contract
+
+`TokenId(u32)` preserves numeric IDs without interpreting them as bytes or text.
+`Vocabulary::new(size, specials)` requires a nonempty vocabulary and validates
+optional BOS, EOS and unknown IDs. IDs are zero-based and must be smaller than
+size. Missing specials remain None; BOS/EOS may share an ID. A maximum vocabulary
+size of u32::MAX is supported (ID u32::MAX is therefore out of range).
+
+`vocabulary.validate(ids, max_tokens)` checks sequence length and every ID before
+an embedding lookup. It accepts empty sequences; execution layers may add
+nonempty-input rules. Token count limits include special IDs.
+
+`Tokenizer: Send + Sync` declares vocabulary, encode and decode. Encode options
+control explicit BOS/EOS insertion and output-token limit. Decode options control
+special skipping, input-token limit and decoded-byte limit. Backends must document
+normalization, special handling and provenance. This trait does not bound an
+external backend's internal allocations or prove checkpoint compatibility.
+`MissingSpecial` is available to adapters that cannot satisfy an insertion request.
+
+`ByteTokenizer` is a synthetic normalization-free UTF-8 fixture. IDs 0..255 map
+to bytes, BOS is 256, EOS is 257 and no unknown token is declared. Encoding
+preserves every UTF-8 byte; characters may take multiple tokens. Special insertion
+is opt-in. Decoding rejects out-of-vocabulary IDs even when special skipping is
+requested. In-vocabulary specials require explicit skipping, and malformed UTF-8
+is rejected without lossy replacement. Byte/token counts are checked before
+fallible output-vector reservation. Budgets are logical output limits and do
+not include enum/allocator overhead or the caller's existing input allocations.
+This fixture has no GGUF, BPE, SentencePiece or checkpoint compatibility.
+
+## Abstract decoder metadata
+
+Construct `ModelMetadata::new(architecture, dimensions, vocabulary)` from explicit
+caller configuration. The architecture identifier is 1..64 lowercase ASCII
+letters/digits/underscores. It is a label, not a supported-model claim.
+`DecoderDimensions` records context, embedding and feed-forward lengths, block
+count, attention heads and KV heads. All must be positive. The conventional
+head layout requires embedding length divisible by attention heads and KV heads
+dividing attention heads. Derived head dimension and KV width are exposed from
+private validated state.
+
+Construction checks representability of embedding/projection element products
+and a per-layer K+V context product. These checks do not estimate all model bytes,
+all-layer cache size, dtype storage or process RAM. This abstraction does not
+cover architectures with other head dimensions, RoPE settings or tensor layouts;
+those need future explicit adapters and their own validation.
+
+`metadata.validate_tokens(ids)` checks IDs against the metadata vocabulary and
+length against its context limit. This includes inserted specials. An arbitrary
+external tokenizer with the same vocabulary size is not necessarily compatible:
+matching ID-to-piece mappings, normalization, special IDs and model provenance
+will be required by a future loader.
+
+The built-in `ArchitectureRegistry` deliberately has no supported entries.
+`require_execution_support(metadata)` returns `UnsupportedArchitecture` for all
+labels, including names that resemble existing model families. Private metadata
+invariants establish dimensional consistency only. There is no weight ownership,
+GGUF metadata conversion, tokenizer loading, tensor-name mapping, RoPE/attention
+configuration or inference session in this crate yet.
+
+```sh
+cargo run -p rci-model --example token-boundary --locked
+```
+
+The example encodes `hello 🌍` with synthetic BOS/EOS, validates 12 token IDs
+against a 128-token context, reports head dimension eight and KV width 16, then
+reports that no executable architecture is available.
+
+## Validation and next operators
+
+Five tokenizer tests cover vocabulary/special bounds, normalization-free UTF-8,
+embedded NULs, explicit special handling, token/byte budget edges, malformed UTF-8
+and deterministic Unicode scalar coverage across planes. Five model tests cover
+MHA/GQA dimensions, zero/invalid head configurations, overflow, model-context and
+vocabulary validation, and the empty execution-support registry. An executable
+tokenizer doctest verifies Unicode round trips.
+
+The current synthetic graph has RMSNorm, linear projections, a raw multiplicative
+gate and residual additions. To approach the planned transformer fixture, add:
+
+1. Embedding lookup with checked token IDs and output shapes.
+2. Stable SiLU/SwiGLU for the feed-forward branch and softmax for attention.
+3. Explicit RoPE parameters and position validation.
+4. Causal attention with MHA/GQA shape checks and a scalar reference.
+5. Final normalization/logits integration and a complete synthetic fixture.
+
+Each operator needs numerical and boundary tests before entering the runtime
+registry. The full transformer acceptance criterion remains pending. A real
+checkpoint, tokenizer provenance, supported dtype and reference comparison must
+be chosen and validated separately before claiming model inference support.

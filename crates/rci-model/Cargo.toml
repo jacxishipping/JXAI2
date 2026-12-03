@@ -1,6 +1,6 @@
 [package]
 name = "rci-model"
-description = "Validated model metadata and architecture adapters (planned)."
+description = "Validated abstract decoder metadata and architecture support boundary."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,3 +8,6 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+rci-tokenizer = { path = "../rci-tokenizer" }

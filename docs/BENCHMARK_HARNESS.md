@@ -128,3 +128,35 @@ uncommitted local measurements, not performance claims against another engine.
 Native ARM Criterion smoke execution passed for `71f9862`; see the
 [sprint review](SPRINT_01_REPORT.md) for subsequent qualification and retained
 clean-revision baseline artifacts.
+
+## Request-pool scaling diagnostic
+
+```sh
+cargo run --release -p rci-bench --example pool-scaling --locked > target/benchmark-reports/pool-scaling.json
+```
+
+This example emits JSON for one, two and four request workers using the same
+32-wide, 64-hidden, three-layer synthetic multiplicative feed-forward graph.
+Each batch has 16 independent requests. Each worker count has two warmup batches
+and five measured batches, with every raw batch duration retained. The report
+records median requests/second, compiled source/Git/compiler provenance, environment,
+hardware, input SHA-256, verified outputs and actual per-node scalar kernel IDs.
+The input digest includes each input's little-endian u64 element count followed
+by little-endian FP32 bytes in tensor order; dimensions are specified by the
+reported graph configuration.
+
+Pools have a 16-request queue and 2 GiB aggregate reservation budget. Each graph
+uses the default 128 MiB per-plan allowance, admitting a full batch conservatively.
+Payload initialization and cloning occur before the timer. The measured interval
+includes submission/admission, queue waits, worker allocation/execution and
+collection of owning results; it excludes pool creation, input setup, output
+verification, result drop and pool shutdown. Results are compared exactly to a
+direct execution outside timing; this measures concurrency parity, not a second
+independent numerical reference. Synthetic-graph tests separately check f64
+mathematics. Every batch releases results and verifies zero outstanding reservations.
+
+This command requires a release build. It is diagnostic: worker counts run in
+fixed order, CPU affinity/governor are not controlled, thread scaling may be
+limited by quotas or scheduling, and there are only five samples per count.
+Requests/second here are graph requests, not tokens or model throughput. No
+performance gate or acceleration claim follows from this measurement.

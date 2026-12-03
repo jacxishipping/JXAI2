@@ -1,6 +1,6 @@
 [package]
 name = "rci-tokenizer"
-description = "Tokenizer integration and token ID interfaces (planned)."
+description = "Token ID validation and bounded tokenizer interfaces."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

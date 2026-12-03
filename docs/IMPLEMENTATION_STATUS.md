@@ -286,8 +286,86 @@ all-target AArch64 cross-compilation passed. No unsafe code or external dependen
 was added. Session/worker/graph changes remain local/uncommitted; their native
 ARM execution awaits push/CI. See [RUNTIME_CORE.md](RUNTIME_CORE.md).
 
+## M1 — Bounded request worker pool
+
+Committed and pushed session lifecycle, worker policy and larger synthetic graph
+as `c911812`; native Linux x86-64 and AArch64 CI passed:
+[workflow run](https://github.com/jacxishipping/JXAI2/actions/runs/47220956519).
+This supersedes pending ARM notes for those changes. Added a fixed-thread request pool with validated worker/queue limits,
+nonblocking full-queue rejection, owning result handles and draining/joining
+shutdown. Each request uses the same checked execution engine; its operators
+remain serial. The existing direct/session worker policy remains single-threaded.
+Queue access is released before execution. Invalid requests and unwinding panics
+return structured errors without poisoning subsequent work. Results can outlive
+pool/plan/registry; abandoned handles release unobserved completed results.
+
+Eight tests cover one/two/four-worker parity, bounded saturation/concurrency,
+shutdown draining, panic/failure recovery, result lifetimes and repeated teardown.
+The pooled synthetic example returns four independent 19-node graph results
+with 444 retained bytes each. No throughput or scaling speedup is claimed.
+
+On 2026-12-03, pinned Rust 1.85.0 Linux x86-64 formatting, strict all-target
+Clippy, 117 tests and eleven doctests, release build, warning-free docs and
+all-target AArch64 cross-compilation passed. Pool changes remain local/uncommitted;
+their native ARM execution awaits push/CI. No unsafe code or new dependency was
+added. See [RUNTIME_CORE.md](RUNTIME_CORE.md) for shutdown and memory-budget scope.
+
+## M1 — Aggregate pool payload admission and scaling diagnostic
+
+Extended `PoolConfig` with an explicit aggregate payload budget. Admission
+validates inputs before queueing and atomically reserves the full per-plan
+payload allowance. Success shrinks that reservation to actual retained input/slot
+capacity. Owning results hold their reservation until dropped, including after
+pool shutdown. Queue rejection, failed requests, panic unwinding and abandoned
+results release reservations. This is conservative accounting, not physical RAM
+reservation or RSS accounting; metadata, allocator overhead, thread stacks and
+external caller-owned allocations are excluded. Existing PoolConfig literals
+must now supply max_payload_bytes; see the runtime guide for migration examples.
+
+Five new tests cover result-held admission, shrink/drop, oversized input rejection,
+zero budgets, queue rollback/abandonment, and 16-contender atomic admission with
+panic cleanup (some concerns share one test). The suite has 122 tests and eleven
+doctests. Rust 1.85.0 Linux x86-64 formatting, strict all-target Clippy, workspace
+tests, release build, warning-free docs and all-target AArch64 cross-compilation
+passed on 2026-12-03.
+
+Added `rci-bench --example pool-scaling` with runtime as a development-only
+dependency. A release example runs 16-request batches of a 32-wide, 64-hidden,
+three-layer synthetic graph on one/two/four pool workers. It retains five measured
+batch samples per worker count after two warmups, verifies every result against
+direct execution, and records input hash, actual scalar kernel IDs, build/source,
+hardware/environment and timing scope. Admission charges return to zero after
+each batch. Local diagnostic medians were approximately 19.2k/38.0k/49.7k graph
+requests/second; these short uncontrolled measurements do not establish model
+throughput or stable regression thresholds. Full local JSON is retained in
+`target/benchmark-reports/pool-scaling.json`, with dirty source SHA-256
+`f899ea797e5569066e6ce45be6933db579b9c24d9c7273c756062adec81145c9`.
+Pool/admission/scaling changes remain local/uncommitted and await native ARM CI.
+No unsafe code or new external dependency was added.
+
+## M1 — Abstract model metadata and tokenizer interfaces
+
+Implemented token IDs, validated vocabulary/optional special IDs, explicit bounded
+encode/decode contracts and a synthetic normalization-free UTF-8 byte tokenizer.
+Implemented abstract decoder dimensions with positive/head-relationship/product
+checks, derived head/KV widths and model vocabulary/context validation. The
+built-in architecture registry remains empty and rejects all execution requests;
+metadata validity cannot enable a model architecture. No GGUF/checkpoint tokenizer,
+weight loader or inference session is claimed. Model depends only on tokenizer;
+no unsafe code or new external dependency was added.
+
+Ten new tests cover UTF-8/special/limit boundaries, invalid IDs, Unicode-plane
+round trips, decoder dimensions, head relationships, overflow and token-context
+validation. The example validates 12 synthetic IDs for `hello 🌍` with BOS/EOS,
+then explicitly reports absent architecture execution support. On 2026-12-03,
+Rust 1.85.0 Linux x86-64 formatting, strict all-target Clippy, 132 tests and twelve
+doctests, release build, warning-free docs and all-target AArch64 cross-compilation
+passed. These changes and the earlier pool work remain local/uncommitted and
+await native ARM CI. See [MODEL_TOKEN_INTERFACES.md](MODEL_TOKEN_INTERFACES.md).
+
 ## Next work
 
-Continue M1 with a bounded worker pool and measured thread configuration,
-tokenizer/model interfaces, and the remaining operators for a complete synthetic
-transformer graph. No model execution is implemented.
+Continue with checked embedding lookup, SiLU/SwiGLU and softmax references, then
+explicit RoPE and causal MHA/GQA attention for a complete synthetic transformer
+graph. Actual checkpoint/tokenizer provenance and inference qualification remain
+separate. Broader isolated pool scaling remains qualification work.

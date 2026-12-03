@@ -3,7 +3,8 @@
 //! node in declaration order. Forward references and cycles are rejected.
 //! Lifetime analysis reuses exact-shape intermediate buffers after their final
 //! consumer, while pinning selected outputs. Sessions own per-run inputs and
-//! results with explicit reset. No worker pool or model execution is implemented.
+//! results with explicit reset. A bounded pool runs independent requests; model
+//! execution is not implemented.
 //!
 //! ```
 //! use rci_runtime::{ExecutionPlan, Node, Operator, PlanLimits, TensorId};
@@ -29,9 +30,11 @@ use rci_tensor::{OwnedTensor, TensorError, TensorShape};
 
 mod config;
 mod memory_plan;
+mod pool;
 mod session;
 pub use config::WorkerConfig;
 pub use memory_plan::{MemoryPlan, TensorLifetime};
+pub use pool::{JobHandle, OwnedExecution, PoolConfig, PoolError, WorkerPool};
 pub use session::{Session, SessionState};
 
 /// Index scoped to a plan: input IDs precede node-result IDs.
