@@ -1,0 +1,54 @@
+//! Single-threaded FP32 reference kernels with explicit strided tensor inputs.
+//!
+//! All operations validate ranks and dimensions before writing output. Matrix
+//! operations overwrite output; empty reductions produce zero. These are scalar
+//! source implementations, with no specialized SIMD backend or dispatch yet.
+//! The compiler may autovectorize ordinary Rust loops.
+//!
+//! ```
+//! use rci_kernels::scalar;
+//! use rci_tensor::{DType, TensorMetadata, TensorShape, TensorView, TensorViewMut};
+//!
+//! let a_meta = TensorMetadata::contiguous(DType::F32, TensorShape::new(&[2, 2])?)?;
+//! let x_meta = TensorMetadata::contiguous(DType::F32, TensorShape::new(&[2])?)?;
+//! let a = TensorView::new(&[1., 2., 3., 4.], a_meta)?;
+//! let x = TensorView::new(&[2., 1.], x_meta.clone())?;
+//! let mut y = [0.; 2];
+//! scalar::gemv(&a, &x, &mut TensorViewMut::new(&mut y, x_meta)?)?;
+//! assert_eq!(y, [4., 10.]);
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+
+#![deny(unsafe_code)]
+
+pub mod scalar;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum KernelError {
+    InvalidRank {
+        operand: &'static str,
+        expected: usize,
+        actual: usize,
+    },
+    ShapeMismatch {
+        operation: &'static str,
+    },
+    InvalidEpsilon,
+}
+
+impl std::fmt::Display for KernelError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidRank {
+                operand,
+                expected,
+                actual,
+            } => write!(f, "{operand} requires rank {expected}, got {actual}"),
+            Self::ShapeMismatch { operation } => {
+                write!(f, "incompatible operand shapes for {operation}")
+            }
+            Self::InvalidEpsilon => write!(f, "RMSNorm epsilon must be finite and positive"),
+        }
+    }
+}
+impl std::error::Error for KernelError {}

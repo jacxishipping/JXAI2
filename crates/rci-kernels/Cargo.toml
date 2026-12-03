@@ -1,0 +1,13 @@
+[package]
+name = "rci-kernels"
+description = "Scalar reference operations for CPU inference."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+rci-tensor = { path = "../rci-tensor" }

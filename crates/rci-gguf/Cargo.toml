@@ -1,0 +1,17 @@
+[package]
+name = "rci-gguf"
+description = "Bounded GGUF parsing and tensor directory validation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
+proptest = { version = "=1.6.0", default-features = false, features = ["std"] }

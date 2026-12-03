@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rci-core",
+    "crates/rci-runtime",
+    "crates/rci-tensor",
+    "crates/rci-model",
+    "crates/rci-gguf",
+    "crates/rci-kernels",
+    "crates/rci-quant",
+    "crates/rci-memory",
+    "crates/rci-hardware",
+    "crates/rci-scheduler",
+    "crates/rci-attention",
+    "crates/rci-tokenizer",
+    "crates/rci-bench",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
+
+[profile.bench]
+inherits = "release"
+debug = true

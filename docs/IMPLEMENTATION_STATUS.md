@@ -1,0 +1,121 @@
+# Implementation status
+
+## Sprint 01, Day 1
+
+Created the thirteen crate boundaries proposed by IMPLEMENTATION_SPEC.md, with
+minimal library targets and no external dependencies. Rust 1.85.0 is pinned to
+exercise the proposed minimum compiler and edition 2024. Crate publishing is
+disabled pending the open licensing decision. No inference API is exposed yet.
+
+Linux CI covers formatting, Clippy, tests, documentation and release builds on
+native x86-64 and AArch64 runners. CI results must be observed before claiming
+both platforms pass. Empty crate test suites are infrastructure checks only.
+
+## Day 1 local validation
+
+On 2026-12-03, with Rust 1.85.0 on Linux x86-64, workspace check, formatting,
+Clippy with warnings denied, test/doc-test harnesses, release build and docs
+with warnings denied all passed. The scaffolds contain zero functional tests.
+Native AArch64 validation remains pending CI execution.
+
+Rust was absent from the environment; the validation toolchain was installed
+under `/tmp/jxai2-cargo` and `/tmp/jxai2-rustup` without changing the user PATH.
+To reuse it in this environment:
+
+```sh
+export RUSTUP_HOME=/tmp/jxai2-rustup
+export CARGO_HOME=/tmp/jxai2-cargo
+export PATH=/tmp/jxai2-cargo/bin:$PATH
+```
+
+## Sprint 01, Day 2
+
+Implemented `rci-hardware` best-effort discovery and a JSON inspector. The report
+includes CPU identity, feature evidence, compile-time feature settings, online
+logical/physical cores, process parallelism, caches, host memory, kernel release
+and NUMA nodes. Unknown values serialize as null. x86 uses safe raw-cpuid APIs
+and Rust runtime detection; ARM uses Rust runtime detection for NEON/SVE/SVE2.
+No project-owned unsafe code or optional SIMD kernels were added.
+
+On 2026-12-03, Rust 1.85.0 Linux x86-64 workspace check, formatting, strict
+Clippy, all seven hardware tests, release build, documentation and the JSON
+inspector passed. An all-targets workspace check for AArch64 also passed;
+native AArch64 execution is still pending CI/hardware. The lockfile now pins
+serde, serde_json, raw-cpuid and their transitive dependencies; they build with
+the pinned minimum compiler. See HARDWARE_DISCOVERY.md for interpretation limits.
+
+## Sprint 01, Day 3
+
+Implemented `rci-tensor`: checked shapes and byte spans, scalar dtype metadata,
+nonnegative element strides, contiguous/strided layouts, alignment validation,
+and borrowed immutable/mutable views. Metadata invariants are private. Mutable
+views require a conservative nonoverlap proof. Quantized formats are explicit
+unsupported placeholders; F16/BF16 currently have metadata only. No unsafe code
+or runtime dependencies were added. See TENSOR_CONTRACTS.md for semantics.
+
+On 2026-12-03, Rust 1.85.0 Linux x86-64 workspace checks, formatting, strict
+Clippy, release build and documentation passed. All 20 hardware/tensor tests
+and the tensor documentation example passed, including four property tests
+for shape products, stride overflow, coordinate indexing and nonoverlap.
+All-targets AArch64 cross-compilation passed; native ARM execution is pending.
+Proptest 1.6.0 and its development-only dependencies are pinned in Cargo.lock.
+
+## Sprint 01, Day 4
+
+Implemented single-threaded FP32 reference addition, multiplication, scaling,
+dot product, GEMM, GEMV and weighted RMSNorm in `rci-kernels::scalar`. Kernels
+use validated tensor views and support explicit strided inputs and nonoverlapping
+outputs. All rank/shape validation precedes writes; empty-reduction semantics
+are defined. No unsafe code or external runtime dependency was added. See
+SCALAR_KERNELS.md for numerical behavior and API limits.
+
+On 2026-12-03, Rust 1.85.0 Linux x86-64 workspace checks, formatting, strict
+Clippy, release build and documentation passed. All 30 hardware/tensor/kernel
+tests and both documentation examples passed. Kernel checks include exact
+fixtures and a 150-shape GEMM sweep against f64 sums, with GEMV comparisons.
+All-targets AArch64 cross-compilation passed; native ARM execution is pending.
+No optimized kernel dispatch or performance benchmark has been implemented.
+
+## Sprint 01, Day 5
+
+Implemented bounded little-endian GGUF v2/v3 header, metadata and tensor-directory
+inspection plus a JSON inspect-model example. All metadata tags, bounded nested
+arrays and eight unpacked tensor types are handled. Invalid ranges, overlapping
+tensors, duplicate keys/names, overflow and unsupported quantized types fail
+explicitly. No architecture execution or tensor decoding is claimed. Parser
+limits bound directory, strings, values, nesting and counts. No unsafe code was
+added. See GGUF_INSPECTION.md for the supported subset and format provenance.
+
+On 2026-12-03, Rust 1.85.0 Linux x86-64 workspace checks, formatting, strict
+Clippy, release build and documentation passed. All 43 tests and two existing
+documentation examples passed. Thirteen GGUF tests cover malformed/truncated
+fixtures, resource limits and two property tests. The JSON inspector matched an
+independently encoded fixture and rejected its truncated form. All-targets
+AArch64 cross-compilation passed; native ARM execution and sustained parser
+fuzzing remain pending. No external model/checkpoint was loaded.
+
+## Sprint 01, Day 6
+
+Implemented `rci-memory` file mapping and safe owned reads, optional preload,
+aligned zeroed byte workspaces, a bounded arena with disjoint live allocations,
+checked memory estimates/admission and best-effort process RSS/page-fault metrics.
+Mapping is an explicitly unsafe constructor requiring immutable backing files;
+one documented unsafe block is isolated to the mapping module. The remaining
+memory code is safe Rust. No model-loader integration or typed workspace views
+are claimed. See MEMORY_FOUNDATIONS.md for contracts and limitations.
+
+On 2026-12-03, Rust 1.85.0 Linux x86-64 workspace checks, formatting, strict
+Clippy, release build and documentation passed. All 57 tests and four documentation
+tests passed, including the arena borrow compile-fail check. All-targets AArch64
+cross-compilation passed. Miri is unavailable on the pinned toolchain; native
+ARM, sanitizers and independent unsafe-code review remain pending. Dependencies
+memmap2 and development-only tempfile are locked and build on Rust 1.85.
+
+## Next work
+
+Continue Sprint 01 Day 7 with kernel descriptors, scalar registration,
+feature eligibility checks, deterministic fallback and diagnostic selection
+reports. Benchmarking and sprint integration follow.
+
+No model execution, benchmark results or performance claims are present yet.
+Scalar kernels are called directly until registry integration.
