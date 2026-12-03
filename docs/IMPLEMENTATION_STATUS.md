@@ -363,9 +363,35 @@ doctests, release build, warning-free docs and all-target AArch64 cross-compilat
 passed. These changes and the earlier pool work remain local/uncommitted and
 await native ARM CI. See [MODEL_TOKEN_INTERFACES.md](MODEL_TOKEN_INTERFACES.md).
 
+## M1 — Checked decoder kernels
+
+Added scalar FP32 embedding lookup, SiLU, SwiGLU and max-subtracted softmax,
+with eleven actual compiled registry entries in total. Embedding accepts a
+separate u32 ID slice and validates all IDs before copying, including zero-width
+tables. SiLU avoids exponential overflow and defines infinity limits. Softmax
+accepts finite logits and negative-infinity masks, rejects NaN/positive infinity
+and nonempty fully masked input before writes, and accepts empty input. All
+operations support existing validated strided views and use no scratch storage.
+No unsafe code or new external dependency was added.
+
+Eight new tests cover independent f64 activation/softmax comparisons, extreme
+values, masks, invalid late IDs, repeated rows, zero-width/empty cases,
+nonfinite limits, broadcast/strided views, padding, actual selected kernel IDs
+and output preservation on errors. The execution-plan runtime still exposes
+its original seven operators; typed token and decoder-node integration is next.
+
+The preceding pool/model/tokenizer commit c2901be was pushed and passed native
+x86-64 and AArch64 CI: [run 47228728507](https://github.com/jacxishipping/JXAI2/actions/runs/47228728507).
+This supersedes the local/uncommitted and ARM-pending notes in prior entries.
+On 2026-12-03, pinned Rust 1.85.0 Linux x86-64 formatting, strict all-target
+Clippy, 140 tests and twelve doctests, release build, warning-free docs, six
+Criterion smoke workloads and all-target AArch64 cross-compilation passed.
+The decoder kernels in this entry remain local/uncommitted; their native ARM
+execution awaits push/CI.
+
 ## Next work
 
-Continue with checked embedding lookup, SiLU/SwiGLU and softmax references, then
-explicit RoPE and causal MHA/GQA attention for a complete synthetic transformer
-graph. Actual checkpoint/tokenizer provenance and inference qualification remain
+Integrate typed token inputs, embedding and activation/softmax nodes into the
+runtime, then implement explicit RoPE and causal MHA/GQA attention for a complete
+synthetic transformer graph. Actual checkpoint/tokenizer provenance and inference qualification remain
 separate. Broader isolated pool scaling remains qualification work.

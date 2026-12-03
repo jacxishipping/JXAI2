@@ -61,3 +61,48 @@ pub(crate) fn epsilon(epsilon: f32) -> Result<(), KernelError> {
     }
     Ok(())
 }
+
+/// Validate all IDs, including for a zero-width table, before any copying.
+pub(crate) fn embedding(
+    table: &TensorMetadata,
+    ids: &[u32],
+    out: &TensorMetadata,
+) -> Result<(usize, usize), KernelError> {
+    let table = dimensions(table, 2, "table")?;
+    let (vocabulary, width) = (table[0], table[1]);
+    if dimensions(out, 2, "out")? != [ids.len(), width] {
+        return Err(KernelError::ShapeMismatch {
+            operation: "embedding",
+        });
+    }
+    for (index, &id) in ids.iter().enumerate() {
+        if usize::try_from(id).map_or(true, |id| id >= vocabulary) {
+            return Err(KernelError::InvalidEmbeddingId {
+                index,
+                id,
+                vocabulary,
+            });
+        }
+    }
+    Ok((ids.len(), width))
+}
+
+/// Return length and maximum after checking the full vector without writes.
+pub(crate) fn softmax(
+    input: &rci_tensor::TensorView<'_, f32>,
+    out: &TensorMetadata,
+) -> Result<(usize, f32), KernelError> {
+    let n = vectors("softmax", &[(input.metadata(), "input"), (out, "out")])?;
+    let mut maximum = f32::NEG_INFINITY;
+    for i in 0..n {
+        let value = *input.get(&[i]).expect("validated vector index");
+        if value.is_nan() || value == f32::INFINITY {
+            return Err(KernelError::InvalidSoftmaxValue { index: i });
+        }
+        maximum = maximum.max(value);
+    }
+    if n != 0 && maximum == f32::NEG_INFINITY {
+        return Err(KernelError::AllMaskedSoftmax);
+    }
+    Ok((n, maximum))
+}

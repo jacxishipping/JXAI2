@@ -36,6 +36,15 @@ pub enum KernelError {
         operation: &'static str,
     },
     InvalidEpsilon,
+    InvalidEmbeddingId {
+        index: usize,
+        id: u32,
+        vocabulary: usize,
+    },
+    InvalidSoftmaxValue {
+        index: usize,
+    },
+    AllMaskedSoftmax,
     KernelUnavailable,
 }
 
@@ -51,6 +60,21 @@ impl std::fmt::Display for KernelError {
                 write!(f, "incompatible operand shapes for {operation}")
             }
             Self::KernelUnavailable => write!(f, "no compiled kernel is eligible for this request"),
+            Self::InvalidEmbeddingId {
+                index,
+                id,
+                vocabulary,
+            } => write!(
+                f,
+                "embedding ID {id} at index {index} exceeds vocabulary size {vocabulary}"
+            ),
+            Self::InvalidSoftmaxValue { index } => write!(
+                f,
+                "softmax input at index {index} must be finite or negative infinity"
+            ),
+            Self::AllMaskedSoftmax => {
+                write!(f, "nonempty softmax input must contain a finite logit")
+            }
             Self::InvalidEpsilon => write!(f, "RMSNorm epsilon must be finite and positive"),
         }
     }

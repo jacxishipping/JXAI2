@@ -8,18 +8,23 @@ values to `run`. The registry module has a runnable dot-product example.
 cargo run -p rci-kernels --example inspect-kernels --locked
 ```
 
-The inspector prints detected hardware, seven compiled scalar descriptors, and
+The inspector prints detected hardware, eleven compiled scalar descriptors, and
 the selection report from an executed dot product whose result is 14. It makes
 no SIMD or throughput claim.
 
 ## Contract
 
-Requests cover Add, Multiply, Scale, Dot, Gemm, Gemv and RmsNorm. They hold
+Requests cover Add, Multiply, Scale, Dot, Gemm, Gemv, RmsNorm, Embedding, Silu,
+SwiGlu and Softmax. They hold
 validated FP32 tensor views and exclusively borrow output where applicable.
 The request's operation, shapes, layouts and actual starting alignments come
 from those views, rather than caller-supplied workload summaries. Shared
 validation helpers enforce the same scalar and dispatch contracts before any
-selection or output write; RMSNorm epsilon is checked too.
+selection or output write; RMSNorm epsilon, every embedding ID and softmax
+logit/mask validity are checked too. Embedding carries a separate u32 ID slice;
+its tensor operands and precision descriptors describe the FP32 table/output.
+Embedding workload dimensions are vocabulary,tokens,width; vector workloads
+report length. See SCALAR_KERNELS.md for numerical and mask contracts.
 
 Every internal candidate couples a descriptor with an executable function.
 Descriptors include operation, FP32 input/accumulation precision, backend,
@@ -73,7 +78,7 @@ execution, quantized dispatch, external registration, forced backend option or
 workspace handoff. Source scalar loops may be autovectorized by the compiler.
 Reports and metadata are allocated during dispatch; overhead has not been tuned.
 
-Ten new tests check all seven executable paths, preview serialization, invalid
+The initial ten dispatch tests check the original seven executable paths, preview serialization, invalid
 requests without writes, strided/empty requests, missing/unknown/unusable
 features, architecture/layout/alignment/shape/scratch rejection, deterministic
 priority and explicit no-candidate errors. Existing numerical kernel tests
@@ -82,3 +87,7 @@ continue to verify the shared validation refactor.
 ```sh
 cargo test -p rci-kernels --locked
 ```
+
+Eight decoder-operator tests additionally execute embedding, SiLU, SwiGLU and
+softmax, check their selected IDs, and verify invalid embedding/softmax previews
+fail without writing. The built-in registry now has eleven scalar descriptors.

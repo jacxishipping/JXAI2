@@ -30,11 +30,33 @@ pub enum Operation {
     Gemm,
     Gemv,
     RmsNorm,
+    Embedding,
+    Silu,
+    SwiGlu,
+    Softmax,
 }
 
 /// Typed requests prevent scalar/quantized storage reinterpretation. Construction
 /// borrows output exclusively; selection alone never writes it.
 pub enum Request<'a, 'data> {
+    Embedding {
+        table: &'a TensorView<'data, f32>,
+        ids: &'a [u32],
+        out: &'a mut TensorViewMut<'data, f32>,
+    },
+    Silu {
+        input: &'a TensorView<'data, f32>,
+        out: &'a mut TensorViewMut<'data, f32>,
+    },
+    SwiGlu {
+        gate: &'a TensorView<'data, f32>,
+        up: &'a TensorView<'data, f32>,
+        out: &'a mut TensorViewMut<'data, f32>,
+    },
+    Softmax {
+        input: &'a TensorView<'data, f32>,
+        out: &'a mut TensorViewMut<'data, f32>,
+    },
     Add {
         a: &'a TensorView<'data, f32>,
         b: &'a TensorView<'data, f32>,
@@ -74,6 +96,10 @@ pub enum Request<'a, 'data> {
 impl Request<'_, '_> {
     pub fn operation(&self) -> Operation {
         match self {
+            Self::Embedding { .. } => Operation::Embedding,
+            Self::Silu { .. } => Operation::Silu,
+            Self::SwiGlu { .. } => Operation::SwiGlu,
+            Self::Softmax { .. } => Operation::Softmax,
             Self::Add { .. } => Operation::Add,
             Self::Multiply { .. } => Operation::Multiply,
             Self::Scale { .. } => Operation::Scale,
@@ -92,7 +118,18 @@ impl Request<'_, '_> {
                     (out.metadata(), out.alignment().bytes()),
                 ]
             }
-            Self::Scale { input, out, .. } => vec![
+            Self::Embedding { table, out, .. } => vec![
+                (table.metadata(), table.alignment().bytes()),
+                (out.metadata(), out.alignment().bytes()),
+            ],
+            Self::SwiGlu { gate, up, out } => vec![
+                (gate.metadata(), gate.alignment().bytes()),
+                (up.metadata(), up.alignment().bytes()),
+                (out.metadata(), out.alignment().bytes()),
+            ],
+            Self::Silu { input, out }
+            | Self::Softmax { input, out }
+            | Self::Scale { input, out, .. } => vec![
                 (input.metadata(), input.alignment().bytes()),
                 (out.metadata(), out.alignment().bytes()),
             ],
@@ -122,6 +159,32 @@ impl Request<'_, '_> {
             })
         };
         match self {
+            Self::Embedding { table, ids, out } => {
+                let (tokens, width) = validation::embedding(table.metadata(), ids, out.metadata())?;
+                Ok(Workload {
+                    dimensions: vec![table.metadata().shape().dimensions()[0], tokens, width],
+                    reduction_size: 1,
+                })
+            }
+            Self::Silu { input, out } => vector(
+                "silu",
+                &[(input.metadata(), "input"), (out.metadata(), "out")],
+            ),
+            Self::SwiGlu { gate, up, out } => vector(
+                "swiglu",
+                &[
+                    (gate.metadata(), "gate"),
+                    (up.metadata(), "up"),
+                    (out.metadata(), "out"),
+                ],
+            ),
+            Self::Softmax { input, out } => {
+                let (n, _) = validation::softmax(input, out.metadata())?;
+                Ok(Workload {
+                    dimensions: vec![n],
+                    reduction_size: n,
+                })
+            }
             Self::Add { a, b, out } | Self::Multiply { a, b, out } => vector(
                 "elementwise",
                 &[
@@ -217,7 +280,7 @@ pub struct KernelDescriptor {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Workload {
-    /// GEMM: M,K,N; GEMV: M,K; vectors: length.
+    /// GEMM: M,K,N; GEMV: M,K; embedding: vocabulary,tokens,width; vectors: length.
     pub dimensions: Vec<usize>,
     pub reduction_size: usize,
 }
@@ -282,6 +345,10 @@ impl KernelRegistry {
             (Operation::Gemm, "scalar.f32.gemm"),
             (Operation::Gemv, "scalar.f32.gemv"),
             (Operation::RmsNorm, "scalar.f32.rms_norm"),
+            (Operation::Embedding, "scalar.f32.embedding"),
+            (Operation::Silu, "scalar.f32.silu"),
+            (Operation::SwiGlu, "scalar.f32.swiglu"),
+            (Operation::Softmax, "scalar.f32.softmax"),
         ];
         let candidates: Vec<_> = operations
             .into_iter()
@@ -421,6 +488,10 @@ fn eligibility(
 
 fn execute_scalar(request: Request<'_, '_>) -> Result<Option<f32>, KernelError> {
     match request {
+        Request::Embedding { table, ids, out } => scalar::embedding(table, ids, out)?,
+        Request::Silu { input, out } => scalar::silu(input, out)?,
+        Request::SwiGlu { gate, up, out } => scalar::swiglu(gate, up, out)?,
+        Request::Softmax { input, out } => scalar::softmax(input, out)?,
         Request::Add { a, b, out } => scalar::elementwise(scalar::BinaryOp::Add, a, b, out)?,
         Request::Multiply { a, b, out } => {
             scalar::elementwise(scalar::BinaryOp::Multiply, a, b, out)?

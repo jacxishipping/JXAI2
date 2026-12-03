@@ -82,7 +82,7 @@ types. Quantized files are explicitly unsupported at this stage.
 memory admission; see [memory foundations](docs/MEMORY_FOUNDATIONS.md) for
 mapping safety requirements and current limits.
 
-The built-in kernel registry dispatches all seven FP32 operations to their
+The built-in kernel registry dispatches eleven FP32 operations to their
 scalar references with eligibility diagnostics. Inspect its compiled kernels
 and an executed dot product:
 

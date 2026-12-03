@@ -16,7 +16,7 @@ fn output<'a>(bytes: &'a mut [f32], shape: &[usize]) -> TensorViewMut<'a, f32> {
 }
 
 #[test]
-fn all_registered_operations_execute_the_reported_scalar_implementation() {
+fn original_operations_execute_the_reported_scalar_implementation() {
     let registry = KernelRegistry::new();
     let a = view(&[1., 2., 3.], &[3]);
     let b = view(&[4., 5., 6.], &[3]);
@@ -87,8 +87,8 @@ fn all_registered_operations_execute_the_reported_scalar_implementation() {
     assert_eq!(data, expected);
     assert_eq!(result.report.selected.id, "scalar.f32.rms_norm");
     assert_eq!(result.report.selected.backend, Backend::Scalar);
-    assert_eq!(registry.descriptors().count(), 7);
-    assert_eq!(registry.hardware_info().compiled_kernels.len(), 7);
+    assert_eq!(registry.descriptors().count(), 11);
+    assert_eq!(registry.hardware_info().compiled_kernels.len(), 11);
     assert!(registry.descriptors().all(|d| d.backend == Backend::Scalar
         && d.required_features.is_empty()
         && d.workspace_bytes == 0));

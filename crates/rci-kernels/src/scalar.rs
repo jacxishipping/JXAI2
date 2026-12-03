@@ -1,6 +1,7 @@
 //! FP32 scalar references. Accumulation follows increasing reduction index in
 //! f32, without explicit fused multiply-add. NaN and infinity follow IEEE
-//! arithmetic; these routines do not reject nonfinite tensor values.
+//! arithmetic, except softmax, whose explicit logit/mask contract rejects NaN,
+//! positive infinity and nonempty fully masked vectors.
 
 use crate::KernelError;
 use crate::validation;
@@ -136,6 +137,98 @@ pub fn rms_norm(
         *out.get_mut(&[i]).expect("validated output index") =
             (*input.get(&[i]).expect("validated vector index") * inverse_rms)
                 * *weight.get(&[i]).expect("validated vector index");
+    }
+    Ok(())
+}
+
+/// Copy table rows `[vocabulary, width]` into output `[ids.len(), width]`.
+/// IDs are checked integer indices, never reinterpreted floating-point values.
+/// Every ID is validated before any writes, even when width is zero.
+pub fn embedding(
+    table: &TensorView<'_, f32>,
+    ids: &[u32],
+    out: &mut TensorViewMut<'_, f32>,
+) -> Result<(), KernelError> {
+    let (tokens, width) = validation::embedding(table.metadata(), ids, out.metadata())?;
+    if width == 0 {
+        return Ok(());
+    }
+    for (i, &id) in ids.iter().enumerate().take(tokens) {
+        let row = usize::try_from(id).expect("validated embedding ID");
+        for j in 0..width {
+            *out.get_mut(&[i, j]).expect("validated output index") =
+                *table.get(&[row, j]).expect("validated table index");
+        }
+    }
+    Ok(())
+}
+
+fn silu_value(x: f32) -> f32 {
+    if x == f32::NEG_INFINITY {
+        return -0.0;
+    }
+    if x >= 0.0 {
+        x / (1.0 + (-x).exp())
+    } else {
+        let exponential = x.exp();
+        (x * exponential) / (1.0 + exponential)
+    }
+}
+
+/// Rank-one SiLU, `x * sigmoid(x)`, using sign-dependent exponential evaluation.
+/// Negative infinity maps to negative zero; positive infinity and NaN propagate.
+pub fn silu(
+    input: &TensorView<'_, f32>,
+    out: &mut TensorViewMut<'_, f32>,
+) -> Result<(), KernelError> {
+    let n = validation::vectors(
+        "silu",
+        &[(input.metadata(), "input"), (out.metadata(), "out")],
+    )?;
+    for i in 0..n {
+        *out.get_mut(&[i]).expect("validated output index") =
+            silu_value(*input.get(&[i]).expect("validated vector index"));
+    }
+    Ok(())
+}
+
+/// Rank-one SwiGLU: `silu(gate[i]) * up[i]`, without concatenation or broadcasting.
+pub fn swiglu(
+    gate: &TensorView<'_, f32>,
+    up: &TensorView<'_, f32>,
+    out: &mut TensorViewMut<'_, f32>,
+) -> Result<(), KernelError> {
+    let n = validation::vectors(
+        "swiglu",
+        &[
+            (gate.metadata(), "gate"),
+            (up.metadata(), "up"),
+            (out.metadata(), "out"),
+        ],
+    )?;
+    for i in 0..n {
+        *out.get_mut(&[i]).expect("validated output index") =
+            silu_value(*gate.get(&[i]).expect("validated vector index"))
+                * *up.get(&[i]).expect("validated vector index");
+    }
+    Ok(())
+}
+
+/// Rank-one softmax using max subtraction and increasing-index f32 summation.
+/// Accepts finite logits and negative-infinity masks. Rejects NaN, positive
+/// infinity and nonempty fully masked input before any write. Empty is a no-op.
+pub fn softmax(
+    input: &TensorView<'_, f32>,
+    out: &mut TensorViewMut<'_, f32>,
+) -> Result<(), KernelError> {
+    let (n, maximum) = validation::softmax(input, out.metadata())?;
+    let mut sum = 0.0f32;
+    for i in 0..n {
+        sum += (*input.get(&[i]).expect("validated vector index") - maximum).exp();
+    }
+    for i in 0..n {
+        *out.get_mut(&[i]).expect("validated output index") =
+            (*input.get(&[i]).expect("validated vector index") - maximum).exp() / sum;
     }
     Ok(())
 }

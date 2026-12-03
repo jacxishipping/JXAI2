@@ -84,13 +84,14 @@ tokenizer doctest verifies Unicode round trips.
 The current synthetic graph has RMSNorm, linear projections, a raw multiplicative
 gate and residual additions. To approach the planned transformer fixture, add:
 
-1. Embedding lookup with checked token IDs and output shapes.
-2. Stable SiLU/SwiGLU for the feed-forward branch and softmax for attention.
+1. Integrate checked embedding lookup and typed token inputs into execution plans.
+2. Integrate the SiLU/SwiGLU and softmax kernels into decoder graph nodes.
 3. Explicit RoPE parameters and position validation.
 4. Causal attention with MHA/GQA shape checks and a scalar reference.
 5. Final normalization/logits integration and a complete synthetic fixture.
 
-Each operator needs numerical and boundary tests before entering the runtime
-registry. The full transformer acceptance criterion remains pending. A real
+Embedding, SiLU/SwiGLU and softmax now have scalar numerical/boundary tests
+and built-in kernel dispatch entries; see SCALAR_KERNELS.md. They are not yet
+execution-plan operators. RoPE and attention remain unimplemented. The full transformer acceptance criterion remains pending. A real
 checkpoint, tokenizer provenance, supported dtype and reference comparison must
 be chosen and validated separately before claiming model inference support.
