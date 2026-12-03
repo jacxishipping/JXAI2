@@ -110,5 +110,15 @@ cargo run -p rci-runtime --example synthetic-plan --locked
 ```
 
 See [initial runtime core](docs/RUNTIME_CORE.md) for IDs, shape inference, payload
-budgets, lifetime analysis and exact-shape buffer reuse. Sessions and model
-execution are pending.
+budgets, lifetime analysis, exact-shape buffer reuse and synchronous sessions
+with explicit reset. Model execution is pending.
+
+A larger synthetic normalization/projection/gating/residual graph and explicit
+single-worker configuration are also available:
+
+```sh
+cargo run -p rci-runtime --example synthetic-feed-forward --locked
+```
+
+The graph is checked against independent f64 mathematics. Multiple runtime
+workers are explicitly unsupported until a bounded worker pool is implemented.

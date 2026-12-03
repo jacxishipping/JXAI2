@@ -240,8 +240,54 @@ all-target AArch64 cross-compilation passed. M1 changes remain local/uncommitted
 native ARM execution awaits push/CI. See [RUNTIME_CORE.md](RUNTIME_CORE.md) for
 budget semantics and the conservative planner's limits.
 
+## M1 — Session lifecycle
+
+Committed and pushed the owning tensor, execution-plan and buffer-reuse slices
+as `f5ba009`. Native Linux x86-64 and AArch64 CI passed:
+[workflow run](https://github.com/jacxishipping/JXAI2/actions/runs/47218504836).
+This supersedes the earlier pending native ARM notes for those slices.
+
+Added synchronous sessions borrowing an immutable plan/registry and owning each
+run's input tensors, buffer slots and successful reports. Run/reset/drop have
+explicit state and ownership contracts. A failed run clears previous success,
+drops supplied inputs and partial results, and exposes no stale output. Sessions
+can recover directly after failure. Reset releases all per-run container capacity;
+no scratch payload is retained across runs. Direct and session execution share
+the same validated implementation. No unsafe code or new dependency was added.
+
+On 2026-12-03, pinned Rust 1.85.0 Linux x86-64 formatting, strict all-target
+Clippy, 107 tests and eleven doctests, release build, warning-free docs and
+all-target AArch64 cross-compilation passed. Eight new session tests include
+200 changing-input runs, failed-run recovery, shared-plan independence on native
+threads, and slot reuse/output pinning. New executable/compile-fail doctests
+verify API use and output/reset borrowing. Session changes remain local and
+uncommitted; their native ARM execution awaits push/CI.
+
+## M1 — Worker policy and larger synthetic graph
+
+Added validated explicit `WorkerConfig` and configurable direct/session entry
+points. One calling-thread worker is implemented; zero and multiple workers
+fail explicitly. Default entry points retain the same policy and execution
+reports expose it. No internal worker pool or parallel speedup is claimed.
+
+Added a three-layer synthetic feed-forward example with weighted RMSNorm, two
+shared GEMV projections, multiplicative gating, down projection and residual
+addition per layer, plus final Dot. Its 19 nodes produce a squared norm near
+0.14096543 and use 444 planned payload bytes versus 684 logical bytes before
+reuse. It uses seven intermediate slots and releases run state on session reset.
+This is not a complete transformer: attention/nonlinear activation are absent.
+
+Two new tests check worker-policy rejection/default parity and 36 graph
+shape/depth combinations against independent f64 mathematics. They also verify
+kernel/threading evidence, actual capacity, direct/session parity and reset.
+On 2026-12-03, pinned Rust 1.85.0 Linux x86-64 formatting, strict all-target
+Clippy, 109 tests and eleven doctests, release build, warning-free docs and
+all-target AArch64 cross-compilation passed. No unsafe code or external dependency
+was added. Session/worker/graph changes remain local/uncommitted; their native
+ARM execution awaits push/CI. See [RUNTIME_CORE.md](RUNTIME_CORE.md).
+
 ## Next work
 
-Continue M1 with session lifecycle and a fuller synthetic graph. Worker pools,
-tokenizer and architecture interfaces remain pending; no model execution is
-implemented.
+Continue M1 with a bounded worker pool and measured thread configuration,
+tokenizer/model interfaces, and the remaining operators for a complete synthetic
+transformer graph. No model execution is implemented.

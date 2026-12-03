@@ -2,8 +2,8 @@
 //! Plans use single-assignment tensor IDs: inputs first, then one result per
 //! node in declaration order. Forward references and cycles are rejected.
 //! Lifetime analysis reuses exact-shape intermediate buffers after their final
-//! consumer, while pinning selected outputs. No worker pool, session or model
-//! execution is implemented yet.
+//! consumer, while pinning selected outputs. Sessions own per-run inputs and
+//! results with explicit reset. No worker pool or model execution is implemented.
 //!
 //! ```
 //! use rci_runtime::{ExecutionPlan, Node, Operator, PlanLimits, TensorId};
@@ -27,8 +27,12 @@ use rci_kernels::{
 };
 use rci_tensor::{OwnedTensor, TensorError, TensorShape};
 
+mod config;
 mod memory_plan;
+mod session;
+pub use config::WorkerConfig;
 pub use memory_plan::{MemoryPlan, TensorLifetime};
+pub use session::{Session, SessionState};
 
 /// Index scoped to a plan: input IDs precede node-result IDs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -69,6 +73,7 @@ impl Default for PlanLimits {
 
 #[derive(Debug)]
 pub enum RuntimeError {
+    UnsupportedWorkerCount { requested: usize },
     Tensor(TensorError),
     Kernel { node: usize, source: KernelError },
     InvalidTensor { id: TensorId, available: usize },
@@ -80,6 +85,10 @@ pub enum RuntimeError {
 impl std::fmt::Display for RuntimeError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::UnsupportedWorkerCount { requested } => write!(
+                f,
+                "requested {requested} workers; only one calling-thread worker is implemented"
+            ),
             Self::Tensor(e) => write!(f, "runtime tensor: {e}"),
             Self::Kernel { node, source } => write!(f, "node {node}: {source}"),
             Self::InvalidTensor { id, available } => write!(
@@ -208,6 +217,39 @@ impl ExecutionPlan {
         inputs: &'a [OwnedTensor<f32>],
         registry: &KernelRegistry,
     ) -> Result<Execution<'a>, RuntimeError> {
+        self.execute_with_config(inputs, registry, WorkerConfig::default())
+    }
+    /// Execute with an explicit supported worker policy. No internal thread is
+    /// spawned; the configuration is retained as execution evidence.
+    pub fn execute_with_config<'a>(
+        &self,
+        inputs: &'a [OwnedTensor<f32>],
+        registry: &KernelRegistry,
+        config: WorkerConfig,
+    ) -> Result<Execution<'a>, RuntimeError> {
+        Ok(Execution {
+            inputs,
+            storage: self.execute_storage(inputs, registry)?,
+            config,
+        })
+    }
+    /// Create a synchronous session borrowing this plan and registry. Input and
+    /// result payloads belong to each run and are released by reset or drop.
+    pub fn create_session<'a>(&'a self, registry: &'a KernelRegistry) -> Session<'a> {
+        self.create_session_with_config(registry, WorkerConfig::default())
+    }
+    pub fn create_session_with_config<'a>(
+        &'a self,
+        registry: &'a KernelRegistry,
+        config: WorkerConfig,
+    ) -> Session<'a> {
+        Session::new(self, registry, config)
+    }
+    fn execute_storage(
+        &self,
+        inputs: &[OwnedTensor<f32>],
+        registry: &KernelRegistry,
+    ) -> Result<ExecutionStorage, RuntimeError> {
         if inputs.len() != self.input_count {
             return Err(RuntimeError::InputCount {
                 expected: self.input_count,
@@ -313,8 +355,7 @@ impl ExecutionPlan {
             slots[slot] = Some(out);
             reports.push(result.report);
         }
-        Ok(Execution {
-            inputs,
+        Ok(ExecutionStorage {
             slots,
             output_locations: self
                 .outputs
@@ -351,6 +392,11 @@ impl ExecutionPlan {
 #[derive(Debug)]
 pub struct Execution<'a> {
     inputs: &'a [OwnedTensor<f32>],
+    storage: ExecutionStorage,
+    config: WorkerConfig,
+}
+#[derive(Debug)]
+struct ExecutionStorage {
     slots: Vec<Option<OwnedTensor<f32>>>,
     output_locations: Vec<OutputLocation>,
     reports: Vec<SelectionReport>,
@@ -362,20 +408,32 @@ enum OutputLocation {
     Slot(usize),
 }
 impl Execution<'_> {
+    pub fn worker_config(&self) -> WorkerConfig {
+        self.config
+    }
     pub fn output(&self, index: usize) -> Option<&OwnedTensor<f32>> {
-        match self.output_locations.get(index)? {
-            OutputLocation::Input(id) => self.inputs.get(*id),
-            OutputLocation::Slot(slot) => self.slots.get(*slot)?.as_ref(),
-        }
+        self.storage.output(self.inputs, index)
     }
     pub fn output_count(&self) -> usize {
-        self.output_locations.len()
+        self.storage.output_locations.len()
     }
     pub fn reports(&self) -> &[SelectionReport] {
-        &self.reports
+        &self.storage.reports
     }
     pub fn retained_payload_bytes(&self) -> u64 {
-        self.retained_payload_bytes
+        self.storage.retained_payload_bytes
+    }
+}
+impl ExecutionStorage {
+    fn output<'a>(
+        &'a self,
+        inputs: &'a [OwnedTensor<f32>],
+        index: usize,
+    ) -> Option<&'a OwnedTensor<f32>> {
+        match self.output_locations.get(index)? {
+            OutputLocation::Input(id) => inputs.get(*id),
+            OutputLocation::Slot(slot) => self.slots.get(*slot)?.as_ref(),
+        }
     }
 }
 fn add_payload(a: u64, b: u64, limit: u64) -> Result<u64, RuntimeError> {

@@ -104,7 +104,7 @@ and any other live executions. Metadata counts are bounded; this is not a proces
 RSS or concurrency admission guarantee. Payload allocation is fallible; ordinary
 metadata/report allocations follow Rust allocation behavior.
 
-The runtime has no worker pool, session lifecycle, cancellation, tokenizer,
+The runtime has no worker pool, cancellation, tokenizer,
 architecture registry, attention, KV cache or model-loading path. M1 is partially
 implemented; a complete synthetic transformer graph remains a later acceptance
 criterion. This projection/residual graph exercises the initial execution slice:
@@ -133,4 +133,86 @@ Executable docs demonstrate
 plan construction, while compile-fail docs cover owner-view and execution-output
 lifetimes. Native ARM execution of this M1 slice awaits its next push/CI run.
 
-Next: session lifecycle and a fuller synthetic graph. Model loading remains separate.
+Next: an internal bounded worker pool, tokenizer/model interfaces and the
+remaining operators for a complete synthetic transformer graph.
+
+## Session lifecycle
+
+`plan.create_session(&registry)` creates a synchronous session in `Idle` state,
+borrowing the immutable plan and registry. `session.run(Vec<OwnedTensor<f32>>)`
+consumes the run's inputs and invokes the same validated execution implementation
+as direct `plan.execute`. Successful runs enter `Completed` and expose outputs,
+reports and retained-payload bytes through read-only accessors. Input passthrough
+outputs refer to the session-owned input tensors; computed outputs refer to its
+owned reusable slots. There are no self-referential borrows or payload copies.
+
+Every new run releases the previous run's inputs, slots and reports first.
+Validation or execution errors enter `Failed` and retain no supplied inputs,
+partial results or previous outputs. The error is returned to the caller rather
+than stored in the session. A failed session may run again directly or reset.
+Numerical nonfinite values retain the scalar contracts and do not automatically
+mark a run failed. Empty plans may complete with zero outputs.
+
+`reset()` releases all per-run payloads, reports and container capacity and
+returns to `Idle`; repeated resets are valid. Drop releases the same owned state
+automatically. The plan and registry remain external shared resources. Sessions
+do not preserve scratch buffers across runs. This conservative reset contract
+avoids stale request data; it does not promise zeroization of deallocated memory.
+Output references borrow the session, so Rust prevents reset/rerun/drop while
+those references remain in use.
+
+Independent sessions may share the same immutable plan and registry. Native
+thread tests exercise separate sessions on four threads; each kernel still
+executes on one calling thread. No internal worker pool, asynchronous run,
+cancellation, KV state or model inference session is implemented. Payload budgets
+apply per execution and exclude other sessions and metadata/report overhead.
+
+Eight session tests cover run/reset/drop behavior, 200 changing-input runs,
+failed shape/count/capacity validation, clearing previous success on failure,
+recovery, passthrough/duplicate outputs, direct-execution parity, independent
+sessions/threads and reused slots with pinned outputs. Two additional doctests
+cover the public API and reject reset while an output is borrowed.
+
+## Explicit worker policy
+
+`WorkerConfig::new(count)` validates the worker request. The current synchronous
+backend accepts exactly one worker, running on the calling thread. Zero and
+multiple workers return `RuntimeError::UnsupportedWorkerCount`; there is no
+silent fallback or automatic CPU-count selection. The count is private, so
+callers cannot construct an unchecked configuration.
+
+`plan.execute_with_config(inputs, registry, config)` and
+`plan.create_session_with_config(registry, config)` select the explicit policy.
+Existing execute/create_session methods use the same one-worker default.
+`worker_config()` on an execution or session reports that policy; reset preserves
+it. No internal threads, nested parallelism, affinity or NUMA placement are
+introduced. Independent caller-managed sessions can still run concurrently.
+An actual bounded worker pool and measured thread scaling remain M1 work.
+
+## Larger synthetic feed-forward graph
+
+```sh
+cargo run -p rci-runtime --example synthetic-feed-forward --locked
+```
+
+This fixture builds three layers at width four and hidden width six. Each layer
+computes weighted RMSNorm, two GEMV projections, their elementwise product, a
+down projection and a residual addition. A final Dot computes squared norm.
+Normalization and projection weights are shared across layers; the original
+input, final residual and scalar norm are selected outputs. This is synthetic
+multiplicative gating with no SiLU, attention, RoPE, KV state or model loader.
+It does not qualify a complete transformer or any model architecture.
+
+The example uses one explicit worker, executes 19 nodes, prints every actual
+scalar implementation and resets its session. It reports 684 logical payload
+bytes before reuse and 444 planned bytes in inputs/seven reusable slots. Reset
+returns to Idle with zero retained payload. The residual is approximately
+`[-0.14326325, -0.04610340, 0.2930153, -0.1801599]` and squared norm `0.14096543`.
+These are numerical/storage examples, not throughput measurements.
+
+Two integration tests validate worker requests/default parity and the synthetic
+graph across four widths, three hidden widths and three depths (36 combinations,
+up to eight layers). Independent f64 mathematics checks outputs with absolute
+plus relative tolerance `2e-5 * (1 + abs(expected))`. Each graph also verifies
+per-node scalar/threading reports, planned versus actual retained capacity,
+unchanged passthrough input, direct/session parity and reset behavior.
