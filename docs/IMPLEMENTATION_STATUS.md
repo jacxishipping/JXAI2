@@ -171,14 +171,28 @@ workspace tests (78 tests and six doctests), release build, warning-free docs
 and all-target AArch64 cross-compilation passed. Three parser properties each
 passed 10,000 cases. Native x86-64 and AArch64 CI passed for pushed Days 7–8
 commit `71f9862`: [workflow run](https://github.com/jacxishipping/JXAI2/actions/runs/47184109619).
-The Day 9 changes remain local; their native ARM run awaits push/CI. Miri,
+Day 9 was committed and pushed as `18000ca`; its native Linux x86-64 and
+AArch64 CI both passed: [workflow run](https://github.com/jacxishipping/JXAI2/actions/runs/47204680604). Miri,
 sanitizers, sustained coverage-guided fuzzing and independent unsafe review
 remain unverified.
 
+## Sprint 01, Day 10
+
+Completed public-interface and crate-boundary review and clean-checkout checks
+at `18000ca`. A new source clone and target directory passed all documented
+checks, 78 tests/six doctests, release build, warning-free docs, all-target
+AArch64 cross-compilation and all six Criterion smoke/timed workloads. Inspector
+examples passed, including independently encoded valid/truncated GGUF fixtures.
+Retained clean-revision JSON GEMM/GEMV reports (50 samples each), raw Criterion
+samples/estimates and checksums in docs/baselines/18000ca. See the
+[Sprint 01 report](SPRINT_01_REPORT.md) for results and limitations.
+
+The foundation milestone is a provisional source snapshot. Cargo publishing
+remains disabled with repository licensing unresolved. No complete inference,
+stable API, SIMD, quantized execution or competitive performance is claimed.
+
 ## Next work
 
-Continue Sprint 01 Day 10 with final interface/crate-boundary review,
-clean-checkout qualification, baseline/report consolidation and release/tag
-qualification. No model execution or comparative performance claims are present;
-local FP32 microbenchmark measurements are available. Scalar kernels can be
-called directly or through the diagnostic registry.
+Begin roadmap M1 runtime core with checked owning tensor storage, a deterministic
+execution plan over existing scalar operations, and lifetime/buffer validation.
+Qualify a synthetic graph before adding sessions, worker pools or model adapters.

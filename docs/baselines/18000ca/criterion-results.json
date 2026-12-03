@@ -1,0 +1,566 @@
+[
+  {
+    "workload": "scalar_f32_gemm/32x64x32",
+    "benchmark": {
+      "group_id": "scalar_f32_gemm",
+      "function_id": null,
+      "value_str": "32x64x32",
+      "throughput": {
+        "Elements": 131072
+      },
+      "full_id": "scalar_f32_gemm/32x64x32",
+      "directory_name": "scalar_f32_gemm/32x64x32",
+      "title": "scalar_f32_gemm/32x64x32"
+    },
+    "sample": {
+      "sampling_mode": "Linear",
+      "iters": [
+        107.0,
+        214.0,
+        321.0,
+        428.0,
+        535.0,
+        642.0,
+        749.0,
+        856.0,
+        963.0,
+        1070.0
+      ],
+      "times": [
+        17851810.0,
+        35726391.0,
+        53555641.0,
+        71726551.0,
+        89264451.0,
+        107170522.0,
+        127753852.0,
+        142833492.0,
+        160687192.0,
+        179135243.0
+      ]
+    },
+    "estimates": {
+      "mean": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 166892.7602050883,
+          "upper_bound": 168130.8459735759
+        },
+        "point_estimate": 167369.68315902687,
+        "standard_error": 347.3042642164012
+      },
+      "median": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 166849.44112149533,
+          "upper_bound": 167416.11495327103
+        },
+        "point_estimate": 166896.9166666667,
+        "standard_error": 172.71952200771685
+      },
+      "median_abs_dev": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 7.970937802436942,
+          "upper_bound": 759.7742909972786
+        },
+        "point_estimate": 78.39189627183532,
+        "standard_error": 205.1220710981916
+      },
+      "slope": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 166884.84532689775,
+          "upper_bound": 168614.03357662974
+        },
+        "point_estimate": 167513.1730549824,
+        "standard_error": 464.67075474001456
+      },
+      "std_dev": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 48.20152114070994,
+          "upper_bound": 1759.2999270210491
+        },
+        "point_estimate": 1153.971047262579,
+        "standard_error": 543.3254581062192
+      }
+    },
+    "tukey": [
+      165513.8013499481,
+      166183.07245586708,
+      167967.79540498438,
+      168637.0665109034
+    ]
+  },
+  {
+    "workload": "scalar_f32_gemm/64x128x64",
+    "benchmark": {
+      "group_id": "scalar_f32_gemm",
+      "function_id": null,
+      "value_str": "64x128x64",
+      "throughput": {
+        "Elements": 1048576
+      },
+      "full_id": "scalar_f32_gemm/64x128x64",
+      "directory_name": "scalar_f32_gemm/64x128x64",
+      "title": "scalar_f32_gemm/64x128x64"
+    },
+    "sample": {
+      "sampling_mode": "Linear",
+      "iters": [
+        14.0,
+        28.0,
+        42.0,
+        56.0,
+        70.0,
+        84.0,
+        98.0,
+        112.0,
+        126.0,
+        140.0
+      ],
+      "times": [
+        18877640.0,
+        37761581.0,
+        56655681.0,
+        75500071.0,
+        94404261.0,
+        113365892.0,
+        139099062.0,
+        151036752.0,
+        169959093.0,
+        189279332.0
+      ]
+    },
+    "estimates": {
+      "mean": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 1348637.2421428573,
+          "upper_bound": 1370381.3985008504
+        },
+        "point_estimate": 1356121.4872959184,
+        "standard_error": 6676.5494954093465
+      },
+      "median": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 1348515.375,
+          "upper_bound": 1350470.0071428572
+        },
+        "point_estimate": 1348756.9952380953,
+        "standard_error": 1688.148617078404
+      },
+      "median_abs_dev": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 69.88870375900063,
+          "upper_bound": 2496.205920683496
+        },
+        "point_estimate": 421.58083251554433,
+        "standard_error": 2026.9698717861277
+      },
+      "slope": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 1348716.916005482,
+          "upper_bound": 1380424.9386823222
+        },
+        "point_estimate": 1358626.6035250465,
+        "standard_error": 9041.828256938768
+      },
+      "std_dev": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 290.3546459275674,
+          "upper_bound": 34136.14632849727
+        },
+        "point_estimate": 22252.912713028963,
+        "standard_error": 12341.405349840677
+      }
+    },
+    "tukey": [
+      1345960.196428572,
+      1347261.9955357146,
+      1350733.4598214282,
+      1352035.258928571
+    ]
+  },
+  {
+    "workload": "scalar_f32_gemm/8x16x8",
+    "benchmark": {
+      "group_id": "scalar_f32_gemm",
+      "function_id": null,
+      "value_str": "8x16x8",
+      "throughput": {
+        "Elements": 2048
+      },
+      "full_id": "scalar_f32_gemm/8x16x8",
+      "directory_name": "scalar_f32_gemm/8x16x8",
+      "title": "scalar_f32_gemm/8x16x8"
+    },
+    "sample": {
+      "sampling_mode": "Linear",
+      "iters": [
+        6231.0,
+        12462.0,
+        18693.0,
+        24924.0,
+        31155.0,
+        37386.0,
+        43617.0,
+        49848.0,
+        56079.0,
+        62310.0
+      ],
+      "times": [
+        17746871.0,
+        35482240.0,
+        62772051.0,
+        71551191.0,
+        88991721.0,
+        106558442.0,
+        126090962.0,
+        142236282.0,
+        159961213.0,
+        178383323.0
+      ]
+    },
+    "estimates": {
+      "mean": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 2853.3075999037073,
+          "upper_bound": 3011.456468131055
+        },
+        "point_estimate": 2909.0390068347456,
+        "standard_error": 47.355808292218136
+      },
+      "median": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 2850.2231316535604,
+          "upper_bound": 2876.851779122819
+        },
+        "point_estimate": 2854.909280211844,
+        "standard_error": 12.793744826964161
+      },
+      "median_abs_dev": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 2.354994617956126,
+          "upper_bound": 31.42177097561336
+        },
+        "point_estimate": 10.693998844808954,
+        "standard_error": 15.123683490249203
+      },
+      "slope": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 2854.852722195474,
+          "upper_bound": 2916.5381730861823
+        },
+        "point_estimate": 2872.755060891604,
+        "standard_error": 16.670357605919737
+      },
+      "std_dev": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 6.018949556774285,
+          "upper_bound": 243.14843168895794
+        },
+        "point_estimate": 158.32323148778272,
+        "standard_error": 85.20589484276188
+      }
+    },
+    "tukey": [
+      2796.7252364967276,
+      2823.749576824658,
+      2895.8144843658056,
+      2922.8388246937357
+    ]
+  },
+  {
+    "workload": "scalar_f32_gemv/128x256x1",
+    "benchmark": {
+      "group_id": "scalar_f32_gemv",
+      "function_id": null,
+      "value_str": "128x256x1",
+      "throughput": {
+        "Elements": 65536
+      },
+      "full_id": "scalar_f32_gemv/128x256x1",
+      "directory_name": "scalar_f32_gemv/128x256x1",
+      "title": "scalar_f32_gemv/128x256x1"
+    },
+    "sample": {
+      "sampling_mode": "Linear",
+      "iters": [
+        277.0,
+        554.0,
+        831.0,
+        1108.0,
+        1385.0,
+        1662.0,
+        1939.0,
+        2216.0,
+        2493.0,
+        2770.0
+      ],
+      "times": [
+        18068551.0,
+        36137560.0,
+        54191601.0,
+        72554421.0,
+        90373101.0,
+        108624452.0,
+        126444392.0,
+        144471372.0,
+        162563283.0,
+        180563192.0
+      ]
+    },
+    "estimates": {
+      "mean": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 65210.67701895307,
+          "upper_bound": 65317.05143802648
+        },
+        "point_estimate": 65256.2494782534,
+        "standard_error": 27.907184107892203
+      },
+      "median": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 65202.89904589995,
+          "upper_bound": 65293.96269554753
+        },
+        "point_estimate": 65220.971119133574,
+        "standard_error": 20.71654537559968
+      },
+      "median_abs_dev": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 3.4255017442366906,
+          "upper_bound": 108.62791070684912
+        },
+        "point_estimate": 29.195711936545134,
+        "standard_error": 24.35544334887521
+      },
+      "slope": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 65198.626724719325,
+          "upper_bound": 65291.851211602116
+        },
+        "point_estimate": 65228.85800553238,
+        "standard_error": 24.315150070706462
+      },
+      "std_dev": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 16.36718346350522,
+          "upper_bound": 131.0514061110936
+        },
+        "point_estimate": 93.05649852612672,
+        "standard_error": 31.79390449608593
+      }
+    },
+    "tukey": [
+      65096.624987106785,
+      65152.66518824138,
+      65302.1057246003,
+      65358.14592573489
+    ]
+  },
+  {
+    "workload": "scalar_f32_gemv/32x64x1",
+    "benchmark": {
+      "group_id": "scalar_f32_gemv",
+      "function_id": null,
+      "value_str": "32x64x1",
+      "throughput": {
+        "Elements": 4096
+      },
+      "full_id": "scalar_f32_gemv/32x64x1",
+      "directory_name": "scalar_f32_gemv/32x64x1",
+      "title": "scalar_f32_gemv/32x64x1"
+    },
+    "sample": {
+      "sampling_mode": "Linear",
+      "iters": [
+        4128.0,
+        8256.0,
+        12384.0,
+        16512.0,
+        20640.0,
+        24768.0,
+        28896.0,
+        33024.0,
+        37152.0,
+        41280.0
+      ],
+      "times": [
+        17964840.0,
+        35835931.0,
+        53638330.0,
+        71607521.0,
+        89513981.0,
+        107205291.0,
+        125245632.0,
+        151265613.0,
+        161677412.0,
+        178610753.0
+      ]
+    },
+    "estimates": {
+      "mean": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 4333.726521868654,
+          "upper_bound": 4412.398044721684
+        },
+        "point_estimate": 4361.92201405231,
+        "standard_error": 23.159582779805174
+      },
+      "median": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 4331.26049741602,
+          "upper_bound": 4351.782192075797
+        },
+        "point_estimate": 4336.806740552325,
+        "standard_error": 7.089129450304124
+      },
+      "median_abs_dev": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 1.8968978006258301,
+          "upper_bound": 22.489761006574224
+        },
+        "point_estimate": 10.358916079416042,
+        "standard_error": 7.768790922870311
+      },
+      "slope": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 4329.674412567317,
+          "upper_bound": 4463.892651014529
+        },
+        "point_estimate": 4376.719013012182,
+        "standard_error": 38.38707065125357
+      },
+      "std_dev": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 5.310388395385386,
+          "upper_bound": 118.76823235763567
+        },
+        "point_estimate": 77.2744846340676,
+        "standard_error": 40.51380321609314
+      }
+    },
+    "tukey": [
+      4281.186050837485,
+      4306.610562448089,
+      4374.409260076366,
+      4399.83377168697
+    ]
+  },
+  {
+    "workload": "scalar_f32_gemv/512x512x1",
+    "benchmark": {
+      "group_id": "scalar_f32_gemv",
+      "function_id": null,
+      "value_str": "512x512x1",
+      "throughput": {
+        "Elements": 524288
+      },
+      "full_id": "scalar_f32_gemv/512x512x1",
+      "directory_name": "scalar_f32_gemv/512x512x1",
+      "title": "scalar_f32_gemv/512x512x1"
+    },
+    "sample": {
+      "sampling_mode": "Linear",
+      "iters": [
+        35.0,
+        70.0,
+        105.0,
+        140.0,
+        175.0,
+        210.0,
+        245.0,
+        280.0,
+        315.0,
+        350.0
+      ],
+      "times": [
+        18194860.0,
+        36394450.0,
+        54791101.0,
+        72762962.0,
+        91011462.0,
+        109255001.0,
+        127326101.0,
+        145614963.0,
+        164118172.0,
+        182348533.0
+      ]
+    },
+    "estimates": {
+      "mean": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 519970.0338113095,
+          "upper_bound": 520779.46806349204
+        },
+        "point_estimate": 520341.440531746,
+        "standard_error": 209.30451546323212
+      },
+      "median": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 519828.07857142854,
+          "upper_bound": 520995.8085714286
+        },
+        "point_estimate": 520059.4682142857,
+        "standard_error": 273.9034672785116
+      },
+      "median_abs_dev": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 98.38904075331439,
+          "upper_bound": 1180.6117148733556
+        },
+        "point_estimate": 393.1489775201875,
+        "standard_error": 255.73446088609936
+      },
+      "slope": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 519980.0724524622,
+          "upper_bound": 520861.4158269117
+        },
+        "point_estimate": 520500.74330241187,
+        "standard_error": 225.87570424349872
+      },
+      "std_dev": {
+        "confidence_interval": {
+          "confidence_level": 0.95,
+          "lower_bound": 228.43219993890338,
+          "upper_bound": 914.3535404500333
+        },
+        "point_estimate": 701.0357296505341,
+        "standard_error": 165.14726522292108
+      }
+    },
+    "tukey": [
+      517043.1414285712,
+      518456.58857142844,
+      522225.7809523811,
+      523639.22809523833
+    ]
+  }
+]

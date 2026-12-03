@@ -32,12 +32,13 @@
 
 ## Status
 
-The documents define the project plan. Workspace foundations, hardware discovery, checked tensor views, scalar FP32 kernels, bounded GGUF inspection and memory foundations are implemented; model execution and performance targets have not been achieved. See the implementation status below for verified scope.
+The documents define the project plan. Workspace foundations, hardware discovery, checked tensor views, scalar FP32 kernels, bounded GGUF inspection, memory foundations, deterministic dispatch and verified microbenchmarks are implemented; model execution and performance targets have not been achieved. See the implementation status below for verified scope.
 
 ## Development
 
-Implementation has started with the Sprint 01 Cargo workspace, hardware discovery and tensor foundation. Install
-Rust using rustup, then run:
+The Sprint 01 foundation is implemented. See the [sprint review](docs/SPRINT_01_REPORT.md)
+for qualification evidence, API boundaries and known limitations. Install Rust
+using rustup, then run:
 
 ```sh
 cargo check --workspace --locked

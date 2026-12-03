@@ -65,8 +65,8 @@ are not a coverage-guided or sustained fuzzing campaign.
 
 Native x86-64 and AArch64 CI, including tests and Criterion smoke, passed for
 `71f9862`: [workflow run](https://github.com/jacxishipping/JXAI2/actions/runs/47184109619).
-Day 9 changes have only been executed locally on x86-64 and cross-compiled for
-AArch64; native ARM validation of this working tree awaits its next push/CI run.
+Day 9 changes were subsequently pushed as `18000ca`; native Linux x86-64
+and AArch64 CI both passed: [workflow run](https://github.com/jacxishipping/JXAI2/actions/runs/47204680604).
 Miri is unavailable on the pinned stable toolchain. Sanitizers, coverage-guided
 fuzzing and independent unsafe review remain unverified. No further critical
 failure was identified within this review's scope.
@@ -77,5 +77,5 @@ Reproduce the larger parser property run with:
 PROPTEST_CASES=10000 cargo test -p rci-gguf --test parser --locked
 ```
 
-Day 10 remains: final public-interface and crate-boundary review, clean-checkout
-qualification, baseline/report consolidation, and release/tag qualification.
+The subsequent [Sprint 01 report](SPRINT_01_REPORT.md) records Day 10 interface
+review, clean-checkout qualification, retained baselines and milestone scope.

@@ -119,10 +119,12 @@ cargo bench -p rci-bench --bench scalar --locked -- --test
 
 Seven harness tests cover statistics/outliers, configuration limits, independent
 reference verification (including corruption), deterministic hash encoding,
-JSON fields and CLI success/failure. The workspace has 74 tests and six
+JSON fields and CLI success/failure. The workspace has 78 tests and six
 documentation tests. Formatting, Clippy, release build, docs and all-targets
 AArch64 cross-compilation pass locally on Rust 1.85.0. All six Criterion smoke
 cases and a timed small GEMM run passed. Release GEMM/GEMV JSON reports were
 captured under target/benchmark-reports, which is ignored by Git. These are
 uncommitted local measurements, not performance claims against another engine.
-Native ARM benchmark execution remains pending for these changes.
+Native ARM Criterion smoke execution passed for `71f9862`; see the
+[sprint review](SPRINT_01_REPORT.md) for subsequent qualification and retained
+clean-revision baseline artifacts.
