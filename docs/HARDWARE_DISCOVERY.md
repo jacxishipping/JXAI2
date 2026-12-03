@@ -8,7 +8,7 @@ cargo run -p rci-hardware --example inspect-hardware --locked
 
 It emits a versioned JSON document to stdout. The library entry point is
 `rci_hardware::HardwareInfo::detect()`. Discovery is best effort: unavailable or
-unreadable observations become JSON null. No model or kernel is loaded.
+unreadable observations become JSON null. No model or kernel is executed by this standalone inspector.
 
 | Field | Meaning |
 | --- | --- |
@@ -17,7 +17,7 @@ unreadable observations become JSON null. No model or kernel is loaded.
 | hardware_advertised | Raw x86 CPUID bit, independent of OS state; null on ARM |
 | process_usable | Rust runtime feature detection, including OS enablement |
 | enabled_at_compile_time | Target feature enabled globally for this crate |
-| compiled_kernels | Empty: no kernels are implemented yet |
+| compiled_kernels | Empty in standalone hardware discovery; KernelRegistry fills this from compiled implementations |
 | online_logical_cpus | Number of CPU IDs in Linux sysfs online list |
 | online_physical_cores | Distinct package/core pairs for online CPUs |
 | available_parallelism | Rust process parallelism estimate; may reflect affinity or quotas |
@@ -49,4 +49,5 @@ sections unknown. Non-Linux topology and memory are currently unknown.
 Virtual-file reads and CPU-list expansion are bounded. Invalid units, numeric
 overflow and malformed ranges are rejected. Tests cover these cases, unknown
 serialization and a live report smoke check. Native x86-64 validation passed;
-AArch64 cross-compilation passed, with native ARM runtime validation pending.
+AArch64 cross-compilation passed. The foundation commit 640beb0 also passed
+[native x86-64 and ARM CI](https://github.com/jacxishipping/JXAI2/actions/runs/47176179393).

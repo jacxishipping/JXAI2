@@ -80,3 +80,23 @@ types. Quantized files are explicitly unsupported at this stage.
 `rci-memory` provides file storage, aligned scratch bytes, arenas and advisory
 memory admission; see [memory foundations](docs/MEMORY_FOUNDATIONS.md) for
 mapping safety requirements and current limits.
+
+The built-in kernel registry dispatches all seven FP32 operations to their
+scalar references with eligibility diagnostics. Inspect its compiled kernels
+and an executed dot product:
+
+```sh
+cargo run -p rci-kernels --example inspect-kernels --locked
+```
+
+See [kernel registry](docs/KERNEL_REGISTRY.md) for selection and fallback rules.
+
+Measure a synthetic FP32 kernel and emit JSON:
+
+```sh
+cargo run --release -p rci-bench --locked -- gemm --m 32 --k 64 --n 32
+cargo bench -p rci-bench --bench scalar --locked
+```
+
+See [benchmark harness](docs/BENCHMARK_HARNESS.md) for report fields, timing
+scope and limits. These commands measure kernels; model inference is pending.

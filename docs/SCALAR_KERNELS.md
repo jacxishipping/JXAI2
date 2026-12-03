@@ -3,7 +3,7 @@
 `rci-kernels::scalar` implements single-threaded reference operations using
 validated `TensorView<f32>` and `TensorViewMut<f32>` operands. See the crate's
 runnable documentation example for GEMV setup. There is no workspace allocation,
-thread pool, specialized SIMD backend, kernel registry or autotuning yet.
+thread pool, specialized SIMD backend or autotuning yet. A built-in scalar registry is now available; see KERNEL_REGISTRY.md.
 
 | Function | Contract |
 | --- | --- |
@@ -39,9 +39,10 @@ than a numerically rescaled implementation. RMSNorm epsilon is required to be
 finite and strictly positive, including for empty input.
 
 Scalar describes the source implementation. The Rust compiler may autovectorize
-loops; no claim is made about emitted instructions. HardwareInfo.compiled_kernels
-remains empty because no registry is connected yet, and these functions are
-called directly. Registration and runtime selection belong to Sprint 01 Day 7.
+loops; no claim is made about emitted instructions. Standalone HardwareInfo.compiled_kernels remains empty; KernelRegistry fills
+its hardware report from its compiled implementations. Direct calls to scalar
+functions bypass selection reports. Use KernelRegistry::run for execution
+diagnostics.
 No throughput or model-inference performance is claimed.
 
 Validation uses exact small fixtures, a deterministic sweep of 150 M/K/N shape

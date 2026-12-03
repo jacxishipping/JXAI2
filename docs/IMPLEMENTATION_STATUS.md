@@ -111,11 +111,58 @@ cross-compilation passed. Miri is unavailable on the pinned toolchain; native
 ARM, sanitizers and independent unsafe-code review remain pending. Dependencies
 memmap2 and development-only tempfile are locked and build on Rust 1.85.
 
+## Foundation commit and CI
+
+Committed and pushed Days 1–6 to origin/main as
+`640beb067cff1c806285c2f06fad9efa71ab2f2d`. Both native Linux x86-64 and AArch64
+CI jobs passed check, formatting, Clippy, tests, release build and docs:
+[workflow run](https://github.com/jacxishipping/JXAI2/actions/runs/47176179393).
+This supersedes earlier pending native ARM notes for that commit. Miri,
+sanitizers and independent unsafe review remain unverified.
+
+## Sprint 01, Day 7
+
+Implemented an immutable built-in kernel registry, typed FP32 operation requests,
+seven scalar descriptors with executable implementations, deterministic selection,
+feature/layout/alignment/shape eligibility checks and JSON diagnostics. Shared
+validation helpers keep direct scalar and dispatcher checks consistent. Only
+compiled implementations can participate; no SIMD implementation is claimed.
+The registry's hardware report now lists its compiled kernel IDs. See
+KERNEL_REGISTRY.md and the inspect-kernels example for usage.
+
+On 2026-12-03, Rust 1.85.0 Linux x86-64 workspace checks, formatting, strict
+Clippy, release build and warning-free documentation passed. All 67 tests and
+five documentation tests passed, including ten new dispatch tests. All-targets
+AArch64 cross-compilation passed. The JSON inspector confirmed seven scalar
+kernels and executed dot product 14. These Day 7 changes follow the pushed
+foundation commit and have not yet run in remote native ARM CI.
+
+## Sprint 01, Day 8
+
+Implemented `rci-bench` with a JSON GEMM/GEMV command, deterministic hashed
+inputs, pre/post f64 reference checks, raw timing samples and latency/GFLOP/s
+statistics. Reports include actual dispatch, hardware, process metrics, affinity,
+compiler/build configuration, Git state and a compiled-source SHA-256. Six
+Criterion workloads measure direct scalar paths; the JSON runner includes
+registry overhead. A Criterion correctness smoke command is now part of CI.
+No model inference or llama.cpp comparison is implemented. See
+BENCHMARK_HARNESS.md for commands, schema interpretation and provenance limits.
+
+On 2026-12-03, Rust 1.85.0 Linux x86-64 workspace checks, formatting, strict
+Clippy, release build and docs passed. All 74 tests and six documentation tests
+passed, with seven new harness tests. All-targets AArch64 cross-compilation,
+six Criterion smoke cases, one timed Criterion case and release JSON GEMM/GEMV
+measurements passed. Local reports are in target/benchmark-reports; timings are
+diagnostic, without CPU isolation or a comparison engine. Native ARM execution
+for Days 7–8 remains pending remote CI. Criterion 0.5.1 and SHA-256 dependencies
+are locked and verified with Rust 1.85. These changes remain local/uncommitted.
+
 ## Next work
 
-Continue Sprint 01 Day 7 with kernel descriptors, scalar registration,
-feature eligibility checks, deterministic fallback and diagnostic selection
-reports. Benchmarking and sprint integration follow.
+Continue Sprint 01 Day 9 with integration/portability checks, targeted parser
+property/fuzz coverage, dependency and unsafe-boundary review, and correction
+of remaining integration issues. Release qualification and sprint report follow.
 
-No model execution, benchmark results or performance claims are present yet.
-Scalar kernels are called directly until registry integration.
+No model execution or comparative performance claims are present yet; local
+FP32 microbenchmark measurements are available.
+Scalar kernels can be called directly or through the diagnostic registry.

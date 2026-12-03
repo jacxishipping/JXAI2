@@ -2,7 +2,7 @@
 //!
 //! All operations validate ranks and dimensions before writing output. Matrix
 //! operations overwrite output; empty reductions produce zero. These are scalar
-//! source implementations, with no specialized SIMD backend or dispatch yet.
+//! source implementations, with no specialized SIMD backend yet.
 //! The compiler may autovectorize ordinary Rust loops.
 //!
 //! ```
@@ -21,7 +21,9 @@
 
 #![deny(unsafe_code)]
 
+pub mod registry;
 pub mod scalar;
+mod validation;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum KernelError {
@@ -34,6 +36,7 @@ pub enum KernelError {
         operation: &'static str,
     },
     InvalidEpsilon,
+    KernelUnavailable,
 }
 
 impl std::fmt::Display for KernelError {
@@ -47,6 +50,7 @@ impl std::fmt::Display for KernelError {
             Self::ShapeMismatch { operation } => {
                 write!(f, "incompatible operand shapes for {operation}")
             }
+            Self::KernelUnavailable => write!(f, "no compiled kernel is eligible for this request"),
             Self::InvalidEpsilon => write!(f, "RMSNorm epsilon must be finite and positive"),
         }
     }

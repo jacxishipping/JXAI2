@@ -178,3 +178,10 @@ Never:
 - report a best-of-many run as the typical result.
 - claim universal superiority from one CPU.
 - infer a kernel was used from build flags alone; record runtime dispatch.
+
+## Current implementation
+
+Synthetic FP32 GEMM/GEMV measurements are available through `rci-bench` and
+Criterion. See [benchmark harness](docs/BENCHMARK_HARNESS.md) for implemented
+commands, report fields, timing scope and verification. The model inference
+and llama.cpp comparison commands above remain future interfaces.

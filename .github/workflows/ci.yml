@@ -23,6 +23,7 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      - run: cargo bench -p rci-bench --bench scalar --locked -- --test
       - run: cargo build --workspace --release --locked
       - run: cargo doc --workspace --no-deps --locked
         env:

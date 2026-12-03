@@ -3,27 +3,8 @@
 //! arithmetic; these routines do not reject nonfinite tensor values.
 
 use crate::KernelError;
-use rci_tensor::{TensorMetadata, TensorView, TensorViewMut};
-
-fn dimensions<'a>(
-    metadata: &'a TensorMetadata,
-    rank: usize,
-    operand: &'static str,
-) -> Result<&'a [usize], KernelError> {
-    let actual = metadata.shape().rank();
-    if actual != rank {
-        return Err(KernelError::InvalidRank {
-            operand,
-            expected: rank,
-            actual,
-        });
-    }
-    Ok(metadata.shape().dimensions())
-}
-
-fn vector_length(metadata: &TensorMetadata, operand: &'static str) -> Result<usize, KernelError> {
-    Ok(dimensions(metadata, 1, operand)?[0])
-}
+use crate::validation;
+use rci_tensor::{TensorView, TensorViewMut};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BinaryOp {
@@ -38,12 +19,14 @@ pub fn elementwise(
     b: &TensorView<'_, f32>,
     out: &mut TensorViewMut<'_, f32>,
 ) -> Result<(), KernelError> {
-    let n = vector_length(a.metadata(), "a")?;
-    if vector_length(b.metadata(), "b")? != n || vector_length(out.metadata(), "out")? != n {
-        return Err(KernelError::ShapeMismatch {
-            operation: "elementwise",
-        });
-    }
+    let n = validation::vectors(
+        "elementwise",
+        &[
+            (a.metadata(), "a"),
+            (b.metadata(), "b"),
+            (out.metadata(), "out"),
+        ],
+    )?;
     for i in 0..n {
         let a = *a.get(&[i]).expect("validated vector index");
         let b = *b.get(&[i]).expect("validated vector index");
@@ -61,10 +44,10 @@ pub fn scale(
     factor: f32,
     out: &mut TensorViewMut<'_, f32>,
 ) -> Result<(), KernelError> {
-    let n = vector_length(input.metadata(), "input")?;
-    if vector_length(out.metadata(), "out")? != n {
-        return Err(KernelError::ShapeMismatch { operation: "scale" });
-    }
+    let n = validation::vectors(
+        "scale",
+        &[(input.metadata(), "input"), (out.metadata(), "out")],
+    )?;
     for i in 0..n {
         *out.get_mut(&[i]).expect("validated output index") =
             *input.get(&[i]).expect("validated vector index") * factor;
@@ -74,10 +57,7 @@ pub fn scale(
 
 /// Dot product of rank-one tensors. Empty vectors return positive zero.
 pub fn dot(a: &TensorView<'_, f32>, b: &TensorView<'_, f32>) -> Result<f32, KernelError> {
-    let n = vector_length(a.metadata(), "a")?;
-    if vector_length(b.metadata(), "b")? != n {
-        return Err(KernelError::ShapeMismatch { operation: "dot" });
-    }
+    let n = validation::vectors("dot", &[(a.metadata(), "a"), (b.metadata(), "b")])?;
     let mut sum = 0.0f32;
     for i in 0..n {
         sum += *a.get(&[i]).expect("validated vector index")
@@ -93,13 +73,7 @@ pub fn gemm(
     b: &TensorView<'_, f32>,
     out: &mut TensorViewMut<'_, f32>,
 ) -> Result<(), KernelError> {
-    let a_shape = dimensions(a.metadata(), 2, "a")?;
-    let (m, k) = (a_shape[0], a_shape[1]);
-    let b_shape = dimensions(b.metadata(), 2, "b")?;
-    let n = b_shape[1];
-    if b_shape[0] != k || dimensions(out.metadata(), 2, "out")? != [m, n] {
-        return Err(KernelError::ShapeMismatch { operation: "gemm" });
-    }
+    let (m, k, n) = validation::gemm(a.metadata(), b.metadata(), out.metadata())?;
     // Avoid iterating huge unused dimensions when an output axis is empty.
     if m == 0 || n == 0 {
         return Ok(());
@@ -123,11 +97,7 @@ pub fn gemv(
     x: &TensorView<'_, f32>,
     out: &mut TensorViewMut<'_, f32>,
 ) -> Result<(), KernelError> {
-    let a_shape = dimensions(a.metadata(), 2, "a")?;
-    let (m, k) = (a_shape[0], a_shape[1]);
-    if vector_length(x.metadata(), "x")? != k || vector_length(out.metadata(), "out")? != m {
-        return Err(KernelError::ShapeMismatch { operation: "gemv" });
-    }
+    let (m, k) = validation::gemv(a.metadata(), x.metadata(), out.metadata())?;
     for i in 0..m {
         let mut sum = 0.0f32;
         for p in 0..k {
@@ -148,17 +118,15 @@ pub fn rms_norm(
     epsilon: f32,
     out: &mut TensorViewMut<'_, f32>,
 ) -> Result<(), KernelError> {
-    if !epsilon.is_finite() || epsilon <= 0.0 {
-        return Err(KernelError::InvalidEpsilon);
-    }
-    let n = vector_length(input.metadata(), "input")?;
-    if vector_length(weight.metadata(), "weight")? != n
-        || vector_length(out.metadata(), "out")? != n
-    {
-        return Err(KernelError::ShapeMismatch {
-            operation: "rms_norm",
-        });
-    }
+    validation::epsilon(epsilon)?;
+    let n = validation::vectors(
+        "rms_norm",
+        &[
+            (input.metadata(), "input"),
+            (weight.metadata(), "weight"),
+            (out.metadata(), "out"),
+        ],
+    )?;
     if n == 0 {
         return Ok(());
     }

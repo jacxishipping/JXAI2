@@ -95,9 +95,10 @@ docs and all-targets AArch64 cross-compilation pass.
 
 The mapping unsafe block was reviewed during implementation against memmap2's
 caller contract. Independent unsafe-code review is still pending before release
-qualification. Miri is unavailable for the pinned stable 1.85.0 toolchain; native
-AArch64 execution and sanitizer runs were not performed. These are not passing
-checks. The byte workspace/arena contain no unsafe code. Dependencies are locked:
+qualification. Miri is unavailable for the pinned stable 1.85.0 toolchain;
+sanitizer runs were not performed. The foundation commit 640beb0 subsequently
+passed native x86-64 and AArch64 CI. Unavailable checks are not passing checks.
+The byte workspace/arena contain no unsafe code. Dependencies are locked:
 memmap2 0.9.12 (declared Rust minimum 1.65) and development-only tempfile 3.15.0
 (minimum 1.63), both verified with the project's Rust 1.85 toolchain.
 
