@@ -454,3 +454,82 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn nested_arrays_share_a_reservation_budget() {
+    let mut bytes = header(3, 0, 1);
+    string(&mut bytes, "a");
+    u32v(&mut bytes, 9);
+    u32v(&mut bytes, 9);
+    u64v(&mut bytes, 4);
+    u32v(&mut bytes, 0);
+    u64v(&mut bytes, 4);
+    // Supply enough bytes for both minimum-wire-size checks. The first
+    // descendant reservation exceeds the global budget before values decode.
+    bytes.extend([0; 48]);
+    let limits = ParseLimits {
+        max_values: 6,
+        ..ParseLimits::default()
+    };
+    assert!(matches!(
+        GgufInfo::read(&mut Cursor::new(bytes), &limits),
+        Err(GgufError::LimitExceeded {
+            resource: "reserved array slots",
+            ..
+        })
+    ));
+}
+
+#[test]
+fn array_reservations_require_the_minimum_encoded_payload() {
+    for (tag, width) in [(0, 1), (2, 2), (4, 4), (8, 8), (9, 12), (12, 8)] {
+        let mut bytes = header(3, 0, 1);
+        string(&mut bytes, "a");
+        u32v(&mut bytes, 9);
+        u32v(&mut bytes, tag);
+        u64v(&mut bytes, 3);
+        bytes.resize(bytes.len() + 3 * width - 1, 0);
+        assert!(
+            matches!(
+                parse(&bytes),
+                Err(GgufError::Invalid {
+                    reason: "truncated directory",
+                    ..
+                })
+            ),
+            "element tag {tag}"
+        );
+    }
+}
+
+proptest! {
+    #[test]
+    fn structured_nested_arrays_round_trip(rows in prop::collection::vec(prop::collection::vec(any::<u16>(), 0..16), 0..16)) {
+        let mut bytes = header(3, 0, 1);
+        string(&mut bytes, "test.rows");
+        u32v(&mut bytes, 9);
+        u32v(&mut bytes, 9);
+        u64v(&mut bytes, rows.len() as u64);
+        for row in &rows {
+            u32v(&mut bytes, 2);
+            u64v(&mut bytes, row.len() as u64);
+            for n in row { bytes.extend(n.to_le_bytes()); }
+        }
+        let expected = MetadataValue::Array {
+            element_type: 9,
+            values: rows.iter().map(|row| MetadataValue::Array {
+                element_type: 2,
+                values: row.iter().copied().map(MetadataValue::U16).collect(),
+            }).collect(),
+        };
+        let limits = ParseLimits {
+            max_values: 1 + rows.len() as u64 + rows.iter().map(|r| r.len() as u64).sum::<u64>(),
+            ..ParseLimits::default()
+        };
+        let info = GgufInfo::read(&mut Cursor::new(&bytes), &limits).unwrap();
+        prop_assert_eq!(&info.metadata["test.rows"], &expected);
+        // Removing the final byte always truncates a nonempty encoded directory.
+        bytes.pop();
+        prop_assert!(parse(&bytes).is_err());
+    }
+}

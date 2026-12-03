@@ -17,6 +17,7 @@ pub struct ParseLimits {
     pub max_string_bytes: u64,
     pub max_total_string_bytes: u64,
     /// Includes all scalar, string and array value nodes, including nested nodes.
+    /// Also caps the total slots reserved by all metadata arrays before decoding.
     pub max_values: u64,
     pub max_array_elements: u64,
     pub max_array_depth: u32,

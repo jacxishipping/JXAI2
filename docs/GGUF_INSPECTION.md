@@ -51,6 +51,7 @@ Default limits are:
 | Individual string bytes | 1 MiB |
 | Total decoded string bytes | 32 MiB |
 | Metadata value nodes, including arrays | 1,000,000 |
+| Total reserved array slots, including nested arrays | Same as metadata value budget |
 | Elements in one array | 1,000,000 |
 | Array nesting | 8; absolute recursion cap 32 even with custom limits |
 | Directory bytes consumed | 64 MiB |
@@ -61,11 +62,13 @@ digits or underscores. Tensor names must be nonempty UTF-8 without NUL. Duplicat
 metadata keys and duplicate tensor names are rejected. Bool encodings other than
 zero or one, unknown metadata tags, invalid UTF-8, truncated fields and arithmetic
 overflow fail explicitly. Arrays and strings check limits and remaining input
-before reserving storage; fallible vector reservation handles resource errors.
+before reserving storage; arrays require enough remaining input for their
+element type's minimum wire size. Array reservations are counted globally,
+including unfilled ancestor slots. Fallible vector reservation handles resource errors.
 
 These limits bound parser-controlled work and storage, not exact RSS: enum,
-collection and allocator overhead add to wire sizes, and nested array capacity
-can exceed the final value-node count. Increasing limits authorizes larger
+collection and allocator overhead add to wire sizes. Requested array slots are
+bounded independently of decoded value counts. Increasing limits authorizes larger
 resource use. Default limits can reject unusually large otherwise valid model
 directories; callers may supply deliberate budgets. Payload size does not cause
 a full-file allocation. No project-owned unsafe code is used.
@@ -78,11 +81,14 @@ establish exhaustive parser safety.
 
 ## Validation and format sources
 
-Thirteen tests cover valid v2/v3 fixtures, all metadata tags, unpacked types,
+Sixteen parser tests cover valid v2/v3 fixtures, all metadata tags, unpacked types,
 alignment overrides, invalid shapes and ranges, overlaps, unsupported formats,
 resource limits, malformed strings/keys/bools, nested arrays and truncation at
-every byte of a valid fixture. Two property tests exercise random bytes and
-mutations of valid directories. A custom reader verifies no payload reads by
+every byte of a valid fixture. Three property tests exercise random bytes,
+mutations of valid directories, and structured nested arrays with exact value
+budgets and truncations. A separate cross-crate integration test reads an owned
+GGUF snapshot, decodes FP32 ranges with explicit dimension reversal, validates
+tensor views, and executes scalar GEMV. A custom reader verifies no payload reads by
 the parser. The inspector is also checked against a separately encoded Python
 fixture and rejects its truncated form.
 

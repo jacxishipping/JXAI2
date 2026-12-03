@@ -10,6 +10,7 @@ struct Parser<'a, R> {
     file_len: u64,
     string_bytes: u64,
     values: u64,
+    reserved_array_slots: u64,
 }
 impl<R: Read + Seek> Parser<'_, R> {
     fn invalid(&self, reason: &'static str) -> GgufError {
@@ -111,8 +112,26 @@ impl<R: Read + Seek> Parser<'_, R> {
                 {
                     return Err(self.limit("array elements"));
                 }
-                // Every value needs at least one byte. Check before reserving.
-                self.check_read(len)?;
+                // Count reservations globally: ancestors still own their unfilled
+                // slots while a nested array is being decoded.
+                let reserved = self
+                    .reserved_array_slots
+                    .checked_add(len)
+                    .filter(|&n| n <= self.limits.max_values)
+                    .ok_or_else(|| self.limit("reserved array slots"))?;
+                let minimum_bytes = match element_type {
+                    0 | 1 | 7 => 1,
+                    2 | 3 => 2,
+                    4..=6 => 4,
+                    8 | 10..=12 => 8,
+                    9 => 12,
+                    _ => unreachable!(),
+                };
+                let bytes = len
+                    .checked_mul(minimum_bytes)
+                    .ok_or_else(|| self.invalid("array byte length overflow"))?;
+                self.check_read(bytes)?;
+                self.reserved_array_slots = reserved;
                 let len =
                     usize::try_from(len).map_err(|_| self.limit("addressable array elements"))?;
                 let mut values = Vec::new();
@@ -145,6 +164,7 @@ pub(crate) fn parse<R: Read + Seek>(reader: &mut R, limits: &ParseLimits) -> Res
         file_len,
         string_bytes: 0,
         values: 0,
+        reserved_array_slots: 0,
     };
     if p.bytes::<4>()? != *b"GGUF" {
         return Err(p.invalid("bad magic"));

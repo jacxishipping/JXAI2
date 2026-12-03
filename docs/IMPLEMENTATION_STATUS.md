@@ -134,8 +134,8 @@ On 2026-12-03, Rust 1.85.0 Linux x86-64 workspace checks, formatting, strict
 Clippy, release build and warning-free documentation passed. All 67 tests and
 five documentation tests passed, including ten new dispatch tests. All-targets
 AArch64 cross-compilation passed. The JSON inspector confirmed seven scalar
-kernels and executed dot product 14. These Day 7 changes follow the pushed
-foundation commit and have not yet run in remote native ARM CI.
+kernels and executed dot product 14. These Day 7 changes were subsequently pushed in `71f9862`; native ARM CI
+passed as recorded below.
 
 ## Sprint 01, Day 8
 
@@ -154,15 +154,31 @@ passed, with seven new harness tests. All-targets AArch64 cross-compilation,
 six Criterion smoke cases, one timed Criterion case and release JSON GEMM/GEMV
 measurements passed. Local reports are in target/benchmark-reports; timings are
 diagnostic, without CPU isolation or a comparison engine. Native ARM execution
-for Days 7–8 remains pending remote CI. Criterion 0.5.1 and SHA-256 dependencies
-are locked and verified with Rust 1.85. These changes remain local/uncommitted.
+for Days 7–8 subsequently passed in remote CI as recorded below. Criterion 0.5.1 and SHA-256 dependencies
+are locked and verified with Rust 1.85. These changes were committed and pushed as `71f9862`.
+
+## Sprint 01, Day 9
+
+Fixed aggregate nested-array reservation accounting and minimum encoded-payload
+checks before GGUF allocations. Added regression tests, structured nested-array
+properties with exact budgets, and a cross-crate owned GGUF → validated FP32 views
+→ scalar GEMV integration test. Reviewed the production unsafe mapping boundary,
+arena arithmetic and locked dependency tree. See [FOUNDATION_REVIEW.md](FOUNDATION_REVIEW.md)
+for findings, commands and qualification gaps.
+
+On 2026-12-03, pinned Rust 1.85.0 Linux x86-64 formatting, strict Clippy,
+workspace tests (78 tests and six doctests), release build, warning-free docs
+and all-target AArch64 cross-compilation passed. Three parser properties each
+passed 10,000 cases. Native x86-64 and AArch64 CI passed for pushed Days 7–8
+commit `71f9862`: [workflow run](https://github.com/jacxishipping/JXAI2/actions/runs/47184109619).
+The Day 9 changes remain local; their native ARM run awaits push/CI. Miri,
+sanitizers, sustained coverage-guided fuzzing and independent unsafe review
+remain unverified.
 
 ## Next work
 
-Continue Sprint 01 Day 9 with integration/portability checks, targeted parser
-property/fuzz coverage, dependency and unsafe-boundary review, and correction
-of remaining integration issues. Release qualification and sprint report follow.
-
-No model execution or comparative performance claims are present yet; local
-FP32 microbenchmark measurements are available.
-Scalar kernels can be called directly or through the diagnostic registry.
+Continue Sprint 01 Day 10 with final interface/crate-boundary review,
+clean-checkout qualification, baseline/report consolidation and release/tag
+qualification. No model execution or comparative performance claims are present;
+local FP32 microbenchmark measurements are available. Scalar kernels can be
+called directly or through the diagnostic registry.

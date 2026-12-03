@@ -435,8 +435,12 @@ name = "rci-gguf"
 version = "0.1.0"
 dependencies = [
  "proptest",
+ "rci-kernels",
+ "rci-memory",
+ "rci-tensor",
  "serde",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]

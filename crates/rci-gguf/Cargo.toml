@@ -13,5 +13,9 @@ workspace = true
 serde = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
+rci-memory = { path = "../rci-memory" }
+rci-kernels = { path = "../rci-kernels" }
+rci-tensor = { path = "../rci-tensor" }
+tempfile = "3"
 serde_json = "1"
 proptest = { version = "=1.6.0", default-features = false, features = ["std"] }
