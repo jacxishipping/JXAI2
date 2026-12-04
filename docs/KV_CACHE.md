@@ -41,5 +41,7 @@ preservation. All implementation is safe Rust using existing tensor primitives.
 The explicit [incremental decoder](INCREMENTAL_DECODER.md) composes these caches
 with multi-layer transactions, projection/RoPE/logit execution and an aggregate
 payload budget. [Cooperative cancellation](CANCELLATION.md) preserves committed
-cache state. Runtime pool integration, block allocation, eviction and broader
-model qualification remain separate work.
+cache state. A separate [shared block KV pool](BLOCK_KV.md) now supports lazy
+per-sequence block acquisition, recycling and direct block attention. The
+incremental decoder still uses the contiguous cache. Runtime pool integration,
+eviction and broader model qualification remain separate work.

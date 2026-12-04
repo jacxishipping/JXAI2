@@ -679,6 +679,32 @@ workspace tests/doctests (two checkpoint tests intentionally ignored by default)
 strict all-target Clippy, formatting, warning-free docs and all-target AArch64
 cross-checks.
 
+## M6 — Shared block KV pool
+
+Added a bounded, eagerly allocated FP32 K/V slab with lazy per-sequence block
+acquisition, exact ownership counts, exhaustion errors preserving partial tails,
+zeroing/recycling on reset/drop, and direct scattered-block online attention.
+The contiguous and block paths share one online-softmax compute core. Independent
+sequences can safely share a pool across worker threads; a slab mutex currently
+serializes operations, including attention. Seven tests cover 96 shape/block/head
+combinations, strided/broadcast inputs, malformed requests and budget/position
+limits, state-preserving exhaustion/retry, concurrent isolation, full-block
+zeroing and poisoned-lock cleanup. A runnable doctest demonstrates ownership.
+See [BLOCK_KV.md](BLOCK_KV.md) for admission scope and before/after raw samples.
+Local validation passed 269 workspace tests/doctests with the two optional real
+checkpoint regressions run separately and passing. The subsequently added module
+doctest also passed. Strict all-target Clippy, AArch64 cross-checks, warning-free
+documentation, formatting and diff checks passed. Five pinned alternating timing
+pairs recorded online-path ratios of median run medians from 0.986 to 1.007;
+the initial noisy unpinned observation is retained with all raw samples.
+
+Batching commit `ef1a5ee` passed native x86-64/ARM64 CI (run `47265381248`).
+The new block pool remains separate from the incremental decoder's contiguous
+all-layer transaction; shared-weight session hosting and an atomic all-layer
+block reservation/commit must precede that integration. No fused batch execution,
+parallel block-attention throughput, affinity/NUMA or tail-latency claim follows
+from these foundation tests.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
@@ -693,8 +719,8 @@ criteria require actual evidence and cannot be inferred from implemented code.
 
 ## Next work
 
-Continue blocked/packed GEMM and shape-aware selection, block KV ownership and
-incremental session scheduling, then measure thread scaling and concurrent tail
+Continue blocked/packed GEMM and shape-aware selection, all-layer block KV
+transactions and incremental session scheduling, then measure thread scaling and concurrent tail
 latency. Representative quantization quality, broader native hardware performance,
 additional architecture/checkpoint mappings and tokenizer compatibility remain
 tracked. Batch formation and cooperative cancellation do not satisfy these gates.

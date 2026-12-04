@@ -97,5 +97,5 @@ accounting, and variable-length execution through the bounded pool. A matrix of
 token and batch limits verifies every accepted request is returned exactly once.
 
 M5/M6 remain open for fused multi-sequence execution, incremental decoder pool
-hosting, block KV allocation, measured batching throughput/tail latency, and
+hosting, all-layer [block KV](BLOCK_KV.md) transactions, measured batching throughput/tail latency, and
 topology/NUMA placement. The new batching API is provisional before v1.0.

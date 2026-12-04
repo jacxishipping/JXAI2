@@ -3,6 +3,7 @@
 //! oracle for future optimized implementations. No KV-cache ownership is implied.
 #![deny(unsafe_code)]
 
+pub mod blocks;
 pub mod cache;
 pub mod online;
 

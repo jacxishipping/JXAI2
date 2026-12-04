@@ -63,24 +63,69 @@ pub fn causal(
     workspace: &mut [f64],
     out: &mut TensorViewMut<'_, f32>,
 ) -> Result<(), AttentionError> {
-    let required = validate(q, k, v, config, workspace.len(), out.metadata().shape())?;
-    let qd = q.metadata().shape().dimensions();
-    if qd[0] == 0 {
-        return Ok(());
-    }
+    validate(q, k, v, config, workspace.len(), out.metadata().shape())?;
     let kd = k.metadata().shape().dimensions();
     let vd = v.metadata().shape().dimensions();
-    let (accumulator, scores) = workspace[..required].split_at_mut(vd[2]);
-    let group = qd[1] / kd[1];
-    // Contiguous views avoid per-element metadata/index checks after validation.
-    let qc = q.as_contiguous_slice();
     let kc = k.as_contiguous_slice();
     let vc = v.as_contiguous_slice();
+    compute(
+        q,
+        Source {
+            tokens: kd[0],
+            heads: kd[1],
+            value_width: vd[2],
+            key: |s, h, c| {
+                kc.map_or_else(
+                    || *k.get(&[s, h, c]).unwrap(),
+                    |x| x[(s * kd[1] + h) * kd[2] + c],
+                )
+            },
+            value: |s, h, c| {
+                vc.map_or_else(
+                    || *v.get(&[s, h, c]).unwrap(),
+                    |x| x[(s * vd[1] + h) * vd[2] + c],
+                )
+            },
+        },
+        config,
+        workspace,
+        out,
+    );
+    Ok(())
+}
+
+/// Internal accessor boundary shared with block-owned K/V. Callers must fully
+/// validate shapes, positions, finite values and scratch before entering.
+pub(crate) struct Source<K, V> {
+    pub tokens: usize,
+    pub heads: usize,
+    pub value_width: usize,
+    pub key: K,
+    pub value: V,
+}
+pub(crate) fn compute<K, V>(
+    q: &TensorView<'_, f32>,
+    source: Source<K, V>,
+    config: CausalConfig,
+    workspace: &mut [f64],
+    out: &mut TensorViewMut<'_, f32>,
+) where
+    K: Fn(usize, usize, usize) -> f32,
+    V: Fn(usize, usize, usize) -> f32,
+{
+    let qd = q.metadata().shape().dimensions();
+    if qd[0] == 0 {
+        return;
+    }
+    let required = source.value_width + source.tokens.min(KEY_TILE);
+    let (accumulator, scores) = workspace[..required].split_at_mut(source.value_width);
+    let group = qd[1] / source.heads;
+    let qc = q.as_contiguous_slice();
     for t in 0..qd[0] {
         let position = u64::from(config.query_start()) + t as u64;
         let visible = usize::try_from(position - u64::from(config.key_start()) + 1)
             .unwrap_or(usize::MAX)
-            .min(kd[0]);
+            .min(source.tokens);
         for h in 0..qd[1] {
             let kv = h / group;
             let mut maximum = f64::NEG_INFINITY;
@@ -97,10 +142,7 @@ pub fn causal(
                             || *q.get(&[t, h, c]).unwrap(),
                             |x| x[(t * qd[1] + h) * qd[2] + c],
                         );
-                        let b = kc.map_or_else(
-                            || *k.get(&[s, kv, c]).unwrap(),
-                            |x| x[(s * kd[1] + kv) * kd[2] + c],
-                        );
+                        let b = (source.key)(s, kv, c);
                         dot += f64::from(a) * f64::from(b);
                     }
                     *score = dot * f64::from(config.scale());
@@ -117,10 +159,7 @@ pub fn causal(
                     let weight = (*score - next_maximum).exp();
                     denominator += weight;
                     for (c, sum) in accumulator.iter_mut().enumerate() {
-                        let value = vc.map_or_else(
-                            || *v.get(&[s, kv, c]).unwrap(),
-                            |x| x[(s * vd[1] + kv) * vd[2] + c],
-                        );
+                        let value = (source.value)(s, kv, c);
                         *sum += weight * f64::from(value);
                     }
                 }
@@ -131,5 +170,4 @@ pub fn causal(
             }
         }
     }
-    Ok(())
 }

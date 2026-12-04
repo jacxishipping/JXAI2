@@ -200,3 +200,7 @@ state-preservation and payload-release semantics.
 [Bounded batch formation](docs/BATCHING.md) groups compatible requests by length,
 with oldest-first fairness, explicit admission limits and worker-pool integration
 tests for variable-length workloads.
+
+[Shared block KV storage](docs/BLOCK_KV.md) provides bounded per-sequence block
+ownership, recycling and direct block-backed online attention. Incremental
+decoder integration remains open.
