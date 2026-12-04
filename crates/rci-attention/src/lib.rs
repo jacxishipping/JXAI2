@@ -3,6 +3,8 @@
 //! oracle for future optimized implementations. No KV-cache ownership is implied.
 #![deny(unsafe_code)]
 
+pub mod cache;
+
 use rci_tensor::{TensorShape, TensorView, TensorViewMut};
 
 #[derive(Debug, Clone, PartialEq, Eq)]

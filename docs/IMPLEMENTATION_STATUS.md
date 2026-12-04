@@ -526,9 +526,71 @@ Clippy, 185 tests and twelve doctests, release build, warning-free docs,
 all-target AArch64 cross-compilation and six Criterion smoke workloads passed.
 See [SYNTHETIC_TRANSFORMER.md](SYNTHETIC_TRANSFORMER.md).
 
+## M2 — Bounded one-layer KV ownership
+
+Implemented preallocated FP32 K/V cache ownership with validated dimensions,
+contiguous positions and combined retained-capacity budgets. Append validates
+all shapes/positions/capacity/finite values before committing a chunk. Immutable
+prefix views feed causal attention with caller scratch. Reset zeroes backing
+payload and restores initial length/position while retaining allocation; drop
+releases it. No eviction, reallocation or implicit RoPE is introduced.
+
+Four tests cover twelve head/chunk configurations with exact cached-versus-full
+prefill parity, nonzero offsets, late invalid inputs, atomic failure, capacity
+and byte limits, striding, reset/reuse and failed attention preservation. This
+is one-layer cache ownership, not a complete incremental model session. No
+unsafe code or new dependency was added. See [KV_CACHE.md](KV_CACHE.md).
+On 2026-12-04, pinned Rust 1.85.0 formatting, strict all-target Clippy,
+189 tests and twelve doctests, release build, warning-free docs and all-target
+AArch64 cross-compilation passed. Changes remain local/uncommitted; native ARM
+execution awaits push/CI.
+
+## M2 — Explicit multi-layer incremental decoder
+
+Added validated FP32 weight ownership, per-layer fixed-capacity caches and
+chunked projection/RoPE/attention/residual/FFN/logit execution. All new K/V remain
+staged until finite final logits and every cache append validate. Errors preserve
+committed state. The aggregate budget counts weights, caches and conservative
+cumulative step allocations; returned outputs and metadata exclusions are explicit.
+Five integration tests cover 64 parity configurations, validation, reset, output
+ownership, overflow and successful retry after a failed step. A runnable example
+checks full-sequence parity. See [INCREMENTAL_DECODER.md](INCREMENTAL_DECODER.md).
+On 2026-12-04, pinned Rust 1.85.0 strict Clippy, 194 tests and twelve
+doctests, release build, warning-free docs, benchmark smoke checks and all-target
+AArch64 cross-compilation passed.
+Changes remain local; native ARM execution awaits push/CI.
+
+## M2 — Bounded greedy token-ID generation
+
+Added deterministic finite-logit argmax and a generator borrowing incremental
+state. Nonempty prompt prefill appends to existing state. Each selected token
+(including the stop token) commits before it is returned. Token limit, configured
+stop token and full context terminate generation without further decoder calls.
+Errors preserve prior generation progress. Five integration tests cover selection
+validation/ties, eight full-sequence greedy reference configurations, stop-reason
+priority, zero/context limits, append behavior and failed-step state preservation.
+The incremental example also prints generated synthetic IDs. This does not
+establish trained checkpoint/tokenizer compatibility or stochastic sampling.
+See [GENERATION.md](GENERATION.md).
+On 2026-12-04, pinned Rust 1.85.0 formatting, strict all-target Clippy,
+199 tests and twelve doctests, release build, warning-free docs and all-target
+AArch64 cross-compilation passed. Changes remain local/uncommitted; native ARM
+execution awaits push/CI.
+
+## Remaining milestone acceptance
+
+M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
+formal milestone review/release qualification remains. M2 still requires
+real checkpoint/tokenizer mapping and trained-model generation/reference
+acceptance. M3 SIMD, M4 quantization, M5 prefill optimization, remaining
+M6 concurrency/NUMA/batching, M7 compatibility, M8 qualification and M9 stable
+release remain open per ROADMAP.md. Existing request-pool/admission foundations
+do not complete the later concurrency milestone. Performance/quality/release
+criteria require actual evidence and cannot be inferred from implemented code.
+
 ## Next work
 
-Add bounded persistent KV cache ownership and incremental decoder state, then
-qualify a specific checkpoint/tokenizer mapping separately. Quantized execution,
-generation and performance qualification remain pending. Actual checkpoint/tokenizer provenance and inference qualification remain
-separate. Broader isolated pool scaling remains qualification work.
+Qualify a specific checkpoint/tokenizer mapping and reference greedy output
+using the explicit incremental decoder. The user has been asked for a local GGUF
+path or authorization to obtain a small public checkpoint and reference fixtures.
+License, support policy and hardware qualification remain explicit release inputs.

@@ -1,0 +1,484 @@
+//! Explicit FP32 pre-norm decoder state. No checkpoint architecture is inferred.
+use crate::RopeConfig;
+use rci_attention::{
+    CausalConfig,
+    cache::{CacheError, KvCache, KvCacheConfig},
+};
+use rci_kernels::{
+    KernelError,
+    registry::{KernelRegistry, Request, SelectionReport},
+    rope::RopePositions,
+};
+use rci_tensor::{OwnedTensor, TensorError, TensorShape};
+
+#[derive(Debug)]
+pub enum DecoderError {
+    InvalidConfig,
+    InvalidWeights { index: usize },
+    ContextExceeded,
+    EmptyChunk,
+    NonFiniteLogits,
+    BudgetExceeded,
+    Tensor(TensorError),
+    Kernel(KernelError),
+    Cache(CacheError),
+}
+impl std::fmt::Display for DecoderError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidConfig => {
+                write!(f, "invalid explicit decoder dimensions or RoPE settings")
+            }
+            Self::InvalidWeights { index } => write!(
+                f,
+                "decoder weight {index} has an invalid shape or nonfinite value"
+            ),
+            Self::ContextExceeded => write!(f, "decoder context capacity exceeded"),
+            Self::EmptyChunk => write!(f, "incremental decoder requires a nonempty chunk"),
+            Self::NonFiniteLogits => write!(f, "decoder produced nonfinite logits"),
+            Self::BudgetExceeded => write!(f, "decoder payload budget exceeded"),
+            Self::Tensor(e) => write!(f, "decoder tensor: {e}"),
+            Self::Kernel(e) => write!(f, "decoder kernel: {e}"),
+            Self::Cache(e) => write!(f, "decoder cache: {e}"),
+        }
+    }
+}
+impl std::error::Error for DecoderError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Tensor(e) => Some(e),
+            Self::Kernel(e) => Some(e),
+            Self::Cache(e) => Some(e),
+            _ => None,
+        }
+    }
+}
+impl From<TensorError> for DecoderError {
+    fn from(e: TensorError) -> Self {
+        Self::Tensor(e)
+    }
+}
+impl From<KernelError> for DecoderError {
+    fn from(e: KernelError) -> Self {
+        Self::Kernel(e)
+    }
+}
+impl From<CacheError> for DecoderError {
+    fn from(e: CacheError) -> Self {
+        Self::Cache(e)
+    }
+}
+
+/// Explicit graph convention: `[input,output]` projection weights, split/merge
+/// heads in contiguous order, pre-norm residual blocks and final untied logits.
+#[derive(Debug, Clone, Copy)]
+pub struct DecoderConfig {
+    pub vocabulary: usize,
+    pub heads: usize,
+    pub kv_heads: usize,
+    pub head_width: usize,
+    pub hidden_width: usize,
+    pub layers: usize,
+    pub context: u32,
+    pub epsilon: f32,
+    pub rope: RopeConfig,
+}
+impl DecoderConfig {
+    fn widths(&self) -> Result<(usize, usize), DecoderError> {
+        if self.vocabulary == 0
+            || self.heads == 0
+            || self.kv_heads == 0
+            || self.heads % self.kv_heads != 0
+            || self.head_width == 0
+            || self.hidden_width == 0
+            || self.layers == 0
+            || self.layers > 4096
+            || self.context == 0
+            || !self.epsilon.is_finite()
+            || self.epsilon <= 0.
+            || self.rope.rotary_width() > self.head_width
+            || self.rope.context_length() < self.context
+        {
+            return Err(DecoderError::InvalidConfig);
+        }
+        Ok((
+            self.heads
+                .checked_mul(self.head_width)
+                .ok_or(DecoderError::InvalidConfig)?,
+            self.kv_heads
+                .checked_mul(self.head_width)
+                .ok_or(DecoderError::InvalidConfig)?,
+        ))
+    }
+}
+/// Immutable validated weights. Ordering: embedding; nine tensors per block
+/// (attn norm,Q,K,V,O,FFN norm,gate,up,down); final norm; output projection.
+/// Every tensor is FP32, projections `[input,output]`; normalization weights rank one.
+#[derive(Debug)]
+pub struct DecoderWeights {
+    config: DecoderConfig,
+    tensors: Vec<OwnedTensor<f32>>,
+    bytes: u64,
+}
+impl DecoderWeights {
+    pub fn new(
+        config: DecoderConfig,
+        tensors: Vec<OwnedTensor<f32>>,
+        max_bytes: u64,
+    ) -> Result<Self, DecoderError> {
+        let (width, kv) = config.widths()?;
+        if tensors.len() != config.layers * 9 + 3 {
+            return Err(DecoderError::InvalidWeights {
+                index: tensors.len(),
+            });
+        }
+        let mut bytes = 0u64;
+        for (index, tensor) in tensors.iter().enumerate() {
+            let dims = if index == 0 {
+                vec![config.vocabulary, width]
+            } else if index == config.layers * 9 + 1 {
+                vec![width]
+            } else if index == config.layers * 9 + 2 {
+                vec![width, config.vocabulary]
+            } else {
+                match (index - 1) % 9 {
+                    0 | 5 => vec![width],
+                    1 | 4 => vec![width, width],
+                    2 | 3 => vec![width, kv],
+                    6 | 7 => vec![width, config.hidden_width],
+                    _ => vec![config.hidden_width, width],
+                }
+            };
+            if tensor.metadata().shape().dimensions() != dims
+                || tensor.as_slice().iter().any(|x| !x.is_finite())
+            {
+                return Err(DecoderError::InvalidWeights { index });
+            }
+            bytes = bytes
+                .checked_add(tensor.allocation_bytes())
+                .filter(|&n| n <= max_bytes)
+                .ok_or(DecoderError::BudgetExceeded)?;
+        }
+        Ok(Self {
+            config,
+            tensors,
+            bytes,
+        })
+    }
+    pub fn config(&self) -> DecoderConfig {
+        self.config
+    }
+    pub fn retained_payload_bytes(&self) -> u64 {
+        self.bytes
+    }
+}
+
+/// One sequence, owning immutable weights and fixed-capacity caches. step()
+/// stages every layer's K/V and commits only after finite final logits and all
+/// append checks succeed. Any returned error preserves previous length/cache.
+/// No pool integration, sampling, checkpoint loader or shared-weight accounting.
+pub struct IncrementalDecoder {
+    weights: DecoderWeights,
+    caches: Vec<KvCache>,
+    len: usize,
+    persistent_bytes: u64,
+    max_bytes: u64,
+    registry: KernelRegistry,
+}
+/// Owns logits independently of decoder state; reports identify executed kernels.
+#[derive(Debug)]
+pub struct DecodeOutput {
+    pub logits: OwnedTensor<f32>,
+    pub reports: Vec<SelectionReport>,
+    pub start_position: usize,
+    pub conservative_payload_bytes: u64,
+}
+impl IncrementalDecoder {
+    pub fn new(weights: DecoderWeights, max_bytes: u64) -> Result<Self, DecoderError> {
+        let cfg = weights.config;
+        let capacity = usize::try_from(cfg.context).map_err(|_| DecoderError::InvalidConfig)?;
+        let cache_config = KvCacheConfig::new(
+            capacity,
+            cfg.kv_heads,
+            cfg.head_width,
+            cfg.head_width,
+            0,
+            cfg.context,
+        )?;
+        let planned = cache_config
+            .logical_bytes()
+            .checked_mul(cfg.layers as u64)
+            .and_then(|n| n.checked_add(weights.bytes))
+            .filter(|&n| n <= max_bytes)
+            .ok_or(DecoderError::BudgetExceeded)?;
+        let mut caches = Vec::new();
+        let mut bytes = weights.bytes;
+        for _ in 0..cfg.layers {
+            let cache = KvCache::new(cache_config, max_bytes - bytes)?;
+            bytes = bytes
+                .checked_add(cache.retained_payload_bytes())
+                .filter(|&n| n <= max_bytes)
+                .ok_or(DecoderError::BudgetExceeded)?;
+            caches.push(cache);
+        }
+        debug_assert!(bytes >= planned);
+        Ok(Self {
+            weights,
+            caches,
+            len: 0,
+            persistent_bytes: bytes,
+            max_bytes,
+            registry: KernelRegistry::new(),
+        })
+    }
+    pub fn config(&self) -> DecoderConfig {
+        self.weights.config
+    }
+    pub fn len(&self) -> usize {
+        self.len
+    }
+    pub fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+    pub fn retained_payload_bytes(&self) -> u64 {
+        self.persistent_bytes
+    }
+    pub fn layer_cache_len(&self, layer: usize) -> Option<usize> {
+        self.caches.get(layer).map(KvCache::len)
+    }
+    /// Clear sequence payload while preserving weights and allocated cache capacity.
+    pub fn reset(&mut self) {
+        for cache in &mut self.caches {
+            cache.reset();
+        }
+        self.len = 0;
+    }
+    pub fn step(&mut self, ids: &[u32]) -> Result<DecodeOutput, DecoderError> {
+        let cfg = self.weights.config;
+        let (width, kv) = cfg.widths()?;
+        let tokens = ids.len();
+        if tokens == 0 {
+            return Err(DecoderError::EmptyChunk);
+        }
+        let end = self
+            .len
+            .checked_add(tokens)
+            .filter(|&n| n <= cfg.context as usize)
+            .ok_or(DecoderError::ContextExceeded)?;
+        for (index, &id) in ids.iter().enumerate() {
+            if usize::try_from(id).map_or(true, |id| id >= cfg.vocabulary) {
+                return Err(KernelError::InvalidEmbeddingId {
+                    index,
+                    id,
+                    vocabulary: cfg.vocabulary,
+                }
+                .into());
+            }
+        }
+        let mut run = Run {
+            registry: &self.registry,
+            bytes: self.persistent_bytes,
+            limit: self.max_bytes,
+            reports: Vec::new(),
+        };
+        // Bound scratch separately, counting actual capacity in the same step budget.
+        let mut scratch = OwnedTensor::filled(TensorShape::new(&[end])?, 0f64, run.remaining())?;
+        run.charge(scratch.allocation_bytes())?;
+        let mut residual = run.allocate(&[tokens, width])?;
+        run.dispatch(Request::Embedding {
+            table: &self.weights.tensors[0].view(),
+            ids,
+            out: &mut residual.view_mut(),
+        })?;
+        let mut staged = Vec::new();
+        for layer in 0..cfg.layers {
+            let w = 1 + 9 * layer;
+            let weights = &self.weights.tensors;
+            let norm = run.norm(&residual, &weights[w], cfg.epsilon)?;
+            let q = run.gemm(&norm, &weights[w + 1], &[tokens, width])?;
+            let k = run.gemm(&norm, &weights[w + 2], &[tokens, kv])?;
+            let v = run.gemm(&norm, &weights[w + 3], &[tokens, kv])?;
+            let q = run.reshape(&q, &[tokens, cfg.heads, cfg.head_width])?;
+            let k = run.reshape(&k, &[tokens, cfg.kv_heads, cfg.head_width])?;
+            let v = run.reshape(&v, &[tokens, cfg.kv_heads, cfg.head_width])?;
+            let q = run.rope(&q, cfg.rope, self.len as u32)?;
+            let k = run.rope(&k, cfg.rope, self.len as u32)?;
+            let full_k = run.concatenate(&self.caches[layer].keys(), &k, end)?;
+            let full_v = run.concatenate(&self.caches[layer].values(), &v, end)?;
+            let mut attended = run.allocate(&[tokens, cfg.heads, cfg.head_width])?;
+            run.dispatch(Request::CausalAttention {
+                q: &q.view(),
+                k: &full_k.view(),
+                v: &full_v.view(),
+                config: CausalConfig::new(
+                    1. / (cfg.head_width as f32).sqrt(),
+                    self.len as u32,
+                    0,
+                    cfg.context,
+                )
+                .map_err(KernelError::from)?,
+                workspace: scratch.as_mut_slice(),
+                out: &mut attended.view_mut(),
+            })?;
+            let merged = run.reshape(&attended, &[tokens, width])?;
+            let projected = run.gemm(&merged, &weights[w + 4], &[tokens, width])?;
+            let attention_residual = run.add(&residual, &projected)?;
+            let norm = run.norm(&attention_residual, &weights[w + 5], cfg.epsilon)?;
+            let gate = run.gemm(&norm, &weights[w + 6], &[tokens, cfg.hidden_width])?;
+            let up = run.gemm(&norm, &weights[w + 7], &[tokens, cfg.hidden_width])?;
+            let mut gated = run.allocate(&[tokens, cfg.hidden_width])?;
+            run.dispatch(Request::SwiGluRows {
+                gate: &gate.view(),
+                up: &up.view(),
+                out: &mut gated.view_mut(),
+            })?;
+            let down = run.gemm(&gated, &weights[w + 8], &[tokens, width])?;
+            residual = run.add(&attention_residual, &down)?;
+            staged.push((k, v));
+        }
+        let normalized = run.norm(
+            &residual,
+            &self.weights.tensors[1 + cfg.layers * 9],
+            cfg.epsilon,
+        )?;
+        let logits = run.gemm(
+            &normalized,
+            &self.weights.tensors[2 + cfg.layers * 9],
+            &[tokens, cfg.vocabulary],
+        )?;
+        if logits.as_slice().iter().any(|x| !x.is_finite()) {
+            return Err(DecoderError::NonFiniteLogits);
+        }
+        for (cache, (k, v)) in self.caches.iter().zip(&staged) {
+            cache.validate_append(self.len as u32, &k.view(), &v.view())?;
+        }
+        for (cache, (k, v)) in self.caches.iter_mut().zip(&staged) {
+            cache
+                .append(self.len as u32, &k.view(), &v.view())
+                .expect("all staged cache appends validated before commit");
+        }
+        let start_position = self.len;
+        self.len = end;
+        Ok(DecodeOutput {
+            logits,
+            reports: run.reports,
+            start_position,
+            conservative_payload_bytes: run.bytes,
+        })
+    }
+}
+// Deliberately conservative: charges every temporary allocation in a step even
+// after it is dropped. This bounds peak capacity without a new reuse planner.
+struct Run<'a> {
+    registry: &'a KernelRegistry,
+    bytes: u64,
+    limit: u64,
+    reports: Vec<SelectionReport>,
+}
+impl Run<'_> {
+    fn remaining(&self) -> u64 {
+        self.limit - self.bytes
+    }
+    fn charge(&mut self, n: u64) -> Result<(), DecoderError> {
+        self.bytes = self
+            .bytes
+            .checked_add(n)
+            .filter(|&n| n <= self.limit)
+            .ok_or(DecoderError::BudgetExceeded)?;
+        Ok(())
+    }
+    fn allocate(&mut self, d: &[usize]) -> Result<OwnedTensor<f32>, DecoderError> {
+        let out = OwnedTensor::filled(TensorShape::new(d)?, 0f32, self.remaining())?;
+        self.charge(out.allocation_bytes())?;
+        Ok(out)
+    }
+    fn dispatch(&mut self, request: Request<'_, '_>) -> Result<(), DecoderError> {
+        self.reports.push(self.registry.run(request)?.report);
+        Ok(())
+    }
+    fn gemm(
+        &mut self,
+        a: &OwnedTensor<f32>,
+        b: &OwnedTensor<f32>,
+        dims: &[usize],
+    ) -> Result<OwnedTensor<f32>, DecoderError> {
+        let mut out = self.allocate(dims)?;
+        self.dispatch(Request::Gemm {
+            a: &a.view(),
+            b: &b.view(),
+            out: &mut out.view_mut(),
+        })?;
+        Ok(out)
+    }
+    fn norm(
+        &mut self,
+        x: &OwnedTensor<f32>,
+        weight: &OwnedTensor<f32>,
+        epsilon: f32,
+    ) -> Result<OwnedTensor<f32>, DecoderError> {
+        let mut out = self.allocate(x.metadata().shape().dimensions())?;
+        self.dispatch(Request::RmsNormRows {
+            input: &x.view(),
+            weight: &weight.view(),
+            epsilon,
+            out: &mut out.view_mut(),
+        })?;
+        Ok(out)
+    }
+    fn reshape(
+        &mut self,
+        x: &OwnedTensor<f32>,
+        dims: &[usize],
+    ) -> Result<OwnedTensor<f32>, DecoderError> {
+        let mut out = self.allocate(dims)?;
+        self.dispatch(Request::Reshape {
+            input: &x.view(),
+            out: &mut out.view_mut(),
+        })?;
+        Ok(out)
+    }
+    fn rope(
+        &mut self,
+        x: &OwnedTensor<f32>,
+        config: RopeConfig,
+        start: u32,
+    ) -> Result<OwnedTensor<f32>, DecoderError> {
+        let mut out = self.allocate(x.metadata().shape().dimensions())?;
+        self.dispatch(Request::Rope {
+            input: &x.view(),
+            positions: RopePositions::Contiguous { start },
+            config,
+            out: &mut out.view_mut(),
+        })?;
+        Ok(out)
+    }
+    fn add(
+        &mut self,
+        a: &OwnedTensor<f32>,
+        b: &OwnedTensor<f32>,
+    ) -> Result<OwnedTensor<f32>, DecoderError> {
+        let mut out = self.allocate(a.metadata().shape().dimensions())?;
+        self.dispatch(Request::AddRows {
+            a: &a.view(),
+            b: &b.view(),
+            out: &mut out.view_mut(),
+        })?;
+        Ok(out)
+    }
+    fn concatenate(
+        &mut self,
+        prefix: &rci_tensor::TensorView<'_, f32>,
+        chunk: &OwnedTensor<f32>,
+        length: usize,
+    ) -> Result<OwnedTensor<f32>, DecoderError> {
+        let dims = chunk.metadata().shape().dimensions();
+        let mut out = self.allocate(&[length, dims[1], dims[2]])?;
+        let prefix = prefix
+            .as_contiguous_slice()
+            .expect("cache contiguous prefix");
+        let (a, b) = out.as_mut_slice().split_at_mut(prefix.len());
+        a.copy_from_slice(prefix);
+        b.copy_from_slice(chunk.as_slice());
+        Ok(out)
+    }
+}

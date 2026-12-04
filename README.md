@@ -170,3 +170,8 @@ cargo run -p rci-runtime --example synthetic-transformer --locked
 It connects embeddings, RoPE, causal MHA/GQA/MQA attention, SwiGLU blocks and
 final logits, validated against independent f64 mathematics. See
 [synthetic transformer](docs/SYNTHETIC_TRANSFORMER.md) for scope and limits.
+
+Bounded KV ownership and explicit multi-layer incremental FP32 decoding are
+available; see [KV cache contracts](docs/KV_CACHE.md) and
+[incremental decoder](docs/INCREMENTAL_DECODER.md). [Bounded greedy generation](docs/GENERATION.md) supports token IDs;
+real-checkpoint qualification remains pending.

@@ -1,0 +1,52 @@
+# Explicit incremental FP32 decoder
+
+`rci_runtime::decoder` executes the same explicit pre-norm transformer convention
+as the synthetic full-sequence graph. It accepts validated owning FP32 tensors;
+it does not infer a checkpoint architecture. Run the synthetic parity example:
+
+```sh
+cargo run -p rci-runtime --example incremental-transformer --locked
+```
+
+`DecoderConfig` specifies vocabulary, query/KV head counts, head width, FFN hidden
+width, layer count, context, RMS epsilon and validated RoPE settings. Query heads
+must be divisible by KV heads. Projections use `[input,output]` storage.
+`DecoderWeights::new` requires exactly: embedding; nine tensors per layer
+(attention norm, Q, K, V, O, FFN norm, gate, up, down); final norm; output projection.
+It checks every shape and finite value and bounds actual retained tensor capacity.
+
+`IncrementalDecoder` owns weights and one fixed-capacity K/V cache per layer,
+starting at position zero. `step(&[u32])` requires a nonempty chunk that fits the
+remaining context and vocabulary. It runs embedding, normalization, projections,
+RoPE at the current absolute position, causal grouped attention over committed
+prefix plus current chunk, residual/FFN blocks, final normalization and logits.
+New K/V are staged until final logits are finite and every append validates.
+Any returned error preserves all committed cache content and lengths, allowing
+retry. Commit performs no payload allocation. `NonFiniteLogits` identifies
+arithmetic overflow even when all weights are finite.
+
+The returned `DecodeOutput` owns `[chunk,vocabulary]` logits independently of
+state. It includes the starting position, kernel selection reports and a
+conservative payload byte count. Prefix concatenation copies are direct tensor
+copies and do not generate kernel reports. `reset` zeroes caches, restores
+position zero and retains allocated cache capacity and immutable weights.
+
+The decoder byte limit covers owned weights, all full-capacity caches and actual
+capacities of every FP32 temporary plus f64 attention scratch allocated during a
+step. Temporaries are charged cumulatively even after they drop, so this is a
+conservative upper bound rather than a peak-memory reuse planner. Metadata,
+reports, allocator overhead, borrowed input IDs and previously returned outputs
+owned by the caller are excluded. This is not process RAM accounting or a worker
+pool lease. Caches are contiguous; each step copies old prefixes into attention
+inputs. There is no block allocator, eviction or optimized cached attention yet.
+
+Five integration tests cover 64 combinations of MHA/GQA/MQA, head width, depth
+and chunk partitioning against full-sequence logits (the graph itself has an
+independent f64 reference test). They also check reset/reuse, output ownership,
+context admission, bad token IDs, finite-weight overflow, weight validation,
+constructor limits and retry after budget failure following successful decoding.
+
+This is incremental execution for explicitly supplied FP32 weights. GGUF tensor
+mapping, checkpoint tokenizer compatibility, trained-model reference acceptance,
+stochastic sampling, pool integration and optimized execution remain open.
+Bounded greedy token-ID generation is available; see [GENERATION.md](GENERATION.md).

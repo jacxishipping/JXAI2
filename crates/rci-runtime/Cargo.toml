@@ -12,3 +12,5 @@ workspace = true
 [dependencies]
 rci-tensor = { path = "../rci-tensor" }
 rci-kernels = { path = "../rci-kernels" }
+
+rci-attention = { path = "../rci-attention" }

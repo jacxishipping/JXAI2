@@ -4,7 +4,7 @@
 //! Lifetime analysis reuses exact-shape intermediate buffers after their final
 //! consumer, while pinning selected outputs. Sessions own per-run inputs and
 //! results with explicit reset. A bounded pool runs independent requests; model
-//! execution is not implemented.
+//! checkpoint loading is not implemented.
 //!
 //! ```
 //! use rci_runtime::{ExecutionPlan, Node, Operator, PlanLimits, TensorId};
@@ -29,6 +29,8 @@ use rci_kernels::{
 use rci_tensor::{OwnedTensor, TensorError, TensorShape};
 
 mod config;
+pub mod decoder;
+pub mod generation;
 mod memory_plan;
 mod pool;
 mod session;
