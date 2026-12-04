@@ -82,8 +82,8 @@ This is a checked attention microbenchmark against this project's initial
 full-row scalar implementation. It measures neither model throughput nor
 llama.cpp performance. Short-context scratch may grow despite reduced latency.
 The report supports only its named CPU/workloads; native ARM performance,
-thread scaling, representative real-model prefill and pinned optimized llama.cpp
-comparisons remain open. M5 is not fully qualified.
+thread scaling and broader real-model/context comparisons remain open. Tiny
+checkpoint prefill comparisons are linked below. M5 is not fully qualified.
 
 ```sh
 cargo run --release -p rci-bench --example compare-attention --locked \
@@ -91,3 +91,7 @@ cargo run --release -p rci-bench --example compare-attention --locked \
 cargo test -p rci-attention --locked
 cargo test -p rci-runtime --test incremental_decoder --locked
 ```
+
+[Chunked prefill measurements](CHUNKED_PREFILL.md) now include the tiny pinned
+FP32 checkpoint and a scoped comparison with optimized llama.cpp. Broader
+model/context performance qualification remains open.

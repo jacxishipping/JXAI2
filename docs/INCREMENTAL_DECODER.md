@@ -66,3 +66,7 @@ Bounded greedy token-ID generation is available; see [GENERATION.md](GENERATION.
 [tiled online attention](ONLINE_ATTENTION.md), with `head_width + min(keys,32)`
 f64 scratch elements. The default retains the full-row reference. Reports
 identify the selected attention operation; scratch is charged to the same budget.
+
+`prefill_chunked` appends prompts with a bounded token chunk size and retains
+only the last chunk output. Execution failures report committed progress; see
+[chunked prefill](CHUNKED_PREFILL.md) for retry semantics and measured payload bounds.

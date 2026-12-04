@@ -29,43 +29,49 @@ fn pinned_stories260k_greedy_regression() {
             ],
         ),
     ];
-    for backend in [AttentionBackend::Reference, AttentionBackend::Online] {
-        for &(prompt, expected) in cases {
-            let mut reader = std::io::BufReader::new(std::fs::File::open(&path).unwrap());
-            let loaded = load_llama_f32(
-                &mut reader,
-                &LlamaLoadOptions {
-                    context_limit: Some(256),
-                    ..Default::default()
-                },
-            )
-            .unwrap();
-            assert_eq!(loaded.weights.config().layers, 5);
-            assert_eq!(loaded.weights.config().vocabulary, 512);
-            let mut decoder =
-                IncrementalDecoder::new_with_attention(loaded.weights, 256 * 1024 * 1024, backend)
-                    .unwrap();
-            let mut generation = GreedyGenerator::new(
-                &mut decoder,
-                prompt,
-                GenerationConfig {
-                    max_new_tokens: 16,
-                    stop_token: loaded.eos_token,
-                },
-            )
-            .unwrap();
-            let mut actual = Vec::new();
-            while let Some(token) = generation.next_token().unwrap() {
-                actual.push(token);
-            }
-            assert_eq!(actual, expected);
-            assert_eq!(generation.cached_tokens(), prompt.len() + expected.len());
-            drop(generation);
-            for layer in 0..5 {
-                assert_eq!(
-                    decoder.layer_cache_len(layer),
-                    Some(prompt.len() + expected.len())
-                );
+    for chunk_tokens in [1, 2, 16] {
+        for backend in [AttentionBackend::Reference, AttentionBackend::Online] {
+            for &(prompt, expected) in cases {
+                let mut reader = std::io::BufReader::new(std::fs::File::open(&path).unwrap());
+                let loaded = load_llama_f32(
+                    &mut reader,
+                    &LlamaLoadOptions {
+                        context_limit: Some(256),
+                        ..Default::default()
+                    },
+                )
+                .unwrap();
+                assert_eq!(loaded.weights.config().layers, 5);
+                assert_eq!(loaded.weights.config().vocabulary, 512);
+                let mut decoder = IncrementalDecoder::new_with_attention(
+                    loaded.weights,
+                    256 * 1024 * 1024,
+                    backend,
+                )
+                .unwrap();
+                let mut generation = GreedyGenerator::new_chunked(
+                    &mut decoder,
+                    prompt,
+                    GenerationConfig {
+                        max_new_tokens: 16,
+                        stop_token: loaded.eos_token,
+                    },
+                    chunk_tokens,
+                )
+                .unwrap();
+                let mut actual = Vec::new();
+                while let Some(token) = generation.next_token().unwrap() {
+                    actual.push(token);
+                }
+                assert_eq!(actual, expected);
+                assert_eq!(generation.cached_tokens(), prompt.len() + expected.len());
+                drop(generation);
+                for layer in 0..5 {
+                    assert_eq!(
+                        decoder.layer_cache_len(layer),
+                        Some(prompt.len() + expected.len())
+                    );
+                }
             }
         }
     }

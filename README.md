@@ -189,3 +189,6 @@ Quantized GGUF model loading and quality qualification remain pending.
 [Tiled online causal attention](docs/ONLINE_ATTENTION.md) is available as an
 explicit incremental-decoder option with bounded score scratch and local
 reference comparisons. Broader prefill optimization and qualification remain open.
+
+[Chunked prefill and local model measurements](docs/CHUNKED_PREFILL.md) cover
+explicit partial-progress errors, payload bounds and pinned llama.cpp comparisons.

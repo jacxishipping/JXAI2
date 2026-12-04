@@ -1,5 +1,6 @@
 //! Bounded greedy generation over explicit incremental FP32 decoder state.
 use crate::decoder::{DecoderError, IncrementalDecoder};
+use crate::prefill::PrefillError;
 use rci_tensor::OwnedTensor;
 
 #[derive(Debug)]
@@ -7,6 +8,7 @@ pub enum GenerationError {
     InvalidLogits,
     InvalidStopToken(u32),
     Decoder(DecoderError),
+    Prefill(PrefillError),
 }
 impl std::fmt::Display for GenerationError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -19,6 +21,7 @@ impl std::fmt::Display for GenerationError {
                 write!(f, "stop token {id} is outside decoder vocabulary")
             }
             Self::Decoder(e) => write!(f, "generation decoder: {e}"),
+            Self::Prefill(e) => write!(f, "generation {e}"),
         }
     }
 }
@@ -26,6 +29,7 @@ impl std::error::Error for GenerationError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Decoder(e) => Some(e),
+            Self::Prefill(e) => Some(e),
             _ => None,
         }
     }
@@ -33,6 +37,11 @@ impl std::error::Error for GenerationError {
 impl From<DecoderError> for GenerationError {
     fn from(e: DecoderError) -> Self {
         Self::Decoder(e)
+    }
+}
+impl From<PrefillError> for GenerationError {
+    fn from(e: PrefillError) -> Self {
+        Self::Prefill(e)
     }
 }
 /// Highest finite logit wins. Equal scores (including signed zero) choose the
@@ -83,12 +92,38 @@ impl<'a> GreedyGenerator<'a> {
         prompt: &[u32],
         config: GenerationConfig,
     ) -> Result<Self, GenerationError> {
+        Self::validate_stop(decoder, config)?;
+        let logits = decoder.step(prompt)?.logits;
+        Ok(Self::from_logits(decoder, config, logits))
+    }
+    /// Chunked prompt append. Input errors preserve state; execution failures
+    /// may commit earlier chunks, reported by GenerationError::Prefill.
+    pub fn new_chunked(
+        decoder: &'a mut IncrementalDecoder,
+        prompt: &[u32],
+        config: GenerationConfig,
+        chunk_tokens: usize,
+    ) -> Result<Self, GenerationError> {
+        Self::validate_stop(decoder, config)?;
+        let logits = decoder.prefill_chunked(prompt, chunk_tokens)?.last.logits;
+        Ok(Self::from_logits(decoder, config, logits))
+    }
+    fn validate_stop(
+        decoder: &IncrementalDecoder,
+        config: GenerationConfig,
+    ) -> Result<(), GenerationError> {
         if let Some(id) = config.stop_token {
             if usize::try_from(id).map_or(true, |id| id >= decoder.config().vocabulary) {
                 return Err(GenerationError::InvalidStopToken(id));
             }
         }
-        let logits = decoder.step(prompt)?.logits;
+        Ok(())
+    }
+    fn from_logits(
+        decoder: &'a mut IncrementalDecoder,
+        config: GenerationConfig,
+        logits: OwnedTensor<f32>,
+    ) -> Self {
         let mut generator = Self {
             decoder,
             config,
@@ -97,7 +132,7 @@ impl<'a> GreedyGenerator<'a> {
             stopped: None,
         };
         generator.check_limits();
-        Ok(generator)
+        generator
     }
     fn check_limits(&mut self) {
         if self.generated == self.config.max_new_tokens {

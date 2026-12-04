@@ -17,7 +17,8 @@ cargo run --release -p rci-runtime --example llama-generate --locked -- \
 Arguments are the model path, comma-separated prompt token IDs, maximum generated
 tokens, runtime context and total decoder payload budget in MiB. Defaults for the
 three numeric options are 16, 128 and 256. An optional final `online` argument
-selects [bounded-scratch attention](ONLINE_ATTENTION.md); `reference` is the default. The example prints last-prompt logits and greedy
+selects [bounded-scratch attention](ONLINE_ATTENTION.md); `reference` is the default.
+An optional chunk-size argument after it enables [chunked prefill](CHUNKED_PREFILL.md). The example prints last-prompt logits and greedy
 IDs, and stops on the GGUF EOS ID if supplied. It intentionally does not encode
 text or interpret vocabulary pieces as decoded text. Token IDs must come from
 an independently compatible checkpoint tokenizer. It runs prefill twice to

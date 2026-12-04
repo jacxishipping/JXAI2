@@ -48,3 +48,7 @@ configurations against a separate full-sequence greedy loop, stop-token commit,
 stop-reason precedence, context limits, a zero generation limit, existing state,
 invalid setup and repeated failed-step preservation. Real GGUF tensor/tokenizer
 mapping and reference acceptance remain required for the inference milestone.
+
+`GreedyGenerator::new_chunked` supports bounded prompt chunks. A late prefill
+failure may commit earlier chunks; `GenerationError::Prefill` reports exact
+progress. See [CHUNKED_PREFILL.md](CHUNKED_PREFILL.md) before retrying.

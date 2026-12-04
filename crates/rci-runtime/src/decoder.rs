@@ -18,6 +18,7 @@ pub enum DecoderError {
     InvalidWeights { index: usize },
     ContextExceeded,
     EmptyChunk,
+    InvalidChunkSize,
     NonFiniteLogits,
     BudgetExceeded,
     Tensor(TensorError),
@@ -37,6 +38,7 @@ impl std::fmt::Display for DecoderError {
             ),
             Self::ContextExceeded => write!(f, "decoder context capacity exceeded"),
             Self::EmptyChunk => write!(f, "incremental decoder requires a nonempty chunk"),
+            Self::InvalidChunkSize => write!(f, "prefill chunk size must be nonzero"),
             Self::NonFiniteLogits => write!(f, "decoder produced nonfinite logits"),
             Self::BudgetExceeded => write!(f, "decoder payload budget exceeded"),
             Self::Tensor(e) => write!(f, "decoder tensor: {e}"),
@@ -327,9 +329,8 @@ impl IncrementalDecoder {
         }
         self.len = 0;
     }
-    pub fn step(&mut self, ids: &[u32]) -> Result<DecodeOutput, DecoderError> {
+    pub(crate) fn validate_chunk(&self, ids: &[u32]) -> Result<usize, DecoderError> {
         let cfg = self.weights.config;
-        let (width, kv) = cfg.widths()?;
         let tokens = ids.len();
         if tokens == 0 {
             return Err(DecoderError::EmptyChunk);
@@ -349,6 +350,13 @@ impl IncrementalDecoder {
                 .into());
             }
         }
+        Ok(end)
+    }
+    pub fn step(&mut self, ids: &[u32]) -> Result<DecodeOutput, DecoderError> {
+        let end = self.validate_chunk(ids)?;
+        let cfg = self.weights.config;
+        let (width, kv) = cfg.widths()?;
+        let tokens = ids.len();
         let mut run = Run {
             registry: &self.registry,
             bytes: self.persistent_bytes,

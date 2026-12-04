@@ -34,6 +34,7 @@ pub mod generation;
 pub mod llama;
 mod memory_plan;
 mod pool;
+pub mod prefill;
 mod session;
 mod tokens;
 pub use config::WorkerConfig;
