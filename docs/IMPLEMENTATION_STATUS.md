@@ -1307,6 +1307,23 @@ See [the catalogue migration](COMPATIBILITY_REGISTRY.md#catalogue-schema-2-conte
 This finding/correction is part of the ongoing pre-stability API review, not a
 claim that the full M8/M9 API/release gates have been completed.
 
+## M8 — Same-host performance regression tracking
+
+The latest source snapshot `f9d034a` passed all four native Rust jobs in run
+`47410295377`: both default suites and both seven-artifact/eight-harness trained
+checkpoint jobs. Its memory-safety run `47410295238` passed all three jobs.
+
+New revision-to-revision tracking builds the baseline and candidate on each
+native host, alternates four process rounds per revision and retains all raw
+samples, source/binary identities and dispatch reports. The 15 FP32 GEMM shapes
+have three measured scopes each. Repeatable >5% slowdowns require investigation;
+excessive within/between-round dispersion or disagreeing rounds is inconclusive,
+not passing performance evidence. Mismatched/corrupt or stale evidence fails.
+The local identical-binary control completed all eight invocations: 43 of 45
+measurements had no regression observed and two were noise-inconclusive, with
+no investigation flags. Seven policy tests pass. New native workflow execution
+remains pending push. See [performance tracking](PERFORMANCE_TRACKING.md).
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;

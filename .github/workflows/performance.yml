@@ -1,0 +1,114 @@
+name: Performance regression tracking
+
+on:
+  push:
+    paths:
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - '.cargo/**'
+      - 'scripts/track_performance.py'
+      - 'scripts/test_track_performance.py'
+      - '.github/workflows/performance.yml'
+  pull_request:
+    paths:
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - '.cargo/**'
+      - 'scripts/track_performance.py'
+      - 'scripts/test_track_performance.py'
+      - '.github/workflows/performance.yml'
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: 'Optional full baseline commit SHA; default is candidate parent'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Same-host GEMM (${{ matrix.runner }})
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          fetch-depth: 2
+      - name: Resolve exact baseline
+        id: baseline
+        working-directory: candidate
+        env:
+          REQUESTED_BASE: ${{ inputs.baseline || github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline="$REQUESTED_BASE"
+          if [[ -z "$baseline" || "$baseline" == 0000000000000000000000000000000000000000 ]]; then
+            baseline=$(git rev-parse HEAD^)
+          fi
+          [[ "$baseline" =~ ^[0-9a-f]{40}$ ]] || { echo 'A full baseline SHA is required'; exit 1; }
+          echo "sha=$baseline" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.baseline.outputs.sha }}
+          path: baseline
+      - name: Install candidate compiler for both revisions
+        working-directory: candidate
+        run: |
+          rustup show active-toolchain
+          echo "RUSTUP_TOOLCHAIN=$(rustup show active-toolchain | cut -d ' ' -f 1)" >> "$GITHUB_ENV"
+      - name: Build baseline benchmark
+        working-directory: baseline
+        run: cargo build --release -p rci-bench --example compare-packed-gemm --locked
+      - name: Build candidate benchmark and test policy
+        working-directory: candidate
+        run: |
+          cargo build --release -p rci-bench --example compare-packed-gemm --locked
+          python3 -m unittest discover -s scripts -p test_track_performance.py
+      - name: Alternate revisions on this native host
+        run: |
+          python3 candidate/scripts/track_performance.py \
+            --baseline-root baseline --candidate-root candidate \
+            --baseline-binary baseline/target/release/examples/compare-packed-gemm \
+            --candidate-binary candidate/target/release/examples/compare-packed-gemm \
+            --output-directory performance-evidence
+      - name: Surface investigation and inconclusive observations
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          path = pathlib.Path('performance-evidence/comparison.json')
+          if not path.is_file():
+              print('::error::Performance evidence is incomplete; inspect build/measurement logs')
+              raise SystemExit(1)
+          report = json.loads(path.read_text())
+          lines = ['## Same-host GEMM regression screen', '', f"Status: **{report['status']}**", '',
+                   f"Baseline: `{report['baseline_build']['git_commit']}`", '',
+                   f"Candidate: `{report['candidate_build']['git_commit']}`", '',
+                   '| Shape | Mode | Candidate / baseline | Status |', '|---|---|---:|---|']
+          for row in report['cases']:
+              lines.append(f"| {row['dimensions']} | {row['mode']} | {row['candidate_over_baseline']:.4f} | {row['status']} |")
+          lines += ['', report['limitations']]
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              out.write('\n'.join(lines) + '\n')
+          if report['status'] != 'no_regression_observed':
+              print('::warning::' + report['status'] + '; inspect raw samples and rerun on a stable host')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-${{ matrix.runner }}
+          path: performance-evidence/
+          if-no-files-found: error
