@@ -155,6 +155,8 @@ pub struct DecoderWeights {
     config: DecoderConfig,
     tensors: Vec<DecoderWeight>,
     bytes: u64,
+    qkv_biases: Vec<[OwnedTensor<f32>; 3]>,
+    output_bias: Option<OwnedTensor<f32>>,
 }
 impl DecoderWeights {
     pub fn new(
@@ -225,7 +227,59 @@ impl DecoderWeights {
             config,
             tensors,
             bytes,
+            qkv_biases: Vec::new(),
+            output_bias: None,
         })
+    }
+    /// Add F32 Q/K/V biases (empty, or one triple per layer), plus an optional
+    /// F32 output bias. Bias vectors are immutable and charged by actual capacity.
+    /// InvalidWeights indices follow the main tensors, then layer Q/K/V triples,
+    /// then the optional output bias. Existing constructors remain bias-free.
+    pub fn from_mixed_with_biases(
+        config: DecoderConfig,
+        tensors: Vec<DecoderWeight>,
+        qkv_biases: Vec<[OwnedTensor<f32>; 3]>,
+        output_bias: Option<OwnedTensor<f32>>,
+        max_bytes: u64,
+    ) -> Result<Self, DecoderError> {
+        let mut model = Self::from_mixed(config, tensors, max_bytes)?;
+        let (width, kv) = config.widths()?;
+        if !qkv_biases.is_empty() && qkv_biases.len() != config.layers {
+            return Err(DecoderError::InvalidWeights {
+                index: model.tensors.len(),
+            });
+        }
+        let mut index = model.tensors.len();
+        for biases in &qkv_biases {
+            for (bias, expected) in biases.iter().zip([width, kv, kv]) {
+                if bias.metadata().shape().dimensions() != [expected]
+                    || bias.as_slice().iter().any(|v| !v.is_finite())
+                {
+                    return Err(DecoderError::InvalidWeights { index });
+                }
+                model.bytes = model
+                    .bytes
+                    .checked_add(bias.allocation_bytes())
+                    .filter(|&n| n <= max_bytes)
+                    .ok_or(DecoderError::BudgetExceeded)?;
+                index += 1;
+            }
+        }
+        if let Some(bias) = &output_bias {
+            if bias.metadata().shape().dimensions() != [config.vocabulary]
+                || bias.as_slice().iter().any(|v| !v.is_finite())
+            {
+                return Err(DecoderError::InvalidWeights { index });
+            }
+            model.bytes = model
+                .bytes
+                .checked_add(bias.allocation_bytes())
+                .filter(|&n| n <= max_bytes)
+                .ok_or(DecoderError::BudgetExceeded)?;
+        }
+        model.qkv_biases = qkv_biases;
+        model.output_bias = output_bias;
+        Ok(model)
     }
     pub fn config(&self) -> DecoderConfig {
         self.config
@@ -267,6 +321,8 @@ pub struct DecodeOutput {
     pub reports: Vec<SelectionReport>,
     /// Direct scalar compressed operations, outside the FP32 kernel registry.
     pub quantized_reports: Vec<QuantizedReport>,
+    /// In-place scalar F32 bias additions outside the kernel registry.
+    pub bias_reports: Vec<BiasReport>,
     /// Direct block/staged online attention, outside the tensor-view registry.
     pub block_attention_reports: Vec<BlockAttentionReport>,
     pub start_position: usize,
@@ -292,6 +348,19 @@ pub struct QuantizedReport {
     pub tokens: usize,
     pub rows: usize,
     pub columns: usize,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BiasOperation {
+    Query,
+    Key,
+    Value,
+    Output,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BiasReport {
+    pub operation: BiasOperation,
+    pub tokens: usize,
+    pub width: usize,
 }
 impl IncrementalDecoder {
     pub fn new(weights: DecoderWeights, max_bytes: u64) -> Result<Self, DecoderError> {
@@ -542,6 +611,7 @@ impl IncrementalDecoder {
             limit: self.max_bytes,
             reports: Vec::new(),
             quantized_reports: Vec::new(),
+            bias_reports: Vec::new(),
             cancelled,
         };
         // Bound scratch separately, counting actual capacity in the same step budget.
@@ -577,9 +647,14 @@ impl IncrementalDecoder {
             let w = 1 + 9 * layer;
             let weights = &self.weights.tensors;
             let norm = run.norm(&residual, &weights[w], cfg.epsilon)?;
-            let q = run.gemm(&norm, &weights[w + 1], &[tokens, width])?;
-            let k = run.gemm(&norm, &weights[w + 2], &[tokens, kv])?;
-            let v = run.gemm(&norm, &weights[w + 3], &[tokens, kv])?;
+            let mut q = run.gemm(&norm, &weights[w + 1], &[tokens, width])?;
+            let mut k = run.gemm(&norm, &weights[w + 2], &[tokens, kv])?;
+            let mut v = run.gemm(&norm, &weights[w + 3], &[tokens, kv])?;
+            if let Some(biases) = self.weights.qkv_biases.get(layer) {
+                run.bias(&mut q, &biases[0], BiasOperation::Query)?;
+                run.bias(&mut k, &biases[1], BiasOperation::Key)?;
+                run.bias(&mut v, &biases[2], BiasOperation::Value)?;
+            }
             let q = run.reshape(&q, &[tokens, cfg.heads, cfg.head_width])?;
             let k = run.reshape(&k, &[tokens, cfg.kv_heads, cfg.head_width])?;
             let v = run.reshape(&v, &[tokens, cfg.kv_heads, cfg.head_width])?;
@@ -662,11 +737,14 @@ impl IncrementalDecoder {
             &self.weights.tensors[1 + cfg.layers * 9],
             cfg.epsilon,
         )?;
-        let logits = run.gemm(
+        let mut logits = run.gemm(
             &normalized,
             &self.weights.tensors[2 + cfg.layers * 9],
             &[tokens, cfg.vocabulary],
         )?;
+        if let Some(bias) = &self.weights.output_bias {
+            run.bias(&mut logits, bias, BiasOperation::Output)?;
+        }
         if logits.as_slice().iter().any(|x| !x.is_finite()) {
             return Err(DecoderError::NonFiniteLogits);
         }
@@ -699,6 +777,7 @@ impl IncrementalDecoder {
             logits,
             reports: run.reports,
             quantized_reports: run.quantized_reports,
+            bias_reports: run.bias_reports,
             block_attention_reports,
             start_position,
             conservative_payload_bytes: run.bytes,
@@ -713,6 +792,7 @@ struct Run<'a> {
     limit: u64,
     reports: Vec<SelectionReport>,
     quantized_reports: Vec<QuantizedReport>,
+    bias_reports: Vec<BiasReport>,
     cancelled: &'a mut dyn FnMut() -> bool,
 }
 impl Run<'_> {
@@ -780,6 +860,29 @@ impl Run<'_> {
             }
         }
         Ok(out)
+    }
+    fn bias(
+        &mut self,
+        x: &mut OwnedTensor<f32>,
+        bias: &OwnedTensor<f32>,
+        operation: BiasOperation,
+    ) -> Result<(), DecoderError> {
+        self.check_cancelled()?;
+        // Both dimensions and finite weight values were validated at ownership
+        // construction. Apply after projection, before Q/K reshape and RoPE.
+        let width = bias.as_slice().len();
+        let tokens = x.as_slice().len() / width;
+        for row in x.as_mut_slice().chunks_exact_mut(width) {
+            for (value, bias) in row.iter_mut().zip(bias.as_slice()) {
+                *value += bias;
+            }
+        }
+        self.bias_reports.push(BiasReport {
+            operation,
+            tokens,
+            width,
+        });
+        Ok(())
     }
     fn norm(
         &mut self,
@@ -914,6 +1017,34 @@ mod cancellation_tests {
             IncrementalDecoder::new_with_attention(weights, 1 << 20, backend).unwrap()
         }
     }
+    fn biased_decoder(backend: AttentionBackend, blocked: bool) -> IncrementalDecoder {
+        let plain = decoder_with_storage(backend, blocked);
+        let weights = Arc::try_unwrap(plain.weights).unwrap();
+        let vector = |n: usize, offset: usize| {
+            OwnedTensor::from_vec(
+                TensorShape::new(&[n]).unwrap(),
+                (0..n).map(|i| (i + offset) as f32 / 32. - 0.2).collect(),
+                1 << 20,
+            )
+            .unwrap()
+        };
+        let biases = (0..2)
+            .map(|i| [vector(4, i), vector(2, i + 1), vector(2, i + 2)])
+            .collect();
+        let weights = DecoderWeights::from_mixed_with_biases(
+            weights.config,
+            weights.tensors,
+            biases,
+            Some(vector(3, 3)),
+            1 << 20,
+        )
+        .unwrap();
+        if blocked {
+            IncrementalDecoder::new_with_blocks(weights, 1 << 20, 2).unwrap()
+        } else {
+            IncrementalDecoder::new_with_attention(weights, 1 << 20, backend).unwrap()
+        }
+    }
     fn snapshot(state: &IncrementalDecoder) -> Vec<Vec<f32>> {
         if let Some(blocks) = &state.blocks {
             let cfg = state.config();
@@ -943,12 +1074,22 @@ mod cancellation_tests {
     }
     #[test]
     fn every_decoder_checkpoint_including_precommit_preserves_all_caches_and_allows_retry() {
-        for (backend, blocked) in [
-            (AttentionBackend::Reference, false),
-            (AttentionBackend::Online, false),
-            (AttentionBackend::Online, true),
+        for (backend, blocked, biased) in [
+            (AttentionBackend::Reference, false, false),
+            (AttentionBackend::Online, false, false),
+            (AttentionBackend::Online, true, false),
+            (AttentionBackend::Reference, false, true),
+            (AttentionBackend::Online, false, true),
+            (AttentionBackend::Online, true, true),
         ] {
-            let mut probe = decoder_with_storage(backend, blocked);
+            let make = || {
+                if biased {
+                    biased_decoder(backend, blocked)
+                } else {
+                    decoder_with_storage(backend, blocked)
+                }
+            };
+            let mut probe = make();
             probe.step(&[1]).unwrap();
             let mut count = 0;
             let expected = probe
@@ -960,7 +1101,7 @@ mod cancellation_tests {
             assert!(count > 50);
             let expected_caches = snapshot(&probe);
             for stop in 1..=count {
-                let mut state = decoder_with_storage(backend, blocked);
+                let mut state = make();
                 state.step(&[1]).unwrap();
                 let before = snapshot(&state);
                 let retained = state.retained_payload_bytes();

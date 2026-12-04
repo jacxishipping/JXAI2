@@ -911,6 +911,41 @@ pinned checkpoint regressions, strict Clippy, warning-free docs, formatting and
 all-target AArch64 cross-checks. The preceding BF16 commit `1ec219e` passed native
 x86-64/ARM64 CI in run `47313450742`.
 
+## M7 — Dense Qwen2 token-ID checkpoint and projection biases
+
+Added strict qwen2 GGUF loading through shared dense preflight/storage machinery,
+with architecture-specific split-half rotary order and required Q/K/V F32 biases.
+Missing rotary dimension metadata infers the full head only for Qwen; Llama
+requirements and tensor ordering remain intact. Optional F32 output bias is
+supported. All four retained matrix formats have synthetic biased graph tests;
+the trained qualification is specifically the pinned official Qwen2.5-0.5B Q8_0
+checkpoint. Unsupported model families, fused QKV, sliding windows and scaled
+RoPE fail closed. New public biased ownership/report fields extend the
+provisional API; dense error display text is architecture-neutral.
+
+Seven new default tests cover independent broadcast-graph bias arithmetic,
+retained formats, chunks/block caches, tied BF16 output, finite shape/capacity
+validation, preflight rejection and post-output-bias overflow rollback. The
+existing cancellation-at-every-boundary suite now also tests biased decoders.
+The large trained checkpoint release regression passes all three eight-token
+continuations across contiguous/block storage and 1/4-token chunks, sharing
+669,763,072 retained weight bytes. Rust never expands those Q8 matrices.
+
+All 24 greedy IDs match pinned llama.cpp with the same weights expanded to F32.
+All 151,936 next-token probabilities per prompt compare within 2e-5; observed
+maximum normalized error is 5.383e-6. The reference HTTP softmax's float32
+cumulative mass is not exactly one for this vocabulary, so the full distributions
+are normalized in double precision on both sides; original masses/errors remain
+recorded. Native Q8 probabilities and the Hello continuation differ and are
+reported descriptively, with no native-activation parity claim. See
+[QWEN2_GGUF.md](QWEN2_GGUF.md) and its report for pins, profiles, method and
+reproduction. Qwen tokenization/chat/extra stop IDs, other checkpoints, quality,
+performance and native ARM large-model qualification remain open. The previous
+SPM commit `320786d` passed x86-64/ARM64 CI in run `47317257773`. Local
+validation passed 338 default workspace tests/doctests, the new trained Qwen
+release regression, all four existing optional checkpoint regressions, strict
+Clippy, formatting, warning-free docs and all-target AArch64 cross-checks.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;

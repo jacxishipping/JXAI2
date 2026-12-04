@@ -181,7 +181,10 @@ records exact greedy-token agreement with pinned llama.cpp.
 [Original Llama SentencePiece BPE](docs/SPM_TOKENIZER.md) now supports text input
 for that checkpoint. `llama-tokenize` inspects exact IDs/bytes; `llama-text` runs
 bounded text-to-token-to-generation with the qualified retained weight formats.
-Other tokenizer modes and chat templates remain unsupported.
+Other tokenizer modes and chat templates remain unsupported. A separate
+[dense Qwen2 token-ID adapter](docs/QWEN2_GGUF.md) qualifies the pinned trained
+Qwen2.5-0.5B Q8_0 checkpoint with F32 activations, attention biases and split-half
+RoPE. Qwen text tokenization/chat templates remain open.
 
 Q4_0/Q8_0 block decoding and compressed scalar dot/GEMV/GEMM references are
 available in `rci-quant`. The GGUF loader and incremental decoder also execute

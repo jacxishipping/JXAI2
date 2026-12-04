@@ -87,3 +87,14 @@ remain available; admission still charges the full weight payload per decoder.
 
 [DECODER_POOL.md](DECODER_POOL.md) documents bounded owned-step execution on
 worker threads, sequence ownership on rejection/error and reservation transfer.
+
+## Optional projection/output biases
+
+The main tensor ordering and DecoderConfig fields remain unchanged.
+`DecoderWeights::from_mixed_with_biases` adds immutable F32 Q/K/V triples and
+optional output bias with capacity-based payload accounting. Q/K/V additions
+precede RoPE; output addition precedes finite-logit validation and cache commit.
+They apply in place to existing temporaries and identify themselves through
+`DecodeOutput.bias_reports`. Existing constructors remain bias-free. See
+[QWEN2_GGUF.md](QWEN2_GGUF.md) for shape/error contracts, tests and supported
+checkpoint scope.

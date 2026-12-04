@@ -26,18 +26,18 @@ pub enum LlamaLoadError {
 impl std::fmt::Display for LlamaLoadError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Gguf(e) => write!(f, "Llama GGUF directory: {e}"),
-            Self::Io(e) => write!(f, "Llama weight input: {e}"),
-            Self::Metadata(key) => write!(f, "missing or invalid Llama metadata: {key}"),
-            Self::Unsupported(feature) => write!(f, "unsupported Llama GGUF feature: {feature}"),
+            Self::Gguf(e) => write!(f, "dense GGUF directory: {e}"),
+            Self::Io(e) => write!(f, "dense weight input: {e}"),
+            Self::Metadata(key) => write!(f, "missing or invalid dense decoder metadata: {key}"),
+            Self::Unsupported(feature) => write!(f, "unsupported dense GGUF feature: {feature}"),
             Self::Tensor(name) => write!(
                 f,
-                "missing, unexpected, nonfinite or misshaped Llama tensor: {name}"
+                "missing, unexpected, nonfinite or misshaped dense tensor: {name}"
             ),
-            Self::BudgetExceeded => write!(f, "Llama retained weight payload budget exceeded"),
-            Self::Storage(e) => write!(f, "Llama weight storage: {e}"),
-            Self::Decoder(e) => write!(f, "Llama decoder configuration: {e}"),
-            Self::Quant(e) => write!(f, "Llama compressed weight: {e}"),
+            Self::BudgetExceeded => write!(f, "dense retained weight payload budget exceeded"),
+            Self::Storage(e) => write!(f, "dense weight storage: {e}"),
+            Self::Decoder(e) => write!(f, "dense decoder configuration: {e}"),
+            Self::Quant(e) => write!(f, "dense retained weight: {e}"),
         }
     }
 }
@@ -159,7 +159,7 @@ pub fn load_llama_f32<R: Read + Seek>(
     reader: &mut R,
     options: &LlamaLoadOptions,
 ) -> Result<LoadedLlama> {
-    load(reader, options, false)
+    load_arch(reader, options, false, DenseArchitecture::Llama)
 }
 /// Load FP32 normalization weights and FP32/Q4_0/Q8_0/BF16 matrices. Retained
 /// matrices retain their GGUF output-major blocks; no FP32 matrix expansion.
@@ -169,20 +169,37 @@ pub fn load_llama<R: Read + Seek>(
     reader: &mut R,
     options: &LlamaLoadOptions,
 ) -> Result<LoadedLlama> {
-    load(reader, options, true)
+    load_arch(reader, options, true, DenseArchitecture::Llama)
 }
-fn load<R: Read + Seek>(
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DenseArchitecture {
+    Llama,
+    Qwen2,
+}
+impl DenseArchitecture {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Llama => "llama",
+            Self::Qwen2 => "qwen2",
+        }
+    }
+}
+pub(crate) fn load_arch<R: Read + Seek>(
     reader: &mut R,
     options: &LlamaLoadOptions,
     compressed: bool,
+    architecture: DenseArchitecture,
 ) -> Result<LoadedLlama> {
     let mut info = GgufInfo::read(reader, &options.parse_limits)?;
-    if !matches!(info.metadata.get("general.architecture"), Some(MetadataValue::String(s)) if s == "llama")
+    if !matches!(info.metadata.get("general.architecture"), Some(MetadataValue::String(s)) if s == architecture.name())
     {
-        return Err(LlamaLoadError::Unsupported(
-            "general.architecture (expected llama)".into(),
-        ));
+        return Err(LlamaLoadError::Unsupported(format!(
+            "general.architecture (expected {})",
+            architecture.name()
+        )));
     }
+    let prefix = format!("{}.", architecture.name());
+    let metadata_key = |suffix: &str| format!("{prefix}{suffix}");
     const ALLOWED: &[&str] = &[
         "context_length",
         "embedding_length",
@@ -202,57 +219,75 @@ fn load<R: Read + Seek>(
         "tensor_data_layout",
     ];
     for key in info.metadata.keys() {
-        if let Some(suffix) = key.strip_prefix("llama.") {
+        if let Some(suffix) = key.strip_prefix(&prefix) {
             if !ALLOWED.contains(&suffix) {
                 return Err(LlamaLoadError::Unsupported(key.clone()));
             }
         }
     }
-    if let Some(value) = info.metadata.get("llama.tensor_data_layout") {
+    if let Some(value) = info.metadata.get(&metadata_key("tensor_data_layout")) {
         if !matches!(value, MetadataValue::String(s) if s == "reference") {
-            return Err(LlamaLoadError::Unsupported(
-                "llama.tensor_data_layout".into(),
-            ));
+            return Err(LlamaLoadError::Unsupported(metadata_key(
+                "tensor_data_layout",
+            )));
         }
     }
-    if let Some(value) = info.metadata.get("llama.rope.scaling.type") {
+    if let Some(value) = info.metadata.get(&metadata_key("rope.scaling.type")) {
         if !matches!(value, MetadataValue::String(s) if s == "none") {
-            return Err(LlamaLoadError::Unsupported(
-                "llama.rope.scaling.type (only none)".into(),
-            ));
+            return Err(LlamaLoadError::Unsupported(format!(
+                "{} (only none)",
+                metadata_key("rope.scaling.type")
+            )));
         }
     }
-    for key in ["llama.rope.scaling.factor", "llama.rope.scale_linear"] {
+    for key in [
+        &metadata_key("rope.scaling.factor"),
+        &metadata_key("rope.scale_linear"),
+    ] {
         if float(&info, key, Some(1.))? != 1. {
             return Err(LlamaLoadError::Unsupported(key.into()));
         }
     }
-    let width = integer(&info, "llama.embedding_length")?;
-    let heads = integer(&info, "llama.attention.head_count")?;
-    let kv_heads = if info.metadata.contains_key("llama.attention.head_count_kv") {
-        integer(&info, "llama.attention.head_count_kv")?
+    let width = integer(&info, &metadata_key("embedding_length"))?;
+    let heads = integer(&info, &metadata_key("attention.head_count"))?;
+    let kv_heads = if info
+        .metadata
+        .contains_key(&metadata_key("attention.head_count_kv"))
+    {
+        integer(&info, &metadata_key("attention.head_count_kv"))?
     } else {
         heads
     };
-    let layers = integer(&info, "llama.block_count")?;
-    let hidden = integer(&info, "llama.feed_forward_length")?;
+    let layers = integer(&info, &metadata_key("block_count"))?;
+    let hidden = integer(&info, &metadata_key("feed_forward_length"))?;
     if width % heads != 0 || heads % kv_heads != 0 || layers > 4096 {
         return Err(LlamaLoadError::Metadata(
             "head divisibility or block count".into(),
         ));
     }
     let d = width / heads;
-    let rotary = integer(&info, "llama.rope.dimension_count")?;
+    let rotary = if architecture == DenseArchitecture::Qwen2
+        && !info
+            .metadata
+            .contains_key(&metadata_key("rope.dimension_count"))
+    {
+        d
+    } else {
+        integer(&info, &metadata_key("rope.dimension_count"))?
+    };
     if rotary != d {
         return Err(LlamaLoadError::Unsupported("partial rotary head".into()));
     }
-    for key in ["llama.attention.key_length", "llama.attention.value_length"] {
+    for key in [
+        &metadata_key("attention.key_length"),
+        &metadata_key("attention.value_length"),
+    ] {
         if info.metadata.contains_key(key) && integer(&info, key)? != d {
             return Err(LlamaLoadError::Unsupported(key.into()));
         }
     }
-    let trained = u32::try_from(integer(&info, "llama.context_length")?)
-        .map_err(|_| LlamaLoadError::Metadata("llama.context_length".into()))?;
+    let trained = u32::try_from(integer(&info, &metadata_key("context_length"))?)
+        .map_err(|_| LlamaLoadError::Metadata(metadata_key("context_length")))?;
     let context = options.context_limit.unwrap_or(trained);
     if context == 0 || context > trained {
         return Err(LlamaLoadError::Unsupported(
@@ -271,10 +306,10 @@ fn load<R: Read + Seek>(
         _ => return Err(LlamaLoadError::Metadata("tokenizer.ggml.tokens".into())),
     };
     if u32::try_from(tokens).is_err()
-        || (info.metadata.contains_key("llama.vocab_size")
-            && integer(&info, "llama.vocab_size")? != tokens)
+        || (info.metadata.contains_key(&metadata_key("vocab_size"))
+            && integer(&info, &metadata_key("vocab_size"))? != tokens)
     {
-        return Err(LlamaLoadError::Metadata("llama.vocab_size".into()));
+        return Err(LlamaLoadError::Metadata(metadata_key("vocab_size")));
     }
     let bos_token = special(&info, "tokenizer.ggml.bos_token_id", tokens)?;
     let eos_token = special(&info, "tokenizer.ggml.eos_token_id", tokens)?;
@@ -286,13 +321,21 @@ fn load<R: Read + Seek>(
         hidden_width: hidden,
         layers,
         context,
-        epsilon: float(&info, "llama.attention.layer_norm_rms_epsilon", None)?,
+        epsilon: float(
+            &info,
+            &metadata_key("attention.layer_norm_rms_epsilon"),
+            None,
+        )?,
         rope: RopeConfig::new(
             rotary,
-            float(&info, "llama.rope.freq_base", Some(10000.))?,
+            float(&info, &metadata_key("rope.freq_base"), Some(10000.))?,
             1.,
             context,
-            RopeLayout::Interleaved,
+            if architecture == DenseArchitecture::Qwen2 {
+                RopeLayout::SplitHalf
+            } else {
+                RopeLayout::Interleaved
+            },
         )
         .map_err(|e| LlamaLoadError::Decoder(DecoderError::Kernel(e)))?,
     };
@@ -335,6 +378,22 @@ fn load<R: Read + Seek>(
         &[width, tokens],
         true,
     ));
+    let has_output_bias = architecture == DenseArchitecture::Qwen2
+        && info.tensors.iter().any(|t| t.name == "output.bias");
+    if architecture == DenseArchitecture::Qwen2 {
+        for layer in 0..layers {
+            for (name, count) in [("q", width), ("k", kv), ("v", kv)] {
+                mapping.push(Mapping::new(
+                    format!("blk.{layer}.attn_{name}.bias"),
+                    &[count],
+                    false,
+                ));
+            }
+        }
+        if has_output_bias {
+            mapping.push(Mapping::new("output.bias".into(), &[tokens], false));
+        }
+    }
     let directory: BTreeMap<_, _> = info.tensors.iter().map(|t| (t.name.as_str(), t)).collect();
     let expected_names: BTreeSet<_> = mapping.iter().map(|m| m.name.as_str()).collect();
     for tensor in &info.tensors {
@@ -356,7 +415,7 @@ fn load<R: Read + Seek>(
                 ))
         {
             return Err(LlamaLoadError::Unsupported(format!(
-                "{}: {:?}; expected F32, or Q4_0/Q8_0/BF16 for matrices in load_llama",
+                "{}: {:?}; expected F32, or Q4_0/Q8_0/BF16 for matrices in dense loader",
                 m.name, tensor.tensor_type
             )));
         }
@@ -412,7 +471,39 @@ fn load<R: Read + Seek>(
         };
         tensors.push(weight);
     }
-    let weights = DecoderWeights::from_mixed(config, tensors, options.max_weight_bytes)?;
+    let weights = if architecture == DenseArchitecture::Qwen2 {
+        let mut biases = Vec::new();
+        biases
+            .try_reserve_exact(layers)
+            .map_err(|_| TensorError::AllocationFailed)?;
+        let mut extra = tensors.drain(config.layers * 9 + 3..);
+        let vector = |value| match value {
+            DecoderWeight::F32(t) => t,
+            _ => unreachable!("preflight requires F32 vectors"),
+        };
+        for _ in 0..layers {
+            biases.push([
+                vector(extra.next().unwrap()),
+                vector(extra.next().unwrap()),
+                vector(extra.next().unwrap()),
+            ]);
+        }
+        let output_bias = if has_output_bias {
+            Some(vector(extra.next().unwrap()))
+        } else {
+            None
+        };
+        drop(extra);
+        DecoderWeights::from_mixed_with_biases(
+            config,
+            tensors,
+            biases,
+            output_bias,
+            options.max_weight_bytes,
+        )?
+    } else {
+        DecoderWeights::from_mixed(config, tensors, options.max_weight_bytes)?
+    };
     let token_pieces = match info.metadata.remove("tokenizer.ggml.tokens").unwrap() {
         MetadataValue::Array { values, .. } => values
             .into_iter()

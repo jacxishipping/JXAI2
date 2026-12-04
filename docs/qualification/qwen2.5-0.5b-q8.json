@@ -1,0 +1,528 @@
+{
+  "schema_version": 1,
+  "measured_at_utc": "2026-12-04T11:01:05.850849+00:00",
+  "model_repository": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "model_revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+  "model_sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+  "expanded_model_sha256": "7ca334b3cd2cd2a7ed120668d5b4ce9114e927a234806d486ba7db253b092210",
+  "rust_source_sha256": "30555edcc093d430554a6a7349608558589bcdb4320cbb3bd4371434c98ffb0f",
+  "rust_git_commit": "320786d629be6f8af043172c68568b184a33d38d",
+  "rust_git_dirty": true,
+  "rust_binary_sha256": "2e41dc50461bb49c11192e57f23587f6552868f7b3dfab9c1a4f60a722ab4103",
+  "qualification_script_sha256": "691545fd95acf328cfca2ca6228a97d0d19d7892933d33681305588ce6fe1d35",
+  "server_helper_sha256": "7d4f7e4e79674596234a92b02c1f8c8791d6ceadf53e69bac76a627690f9ca90",
+  "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)\nbinary: rustc\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\ncommit-date: 2025-02-17\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.0\nLLVM version: 19.1.7",
+  "platform": "Linux-6.12.114-x86_64-with-glibc2.43",
+  "cpu": {
+    "lscpu": [
+      {
+        "field": "Architecture:",
+        "data": "x86_64"
+      },
+      {
+        "field": "CPU op-mode(s):",
+        "data": "32-bit, 64-bit"
+      },
+      {
+        "field": "Address sizes:",
+        "data": "48 bits physical, 48 bits virtual"
+      },
+      {
+        "field": "Byte Order:",
+        "data": "Little Endian"
+      },
+      {
+        "field": "CPU(s):",
+        "data": "4"
+      },
+      {
+        "field": "On-line CPU(s) list:",
+        "data": "0-3"
+      },
+      {
+        "field": "Vendor ID:",
+        "data": "AuthenticAMD"
+      },
+      {
+        "field": "Model name:",
+        "data": "AMD EPYC"
+      },
+      {
+        "field": "CPU family:",
+        "data": "6"
+      },
+      {
+        "field": "Model:",
+        "data": "63"
+      },
+      {
+        "field": "Thread(s) per core:",
+        "data": "1"
+      },
+      {
+        "field": "Core(s) per socket:",
+        "data": "4"
+      },
+      {
+        "field": "Socket(s):",
+        "data": "1"
+      },
+      {
+        "field": "Stepping:",
+        "data": "2"
+      },
+      {
+        "field": "BogoMIPS:",
+        "data": "5300.00"
+      },
+      {
+        "field": "Flags:",
+        "data": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx rdtscp lm constant_tsc nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm 3dnowprefetch osvw topoext perfctr_core ssbd ibrs ibpb stibp vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid smap xsaveopt xsaveerptr arat npt lbrv nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload vgif"
+      },
+      {
+        "field": "Hypervisor vendor:",
+        "data": "KVM"
+      },
+      {
+        "field": "Virtualization type:",
+        "data": "full"
+      },
+      {
+        "field": "L1d cache:",
+        "data": "128 KiB (4 instances)"
+      },
+      {
+        "field": "L1i cache:",
+        "data": "128 KiB (4 instances)"
+      },
+      {
+        "field": "L2 cache:",
+        "data": "2 MiB (4 instances)"
+      },
+      {
+        "field": "L3 cache:",
+        "data": "32 MiB (1 instance)"
+      },
+      {
+        "field": "NUMA node(s):",
+        "data": "1"
+      },
+      {
+        "field": "NUMA node0 CPU(s):",
+        "data": "0-3"
+      },
+      {
+        "field": "Vulnerability Gather data sampling:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Indirect target selection:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Itlb multihit:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability L1tf:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Mds:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Meltdown:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Mmio stale data:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Reg file data sampling:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Retbleed:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Spec rstack overflow:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Spec store bypass:",
+        "data": "Vulnerable"
+      },
+      {
+        "field": "Vulnerability Spectre v1:",
+        "data": "Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers"
+      },
+      {
+        "field": "Vulnerability Spectre v2:",
+        "data": "Vulnerable; IBPB: disabled; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected"
+      },
+      {
+        "field": "Vulnerability Srbds:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Tsa:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Tsx async abort:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Vmscape:",
+        "data": "Not affected"
+      }
+    ]
+  },
+  "probability_absolute_tolerance": 2e-05,
+  "probability_method": "Full-vocabulary distributions normalized using double precision on both sides. Reference HTTP logprobs use float cumulative softmax; original mass and unnormalized error retained. No entries omitted.",
+  "reference_quantizer_sha256": "984d064dae89df14e7c02983cbf1c4af5d4f6d360ba876cf9b599c17fb064594",
+  "reference_expansion": "pinned llama-quantize --allow-requantize Q8_MODEL EXPANDED_MODEL F32 1",
+  "native_q8_acceptance": "Descriptive measurement only; reference quantizes activations, while Rust retains F32 activations. No probability or universal greedy parity gate.",
+  "scope": "Trained Qwen2.5-0.5B Q8_0 token-ID inference, 3 prompts x 8 greedy tokens, full vocabulary next-token comparisons. Local x86-64 only. Does not qualify Qwen tokenizer/chat templates, other checkpoints, quality/perplexity or performance.",
+  "results": {
+    "expanded-f32": {
+      "identity": {
+        "server_sha256": "26ea6e892f9839f486db1fd87f6706ae71a1f69d51aa137dcef8945d11ce6120",
+        "shared_libraries": {
+          "libggml-base.so": "b7cfe467afdb90aced39e5ecf05725ce356bbb6c513b4222e5ab815d9a2d8784",
+          "libggml-cpu.so": "5d78e0c737bd4d79380b4efc8fdba81c43709abf4c34053b696733e8aa955919",
+          "libggml.so": "1f8fd61dee758140ed2e249eb44a461ba0424813033e5fef8c54c6736f01ddf4",
+          "libllama-common.so": "1b17813730155d3f22dc5f85b453c34da8c466ea219628e6803cbf9418e97d75",
+          "libllama-quantize-impl.so": "dfc546bb8b831975a804959273f462a2086cb9cf8de6916475072769c094a90e",
+          "libllama-server-impl.so": "bd79dd25645b2e00f5ea007dc75398240820e68a4bf69a00ff5f141c3b0ff3e4",
+          "libllama.so": "7595b2337ce2401cec9b493d5e5458eae50acb4c3dedf1b0504ef3079769ccfd",
+          "libmtmd.so": "47b5fef4581d92475ea1f19c8916dce100acac8037627fc0b16a3fab2f7e495b"
+        },
+        "server_helper_sha256": "7d4f7e4e79674596234a92b02c1f8c8791d6ceadf53e69bac76a627690f9ca90",
+        "revision": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+        "context": 256,
+        "threads": 1,
+        "batch": 8,
+        "ubatch": 8,
+        "cache_k": "f32",
+        "cache_v": "f32",
+        "flash_attention": false,
+        "model_sha256": "7ca334b3cd2cd2a7ed120668d5b4ce9114e927a234806d486ba7db253b092210"
+      },
+      "reference_build_info": "b1-59b7165",
+      "invocation": [
+        "/tmp/jxai2-llama-cpp-build/bin/llama-server",
+        "--model",
+        "/home/agent/workspace/JXAI2/target/qualification-models/qwen2.5-0.5b-instruct-expanded-f32.gguf",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "36615",
+        "--ctx-size",
+        "256",
+        "--parallel",
+        "1",
+        "--threads",
+        "1",
+        "--threads-batch",
+        "1",
+        "--n-gpu-layers",
+        "0",
+        "--cache-type-k",
+        "f32",
+        "--cache-type-v",
+        "f32",
+        "--flash-attn",
+        "off",
+        "--no-warmup",
+        "--batch-size",
+        "8",
+        "--ubatch-size",
+        "8"
+      ],
+      "records": [
+        {
+          "text": "Hello",
+          "prompt": [
+            9707
+          ],
+          "generated_ids": [
+            271,
+            40,
+            1079,
+            4460,
+            311,
+            1855,
+            264,
+            2025
+          ],
+          "reference_ids": [
+            271,
+            40,
+            1079,
+            4460,
+            311,
+            1855,
+            264,
+            2025
+          ],
+          "exact_greedy_match": true,
+          "full_vocabulary": 151936,
+          "reference_probability_mass": 1.0007687448717002,
+          "raw_probability_absolute_error": 0.00016860760244671869,
+          "normalized_probability_absolute_error": 5.38304236877285e-06,
+          "rust_logit_sha256": "ffbfb05ecb79722160cca46b6570f4dd4339acad22e5b1575e9abfbed88a5e78",
+          "weight_payload_bytes": 669763072,
+          "bias_operations": 72
+        },
+        {
+          "text": "The capital of France is",
+          "prompt": [
+            785,
+            6722,
+            315,
+            9625,
+            374
+          ],
+          "generated_ids": [
+            12095,
+            13,
+            1084,
+            374,
+            279,
+            7772,
+            3283,
+            304
+          ],
+          "reference_ids": [
+            12095,
+            13,
+            1084,
+            374,
+            279,
+            7772,
+            3283,
+            304
+          ],
+          "exact_greedy_match": true,
+          "full_vocabulary": 151936,
+          "reference_probability_mass": 1.000362089950472,
+          "raw_probability_absolute_error": 0.00014541998882461327,
+          "normalized_probability_absolute_error": 1.0465910486034957e-06,
+          "rust_logit_sha256": "9fa5d5c6d88cdf6361d0bd0d2abef38c9ffc91b997eed846ec14a6878ef54031",
+          "weight_payload_bytes": 669763072,
+          "bias_operations": 72
+        },
+        {
+          "text": "2 + 2 =",
+          "prompt": [
+            17,
+            488,
+            220,
+            17,
+            284
+          ],
+          "generated_ids": [
+            220,
+            19,
+            198,
+            59,
+            2533,
+            54815,
+            11,
+            279
+          ],
+          "reference_ids": [
+            220,
+            19,
+            198,
+            59,
+            2533,
+            54815,
+            11,
+            279
+          ],
+          "exact_greedy_match": true,
+          "full_vocabulary": 151936,
+          "reference_probability_mass": 1.0002548347540916,
+          "raw_probability_absolute_error": 0.00023911997309056243,
+          "normalized_probability_absolute_error": 4.5572045170860775e-07,
+          "rust_logit_sha256": "a5a9945ed13cdf7216f8f24172af2c08d6ba5fdd4f877e3749e900710473e8c9",
+          "weight_payload_bytes": 669763072,
+          "bias_operations": 72
+        }
+      ]
+    },
+    "native-q8": {
+      "identity": {
+        "server_sha256": "26ea6e892f9839f486db1fd87f6706ae71a1f69d51aa137dcef8945d11ce6120",
+        "shared_libraries": {
+          "libggml-base.so": "b7cfe467afdb90aced39e5ecf05725ce356bbb6c513b4222e5ab815d9a2d8784",
+          "libggml-cpu.so": "5d78e0c737bd4d79380b4efc8fdba81c43709abf4c34053b696733e8aa955919",
+          "libggml.so": "1f8fd61dee758140ed2e249eb44a461ba0424813033e5fef8c54c6736f01ddf4",
+          "libllama-common.so": "1b17813730155d3f22dc5f85b453c34da8c466ea219628e6803cbf9418e97d75",
+          "libllama-quantize-impl.so": "dfc546bb8b831975a804959273f462a2086cb9cf8de6916475072769c094a90e",
+          "libllama-server-impl.so": "bd79dd25645b2e00f5ea007dc75398240820e68a4bf69a00ff5f141c3b0ff3e4",
+          "libllama.so": "7595b2337ce2401cec9b493d5e5458eae50acb4c3dedf1b0504ef3079769ccfd",
+          "libmtmd.so": "47b5fef4581d92475ea1f19c8916dce100acac8037627fc0b16a3fab2f7e495b"
+        },
+        "server_helper_sha256": "7d4f7e4e79674596234a92b02c1f8c8791d6ceadf53e69bac76a627690f9ca90",
+        "revision": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+        "context": 256,
+        "threads": 1,
+        "batch": 8,
+        "ubatch": 8,
+        "cache_k": "f32",
+        "cache_v": "f32",
+        "flash_attention": false,
+        "model_sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e"
+      },
+      "reference_build_info": "b1-59b7165",
+      "invocation": [
+        "/tmp/jxai2-llama-cpp-build/bin/llama-server",
+        "--model",
+        "/home/agent/workspace/JXAI2/target/qualification-models/qwen2.5-0.5b-instruct-q8_0.gguf",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "32881",
+        "--ctx-size",
+        "256",
+        "--parallel",
+        "1",
+        "--threads",
+        "1",
+        "--threads-batch",
+        "1",
+        "--n-gpu-layers",
+        "0",
+        "--cache-type-k",
+        "f32",
+        "--cache-type-v",
+        "f32",
+        "--flash-attn",
+        "off",
+        "--no-warmup",
+        "--batch-size",
+        "8",
+        "--ubatch-size",
+        "8"
+      ],
+      "records": [
+        {
+          "text": "Hello",
+          "prompt": [
+            9707
+          ],
+          "generated_ids": [
+            271,
+            40,
+            1079,
+            4460,
+            311,
+            1855,
+            264,
+            2025
+          ],
+          "reference_ids": [
+            271,
+            40,
+            1079,
+            264,
+            48948,
+            304,
+            15473,
+            323
+          ],
+          "exact_greedy_match": false,
+          "full_vocabulary": 151936,
+          "reference_probability_mass": 1.0006329323977332,
+          "raw_probability_absolute_error": 0.034267087512893535,
+          "normalized_probability_absolute_error": 0.03438857737366491,
+          "rust_logit_sha256": "ffbfb05ecb79722160cca46b6570f4dd4339acad22e5b1575e9abfbed88a5e78",
+          "weight_payload_bytes": 669763072,
+          "bias_operations": 72
+        },
+        {
+          "text": "The capital of France is",
+          "prompt": [
+            785,
+            6722,
+            315,
+            9625,
+            374
+          ],
+          "generated_ids": [
+            12095,
+            13,
+            1084,
+            374,
+            279,
+            7772,
+            3283,
+            304
+          ],
+          "reference_ids": [
+            12095,
+            13,
+            1084,
+            374,
+            279,
+            7772,
+            3283,
+            304
+          ],
+          "exact_greedy_match": true,
+          "full_vocabulary": 151936,
+          "reference_probability_mass": 1.000358456420877,
+          "raw_probability_absolute_error": 0.0057580860178645665,
+          "normalized_probability_absolute_error": 0.005741957545212062,
+          "rust_logit_sha256": "9fa5d5c6d88cdf6361d0bd0d2abef38c9ffc91b997eed846ec14a6878ef54031",
+          "weight_payload_bytes": 669763072,
+          "bias_operations": 72
+        },
+        {
+          "text": "2 + 2 =",
+          "prompt": [
+            17,
+            488,
+            220,
+            17,
+            284
+          ],
+          "generated_ids": [
+            220,
+            19,
+            198,
+            59,
+            2533,
+            54815,
+            11,
+            279
+          ],
+          "reference_ids": [
+            220,
+            19,
+            198,
+            59,
+            2533,
+            54815,
+            11,
+            279
+          ],
+          "exact_greedy_match": true,
+          "full_vocabulary": 151936,
+          "reference_probability_mass": 1.00025529824141,
+          "raw_probability_absolute_error": 0.0038334000729801643,
+          "normalized_probability_absolute_error": 0.0035924713769621697,
+          "rust_logit_sha256": "a5a9945ed13cdf7216f8f24172af2c08d6ba5fdd4f877e3749e900710473e8c9",
+          "weight_payload_bytes": 669763072,
+          "bias_operations": 72
+        }
+      ]
+    }
+  }
+}

@@ -93,3 +93,11 @@ evidence, supported combinations and reproduction.
 SPM vocabulary from the same immutable GGUF. `llama-text` demonstrates text input
 and exact generated IDs/bytes for the pinned checkpoint. Other tokenizer modes
 remain unsupported. See [SPM_TOKENIZER.md](SPM_TOKENIZER.md).
+
+## Shared dense adapter implementation
+
+Qwen2 uses the same bounded storage/preflight implementation through its own
+strict entry points. Llama keeps adjacent-pair rotary ordering and its previous
+metadata requirements; Qwen2 requires projection biases and split-half ordering.
+`load_llama` still rejects qwen2 files. Dense loader error display text is now
+architecture-neutral. See [QWEN2_GGUF.md](QWEN2_GGUF.md).

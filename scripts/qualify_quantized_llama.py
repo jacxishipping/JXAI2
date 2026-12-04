@@ -48,7 +48,7 @@ def request(url, path, body=None):
         return json.load(response)
 
 @contextlib.contextmanager
-def server(binary, model, log):
+def server(binary, model, log, startup_timeout=30, extra_args=()):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
@@ -56,11 +56,11 @@ def server(binary, model, log):
     args = [str(binary.resolve()), '--model', str(model.resolve()), '--host', '127.0.0.1',
             '--port', str(port), '--ctx-size', '256', '--parallel', '1', '--threads', '1',
             '--threads-batch', '1', '--n-gpu-layers', '0', '--cache-type-k', 'f32',
-            '--cache-type-v', 'f32', '--flash-attn', 'off', '--no-warmup']
+            '--cache-type-v', 'f32', '--flash-attn', 'off', '--no-warmup', *extra_args]
     with log.open('w') as stream:
         process = subprocess.Popen(args, stdout=stream, stderr=subprocess.STDOUT)
         try:
-            deadline = time.monotonic() + 30
+            deadline = time.monotonic() + startup_timeout
             while True:
                 if process.poll() is not None:
                     raise RuntimeError(f'reference server exited; see {log}')

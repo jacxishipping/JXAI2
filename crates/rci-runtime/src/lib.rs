@@ -39,6 +39,7 @@ mod memory_plan;
 pub mod placement;
 mod pool;
 pub mod prefill;
+pub mod qwen2;
 mod session;
 mod tokens;
 pub use config::WorkerConfig;
