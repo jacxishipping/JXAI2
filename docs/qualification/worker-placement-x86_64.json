@@ -1,0 +1,413 @@
+{
+  "build": {
+    "debug_assertions": false,
+    "debug_information": "false",
+    "encoded_rustflags": "",
+    "git_commit": "54638895a62e509b0fb0799e4a5a235682ee2ddc",
+    "git_dirty": true,
+    "opt_level": "3",
+    "profile": "release",
+    "profile_environment_overrides": [],
+    "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+    "source_sha256": "f6d09269c04ae534c6217fcd24758b131898debd076dda9b57d4811e912d38b2",
+    "target": "x86_64-unknown-linux-gnu",
+    "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+  },
+  "caller_cpus_after": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "caller_cpus_before": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "cases": [
+    {
+      "bindings": [
+        {
+          "observed_cpu_ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "requested_cpu": null,
+          "startup_cpu_id": 2,
+          "worker_index": 0
+        },
+        {
+          "observed_cpu_ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "requested_cpu": null,
+          "startup_cpu_id": 1,
+          "worker_index": 1
+        },
+        {
+          "observed_cpu_ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "requested_cpu": null,
+          "startup_cpu_id": 3,
+          "worker_index": 2
+        },
+        {
+          "observed_cpu_ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "requested_cpu": null,
+          "startup_cpu_id": 2,
+          "worker_index": 3
+        }
+      ],
+      "plan": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "policy": "Inherit",
+      "status": "verified",
+      "workers": 4
+    },
+    {
+      "bindings": [
+        {
+          "observed_cpu_ids": [
+            0
+          ],
+          "requested_cpu": 0,
+          "startup_cpu_id": 0,
+          "worker_index": 0
+        },
+        {
+          "observed_cpu_ids": [
+            1
+          ],
+          "requested_cpu": 1,
+          "startup_cpu_id": 1,
+          "worker_index": 1
+        },
+        {
+          "observed_cpu_ids": [
+            2
+          ],
+          "requested_cpu": 2,
+          "startup_cpu_id": 2,
+          "worker_index": 2
+        },
+        {
+          "observed_cpu_ids": [
+            3
+          ],
+          "requested_cpu": 3,
+          "startup_cpu_id": 3,
+          "worker_index": 3
+        }
+      ],
+      "plan": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "policy": "Compact",
+      "status": "verified",
+      "workers": 4
+    },
+    {
+      "bindings": [
+        {
+          "observed_cpu_ids": [
+            0
+          ],
+          "requested_cpu": 0,
+          "startup_cpu_id": 0,
+          "worker_index": 0
+        },
+        {
+          "observed_cpu_ids": [
+            1
+          ],
+          "requested_cpu": 1,
+          "startup_cpu_id": 1,
+          "worker_index": 1
+        },
+        {
+          "observed_cpu_ids": [
+            2
+          ],
+          "requested_cpu": 2,
+          "startup_cpu_id": 2,
+          "worker_index": 2
+        },
+        {
+          "observed_cpu_ids": [
+            3
+          ],
+          "requested_cpu": 3,
+          "startup_cpu_id": 3,
+          "worker_index": 3
+        }
+      ],
+      "plan": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "policy": "SpreadNuma",
+      "status": "verified",
+      "workers": 4
+    },
+    {
+      "bindings": [
+        {
+          "observed_cpu_ids": [
+            0
+          ],
+          "requested_cpu": 0,
+          "startup_cpu_id": 0,
+          "worker_index": 0
+        },
+        {
+          "observed_cpu_ids": [
+            1
+          ],
+          "requested_cpu": 1,
+          "startup_cpu_id": 1,
+          "worker_index": 1
+        },
+        {
+          "observed_cpu_ids": [
+            2
+          ],
+          "requested_cpu": 2,
+          "startup_cpu_id": 2,
+          "worker_index": 2
+        },
+        {
+          "observed_cpu_ids": [
+            3
+          ],
+          "requested_cpu": 3,
+          "startup_cpu_id": 3,
+          "worker_index": 3
+        }
+      ],
+      "plan": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "policy": "NumaNode(0)",
+      "status": "verified",
+      "workers": 4
+    }
+  ],
+  "environment": {
+    "command": [
+      "target/release/examples/inspect-placement"
+    ],
+    "cpu_affinity_list": "0-3",
+    "cpu_identity_details": {
+      "cpu family": "6",
+      "microcode": "0x1000065",
+      "model": "63",
+      "stepping": "2"
+    },
+    "cpu_temperature_celsius": null,
+    "current_git_commit": "54638895a62e509b0fb0799e4a5a235682ee2ddc",
+    "current_git_dirty": true,
+    "governor_cpu0": null,
+    "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+    "load_average": "2.34 0.96 0.53 1/191 6426",
+    "ram_speed": null,
+    "storage_model": null
+  },
+  "hardware": {
+    "architecture": "x86_64",
+    "available_parallelism": 4,
+    "caches": [
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 3,
+        "shared_cpu_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "size_bytes": 33554432
+      }
+    ],
+    "compiled_kernels": [],
+    "features": [
+      {
+        "enabled_at_compile_time": true,
+        "hardware_advertised": true,
+        "name": "sse2",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": true,
+        "name": "avx",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": true,
+        "name": "avx2",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": true,
+        "name": "fma",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": false,
+        "name": "avx512f",
+        "process_usable": false
+      }
+    ],
+    "kernel_release": "6.12.114",
+    "memory": {
+      "host_available_bytes": 4606087168,
+      "host_total_bytes": 8351035392
+    },
+    "model": "AMD EPYC",
+    "numa_nodes": [
+      {
+        "cpu_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "id": 0,
+        "total_memory_bytes": 8351035392
+      }
+    ],
+    "online_logical_cpus": 4,
+    "online_physical_cores": 4,
+    "os": "linux",
+    "schema_version": 1,
+    "vendor": "AuthenticAMD"
+  },
+  "schema_version": 1,
+  "scope": "Verified startup affinity snapshots. CPU-NUMA selection only, no memory policy, page migration or multi-node memory-placement claim. Failures are retained explicitly. Hotplug/cpuset changes after startup can alter masks."
+}

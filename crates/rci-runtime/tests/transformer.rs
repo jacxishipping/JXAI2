@@ -194,7 +194,7 @@ fn full_decoder_matches_independent_f64_reference_for_mha_gqa_mqa_widths_and_dep
                         result
                             .reports()
                             .iter()
-                            .all(|r| r.selected.id.starts_with("scalar.f32."))
+                            .all(|r| registry.descriptors().any(|d| d.id == r.selected.id))
                     );
                 }
             }

@@ -11,3 +11,6 @@ workspace = true
 
 [dependencies]
 rci-tokenizer = { path = "../rci-tokenizer" }
+
+[dev-dependencies]
+serde_json = "1"

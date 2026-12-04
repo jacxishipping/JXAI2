@@ -1,0 +1,12 @@
+diff --git a/crates/rci-runtime/src/lib.rs b/crates/rci-runtime/src/lib.rs
+index 3a5654e..159785a 100644
+--- a/crates/rci-runtime/src/lib.rs
++++ b/crates/rci-runtime/src/lib.rs
+@@ -20,6 +20,7 @@
+ //! # Ok::<(), Box<dyn std::error::Error>>(())
+ //! ```
+ 
++#![doc = include_str!("../../../docs/INTEGRATION_GUIDE.md")]
+ #![deny(unsafe_code)]
+ 
+ use rci_kernels::{

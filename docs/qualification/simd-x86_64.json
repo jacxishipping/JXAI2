@@ -1,0 +1,6714 @@
+[
+  {
+    "automatic": {
+      "buffer_bytes": 1280,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 16,
+        "m": 8,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 8,
+        "operation": "gemm",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 1/195 119",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 2048,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention",
+          "avx2.f32.add",
+          "avx2.f32.multiply",
+          "avx2.f32.scale",
+          "avx2.f32.dot",
+          "avx2.f32.gemm",
+          "avx2.f32.gemv",
+          "avx2.f32.add_rows"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "c0441d547dc2ad5477e7431b3ce6edec2689b88ad3ce53554de070f89a474f8b",
+      "measured_ns": [
+        520,
+        410,
+        300,
+        290,
+        290,
+        280,
+        300,
+        280,
+        280,
+        280,
+        290,
+        270,
+        270,
+        280,
+        270,
+        340,
+        280,
+        290,
+        280,
+        280,
+        330,
+        290,
+        280,
+        280,
+        280,
+        280,
+        280,
+        290,
+        280,
+        270,
+        280,
+        280,
+        280,
+        270,
+        280,
+        280,
+        270,
+        280,
+        280,
+        270,
+        270,
+        280,
+        270,
+        270,
+        280,
+        280,
+        270,
+        280,
+        300,
+        270,
+        280,
+        280,
+        270,
+        270,
+        280,
+        270,
+        280,
+        290,
+        270,
+        280,
+        270,
+        270,
+        300,
+        280,
+        280,
+        280,
+        280,
+        280,
+        270,
+        340,
+        280,
+        270,
+        280,
+        270,
+        280,
+        280,
+        280,
+        300,
+        280,
+        280,
+        280,
+        270,
+        280,
+        280,
+        280,
+        280,
+        270,
+        280,
+        280,
+        280,
+        280,
+        280,
+        280,
+        280,
+        270,
+        280,
+        270,
+        280,
+        280,
+        280
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13406,
+        "peak_resident_bytes": 3215360,
+        "resident_bytes": 3215360
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13406,
+        "peak_resident_bytes": 3215360,
+        "resident_bytes": 3215360
+      },
+      "model": null,
+      "output_checksum": -0.950956255197525,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemm",
+            "rejections": []
+          },
+          {
+            "eligible": true,
+            "id": "avx2.f32.gemm",
+            "rejections": []
+          }
+        ],
+        "operation": "gemm",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": "x86_64",
+          "backend": "simd",
+          "dtype": "F32",
+          "id": "avx2.f32.gemm",
+          "layouts": "contiguous",
+          "operation": "gemm",
+          "priority": 10,
+          "reduction_multiple": 1,
+          "required_features": [
+            "avx2"
+          ],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            8,
+            16,
+            8
+          ],
+          "reduction_size": 16
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 520.0,
+        "mean_ns": 284.6,
+        "median_gflops": 7.314285714285714,
+        "median_ns": 280.0,
+        "min_ns": 270.0,
+        "population_stddev_ns": 29.543865691544212
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 4.2219956597477903e-7,
+        "max_allowed_error": 0.000019371509396249985,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    },
+    "scalar": {
+      "buffer_bytes": 1280,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 16,
+        "m": 8,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 8,
+        "operation": "gemm",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 1/195 117",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 2048,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "c0441d547dc2ad5477e7431b3ce6edec2689b88ad3ce53554de070f89a474f8b",
+      "measured_ns": [
+        3980,
+        3749,
+        3680,
+        3640,
+        3649,
+        3640,
+        3649,
+        3651,
+        3640,
+        3729,
+        3651,
+        3640,
+        3649,
+        3640,
+        3651,
+        3649,
+        3640,
+        3651,
+        3649,
+        3689,
+        3640,
+        3651,
+        3649,
+        3640,
+        3651,
+        3640,
+        3640,
+        3731,
+        3640,
+        3669,
+        3640,
+        3651,
+        3649,
+        3640,
+        3640,
+        3649,
+        3651,
+        3640,
+        3649,
+        3671,
+        3651,
+        3649,
+        3649,
+        3651,
+        3669,
+        3669,
+        3720,
+        3640,
+        3669,
+        3651,
+        3640,
+        3649,
+        3640,
+        3651,
+        3649,
+        3651,
+        3651,
+        3651,
+        3649,
+        3640,
+        3640,
+        3649,
+        3640,
+        3640,
+        3649,
+        3731,
+        3640,
+        3649,
+        3640,
+        3671,
+        3640,
+        3640,
+        3651,
+        3640,
+        3640,
+        3651,
+        3651,
+        3649,
+        3640,
+        3640,
+        3649,
+        3651,
+        3711,
+        3649,
+        3720,
+        3640,
+        3640,
+        3651,
+        3640,
+        3649,
+        3700,
+        3640,
+        3651,
+        3640,
+        3649,
+        3671,
+        3651,
+        3649,
+        3640,
+        3651
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13402,
+        "peak_resident_bytes": 3198976,
+        "resident_bytes": 3198976
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13401,
+        "peak_resident_bytes": 3198976,
+        "resident_bytes": 3198976
+      },
+      "model": null,
+      "output_checksum": -0.950956255197525,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemm",
+            "rejections": []
+          }
+        ],
+        "operation": "gemm",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.gemm",
+          "layouts": "any_validated",
+          "operation": "gemm",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            8,
+            16,
+            8
+          ],
+          "reduction_size": 16
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 3980.0,
+        "mean_ns": 3657.69,
+        "median_gflops": 0.5612496574403947,
+        "median_ns": 3649.0,
+        "min_ns": 3640.0,
+        "population_stddev_ns": 39.6239056631221
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 4.2219956597477903e-7,
+        "max_allowed_error": 0.000019371509396249985,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "automatic": {
+      "buffer_bytes": 20480,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 64,
+        "m": 32,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 32,
+        "operation": "gemm",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 1/195 123",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 131072,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention",
+          "avx2.f32.add",
+          "avx2.f32.multiply",
+          "avx2.f32.scale",
+          "avx2.f32.dot",
+          "avx2.f32.gemm",
+          "avx2.f32.gemv",
+          "avx2.f32.add_rows"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "70788634cf5777ba001ba61975d2c49ce8ccc23ab3681c484f147d12fb9fd47a",
+      "measured_ns": [
+        5390,
+        5290,
+        5130,
+        5130,
+        5140,
+        5150,
+        5120,
+        5130,
+        5130,
+        5180,
+        5140,
+        5140,
+        5130,
+        5130,
+        5130,
+        5130,
+        5120,
+        5130,
+        5130,
+        5200,
+        5130,
+        5130,
+        5120,
+        5130,
+        5120,
+        5130,
+        5130,
+        5130,
+        5120,
+        5120,
+        5200,
+        5130,
+        5120,
+        5120,
+        5120,
+        5120,
+        5130,
+        5130,
+        5140,
+        5130,
+        5120,
+        5210,
+        5120,
+        5130,
+        5120,
+        5120,
+        5120,
+        5120,
+        5130,
+        5130,
+        5130,
+        5190,
+        5130,
+        5140,
+        5120,
+        5140,
+        5130,
+        5130,
+        5130,
+        5130,
+        5140,
+        5130,
+        5190,
+        5130,
+        5150,
+        5130,
+        5130,
+        5160,
+        5120,
+        5120,
+        5130,
+        5160,
+        5160,
+        5190,
+        5120,
+        5130,
+        5120,
+        5120,
+        5150,
+        5130,
+        5120,
+        5140,
+        5160,
+        5130,
+        5200,
+        5140,
+        5120,
+        5130,
+        5120,
+        5130,
+        5150,
+        5130,
+        5130,
+        5140,
+        5200,
+        5140,
+        5130,
+        5150,
+        5130,
+        5120
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13436,
+        "peak_resident_bytes": 3338240,
+        "resident_bytes": 3338240
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13436,
+        "peak_resident_bytes": 3338240,
+        "resident_bytes": 3338240
+      },
+      "model": null,
+      "output_checksum": -1.0764120221138,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemm",
+            "rejections": []
+          },
+          {
+            "eligible": true,
+            "id": "avx2.f32.gemm",
+            "rejections": []
+          }
+        ],
+        "operation": "gemm",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": "x86_64",
+          "backend": "simd",
+          "dtype": "F32",
+          "id": "avx2.f32.gemm",
+          "layouts": "contiguous",
+          "operation": "gemm",
+          "priority": 10,
+          "reduction_multiple": 1,
+          "required_features": [
+            "avx2"
+          ],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            32,
+            64,
+            32
+          ],
+          "reduction_size": 64
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 5390.0,
+        "mean_ns": 5140.8,
+        "median_gflops": 25.55009746588694,
+        "median_ns": 5130.0,
+        "min_ns": 5120.0,
+        "population_stddev_ns": 36.07436763132516
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 2.015795971033185e-6,
+        "max_allowed_error": 0.0002665294551798312,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    },
+    "scalar": {
+      "buffer_bytes": 20480,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 64,
+        "m": 32,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 32,
+        "operation": "gemm",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 1/195 121",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 131072,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "70788634cf5777ba001ba61975d2c49ce8ccc23ab3681c484f147d12fb9fd47a",
+      "measured_ns": [
+        166700,
+        166500,
+        166500,
+        166570,
+        166490,
+        166460,
+        166430,
+        166490,
+        166560,
+        166480,
+        166450,
+        291030,
+        167290,
+        166640,
+        166540,
+        171270,
+        166550,
+        166510,
+        166530,
+        166540,
+        166480,
+        187020,
+        166590,
+        166580,
+        193210,
+        177180,
+        181560,
+        166600,
+        166580,
+        166530,
+        166490,
+        166470,
+        248230,
+        209440,
+        209910,
+        208130,
+        208110,
+        214370,
+        197920,
+        198000,
+        198340,
+        197970,
+        216890,
+        166670,
+        166550,
+        166490,
+        166490,
+        166470,
+        166540,
+        166540,
+        166470,
+        166480,
+        166470,
+        166560,
+        167330,
+        166490,
+        166470,
+        166470,
+        166540,
+        166540,
+        167260,
+        170540,
+        166490,
+        166540,
+        166520,
+        193690,
+        166570,
+        166470,
+        170600,
+        169270,
+        166480,
+        166490,
+        166450,
+        166540,
+        166490,
+        166460,
+        166450,
+        167220,
+        166500,
+        166460,
+        166450,
+        166470,
+        166490,
+        167300,
+        166530,
+        166470,
+        166470,
+        166480,
+        166540,
+        184650,
+        167640,
+        166480,
+        166470,
+        166540,
+        166530,
+        166460,
+        166460,
+        166470,
+        166500,
+        166470
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13433,
+        "peak_resident_bytes": 3325952,
+        "resident_bytes": 3325952
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13433,
+        "peak_resident_bytes": 3325952,
+        "resident_bytes": 3325952
+      },
+      "model": null,
+      "output_checksum": -1.0764120221138,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemm",
+            "rejections": []
+          }
+        ],
+        "operation": "gemm",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.gemm",
+          "layouts": "any_validated",
+          "operation": "gemm",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            32,
+            64,
+            32
+          ],
+          "reduction_size": 64
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 291030.0,
+        "mean_ns": 173900.6,
+        "median_gflops": 0.7870301429086105,
+        "median_ns": 166540.0,
+        "min_ns": 166430.0,
+        "population_stddev_ns": 18796.231793633546
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 2.015795971033185e-6,
+        "max_allowed_error": 0.0002665294551798312,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "automatic": {
+      "buffer_bytes": 81920,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 128,
+        "m": 64,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 64,
+        "operation": "gemm",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 1/195 127",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 1048576,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention",
+          "avx2.f32.add",
+          "avx2.f32.multiply",
+          "avx2.f32.scale",
+          "avx2.f32.dot",
+          "avx2.f32.gemm",
+          "avx2.f32.gemv",
+          "avx2.f32.add_rows"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "691bebaa4e1f3cac99300ac9857249e0976841553e6f095424ec98407d9211de",
+      "measured_ns": [
+        51140,
+        50700,
+        50870,
+        50740,
+        50870,
+        50720,
+        50790,
+        50760,
+        50790,
+        50720,
+        50790,
+        50700,
+        50671,
+        50720,
+        50760,
+        50840,
+        50780,
+        50791,
+        50831,
+        51591,
+        50780,
+        50780,
+        50709,
+        50760,
+        50720,
+        50691,
+        50689,
+        50820,
+        50780,
+        50700,
+        50889,
+        50791,
+        50700,
+        50680,
+        50709,
+        50849,
+        50680,
+        50860,
+        63100,
+        51640,
+        50820,
+        50760,
+        50740,
+        50780,
+        50740,
+        50871,
+        50751,
+        50780,
+        50660,
+        50809,
+        50769,
+        50749,
+        50780,
+        50800,
+        50831,
+        50729,
+        50771,
+        50700,
+        50780,
+        50689,
+        50671,
+        50680,
+        50720,
+        50769,
+        50771,
+        50729,
+        50700,
+        50771,
+        50680,
+        50749,
+        50800,
+        50771,
+        50789,
+        50780,
+        50811,
+        50771,
+        50720,
+        64249,
+        50720,
+        50809,
+        51060,
+        51080,
+        50909,
+        50780,
+        50749,
+        50851,
+        50649,
+        50851,
+        50811,
+        50831,
+        50820,
+        50789,
+        50689,
+        50711,
+        50680,
+        50789,
+        50849,
+        50760,
+        50711,
+        50820
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13477,
+        "peak_resident_bytes": 3506176,
+        "resident_bytes": 3506176
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13477,
+        "peak_resident_bytes": 3506176,
+        "resident_bytes": 3506176
+      },
+      "model": null,
+      "output_checksum": -9.776337802410126,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemm",
+            "rejections": []
+          },
+          {
+            "eligible": true,
+            "id": "avx2.f32.gemm",
+            "rejections": []
+          }
+        ],
+        "operation": "gemm",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": "x86_64",
+          "backend": "simd",
+          "dtype": "F32",
+          "id": "avx2.f32.gemm",
+          "layouts": "contiguous",
+          "operation": "gemm",
+          "priority": 10,
+          "reduction_multiple": 1,
+          "required_features": [
+            "avx2"
+          ],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            64,
+            128,
+            64
+          ],
+          "reduction_size": 128
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 64249.0,
+        "mean_ns": 51048.59,
+        "median_gflops": 20.65304996947076,
+        "median_ns": 50771.0,
+        "min_ns": 50649.0,
+        "population_stddev_ns": 1811.124750507264
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 4.940148858878501e-6,
+        "max_allowed_error": 0.0010337746489753096,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    },
+    "scalar": {
+      "buffer_bytes": 81920,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 128,
+        "m": 64,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 64,
+        "operation": "gemm",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 1/195 125",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 1048576,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "691bebaa4e1f3cac99300ac9857249e0976841553e6f095424ec98407d9211de",
+      "measured_ns": [
+        1342620,
+        1342100,
+        1352970,
+        1461790,
+        1494380,
+        1352480,
+        1341320,
+        1452960,
+        1457680,
+        1544040,
+        1363260,
+        1341549,
+        1340980,
+        1350069,
+        1341101,
+        1340990,
+        1347650,
+        1339850,
+        1353720,
+        1350070,
+        1429670,
+        1342300,
+        1358150,
+        1341220,
+        1341060,
+        1358030,
+        1341450,
+        1341400,
+        1348840,
+        1341060,
+        1341360,
+        1348350,
+        1341030,
+        1355370,
+        1348360,
+        1341130,
+        1340970,
+        1347100,
+        1339900,
+        1339820,
+        1355460,
+        1341220,
+        1342290,
+        1348710,
+        1434680,
+        1344040,
+        1353820,
+        1352530,
+        1342290,
+        1348970,
+        1341010,
+        1341380,
+        1347120,
+        1339840,
+        1339771,
+        1356589,
+        1341160,
+        1341140,
+        1348049,
+        1341189,
+        1341120,
+        1349300,
+        1352300,
+        1341269,
+        1348461,
+        1341050,
+        1341030,
+        1348220,
+        1342570,
+        1513070,
+        1384250,
+        1341500,
+        1341390,
+        1349850,
+        1341230,
+        1347680,
+        1339820,
+        1356120,
+        1348770,
+        1341240,
+        1341480,
+        1347960,
+        1343260,
+        1341130,
+        1354030,
+        1342380,
+        1341110,
+        1348090,
+        1341080,
+        1341510,
+        1348980,
+        1341180,
+        1365580,
+        1355420,
+        1432060,
+        1343500,
+        1353560,
+        1341030,
+        1341400,
+        1358560
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13474,
+        "peak_resident_bytes": 3493888,
+        "resident_bytes": 3493888
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13474,
+        "peak_resident_bytes": 3493888,
+        "resident_bytes": 3493888
+      },
+      "model": null,
+      "output_checksum": -9.776337802410126,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemm",
+            "rejections": []
+          }
+        ],
+        "operation": "gemm",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.gemm",
+          "layouts": "any_validated",
+          "operation": "gemm",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            64,
+            128,
+            64
+          ],
+          "reduction_size": 128
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 1544040.0,
+        "mean_ns": 1357329.47,
+        "median_gflops": 0.7805505515937412,
+        "median_ns": 1343380.0,
+        "min_ns": 1339771.0,
+        "population_stddev_ns": 37510.43530551331
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 4.940148858878501e-6,
+        "max_allowed_error": 0.0010337746489753096,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "automatic": {
+      "buffer_bytes": 20732,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 65,
+        "m": 31,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 33,
+        "operation": "gemm",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 2/195 131",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 132990,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention",
+          "avx2.f32.add",
+          "avx2.f32.multiply",
+          "avx2.f32.scale",
+          "avx2.f32.dot",
+          "avx2.f32.gemm",
+          "avx2.f32.gemv",
+          "avx2.f32.add_rows"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "d033c576341e0d8e09c3a98caeacfc6eabdd64dabc3e6a1fe945bfa4a5b5f870",
+      "measured_ns": [
+        8530,
+        8420,
+        8370,
+        8270,
+        8240,
+        8240,
+        8260,
+        8250,
+        8280,
+        8250,
+        8370,
+        8240,
+        8270,
+        8260,
+        8270,
+        8250,
+        8270,
+        8250,
+        8390,
+        8270,
+        8290,
+        8270,
+        8290,
+        8250,
+        8300,
+        8280,
+        8300,
+        8370,
+        8270,
+        8280,
+        8250,
+        8280,
+        8250,
+        8260,
+        8250,
+        8340,
+        8250,
+        8260,
+        8280,
+        8270,
+        8260,
+        8270,
+        8270,
+        8330,
+        8250,
+        8280,
+        8290,
+        8290,
+        8270,
+        8260,
+        8270,
+        8270,
+        8340,
+        8280,
+        8260,
+        8240,
+        8270,
+        8260,
+        8260,
+        8270,
+        8340,
+        8240,
+        8260,
+        8270,
+        8300,
+        8240,
+        8250,
+        8270,
+        8270,
+        8280,
+        8260,
+        8290,
+        8240,
+        8260,
+        8240,
+        8250,
+        8240,
+        8340,
+        8240,
+        8270,
+        8240,
+        8250,
+        8260,
+        8260,
+        8250,
+        8340,
+        8260,
+        8250,
+        8250,
+        8280,
+        8280,
+        8270,
+        8250,
+        8280,
+        8340,
+        8250,
+        8260,
+        8260,
+        8270,
+        8250
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13487,
+        "peak_resident_bytes": 3547136,
+        "resident_bytes": 3547136
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13487,
+        "peak_resident_bytes": 3547136,
+        "resident_bytes": 3547136
+      },
+      "model": null,
+      "output_checksum": 1.936643986031413,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemm",
+            "rejections": []
+          },
+          {
+            "eligible": true,
+            "id": "avx2.f32.gemm",
+            "rejections": []
+          }
+        ],
+        "operation": "gemm",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": "x86_64",
+          "backend": "simd",
+          "dtype": "F32",
+          "id": "avx2.f32.gemm",
+          "layouts": "contiguous",
+          "operation": "gemm",
+          "priority": 10,
+          "reduction_multiple": 1,
+          "required_features": [
+            "avx2"
+          ],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            31,
+            65,
+            33
+          ],
+          "reduction_size": 65
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 8530.0,
+        "mean_ns": 8277.3,
+        "median_gflops": 16.081015719467956,
+        "median_ns": 8270.0,
+        "min_ns": 8240.0,
+        "population_stddev_ns": 43.263263862080485
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 1.6991462992166362e-6,
+        "max_allowed_error": 0.0002723981788948553,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    },
+    "scalar": {
+      "buffer_bytes": 20732,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 65,
+        "m": 31,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 33,
+        "operation": "gemm",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 1/195 129",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 132990,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "d033c576341e0d8e09c3a98caeacfc6eabdd64dabc3e6a1fe945bfa4a5b5f870",
+      "measured_ns": [
+        173689,
+        173480,
+        173440,
+        173480,
+        173431,
+        173580,
+        174809,
+        173400,
+        173449,
+        174300,
+        173529,
+        174020,
+        173440,
+        173411,
+        173450,
+        173480,
+        174550,
+        173420,
+        199860,
+        173540,
+        173480,
+        173490,
+        173410,
+        173470,
+        174200,
+        173480,
+        173440,
+        173410,
+        173430,
+        173400,
+        173500,
+        173530,
+        173420,
+        173410,
+        173420,
+        173510,
+        173470,
+        173380,
+        173390,
+        173480,
+        173470,
+        183850,
+        173580,
+        173450,
+        173400,
+        173660,
+        173640,
+        174270,
+        173470,
+        173500,
+        173610,
+        173600,
+        174250,
+        391040,
+        174330,
+        173500,
+        174490,
+        173520,
+        173420,
+        173460,
+        173390,
+        174520,
+        186440,
+        173520,
+        173340,
+        173470,
+        173420,
+        173370,
+        173470,
+        173310,
+        173390,
+        173420,
+        173330,
+        173390,
+        191900,
+        174710,
+        173650,
+        173600,
+        173430,
+        173430,
+        173510,
+        173620,
+        173620,
+        173420,
+        173440,
+        185590,
+        173590,
+        173570,
+        173600,
+        173530,
+        173610,
+        173540,
+        173540,
+        173500,
+        173520,
+        173580,
+        173600,
+        173550,
+        173510,
+        173530
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13485,
+        "peak_resident_bytes": 3538944,
+        "resident_bytes": 3538944
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13485,
+        "peak_resident_bytes": 3538944,
+        "resident_bytes": 3538944
+      },
+      "model": null,
+      "output_checksum": 1.936643986031413,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemm",
+            "rejections": []
+          }
+        ],
+        "operation": "gemm",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.gemm",
+          "layouts": "any_validated",
+          "operation": "gemm",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            31,
+            65,
+            33
+          ],
+          "reduction_size": 65
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 391040.0,
+        "mean_ns": 176564.58,
+        "median_gflops": 0.7665129682997118,
+        "median_ns": 173500.0,
+        "min_ns": 173310.0,
+        "population_stddev_ns": 21874.35596043
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 1.6991462992166362e-6,
+        "max_allowed_error": 0.0002723981788948553,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "automatic": {
+      "buffer_bytes": 8576,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 64,
+        "m": 32,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 1,
+        "operation": "gemv",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 2/195 135",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 4096,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention",
+          "avx2.f32.add",
+          "avx2.f32.multiply",
+          "avx2.f32.scale",
+          "avx2.f32.dot",
+          "avx2.f32.gemm",
+          "avx2.f32.gemv",
+          "avx2.f32.add_rows"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "0bb771eedba6d9eb7df35ffeea9b7c908e5ca2d7d50c7c96da60b3e8efe0ed78",
+      "measured_ns": [
+        570,
+        540,
+        410,
+        400,
+        400,
+        390,
+        420,
+        400,
+        410,
+        400,
+        430,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        390,
+        400,
+        400,
+        400,
+        390,
+        400,
+        400,
+        400,
+        390,
+        400,
+        400,
+        420,
+        400,
+        410,
+        400,
+        390,
+        400,
+        410,
+        400,
+        400,
+        430,
+        400,
+        400,
+        390,
+        400,
+        410,
+        400,
+        410,
+        400,
+        400,
+        400,
+        400,
+        410,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        390,
+        400,
+        400,
+        400,
+        400,
+        390,
+        400,
+        400,
+        400,
+        400,
+        400,
+        410,
+        420,
+        400,
+        390,
+        400,
+        390,
+        400,
+        400,
+        400,
+        400,
+        400,
+        390,
+        400,
+        400,
+        410,
+        390,
+        400,
+        390,
+        390,
+        400,
+        400,
+        400,
+        400,
+        390,
+        400,
+        390,
+        400,
+        390
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13507,
+        "peak_resident_bytes": 3629056,
+        "resident_bytes": 3629056
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13507,
+        "peak_resident_bytes": 3629056,
+        "resident_bytes": 3629056
+      },
+      "model": null,
+      "output_checksum": 0.5156227946281433,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemv",
+            "rejections": []
+          },
+          {
+            "eligible": true,
+            "id": "avx2.f32.gemv",
+            "rejections": []
+          }
+        ],
+        "operation": "gemv",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": "x86_64",
+          "backend": "simd",
+          "dtype": "F32",
+          "id": "avx2.f32.gemv",
+          "layouts": "contiguous",
+          "operation": "gemv",
+          "priority": 10,
+          "reduction_multiple": 1,
+          "required_features": [
+            "avx2"
+          ],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            32,
+            64
+          ],
+          "reduction_size": 64
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 570.0,
+        "mean_ns": 403.5,
+        "median_gflops": 10.24,
+        "median_ns": 400.0,
+        "min_ns": 390.0,
+        "population_stddev_ns": 22.994564575133836
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 1.2641151556636032e-6,
+        "max_allowed_error": 0.0003392283565974134,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    },
+    "scalar": {
+      "buffer_bytes": 8576,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 64,
+        "m": 32,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 1,
+        "operation": "gemv",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 4/195 133",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 4096,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "0bb771eedba6d9eb7df35ffeea9b7c908e5ca2d7d50c7c96da60b3e8efe0ed78",
+      "measured_ns": [
+        5110,
+        5000,
+        4940,
+        4910,
+        4910,
+        4940,
+        4920,
+        4960,
+        4970,
+        4910,
+        4920,
+        4920,
+        4950,
+        4910,
+        4940,
+        4920,
+        4940,
+        4940,
+        4910,
+        4970,
+        4920,
+        4940,
+        4950,
+        4930,
+        4920,
+        4920,
+        4910,
+        4940,
+        4910,
+        4920,
+        4970,
+        4920,
+        4950,
+        4910,
+        4910,
+        4920,
+        4920,
+        4940,
+        4910,
+        4920,
+        4920,
+        4970,
+        4940,
+        4910,
+        4920,
+        4910,
+        4920,
+        4940,
+        4910,
+        4920,
+        4920,
+        4910,
+        5010,
+        4910,
+        4920,
+        4910,
+        4920,
+        4940,
+        4910,
+        4920,
+        4920,
+        4910,
+        4950,
+        4910,
+        4980,
+        4920,
+        4920,
+        4940,
+        4910,
+        4930,
+        4910,
+        4920,
+        4950,
+        4930,
+        4910,
+        4980,
+        4910,
+        4940,
+        4930,
+        4920,
+        4920,
+        4920,
+        4960,
+        4910,
+        4930,
+        4910,
+        4980,
+        4940,
+        4910,
+        4920,
+        4920,
+        4910,
+        4950,
+        4910,
+        4920,
+        4910,
+        4920,
+        5000,
+        4910,
+        4920
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13506,
+        "peak_resident_bytes": 3624960,
+        "resident_bytes": 3624960
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13506,
+        "peak_resident_bytes": 3624960,
+        "resident_bytes": 3624960
+      },
+      "model": null,
+      "output_checksum": 0.5156290531158447,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemv",
+            "rejections": []
+          }
+        ],
+        "operation": "gemv",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.gemv",
+          "layouts": "any_validated",
+          "operation": "gemv",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            32,
+            64
+          ],
+          "reduction_size": 64
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 5110.0,
+        "mean_ns": 4931.1,
+        "median_gflops": 0.832520325203252,
+        "median_ns": 4920.0,
+        "min_ns": 4910.0,
+        "population_stddev_ns": 28.8407697539438
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 4.029936278016066e-6,
+        "max_allowed_error": 0.0003392283565974134,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "automatic": {
+      "buffer_bytes": 132608,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 256,
+        "m": 128,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 1,
+        "operation": "gemv",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 1/195 139",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 65536,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention",
+          "avx2.f32.add",
+          "avx2.f32.multiply",
+          "avx2.f32.scale",
+          "avx2.f32.dot",
+          "avx2.f32.gemm",
+          "avx2.f32.gemv",
+          "avx2.f32.add_rows"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "ee9c5a093b6672297e1cdd4647535efaa28b4d7d8d4b16889e35e1e0e11e8225",
+      "measured_ns": [
+        2830,
+        2700,
+        2560,
+        2620,
+        2530,
+        2540,
+        2530,
+        2530,
+        2530,
+        2590,
+        2520,
+        2540,
+        2540,
+        2520,
+        2510,
+        2550,
+        2520,
+        2520,
+        2530,
+        2500,
+        2530,
+        2530,
+        2570,
+        2500,
+        2500,
+        2520,
+        2520,
+        2510,
+        2520,
+        2520,
+        2590,
+        2530,
+        2520,
+        2540,
+        2540,
+        2530,
+        2560,
+        2510,
+        2530,
+        2510,
+        2520,
+        2510,
+        2500,
+        2510,
+        2500,
+        2530,
+        2560,
+        2510,
+        2510,
+        2520,
+        2530,
+        2510,
+        2570,
+        2490,
+        2490,
+        2540,
+        2530,
+        2500,
+        2520,
+        2520,
+        2540,
+        2530,
+        2510,
+        2510,
+        2500,
+        2500,
+        2560,
+        2510,
+        2510,
+        2530,
+        2520,
+        2500,
+        2510,
+        2520,
+        2550,
+        2530,
+        2530,
+        2540,
+        2530,
+        2500,
+        2500,
+        2530,
+        2510,
+        2510,
+        2510,
+        2500,
+        2520,
+        2510,
+        2490,
+        2500,
+        2500,
+        2500,
+        2520,
+        2520,
+        2500,
+        2590,
+        2510,
+        2490,
+        2520,
+        2520
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13592,
+        "peak_resident_bytes": 3842048,
+        "resident_bytes": 3842048
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13592,
+        "peak_resident_bytes": 3842048,
+        "resident_bytes": 3842048
+      },
+      "model": null,
+      "output_checksum": 38.6605486869812,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemv",
+            "rejections": []
+          },
+          {
+            "eligible": true,
+            "id": "avx2.f32.gemv",
+            "rejections": []
+          }
+        ],
+        "operation": "gemv",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": "x86_64",
+          "backend": "simd",
+          "dtype": "F32",
+          "id": "avx2.f32.gemv",
+          "layouts": "contiguous",
+          "operation": "gemv",
+          "priority": 10,
+          "reduction_multiple": 1,
+          "required_features": [
+            "avx2"
+          ],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            128,
+            256
+          ],
+          "reduction_size": 256
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 2830.0,
+        "mean_ns": 2528.4,
+        "median_gflops": 26.006349206349206,
+        "median_ns": 2520.0,
+        "min_ns": 2490.0,
+        "population_stddev_ns": 41.993332804148764
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 0.000013525701206162921,
+        "max_allowed_error": 0.005293016642791142,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    },
+    "scalar": {
+      "buffer_bytes": 132608,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 256,
+        "m": 128,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 1,
+        "operation": "gemv",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 2/195 137",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 65536,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "ee9c5a093b6672297e1cdd4647535efaa28b4d7d8d4b16889e35e1e0e11e8225",
+      "measured_ns": [
+        75100,
+        74170,
+        75270,
+        74010,
+        73940,
+        73980,
+        73860,
+        73930,
+        73870,
+        73870,
+        73940,
+        73860,
+        73860,
+        74710,
+        73860,
+        73840,
+        73920,
+        73890,
+        73860,
+        73910,
+        73890,
+        73850,
+        73920,
+        73850,
+        73850,
+        73920,
+        103290,
+        74150,
+        73880,
+        75010,
+        73930,
+        73900,
+        73880,
+        73920,
+        73910,
+        73930,
+        73940,
+        73860,
+        73860,
+        73940,
+        73870,
+        73880,
+        73940,
+        73870,
+        73860,
+        73910,
+        73860,
+        73860,
+        73940,
+        73860,
+        73850,
+        73980,
+        73880,
+        73860,
+        73960,
+        73860,
+        73860,
+        73930,
+        73870,
+        73860,
+        73930,
+        73850,
+        73860,
+        73920,
+        73900,
+        73850,
+        73920,
+        73860,
+        73860,
+        73930,
+        73860,
+        73860,
+        73930,
+        73870,
+        73890,
+        73910,
+        73850,
+        73870,
+        73940,
+        73860,
+        83320,
+        74010,
+        73900,
+        73900,
+        73920,
+        73860,
+        73860,
+        73910,
+        73850,
+        73940,
+        73930,
+        73850,
+        73860,
+        73930,
+        73860,
+        73850,
+        73920,
+        73850,
+        73860,
+        73920
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13559,
+        "peak_resident_bytes": 3842048,
+        "resident_bytes": 3842048
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13559,
+        "peak_resident_bytes": 3842048,
+        "resident_bytes": 3842048
+      },
+      "model": null,
+      "output_checksum": 38.66084969043732,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemv",
+            "rejections": []
+          }
+        ],
+        "operation": "gemv",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.gemv",
+          "layouts": "any_validated",
+          "operation": "gemv",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            128,
+            256
+          ],
+          "reduction_size": 256
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 103290.0,
+        "mean_ns": 74331.1,
+        "median_gflops": 0.8869400460143456,
+        "median_ns": 73890.0,
+        "min_ns": 73840.0,
+        "population_stddev_ns": 3064.980879222581
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 0.00007892151676003323,
+        "max_allowed_error": 0.005293016642791142,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "automatic": {
+      "buffer_bytes": 1052672,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 512,
+        "m": 512,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 1,
+        "operation": "gemv",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 1/195 143",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 524288,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention",
+          "avx2.f32.add",
+          "avx2.f32.multiply",
+          "avx2.f32.scale",
+          "avx2.f32.dot",
+          "avx2.f32.gemm",
+          "avx2.f32.gemv",
+          "avx2.f32.add_rows"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "34ae3c087ea0d19f48ac6b7c902daee5b8edf01c5c354af225910a039e766098",
+      "measured_ns": [
+        24460,
+        26900,
+        26600,
+        26940,
+        24760,
+        24480,
+        22529,
+        24380,
+        23780,
+        23031,
+        25920,
+        27251,
+        27620,
+        25460,
+        23471,
+        25669,
+        26409,
+        27929,
+        28829,
+        30000,
+        25700,
+        25460,
+        24811,
+        24760,
+        24800,
+        24980,
+        25500,
+        24309,
+        24691,
+        24160,
+        24160,
+        24000,
+        25969,
+        28060,
+        23960,
+        24600,
+        22411,
+        23560,
+        30080,
+        28880,
+        29300,
+        28069,
+        26589,
+        25611,
+        24600,
+        24440,
+        27260,
+        25449,
+        24080,
+        29049,
+        27389,
+        26789,
+        25409,
+        23891,
+        26131,
+        24131,
+        25029,
+        44220,
+        28949,
+        24000,
+        23800,
+        21711,
+        21109,
+        22109,
+        21800,
+        21720,
+        21640,
+        22200,
+        21789,
+        21040,
+        22171,
+        21700,
+        22129,
+        21809,
+        22391,
+        22060,
+        22000,
+        21689,
+        22509,
+        21520,
+        22311,
+        21080,
+        22269,
+        21589,
+        21649,
+        22191,
+        21511,
+        22200,
+        21140,
+        22071,
+        21620,
+        21700,
+        22160,
+        21611,
+        22229,
+        22411,
+        23720,
+        23609,
+        23300,
+        21960
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 14102,
+        "peak_resident_bytes": 4878336,
+        "resident_bytes": 4878336
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 14102,
+        "peak_resident_bytes": 4878336,
+        "resident_bytes": 4878336
+      },
+      "model": null,
+      "output_checksum": 86.54347133636475,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemv",
+            "rejections": []
+          },
+          {
+            "eligible": true,
+            "id": "avx2.f32.gemv",
+            "rejections": []
+          }
+        ],
+        "operation": "gemv",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": "x86_64",
+          "backend": "simd",
+          "dtype": "F32",
+          "id": "avx2.f32.gemv",
+          "layouts": "contiguous",
+          "operation": "gemv",
+          "priority": 10,
+          "reduction_multiple": 1,
+          "required_features": [
+            "avx2"
+          ],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            512,
+            512
+          ],
+          "reduction_size": 512
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 44220.0,
+        "mean_ns": 24428.81,
+        "median_gflops": 21.808985024958403,
+        "median_ns": 24040.0,
+        "min_ns": 21040.0,
+        "population_stddev_ns": 3069.8273003379195
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 0.00003885270817249875,
+        "max_allowed_error": 0.02121457111956723,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    },
+    "scalar": {
+      "buffer_bytes": 1052672,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 512,
+        "m": 512,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 1,
+        "operation": "gemv",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 3/195 141",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 524288,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "34ae3c087ea0d19f48ac6b7c902daee5b8edf01c5c354af225910a039e766098",
+      "measured_ns": [
+        678800,
+        589289,
+        589700,
+        589520,
+        612820,
+        589500,
+        591009,
+        589429,
+        588400,
+        589780,
+        645149,
+        590660,
+        589469,
+        588351,
+        589460,
+        589510,
+        588430,
+        597270,
+        589340,
+        589390,
+        590590,
+        600990,
+        589920,
+        590380,
+        601900,
+        589620,
+        590280,
+        682740,
+        595420,
+        590100,
+        594190,
+        601320,
+        589560,
+        589530,
+        589150,
+        590510,
+        590350,
+        607840,
+        589090,
+        591260,
+        588500,
+        589180,
+        590620,
+        589340,
+        599450,
+        588590,
+        588380,
+        590620,
+        589320,
+        590520,
+        589350,
+        600960,
+        588200,
+        588500,
+        630910,
+        590390,
+        589140,
+        588370,
+        597690,
+        589430,
+        589330,
+        589410,
+        589460,
+        590450,
+        597880,
+        589510,
+        590380,
+        589410,
+        589520,
+        589530,
+        698330,
+        688720,
+        591040,
+        590230,
+        590190,
+        589550,
+        590300,
+        588360,
+        602900,
+        590210,
+        589320,
+        589440,
+        588460,
+        589410,
+        695230,
+        588840,
+        590680,
+        605170,
+        589250,
+        589430,
+        590750,
+        597650,
+        589400,
+        589640,
+        588420,
+        588520,
+        589520,
+        591290,
+        597640,
+        589370
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13849,
+        "peak_resident_bytes": 4894720,
+        "resident_bytes": 4894720
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 13849,
+        "peak_resident_bytes": 4894720,
+        "resident_bytes": 4894720
+      },
+      "model": null,
+      "output_checksum": 86.54478168487549,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemv",
+            "rejections": []
+          }
+        ],
+        "operation": "gemv",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.gemv",
+          "layouts": "any_validated",
+          "operation": "gemv",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            512,
+            512
+          ],
+          "reduction_size": 512
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 698330.0,
+        "mean_ns": 597296.16,
+        "median_gflops": 0.8891813510167393,
+        "median_ns": 589630.0,
+        "min_ns": 588200.0,
+        "population_stddev_ns": 22508.372293757722
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 0.00027104177399905893,
+        "max_allowed_error": 0.02121457111956723,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "automatic": {
+      "buffer_bytes": 8444,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 65,
+        "m": 31,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 1,
+        "operation": "gemv",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 2/195 147",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 4030,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention",
+          "avx2.f32.add",
+          "avx2.f32.multiply",
+          "avx2.f32.scale",
+          "avx2.f32.dot",
+          "avx2.f32.gemm",
+          "avx2.f32.gemv",
+          "avx2.f32.add_rows"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "52d7770324dc47d4eded4d7a2ddb5e29eecb967e0120bf394b75d5c7224bd4b7",
+      "measured_ns": [
+        620,
+        450,
+        430,
+        410,
+        410,
+        400,
+        420,
+        410,
+        410,
+        420,
+        420,
+        420,
+        440,
+        430,
+        410,
+        410,
+        440,
+        430,
+        410,
+        410,
+        410,
+        420,
+        410,
+        420,
+        410,
+        450,
+        430,
+        400,
+        410,
+        410,
+        410,
+        440,
+        430,
+        410,
+        410,
+        410,
+        420,
+        420,
+        410,
+        420,
+        410,
+        420,
+        430,
+        410,
+        410,
+        400,
+        410,
+        410,
+        450,
+        410,
+        410,
+        420,
+        450,
+        440,
+        410,
+        410,
+        420,
+        410,
+        420,
+        410,
+        420,
+        500,
+        430,
+        430,
+        400,
+        410,
+        440,
+        410,
+        410,
+        410,
+        410,
+        410,
+        430,
+        410,
+        410,
+        400,
+        430,
+        410,
+        400,
+        410,
+        410,
+        440,
+        420,
+        410,
+        440,
+        410,
+        420,
+        410,
+        410,
+        410,
+        430,
+        420,
+        420,
+        410,
+        410,
+        410,
+        420,
+        430,
+        400,
+        400
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 14102,
+        "peak_resident_bytes": 4878336,
+        "resident_bytes": 4878336
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 14102,
+        "peak_resident_bytes": 4878336,
+        "resident_bytes": 4878336
+      },
+      "model": null,
+      "output_checksum": -3.3823867440223694,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemv",
+            "rejections": []
+          },
+          {
+            "eligible": true,
+            "id": "avx2.f32.gemv",
+            "rejections": []
+          }
+        ],
+        "operation": "gemv",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": "x86_64",
+          "backend": "simd",
+          "dtype": "F32",
+          "id": "avx2.f32.gemv",
+          "layouts": "contiguous",
+          "operation": "gemv",
+          "priority": 10,
+          "reduction_multiple": 1,
+          "required_features": [
+            "avx2"
+          ],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            31,
+            65
+          ],
+          "reduction_size": 65
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 620.0,
+        "mean_ns": 420.2,
+        "median_gflops": 9.829268292682928,
+        "median_ns": 410.0,
+        "min_ns": 400.0,
+        "population_stddev_ns": 24.898995963693014
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 1.28025807555332e-6,
+        "max_allowed_error": 0.00034558729556961307,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    },
+    "scalar": {
+      "buffer_bytes": 8444,
+      "build": {
+        "debug_assertions": false,
+        "debug_information": "false",
+        "encoded_rustflags": "",
+        "git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "git_dirty": true,
+        "opt_level": "3",
+        "profile": "release",
+        "profile_environment_overrides": [],
+        "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+        "source_sha256": "53ea3810cc34849e878630092154dbc291d4e0e38e9b0f9254a4cd719967ff58",
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+      },
+      "category": "fp32_microkernel",
+      "config": {
+        "k": 65,
+        "m": 31,
+        "max_buffer_bytes": 134217728,
+        "measured_runs": 100,
+        "n": 1,
+        "operation": "gemv",
+        "warmup_runs": 10
+      },
+      "engine": "rci",
+      "engine_version": "0.1.0",
+      "environment": {
+        "command": [
+          "target/release/examples/compare-backends"
+        ],
+        "cpu_affinity_list": "0-3",
+        "cpu_identity_details": {
+          "cpu family": "6",
+          "microcode": "0x1000065",
+          "model": "63",
+          "stepping": "2"
+        },
+        "cpu_temperature_celsius": null,
+        "current_git_commit": "f8f273b69b0fc16e13264057db06e9bc6271a149",
+        "current_git_dirty": true,
+        "governor_cpu0": null,
+        "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+        "load_average": "0.36 0.60 0.62 1/195 145",
+        "ram_speed": null,
+        "storage_model": null
+      },
+      "flops_per_run": 4030,
+      "hardware": {
+        "architecture": "x86_64",
+        "available_parallelism": 4,
+        "caches": [
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Data",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Instruction",
+            "level": 1,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 32768
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              0
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              1
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              2
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 2,
+            "shared_cpu_ids": [
+              3
+            ],
+            "size_bytes": 524288
+          },
+          {
+            "kind": "Unified",
+            "level": 3,
+            "shared_cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "size_bytes": 33554432
+          }
+        ],
+        "compiled_kernels": [
+          "scalar.f32.add",
+          "scalar.f32.multiply",
+          "scalar.f32.scale",
+          "scalar.f32.dot",
+          "scalar.f32.gemm",
+          "scalar.f32.gemv",
+          "scalar.f32.rms_norm",
+          "scalar.f32.embedding",
+          "scalar.f32.silu",
+          "scalar.f32.swiglu",
+          "scalar.f32.softmax",
+          "scalar.f32.rope",
+          "scalar.f32.add_rows",
+          "scalar.f32.rms_norm_rows",
+          "scalar.f32.swiglu_rows",
+          "scalar.f32.reshape",
+          "scalar.f32.causal_attention"
+        ],
+        "features": [
+          {
+            "enabled_at_compile_time": true,
+            "hardware_advertised": true,
+            "name": "sse2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "avx2",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": true,
+            "name": "fma",
+            "process_usable": true
+          },
+          {
+            "enabled_at_compile_time": false,
+            "hardware_advertised": false,
+            "name": "avx512f",
+            "process_usable": false
+          }
+        ],
+        "kernel_release": "6.12.114",
+        "memory": {
+          "host_available_bytes": 4843036672,
+          "host_total_bytes": 8351035392
+        },
+        "model": "AMD EPYC",
+        "numa_nodes": [
+          {
+            "cpu_ids": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "id": 0,
+            "total_memory_bytes": 8351035392
+          }
+        ],
+        "online_logical_cpus": 4,
+        "online_physical_cores": 4,
+        "os": "linux",
+        "schema_version": 1,
+        "vendor": "AuthenticAMD"
+      },
+      "input_generator": "rci_mod97_v1",
+      "input_sha256": "52d7770324dc47d4eded4d7a2ddb5e29eecb967e0120bf394b75d5c7224bd4b7",
+      "measured_ns": [
+        5000,
+        4989,
+        4891,
+        4869,
+        4869,
+        4860,
+        4860,
+        4889,
+        4860,
+        4860,
+        4949,
+        4869,
+        4860,
+        4860,
+        4880,
+        4860,
+        4860,
+        4860,
+        4860,
+        4860,
+        4860,
+        4860,
+        4920,
+        4880,
+        4880,
+        4860,
+        4860,
+        4860,
+        4871,
+        4880,
+        4860,
+        4851,
+        4860,
+        4920,
+        4860,
+        4860,
+        4860,
+        4849,
+        4860,
+        4880,
+        4869,
+        4860,
+        4860,
+        4849,
+        4920,
+        4860,
+        4860,
+        4880,
+        4860,
+        4860,
+        4880,
+        4860,
+        4860,
+        4860,
+        4871,
+        4860,
+        4920,
+        4860,
+        4871,
+        4880,
+        4860,
+        4860,
+        4851,
+        4860,
+        4880,
+        4860,
+        4849,
+        4920,
+        4860,
+        4871,
+        4860,
+        4860,
+        4849,
+        4860,
+        4871,
+        4869,
+        4860,
+        4860,
+        4920,
+        4860,
+        4880,
+        4860,
+        4851,
+        4860,
+        4860,
+        4869,
+        4860,
+        4860,
+        4851,
+        4860,
+        4940,
+        4860,
+        4849,
+        4860,
+        4860,
+        4871,
+        4860,
+        4860,
+        4849,
+        4860
+      ],
+      "metrics_after": {
+        "major_page_faults": 0,
+        "minor_page_faults": 14102,
+        "peak_resident_bytes": 4878336,
+        "resident_bytes": 4878336
+      },
+      "metrics_before": {
+        "major_page_faults": 0,
+        "minor_page_faults": 14102,
+        "peak_resident_bytes": 4878336,
+        "resident_bytes": 4878336
+      },
+      "model": null,
+      "output_checksum": -3.3823872208595276,
+      "preflight_kernel_runs": 1,
+      "reference_engine": null,
+      "schema_version": 1,
+      "selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.gemv",
+            "rejections": []
+          }
+        ],
+        "operation": "gemv",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F32",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.gemv",
+          "layouts": "any_validated",
+          "operation": "gemv",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            31,
+            65
+          ],
+          "reduction_size": 65
+        },
+        "workspace_bytes": 0
+      },
+      "statistics": {
+        "max_ns": 5000.0,
+        "mean_ns": 4870.76,
+        "median_gflops": 0.8292181069958847,
+        "median_ns": 4860.0,
+        "min_ns": 4849.0,
+        "population_stddev_ns": 26.20080914781064
+      },
+      "threads": 1,
+      "timing_scope": "view construction + dispatch + kernel + report construction + output black_box",
+      "tokens": null,
+      "unix_timestamp_seconds": 1796352862,
+      "verification": {
+        "absolute_floor": 2e-6,
+        "max_absolute_error": 3.18760670836582e-6,
+        "max_allowed_error": 0.00034558729556961307,
+        "reference": "independent_f64_sums",
+        "status": "passed"
+      }
+    }
+  }
+]

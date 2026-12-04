@@ -6,7 +6,7 @@
 //! use rci_kernels::registry::{KernelRegistry, Request};
 //! use rci_tensor::{DType, TensorMetadata, TensorShape, TensorView};
 //!
-//! let registry = KernelRegistry::new();
+//! let registry = KernelRegistry::scalar();
 //! let metadata = TensorMetadata::contiguous(DType::F32, TensorShape::new(&[3])?)?;
 //! let a = TensorView::new(&[1., 2., 3.], metadata)?;
 //! let result = registry.run(Request::Dot { a: &a, b: &a })?;
@@ -36,6 +36,7 @@ pub enum Operation {
     Softmax,
     Rope,
     CausalAttention,
+    OnlineAttention,
     AddRows,
     RmsNormRows,
     SwiGluRows,
@@ -66,6 +67,14 @@ pub enum Request<'a, 'data> {
         out: &'a mut TensorViewMut<'data, f32>,
     },
     CausalAttention {
+        q: &'a TensorView<'data, f32>,
+        k: &'a TensorView<'data, f32>,
+        v: &'a TensorView<'data, f32>,
+        config: crate::CausalConfig,
+        workspace: &'a mut [f64],
+        out: &'a mut TensorViewMut<'data, f32>,
+    },
+    OnlineAttention {
         q: &'a TensorView<'data, f32>,
         k: &'a TensorView<'data, f32>,
         v: &'a TensorView<'data, f32>,
@@ -141,6 +150,7 @@ impl Request<'_, '_> {
             Self::SwiGluRows { .. } => Operation::SwiGluRows,
             Self::Reshape { .. } => Operation::Reshape,
             Self::CausalAttention { .. } => Operation::CausalAttention,
+            Self::OnlineAttention { .. } => Operation::OnlineAttention,
             Self::Rope { .. } => Operation::Rope,
             Self::Embedding { .. } => Operation::Embedding,
             Self::Silu { .. } => Operation::Silu,
@@ -156,31 +166,44 @@ impl Request<'_, '_> {
         }
     }
     fn workspace_bytes(&self) -> Result<usize, KernelError> {
-        if let Self::CausalAttention {
-            q,
-            k,
-            v,
-            config,
-            out,
-            ..
-        } = self
-        {
-            let elements = config.workspace_elements(
+        let elements = match self {
+            Self::CausalAttention {
+                q,
+                k,
+                v,
+                config,
+                out,
+                ..
+            } => config.workspace_elements(
                 q.metadata().shape(),
                 k.metadata().shape(),
                 v.metadata().shape(),
                 out.metadata().shape(),
-            )?;
-            elements
-                .checked_mul(std::mem::size_of::<f64>())
-                .ok_or_else(|| crate::AttentionError::WorkspaceOverflow.into())
-        } else {
-            Ok(0)
-        }
+            )?,
+            Self::OnlineAttention {
+                q,
+                k,
+                v,
+                config,
+                out,
+                ..
+            } => rci_attention::online::workspace_elements(
+                *config,
+                q.metadata().shape(),
+                k.metadata().shape(),
+                v.metadata().shape(),
+                out.metadata().shape(),
+            )?,
+            _ => 0,
+        };
+        elements
+            .checked_mul(std::mem::size_of::<f64>())
+            .ok_or_else(|| crate::AttentionError::WorkspaceOverflow.into())
     }
-    fn operands(&self) -> Vec<(&TensorMetadata, usize)> {
+    pub(crate) fn operands(&self) -> Vec<(&TensorMetadata, usize)> {
         match self {
-            Self::CausalAttention { q, k, v, out, .. } => vec![
+            Self::CausalAttention { q, k, v, out, .. }
+            | Self::OnlineAttention { q, k, v, out, .. } => vec![
                 (q.metadata(), q.alignment().bytes()),
                 (k.metadata(), k.alignment().bytes()),
                 (v.metadata(), v.alignment().bytes()),
@@ -234,7 +257,7 @@ impl Request<'_, '_> {
             ],
         }
     }
-    fn validate(&self) -> Result<Workload, KernelError> {
+    pub(crate) fn validate(&self) -> Result<Workload, KernelError> {
         let vector = |name, operands: &[(&TensorMetadata, &'static str)]| {
             validation::vectors(name, operands).map(|n| Workload {
                 dimensions: vec![n],
@@ -303,6 +326,30 @@ impl Request<'_, '_> {
                 out,
             } => {
                 rci_attention::validate(q, k, v, *config, workspace.len(), out.metadata().shape())?;
+                let qd = q.metadata().shape().dimensions();
+                let kd = k.metadata().shape().dimensions();
+                let vd = v.metadata().shape().dimensions();
+                Ok(Workload {
+                    dimensions: vec![qd[0], kd[0], qd[1], kd[1], qd[2], vd[2]],
+                    reduction_size: qd[2],
+                })
+            }
+            Self::OnlineAttention {
+                q,
+                k,
+                v,
+                config,
+                workspace,
+                out,
+            } => {
+                rci_attention::online::validate(
+                    q,
+                    k,
+                    v,
+                    *config,
+                    workspace.len(),
+                    out.metadata().shape(),
+                )?;
                 let qd = q.metadata().shape().dimensions();
                 let kd = k.metadata().shape().dimensions();
                 let vd = v.metadata().shape().dimensions();
@@ -436,9 +483,13 @@ pub struct KernelDescriptor {
     pub alignment: usize,
     /// One means unrestricted; zero is invalid and ineligible.
     pub reduction_multiple: usize,
+    /// Per-axis lower bounds on Workload dimensions; empty means unrestricted.
+    pub minimum_dimensions: &'static [usize],
     pub accepts_empty: bool,
     /// Fixed candidate scratch minimum; request-dependent scratch is reported separately.
     pub workspace_bytes: usize,
+    /// Explicit internal stack payload; excludes compiler frame/spill overhead.
+    pub stack_payload_bytes: usize,
     pub threading: Threading,
     /// Highest priority wins, followed by lexicographically smallest ID.
     pub priority: u32,
@@ -493,8 +544,8 @@ struct Candidate {
 }
 
 /// Immutable built-in registry, with capabilities detected at construction.
-/// Only scalar implementations are compiled today. SIMD availability by itself
-/// never creates a candidate. Recreate after changes to process capabilities.
+/// Host-architecture SIMD candidates accompany scalar references; capability
+/// and layout checks gate selection. Recreate after changes to process capabilities.
 pub struct KernelRegistry {
     hardware: HardwareInfo,
     candidates: Vec<Candidate>,
@@ -506,6 +557,13 @@ impl Default for KernelRegistry {
 }
 impl KernelRegistry {
     pub fn new() -> Self {
+        Self::build(true)
+    }
+    /// Register only scalar references, for reproducible oracles and baselines.
+    pub fn scalar() -> Self {
+        Self::build(false)
+    }
+    fn build(optimized: bool) -> Self {
         let operations = [
             (Operation::Add, "scalar.f32.add"),
             (Operation::Multiply, "scalar.f32.multiply"),
@@ -524,8 +582,9 @@ impl KernelRegistry {
             (Operation::SwiGluRows, "scalar.f32.swiglu_rows"),
             (Operation::Reshape, "scalar.f32.reshape"),
             (Operation::CausalAttention, "scalar.f32.causal_attention"),
+            (Operation::OnlineAttention, "scalar.f32.online_attention"),
         ];
-        let candidates: Vec<_> = operations
+        let mut candidates: Vec<_> = operations
             .into_iter()
             .map(|(operation, id)| Candidate {
                 descriptor: KernelDescriptor {
@@ -533,7 +592,10 @@ impl KernelRegistry {
                     operation,
                     backend: Backend::Scalar,
                     dtype: Precision::F32,
-                    accumulation: if operation == Operation::CausalAttention {
+                    accumulation: if matches!(
+                        operation,
+                        Operation::CausalAttention | Operation::OnlineAttention
+                    ) {
                         Precision::F64
                     } else {
                         Precision::F32
@@ -547,14 +609,106 @@ impl KernelRegistry {
                     },
                     alignment: 4,
                     reduction_multiple: 1,
+                    minimum_dimensions: &[],
                     accepts_empty: true,
                     workspace_bytes: 0,
+                    stack_payload_bytes: 0,
                     threading: Threading::SingleThreaded,
                     priority: 0,
                 },
                 execute: execute_scalar,
             })
             .collect();
+        if optimized {
+            #[cfg(target_arch = "x86_64")]
+            let backend = Some((Architecture::X86_64, "avx2", "avx2.f32"));
+            #[cfg(target_arch = "aarch64")]
+            let backend = Some((Architecture::Aarch64, "neon", "neon.f32"));
+            #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+            let backend: Option<(Architecture, &'static str, &'static str)> = None;
+            if let Some((architecture, feature, prefix)) = backend {
+                for operation in [
+                    Operation::Add,
+                    Operation::Multiply,
+                    Operation::Scale,
+                    Operation::Dot,
+                    Operation::Gemm,
+                    Operation::Gemv,
+                    Operation::AddRows,
+                ] {
+                    let id = match (prefix, operation) {
+                        ("avx2.f32", Operation::Add) => "avx2.f32.add",
+                        ("avx2.f32", Operation::Multiply) => "avx2.f32.multiply",
+                        ("avx2.f32", Operation::Scale) => "avx2.f32.scale",
+                        ("avx2.f32", Operation::Dot) => "avx2.f32.dot",
+                        ("avx2.f32", Operation::Gemm) => "avx2.f32.gemm",
+                        ("avx2.f32", Operation::Gemv) => "avx2.f32.gemv",
+                        ("avx2.f32", Operation::AddRows) => "avx2.f32.add_rows",
+                        (_, Operation::Add) => "neon.f32.add",
+                        (_, Operation::Multiply) => "neon.f32.multiply",
+                        (_, Operation::Scale) => "neon.f32.scale",
+                        (_, Operation::Dot) => "neon.f32.dot",
+                        (_, Operation::Gemm) => "neon.f32.gemm",
+                        (_, Operation::Gemv) => "neon.f32.gemv",
+                        _ => "neon.f32.add_rows",
+                    };
+                    candidates.push(Candidate {
+                        descriptor: KernelDescriptor {
+                            id,
+                            operation,
+                            backend: Backend::Simd,
+                            dtype: Precision::F32,
+                            accumulation: Precision::F32,
+                            architecture: Some(architecture),
+                            required_features: if feature == "avx2" {
+                                &["avx2"]
+                            } else {
+                                &["neon"]
+                            },
+                            layouts: LayoutSupport::Contiguous,
+                            alignment: 4,
+                            reduction_multiple: 1,
+                            minimum_dimensions: &[],
+                            accepts_empty: true,
+                            workspace_bytes: 0,
+                            stack_payload_bytes: 0,
+                            threading: Threading::SingleThreaded,
+                            priority: 10,
+                        },
+                        execute: crate::simd::run,
+                    });
+                }
+                candidates.push(Candidate {
+                    descriptor: KernelDescriptor {
+                        id: if prefix == "avx2.f32" {
+                            "avx2.f32.gemm_packed"
+                        } else {
+                            "neon.f32.gemm_packed"
+                        },
+                        operation: Operation::Gemm,
+                        backend: Backend::Simd,
+                        dtype: Precision::F32,
+                        accumulation: Precision::F32,
+                        architecture: Some(architecture),
+                        required_features: if feature == "avx2" {
+                            &["avx2"]
+                        } else {
+                            &["neon"]
+                        },
+                        layouts: LayoutSupport::Contiguous,
+                        alignment: 4,
+                        reduction_multiple: 1,
+                        minimum_dimensions: &[8, 64, 16],
+                        accepts_empty: false,
+                        workspace_bytes: 0,
+                        stack_payload_bytes: crate::simd::PACKED_STACK_BYTES,
+                        threading: Threading::SingleThreaded,
+                        priority: 20,
+                    },
+                    execute: crate::simd::run_packed,
+                });
+            }
+        }
         let mut hardware = HardwareInfo::detect();
         hardware.compiled_kernels = candidates
             .iter()
@@ -660,6 +814,11 @@ fn eligibility(
     if d.reduction_multiple == 0
         || workload.reduction_size % d.reduction_multiple != 0
         || (!d.accepts_empty && operands.iter().any(|(m, _)| m.shape().is_empty()))
+        || d.minimum_dimensions.len() > workload.dimensions.len()
+        || d.minimum_dimensions
+            .iter()
+            .zip(&workload.dimensions)
+            .any(|(minimum, actual)| actual < minimum)
     {
         failures.push(Rejection::Shape);
     }
@@ -690,6 +849,14 @@ fn execute_scalar(request: Request<'_, '_>) -> Result<Option<f32>, KernelError> 
             workspace,
             out,
         } => rci_attention::causal(q, k, v, config, workspace, out)?,
+        Request::OnlineAttention {
+            q,
+            k,
+            v,
+            config,
+            workspace,
+            out,
+        } => rci_attention::online::causal(q, k, v, config, workspace, out)?,
         Request::Rope {
             input,
             positions,
@@ -770,6 +937,42 @@ mod tests {
                 rejected.rejections,
                 vec![Rejection::FeatureNotUsable("avx2")]
             );
+        }
+    }
+
+    #[test]
+    fn compiled_simd_candidates_fall_back_when_process_features_are_unusable() {
+        for state in [None, Some(false)] {
+            let mut registry = KernelRegistry::new();
+            for feature in &mut registry.hardware.features {
+                feature.process_usable = state;
+            }
+            let values = [1f32; 33];
+            let metadata =
+                TensorMetadata::contiguous(DType::F32, TensorShape::new(&[33]).unwrap()).unwrap();
+            let input = TensorView::new(&values, metadata).unwrap();
+            let result = registry
+                .run(Request::Dot {
+                    a: &input,
+                    b: &input,
+                })
+                .unwrap();
+            assert_eq!(result.report.selected.id, "scalar.f32.dot");
+            assert_eq!(result.scalar_value, Some(33.));
+            for candidate in result
+                .report
+                .candidates
+                .iter()
+                .filter(|c| c.id != "scalar.f32.dot")
+            {
+                assert!(!candidate.eligible);
+                assert!(
+                    candidate
+                        .rejections
+                        .iter()
+                        .any(|r| matches!(r, Rejection::FeatureNotUsable(_)))
+                );
+            }
         }
     }
 

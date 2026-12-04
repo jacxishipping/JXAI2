@@ -14,3 +14,7 @@ memmap2 = "0.9"
 
 [dev-dependencies]
 tempfile = "=3.15.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "=0.2.191"
+rustix = { version = "=0.38.44", features = ["param"] }

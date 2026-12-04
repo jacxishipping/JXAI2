@@ -4,7 +4,7 @@ use rci_kernels::registry::KernelRegistry;
 use std::time::Duration;
 
 fn scalar(criterion: &mut Criterion) {
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     eprintln!(
         "rci benchmark environment: {}",
         serde_json::json!({"build":BuildInfo::capture(),"hardware":registry.hardware_info(),"environment":Environment::capture(),"timing_scope":"direct scalar call with view construction and output black_box"})

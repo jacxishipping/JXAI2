@@ -1,0 +1,27 @@
+{
+  "reference_revision": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+  "library_sha256": "b7cfe467afdb90aced39e5ecf05725ce356bbb6c513b4222e5ab815d9a2d8784",
+  "files": {
+    "q4_0.blocks.bin": {
+      "bytes": 144,
+      "sha256": "558763d5f0f2d94b77342979f0947abf75eae76045d1a47f5457a44b3763032c"
+    },
+    "q4_0.decoded.bin": {
+      "bytes": 1024,
+      "sha256": "7555d64d88e6d5ad1efaa1ea631c4bb3eae90223e19ec0e7d8fa6a13f15f4f55"
+    },
+    "q8_0.blocks.bin": {
+      "bytes": 272,
+      "sha256": "fd3b999e760a77d1aeccf0df36824089c700ad7f06442dd7ce759ad8bea48e60"
+    },
+    "q8_0.decoded.bin": {
+      "bytes": 1024,
+      "sha256": "26be24a615d88570a7fea11cb79adbcd2039142ab5315330d5747455ef980a32"
+    },
+    "bf16.decoded.bin": {
+      "bytes": 262144,
+      "sha256": "9207d7eb28680a098c73dbe536d1ff7b94311dc417b9a385e0af6660683e93ca"
+    }
+  },
+  "bf16_input": "all uint16 encodings in increasing order, including NaN payloads"
+}

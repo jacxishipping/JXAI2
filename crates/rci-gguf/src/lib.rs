@@ -109,6 +109,8 @@ pub enum TensorType {
     F32,
     F16,
     BF16,
+    Q4_0,
+    Q8_0,
     I8,
     I16,
     I32,
@@ -116,12 +118,27 @@ pub enum TensorType {
     F64,
 }
 impl TensorType {
-    pub fn element_bytes(self) -> u64 {
+    /// Unpacked scalar byte width. Quantized blocks have no scalar byte width.
+    pub fn element_bytes(self) -> Option<u64> {
         match self {
-            Self::I8 => 1,
-            Self::F16 | Self::BF16 | Self::I16 => 2,
-            Self::F32 | Self::I32 => 4,
-            Self::F64 | Self::I64 => 8,
+            Self::I8 => Some(1),
+            Self::F16 | Self::BF16 | Self::I16 => Some(2),
+            Self::F32 | Self::I32 => Some(4),
+            Self::F64 | Self::I64 => Some(8),
+            Self::Q4_0 | Self::Q8_0 => None,
+        }
+    }
+    pub fn block_elements(self) -> u64 {
+        match self {
+            Self::Q4_0 | Self::Q8_0 => 32,
+            _ => 1,
+        }
+    }
+    pub fn block_bytes(self) -> u64 {
+        match self {
+            Self::Q4_0 => 18,
+            Self::Q8_0 => 34,
+            _ => self.element_bytes().expect("unpacked scalar width"),
         }
     }
 }

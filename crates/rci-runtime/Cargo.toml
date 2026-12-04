@@ -1,6 +1,7 @@
 [package]
 name = "rci-runtime"
 description = "Checked sequential FP32 execution plans."
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,5 +11,16 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+rci-model = { path = "../rci-model" }
+sha2 = "0.10"
+rci-memory = { path = "../rci-memory" }
+rci-hardware = { path = "../rci-hardware" }
 rci-tensor = { path = "../rci-tensor" }
 rci-kernels = { path = "../rci-kernels" }
+rci-attention = { path = "../rci-attention" }
+rci-gguf = { path = "../rci-gguf" }
+rci-quant = { path = "../rci-quant" }
+rci-tokenizer = { path = "../rci-tokenizer" }
+
+[dev-dependencies]
+serde_json = "1"

@@ -1,0 +1,94 @@
+name: Memory safety
+
+on:
+  push:
+    paths:
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - 'scripts/qualify_memory_safety.py'
+      - 'scripts/test_memory_safety.py'
+      - 'scripts/qualify_quantized_llama.py'
+      - 'scripts/qualify_llama.py'
+      - '.github/workflows/memory-safety.yml'
+  pull_request:
+    paths:
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - 'scripts/qualify_memory_safety.py'
+      - 'scripts/test_memory_safety.py'
+      - 'scripts/qualify_quantized_llama.py'
+      - 'scripts/qualify_llama.py'
+      - '.github/workflows/memory-safety.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '19 5 * * 5'
+
+permissions:
+  contents: read
+
+jobs:
+  asan:
+    name: AddressSanitizer (${{ matrix.runner }})
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned sanitizer compiler
+        run: rustup toolchain install nightly-2025-03-01 --profile minimal
+      - name: Run native kernel and memory sanitizer qualification
+        run: |
+          mkdir -p "$RUNNER_TEMP/memory-safety"
+          lscpu --json > "$RUNNER_TEMP/memory-safety/cpu.json"
+          python3 scripts/qualify_memory_safety.py --mode asan \
+            --output-directory "$RUNNER_TEMP/memory-safety"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: address-sanitizer-${{ matrix.runner }}
+          path: ${{ runner.temp }}/memory-safety/
+
+  miri:
+    name: Miri ownership and concurrent blocks
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned interpreter and sources
+        run: rustup toolchain install nightly-2025-03-01 --profile minimal --component miri --component rust-src
+      - name: Interpret ownership, alignment and concurrent KV block tests
+        run: |
+          python3 scripts/qualify_memory_safety.py --mode miri \
+            --output-directory "$RUNNER_TEMP/miri"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: miri-ownership
+          path: ${{ runner.temp }}/miri/
+
+  tsan:
+    name: ThreadSanitizer pool and block ownership
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned race detector compiler and standard-library sources
+        run: rustup toolchain install nightly-2025-03-01 --profile minimal --component rust-src
+      - name: Rebuild std and exercise native concurrent ownership
+        run: |
+          mkdir -p "$RUNNER_TEMP/thread-safety"
+          lscpu --json > "$RUNNER_TEMP/thread-safety/cpu.json"
+          python3 scripts/qualify_memory_safety.py --mode tsan \
+            --output-directory "$RUNNER_TEMP/thread-safety"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thread-sanitizer-x86_64
+          path: ${{ runner.temp }}/thread-safety/

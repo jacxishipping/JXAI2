@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "measured_at_utc": "2026-12-04T19:17:26.285244+00:00",
+  "rust_source_sha256": "003afc660d59dde4a642c1d2f8d4dd1f04ac17147a23093dc2a89db4b75f1c29",
+  "git_commit": "c19b73c13f4621551a7b3e759fa7eb3e93bc125e",
+  "toolchain": "nightly-2025-03-01",
+  "rustc": "rustc 1.87.0-nightly (287487624 2025-02-28)\nbinary: rustc\ncommit-hash: 287487624357c19b22d27aa3ed584b8ccd080b4d\ncommit-date: 2025-02-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.87.0-nightly\nLLVM version: 20.1.0\n",
+  "tools_sha256": {
+    "rustc": "7435ec5ec7956fd66160aa454f7681735e9094ae11f2e9f096a5138076e144a3",
+    "miri": "f763a3b84abaa27db8cb0b4cdef8bec0daf1b0f1e72f9ae4dae63f84835acc57",
+    "cargo-miri": "3ed974fd848fac9b91716ad1164815412b99e111ab2e0ff2ceb1d94e783632cb",
+    "librustc-nightly_rt.asan.a": "f758dea42d1ac1e4a9f358af445b2d8cb158d9b25bf1b361454116399d3d7f11"
+  },
+  "asan": {
+    "rustflags": "-Zsanitizer=address -Cdebug-assertions=yes -Coverflow-checks=yes",
+    "rustdocflags": "same as RUSTFLAGS",
+    "options": "detect_leaks=1:halt_on_error=1",
+    "proptest_cases": 64,
+    "target": "x86_64-unknown-linux-gnu",
+    "prebuilt_standard_library": true,
+    "passed": 77
+  },
+  "miri": {
+    "flags": "-Zmiri-env-forward=PROPTEST_DISABLE_FAILURE_PERSISTENCE -Zmiri-env-forward=PROPTEST_CASES",
+    "proptest_cases": 8,
+    "disable_failure_persistence": true,
+    "host_isolation": true,
+    "passed": 25
+  },
+  "records": [
+    {
+      "phase": "asan-native",
+      "log": "memory-safety-asan-native.log.gz",
+      "log_sha256": "1270cdf3cb132deec12855500c903d721c012f24eca9831f864f2b8423356148",
+      "passed": 73,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "phase": "asan-docs",
+      "log": "memory-safety-asan-docs.log.gz",
+      "log_sha256": "12a0b3440f53f7f9cff962debcd1e367aaae9131b5b8ade56c31e3859c634a3f",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "phase": "miri-tensor",
+      "log": "memory-safety-miri-tensor.log.gz",
+      "log_sha256": "7fcadacd7bad557e946bf80399eec884590e64f977236fd1435653a715ec3c04",
+      "passed": 19,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "phase": "miri-arena",
+      "log": "memory-safety-miri-arena.log.gz",
+      "log_sha256": "c23e9cf054138968c7740facaa9f81dab3d23e3e84208a3318dc01ea9adde1cd",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "phase": "miri-workspace",
+      "log": "memory-safety-miri-workspace.log.gz",
+      "log_sha256": "9ff93de35ebd5892f2fdbe692ded631f7f07e034f327499904e97aacf30d45e1",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "phase": "miri-blocks",
+      "log": "memory-safety-miri-blocks.log.gz",
+      "log_sha256": "1c3d2749c78181c0bc901b63dc298432d3fe39a1bdc1e14f66178369db0e9a00",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "harness_corrections": [
+    "Initial Miri invocation could not access proptest cwd persistence under isolation. Forwarding only the explicit case-count/persistence environment settings resolved it without disabling host isolation.",
+    "Initial sanitizer invocation passed every native test, then doctests failed to link because RUSTDOCFLAGS lacked the matching sanitizer flags. The separate documented doctest phase passed with matching flags; only that failed phase was retried.",
+    "Additional Miri test processes all passed. The aggregate recorder initially expected three matching concurrent block tests instead of the actual two; its floor is corrected. These records are curated from passing subprocess logs, not a claim that the original misconfigured aggregate recorder exited successfully."
+  ],
+  "reproduction_script_sha256": "1a0c7b17254eb773eeb475c301cb521321703b51271fca4b9f0292ca428ee4eb",
+  "scope": "77 native kernel/memory tests and doctests under AddressSanitizer plus 25 bounded portable Miri tests/doctests, including one compile-fail contract in each total. No reported ASan/LSan/UB failure in passing phases. Native x86_64 only; prebuilt std not ASan-instrumented. Miri does not execute SIMD, file mappings or NUMA foreign syscalls. Does not prove all inputs, schedules or dependencies safe.",
+  "cpu_report": "memory-safety-local-cpu.json",
+  "cpu_report_sha256": "76621f0c3e0f9349d09fe8e6209a2f612f0c5e1b2c13ff50e671c0502966dc9c"
+}

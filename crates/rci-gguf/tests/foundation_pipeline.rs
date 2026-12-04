@@ -77,7 +77,7 @@ fn owned_gguf_ranges_become_validated_views_and_execute_gemv() {
     let a = TensorView::new(&a, metadata(&dims)).unwrap();
     let x = TensorView::new(&x, metadata(&[3])).unwrap();
     let mut result = [f32::NAN; 2];
-    let report = KernelRegistry::new()
+    let report = KernelRegistry::scalar()
         .run(Request::Gemv {
             a: &a,
             x: &x,

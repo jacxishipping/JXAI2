@@ -1,0 +1,191 @@
+# Roadmap acceptance review
+
+Review date: 2026-12-04. The requirements below come from the original
+[roadmap](../ROADMAP.md), with [test-plan](../TEST_PLAN.md) release checks retained
+as additional qualification inputs. This review distinguishes implemented and
+evidenced technical exits from accepted version tags or stable publication.
+It does not expand each milestone into arbitrary additional models/CPUs, and it
+does not treat future work mentioned in historical slice reports as proof that
+the original criterion is unmet.
+
+The latest fully observed Rust/native-checkpoint snapshot at review start is
+`f9d034a22cca665b0d4a6b0d455924208a5c8870`, Rust run `47410295377` (four successful
+jobs) and memory-safety run `47410295238` (three successful jobs). Those are exact
+snapshots, not automatic acceptance of later edits. Historical JSON reports
+remain attributed to their own recorded source/binary/model/tool identities.
+
+## M0: foundation
+
+Accepted source foundation tag: `v0.1.0-foundation`, peeled commit
+`ea1cbb0ed8b4c5af18ffe2923a258878657b7686`. This was not a crates.io or stable SDK
+release. The [sprint report](SPRINT_01_REPORT.md) retains the demonstration,
+clean-checkout test results, baselines and limitations.
+
+| Original exit | Evidence |
+|---|---|
+| Workspace builds on both architectures | Native CI, including the current observed snapshot above |
+| Actual hardware discovery | `rci-hardware` inspector; [hardware contracts](HARDWARE_DISCOVERY.md) and committed CPU reports |
+| Scalar numerical correctness | `rci-kernels/tests/scalar.rs`; f64 reference sweep |
+| Malformed GGUF rejection | `rci-gguf/tests/parser.rs`; later [bounded parser fuzz campaigns](PARSER_FUZZING.md) supplement fixtures |
+| Benchmark build/machine metadata | `rci-bench` runner; [retained foundation baselines](baselines/18000ca) |
+
+## M1: runtime core
+
+The four technical exits are evidenced. No v0.2.0 release/tag is inferred.
+
+| Original exit | Evidence |
+|---|---|
+| Synthetic transformer executes | `synthetic-transformer` demo and `rci-runtime/tests/transformer.rs`; [report](SYNTHETIC_TRANSFORMER.md) |
+| Deterministic within stated tolerances | Independent token-oriented f64 decoder across MHA/GQA/MQA, widths/depths and causal-prefix tests; documented `3e-5 * (1 + abs(reference))` bound |
+| Planner rejects invalid lifetimes/bounds | `tests/execution.rs`: invalid references/shapes, late consumers, pinned outputs, exact-shape slots, generated DAGs against non-reusing interpreter |
+| Session create/reset/drop releases request state | `tests/session.rs`: lifecycle, replacement, failure cleanup/recovery, independent sessions and native threads |
+
+## M2: first complete inference
+
+The four technical exits are evidenced for the explicit stories260K FP32 path.
+Broader tokenizer/family support is not a prerequisite invented for this milestone.
+
+| Original exit | Evidence |
+|---|---|
+| One named checkpoint/type loads | Exact `stories260k-f32` catalogue identity; `llama_loader`/`registry_checkpoints` tests |
+| Finite prefill logits | `llama_checkpoint` regression and [FP32 reference report](LLAMA_QUALIFICATION.md) |
+| Defined reference greedy checks | Three prompts, sixteen IDs each, all 512 probabilities against pinned llama.cpp; tolerance documented in the report |
+| Actionable unsupported errors | Strict loader metadata/tensor/type/budget preflight in `tests/llama_loader.rs` and explicit adapter-policy errors in `tests/registry.rs` |
+
+The demonstration is `registered-generate`/`llama-text`; raw IDs and qualified
+original-Llama text are distinct documented paths. M2 does not promise arbitrary
+Llama conversions, chat behavior or other architectures.
+
+## M3: SIMD
+
+Mandatory AVX2/NEON implementations and their workload evidence exist. Release
+qualification on a physically baseline-only x86 CPU remains unverified; running
+forced scalar paths on an AVX-capable host is narrower evidence.
+
+| Original exit | Evidence and remaining qualification |
+|---|---|
+| Every optimized kernel matches scalar | `tests/simd.rs` and `tests/packed_gemm.rs`: native AVX2/NEON differential, tails, offset/guard and numerical-bound checks |
+| Baseline binaries run without advanced instructions | Baseline compiler target and no global optional-ISA flags; scalar registry/fallback tests pass. No retained native baseline-only x86 host run; release evidence still needed |
+| Dispatch never selects unavailable/OS-disabled features | Registry eligibility/fallback tests; independent runtime usability checks at safe SIMD entry points; native dispatch reports |
+| Results per CPU/workload | [SIMD report](SIMD_KERNELS.md), [packed GEMM](PACKED_GEMM.md), named x86/Neoverse-N2/ARM reports |
+
+AVX-512/SVE variants were optional where compiler/hardware allow. They are not
+implemented or claimed in the support matrix; the production compiler is pinned
+to 1.85. Feature discovery is not evidence of a compiled kernel. Hardware with
+those features still uses qualified AVX2/NEON/scalar paths. No SVE-capable native
+qualification host is recorded.
+
+## M4: quantization
+
+The four technical exits are evidenced for the declared formats/checkpoints.
+The measured Q4 degradation is disclosed, not hidden behind a post hoc threshold.
+
+| Original exit | Evidence |
+|---|---|
+| Trusted decoded fixtures | `rci-quant/tests/reference.rs`, pinned source/fixture provenance, exact Q4_0/Q8_0 block bytes and decoded values |
+| No full-model FP32 expansion | Retained compressed matrices in strict loaders/decoder; `quantized_decoder` and `llama_loader` tests, weight/payload reports |
+| Output and task-quality degradation measured | Pinned logits/greedy comparisons; [128-story validation-shard evaluation](HELDOUT_QUALITY.md), 32,439 targets per FP32/Q4/Q8/BF16 format with paired uncertainty |
+| Unsupported variants explicitly rejected | Quant descriptors and GGUF/loader rejection tests; [support matrix](SUPPORT_MATRIX.md) |
+
+The quality report is prefix/context-256 teacher-forced perplexity for one tiny
+checkpoint family, with tokenizer-training overlap disclosed. It is not full
+validation-shard loss or general downstream task/model quality. Broader quality
+work remains a support-expansion task, not a retroactive replacement of this
+milestone's explicit measured-degradation exit.
+
+## M5: prefill optimization
+
+The five technical exits have named workload evidence. These are scoped
+observations, not a universal speedup or equivalence of every reference scope.
+
+| Original exit | Evidence |
+|---|---|
+| Correct across prompt lengths | `tests/prefill.rs`, `tests/incremental_decoder.rs`, `tests/blocked_decoder.rs`, online/sliding attention tests; full versus chunked/step execution |
+| Avoid unnecessary full attention scores | Tiled online softmax and block-backed online attention, bounded scratch tests; [online attention](ONLINE_ATTENTION.md) |
+| Reproducible prefill suite | `prefill-model`, source/input/model hashes, raw samples/settings; [chunked prefill](CHUNKED_PREFILL.md) |
+| Improvement over initial baseline | [Packed-GEMM report](PACKED_GEMM.md): reconstructed baseline/new source fingerprints, identical named model inputs/settings, fifteen measured cases with recorded improvement |
+| Pinned optimized llama.cpp comparison | `stories260k-packed-gemm-reference.json` and prefill reference reports; exact reference revision/settings and final-probability/greedy checks |
+
+The reference usually retains final prompt logits while Rust materializes chunk
+logits. Reports disclose that scope difference. Packing is per-call stack work,
+not a persistent packed-weight cache; shape thresholds are qualified choices.
+
+## M6: memory and concurrency
+
+The unconditional exits have evidence. Multi-node placement is **conditional and
+unverified**, because all retained available hosts expose one NUMA node. It is
+neither a positive multi-node pass nor justification for an unsupported locality claim.
+
+| Original exit | Evidence |
+|---|---|
+| Memory observable | Retained/peak payload, mapping/RSS/page-fault observations and pool charged private/shared statistics; [memory foundations](MEMORY_FOUNDATIONS.md) |
+| Controlled resource errors | Loader/decoder/pool exact-cap and below-cap tests; queue/block/cache exhaustion, rollback and ownership-preserving rejection |
+| Concurrent sessions independent | Session/pool/decoder-pool tests, exact direct logits; [80 trained shared-admission cases per native host](qualification/shared-admission-native-ci.json) |
+| Multi-node placement when available | Real syscall/read-back/fresh-page probes on both ABIs in [NUMA report](NUMA_MEMORY.md); all observed nodes are node 0. Actual multi-node behavior remains unqualified |
+| Scaling and concurrent tails reported | [Decoder hosting](DECODER_POOL.md), FP32/Q4/Q8 eight-sequence 1/2/4-worker reports with p50/p95/p99 and exact output checks |
+
+The reported concurrency experiment is closed-batch, not a steady-state arrival
+SLA. Batching is bounded formation/length bucketing, not fused execution. CPU
+affinity and future-page memory policy do not relocate existing weights/KV.
+Those limitations bound support rather than being silently considered implemented.
+
+## M7: compatibility
+
+The three technical exits are evidenced for the four explicit adapters and seven
+exact artifacts. This is not acceptance of every family variant or tokenizer.
+
+| Original exit | Evidence |
+|---|---|
+| Explicit checkpoints and mappings per architecture | [Schema-2 catalogue](compatibility.json); strict Llama/Qwen2/Mistral-SWA/Gemma3 loaders, each loader's mapping tests and independent reference documents |
+| Decoder/numerical tests per supported type | F32/Q4_0/Q8_0/BF16 fixtures, synthetic mixed-weight tests and the seven-artifact/eight-harness native regressions |
+| Unsupported combinations documented/rejected | [Support matrix](SUPPORT_MATRIX.md); strict architecture/type/window/rotary/bias/softcap/tokenizer validation tests |
+
+The [registry guide](COMPATIBILITY_REGISTRY.md) documents immutable identity
+wrappers and policy provenance. Mistral/Gemma accept raw IDs only. Retained
+quantized compute is scalar with FP32 activations; there is no advertised
+optimized quantized-activation kernel. Actual training context is not inferred
+from the file-declared context metadata.
+
+## M8: qualification — open
+
+| Original work/exit | Current evidence or action |
+|---|---|
+| Native x86-64/ARM validation; RC CI | Both native default and trained-checkpoint suites pass at the exact snapshot above. A final release-candidate snapshot/acceptance is still required |
+| Correctness/parser fuzz/stress | Workspace fixtures/property/concurrency tests and bounded local/CI [parser ASan campaigns](PARSER_FUZZING.md); these are finite campaigns, not proof over all inputs |
+| Memory/concurrency qualification | Shared-admission native evidence, failure/cancellation/ownership tests and both native sanitizer jobs |
+| Reproducible benchmarks/CPP comparisons | Named kernel/prefill/concurrency reports listed in M3/M5/M6 |
+| Performance regression tracking | [Native same-host tracking](PERFORMANCE_TRACKING.md), retained reports and explicit investigation/inconclusive outcomes; changed-path inconclusive measurements still need release disposition |
+| Unsafe audit | [Focused author review](MEMORY_SAFETY.md), complete explicit local production-site inventory, Miri and native ASan evidence. Not an independent or complete dependency audit |
+| API review/docs | Context-provenance defect corrected in schema 2; [integration guide](INTEGRATION_GUIDE.md), [versioning policy](API_POLICY.md); final full public-API freeze review still required |
+| No known critical defects | No critical finding reported by these bounded checks/review. This is not an exhaustive safety proof or automatic release approval |
+| Support matrix | [Implemented/qualified profiles and known limitations](SUPPORT_MATRIX.md) |
+
+Additional test-plan gaps must stay visible in release acceptance: no retained
+baseline-only native x86 host run, no multi-node host qualification, and no
+per-trained-checkpoint intermediate-activation trace
+comparison. Current trained reference reports compare full output distributions
+and continuations; synthetic operator/decoder tests are narrower than the last
+item. Do not substitute them for that test-plan requirement.
+
+A separate local [ThreadSanitizer campaign](MEMORY_SAFETY.md#threadsanitizer-scope)
+now passes 37 native pool/decoder/block tests with rebuilt instrumented std.
+Native CI execution remains to be observed. The pinned compiler explicitly
+rejects UBSan's `undefined` option; the diagnostic is retained as an unsupported
+check, not passing undefined-behavior coverage.
+
+## M9: stable library — open
+
+| Original work/exit | Current evidence or action |
+|---|---|
+| Stable public API/freeze | Provisional 0.1.0; all public modules/types/defaults/error/lifetime/ownership semantics need a final recorded freeze decision |
+| API documentation | Warning-denying generated Rustdoc, SDK guide compiled as a doctest; published versioned API HTML still required |
+| Support configurations and limitations | Matrix/catalogue plus adapter/quality/memory/concurrency documents; final versioned release contract still required |
+| Semantic versioning policy | [API policy](API_POLICY.md), including source API versus ABI, exhaustive enums/struct fields, MSRV and independent JSON schema |
+| Examples/integration guide | Working native examples and compile-checked [SDK guide](INTEGRATION_GUIDE.md) |
+| Artifacts/reproducible instructions | [Verified source packaging/rebuild procedure](RELEASE_REPRODUCTION.md) and CI are implemented; actual candidate execution, final artifacts/checksums and publication remain required |
+| Release qualification complete | M8 disposition, exact release commit, licensing, freeze and publication not yet complete |
+
+The owner has not chosen the repository license; `publish = false` is intentional.
+The implementation specification's proposed Apache-2.0 license is not an adopted
+license. Do not invent that decision, add model data to a release, claim published
+crates/docs/artifacts, or mark the overall roadmap complete from this review.

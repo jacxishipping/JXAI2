@@ -1,0 +1,68 @@
+name: Source snapshot reproduction
+
+on:
+  push:
+    paths:
+      - 'scripts/package_snapshot.py'
+      - 'scripts/test_package_snapshot.py'
+      - '.github/workflows/source-reproduction.yml'
+      - 'docs/RELEASE_REPRODUCTION.md'
+  pull_request:
+    paths:
+      - 'scripts/package_snapshot.py'
+      - 'scripts/test_package_snapshot.py'
+      - '.github/workflows/source-reproduction.yml'
+      - 'docs/RELEASE_REPRODUCTION.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    name: Verify source archive and rebuild without Git metadata
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test archive verifier and create two independent packages
+        run: |
+          python3 -m unittest discover -s scripts -p test_package_snapshot.py
+          python3 scripts/package_snapshot.py --output-directory "$RUNNER_TEMP/source-package"
+          python3 scripts/package_snapshot.py --output-directory "$RUNNER_TEMP/source-repeat"
+          diff -r "$RUNNER_TEMP/source-package" "$RUNNER_TEMP/source-repeat"
+      - name: Verify checksums and extract outside repository
+        working-directory: ${{ runner.temp }}/source-package
+        run: |
+          sha256sum --check SHA256SUMS
+          mkdir "$RUNNER_TEMP/extracted"
+          archive=$(python3 -c 'import json; print(json.load(open("manifest.json"))["archive"])')
+          tar -xzf "$archive" -C "$RUNNER_TEMP/extracted"
+          revision=$(python3 -c 'import json; print(json.load(open("manifest.json"))["commit"])')
+          echo "SOURCE_ROOT=$RUNNER_TEMP/extracted/JXAI2-$revision" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/source-build" >> "$GITHUB_ENV"
+      - name: Rebuild source SDK and API documentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$SOURCE_ROOT"
+          if git rev-parse --show-toplevel; then
+            echo 'Expected an extracted source tree outside a Git repository'
+            exit 1
+          fi
+          rustup show active-toolchain
+          cargo check --workspace --locked
+          cargo build --workspace --release --locked
+          cargo test -p rci-runtime --doc --locked
+          RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps --locked
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-snapshot-${{ github.sha }}
+          path: ${{ runner.temp }}/source-package/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-html-${{ github.sha }}
+          path: ${{ runner.temp }}/source-build/doc/
+          if-no-files-found: error

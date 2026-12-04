@@ -1,0 +1,1889 @@
+{
+  "schema_version": 1,
+  "measured_at_utc": "2026-12-04T18:57:11.863415+00:00",
+  "rust_source_sha256": "003afc660d59dde4a642c1d2f8d4dd1f04ac17147a23093dc2a89db4b75f1c29",
+  "rust_git_commit": "65a1b91fcafa10f26baf4d13ea12f2a05c4141dc",
+  "rust_git_dirty": false,
+  "rust_example_sha256": "80e006d44d88960d22e750b569d71f952384ac457c4e1cffbec4aa1673875a85",
+  "catalogue_sha256": "463331de446287ffa4abe3013992d88a4682459bb6571818ebc761e0a50319d8",
+  "files_manifest_sha256": "fd5d2365c15a6dcf281640c86c4884c8fe8f106676cdd37672dbbbc9b69bf2b5",
+  "qualification_script_sha256": "e5ffe52e09bab1712738671e7be1c8915b5383884fb7ebbcca291fa00249f466",
+  "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)\nbinary: rustc\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\ncommit-date: 2025-02-17\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.0\nLLVM version: 19.1.7",
+  "machine": "x86_64",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "scope": "Four pinned tiny checkpoint formats; 80 real admission cases. Exact caps, one-byte-short rejection, direct-logit equality, cross-pool deduplication and complete release after results outlive workers. Payload accounting only; no timing, RSS, arbitrary-model or NUMA-locality claim.",
+  "records": [
+    {
+      "checkpoint_id": "stories260k-f32",
+      "model_sha256": "270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d",
+      "invocation": [
+        "/home/runner/work/JXAI2/JXAI2/target/release/examples/shared-admission",
+        "stories260k-f32",
+        "/home/runner/work/JXAI2/JXAI2/target/checkpoint-corpus/stories260K.gguf"
+      ],
+      "result": {
+        "cases": [
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554436,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 165892,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 1337092,
+            "shared_allocations": 1,
+            "shared_bytes": 1171200,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1337092
+          },
+          {
+            "accepted": 0,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554435,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 0,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 0,
+            "shared_allocations": 0,
+            "shared_bytes": 0,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 0
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 1171200,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720328,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 331784,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 1502984,
+            "shared_allocations": 1,
+            "shared_bytes": 1171200,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 2674184
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720327,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 165892,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 1337092,
+            "shared_allocations": 1,
+            "shared_bytes": 1171200,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1337092
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 1171200,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720328,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 331784,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 1502984,
+            "shared_allocations": 1,
+            "shared_bytes": 1171200,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 2674184
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720327,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 165892,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 1337092,
+            "shared_allocations": 1,
+            "shared_bytes": 1171200,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1337092
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 3513600,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052112,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 663568,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1834768,
+            "shared_allocations": 1,
+            "shared_bytes": 1171200,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 5348368
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 2342400,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052111,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 497676,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1668876,
+            "shared_allocations": 1,
+            "shared_bytes": 1171200,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 4011276
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 3513600,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052112,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 663568,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1834768,
+            "shared_allocations": 1,
+            "shared_bytes": 1171200,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 5348368
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 2342400,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052111,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 497676,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1668876,
+            "shared_allocations": 1,
+            "shared_bytes": 1171200,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 4011276
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554436,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 2052,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 1337092,
+            "shared_allocations": 2,
+            "shared_bytes": 1335040,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 1337092
+          },
+          {
+            "accepted": 0,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554435,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 0,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 0,
+            "shared_allocations": 0,
+            "shared_bytes": 0,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 0
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 1498880,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556488,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 4104,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 1502984,
+            "shared_allocations": 2,
+            "shared_bytes": 1498880,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 3001864
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556487,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 2052,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 1500932,
+            "shared_allocations": 2,
+            "shared_bytes": 1498880,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 1500932
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 1498880,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556488,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 4104,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 1502984,
+            "shared_allocations": 2,
+            "shared_bytes": 1498880,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 3001864
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556487,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 2052,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 1500932,
+            "shared_allocations": 2,
+            "shared_bytes": 1498880,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 1500932
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 5479680,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560592,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 8208,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1834768,
+            "shared_allocations": 2,
+            "shared_bytes": 1826560,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 7314448
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 3653120,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560591,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 6156,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1832716,
+            "shared_allocations": 2,
+            "shared_bytes": 1826560,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 5485836
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 5479680,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560592,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 8208,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1834768,
+            "shared_allocations": 2,
+            "shared_bytes": 1826560,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 7314448
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 3653120,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560591,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 6156,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1832716,
+            "shared_allocations": 2,
+            "shared_bytes": 1826560,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 5485836
+          }
+        ],
+        "checkpoint_id": "stories260k-f32",
+        "context_limit": 128,
+        "hardware": {
+          "architecture": "x86_64",
+          "available_parallelism": 4,
+          "caches": [
+            {
+              "kind": "Data",
+              "level": 1,
+              "shared_cpu_ids": [
+                0,
+                2
+              ],
+              "size_bytes": 49152
+            },
+            {
+              "kind": "Data",
+              "level": 1,
+              "shared_cpu_ids": [
+                1,
+                3
+              ],
+              "size_bytes": 49152
+            },
+            {
+              "kind": "Instruction",
+              "level": 1,
+              "shared_cpu_ids": [
+                0,
+                2
+              ],
+              "size_bytes": 65536
+            },
+            {
+              "kind": "Instruction",
+              "level": 1,
+              "shared_cpu_ids": [
+                1,
+                3
+              ],
+              "size_bytes": 65536
+            },
+            {
+              "kind": "Unified",
+              "level": 2,
+              "shared_cpu_ids": [
+                0,
+                2
+              ],
+              "size_bytes": 2097152
+            },
+            {
+              "kind": "Unified",
+              "level": 2,
+              "shared_cpu_ids": [
+                1,
+                3
+              ],
+              "size_bytes": 2097152
+            },
+            {
+              "kind": "Unified",
+              "level": 3,
+              "shared_cpu_ids": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "size_bytes": 503316480
+            }
+          ],
+          "compiled_kernels": [],
+          "features": [
+            {
+              "enabled_at_compile_time": true,
+              "hardware_advertised": true,
+              "name": "sse2",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "avx",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "avx2",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "fma",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "avx512f",
+              "process_usable": true
+            }
+          ],
+          "kernel_release": "7.0.0-1018-aws",
+          "memory": {
+            "host_available_bytes": 15353982976,
+            "host_total_bytes": 16464273408
+          },
+          "model": "Intel(R) Xeon(R) 6975P-C",
+          "numa_nodes": [
+            {
+              "cpu_ids": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "id": 0,
+              "total_memory_bytes": 16464273408
+            }
+          ],
+          "online_logical_cpus": 4,
+          "online_physical_cores": 2,
+          "os": "linux",
+          "schema_version": 1,
+          "vendor": "GenuineIntel"
+        },
+        "per_decoder_payload_limit": 33554432,
+        "prompt": [
+          1
+        ],
+        "schema_version": 1,
+        "scope": "Registered file identity verified by loader. Exact final-step cap and one-byte-short rejection with earlier completed results held; 1/2/4 sequences, 1/2 independent pools sharing one domain, contiguous and shared block-slab KV. All logits equal direct execution. Payload accounting only, not a latency, RSS or caller-owned memory limit. Domain remains valid after all pools drop; final results release every admission entry."
+      }
+    },
+    {
+      "checkpoint_id": "stories260k-q4_0-f32down",
+      "model_sha256": "c56de803f40abc25afd6d346008a9e876a4c4150640328c07c0dc9d7bdf637c2",
+      "invocation": [
+        "/home/runner/work/JXAI2/JXAI2/target/release/examples/shared-admission",
+        "stories260k-q4_0-f32down",
+        "/home/runner/work/JXAI2/JXAI2/target/checkpoint-corpus/stories260K-Q4_0-f32down.gguf"
+      ],
+      "result": {
+        "cases": [
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554436,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 165892,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 522212,
+            "shared_allocations": 1,
+            "shared_bytes": 356320,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 522212
+          },
+          {
+            "accepted": 0,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554435,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 0,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 0,
+            "shared_allocations": 0,
+            "shared_bytes": 0,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 0
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 356320,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720328,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 331784,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 688104,
+            "shared_allocations": 1,
+            "shared_bytes": 356320,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1044424
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720327,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 165892,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 522212,
+            "shared_allocations": 1,
+            "shared_bytes": 356320,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 522212
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 356320,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720328,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 331784,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 688104,
+            "shared_allocations": 1,
+            "shared_bytes": 356320,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1044424
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720327,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 165892,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 522212,
+            "shared_allocations": 1,
+            "shared_bytes": 356320,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 522212
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 1068960,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052112,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 663568,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1019888,
+            "shared_allocations": 1,
+            "shared_bytes": 356320,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 2088848
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 712640,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052111,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 497676,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 853996,
+            "shared_allocations": 1,
+            "shared_bytes": 356320,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1566636
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 1068960,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052112,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 663568,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1019888,
+            "shared_allocations": 1,
+            "shared_bytes": 356320,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 2088848
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 712640,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052111,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 497676,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 853996,
+            "shared_allocations": 1,
+            "shared_bytes": 356320,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1566636
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554436,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 2052,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 522212,
+            "shared_allocations": 2,
+            "shared_bytes": 520160,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 522212
+          },
+          {
+            "accepted": 0,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554435,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 0,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 0,
+            "shared_allocations": 0,
+            "shared_bytes": 0,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 0
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 684000,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556488,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 4104,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 688104,
+            "shared_allocations": 2,
+            "shared_bytes": 684000,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 1372104
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556487,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 2052,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 686052,
+            "shared_allocations": 2,
+            "shared_bytes": 684000,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 686052
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 684000,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556488,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 4104,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 688104,
+            "shared_allocations": 2,
+            "shared_bytes": 684000,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 1372104
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556487,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 2052,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 686052,
+            "shared_allocations": 2,
+            "shared_bytes": 684000,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 686052
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 3035040,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560592,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 8208,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1019888,
+            "shared_allocations": 2,
+            "shared_bytes": 1011680,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 4054928
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 2023360,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560591,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 6156,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1017836,
+            "shared_allocations": 2,
+            "shared_bytes": 1011680,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 3041196
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 3035040,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560592,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 8208,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1019888,
+            "shared_allocations": 2,
+            "shared_bytes": 1011680,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 4054928
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 2023360,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560591,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 6156,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1017836,
+            "shared_allocations": 2,
+            "shared_bytes": 1011680,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 3041196
+          }
+        ],
+        "checkpoint_id": "stories260k-q4_0-f32down",
+        "context_limit": 128,
+        "hardware": {
+          "architecture": "x86_64",
+          "available_parallelism": 4,
+          "caches": [
+            {
+              "kind": "Data",
+              "level": 1,
+              "shared_cpu_ids": [
+                0,
+                2
+              ],
+              "size_bytes": 49152
+            },
+            {
+              "kind": "Data",
+              "level": 1,
+              "shared_cpu_ids": [
+                1,
+                3
+              ],
+              "size_bytes": 49152
+            },
+            {
+              "kind": "Instruction",
+              "level": 1,
+              "shared_cpu_ids": [
+                0,
+                2
+              ],
+              "size_bytes": 65536
+            },
+            {
+              "kind": "Instruction",
+              "level": 1,
+              "shared_cpu_ids": [
+                1,
+                3
+              ],
+              "size_bytes": 65536
+            },
+            {
+              "kind": "Unified",
+              "level": 2,
+              "shared_cpu_ids": [
+                0,
+                2
+              ],
+              "size_bytes": 2097152
+            },
+            {
+              "kind": "Unified",
+              "level": 2,
+              "shared_cpu_ids": [
+                1,
+                3
+              ],
+              "size_bytes": 2097152
+            },
+            {
+              "kind": "Unified",
+              "level": 3,
+              "shared_cpu_ids": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "size_bytes": 503316480
+            }
+          ],
+          "compiled_kernels": [],
+          "features": [
+            {
+              "enabled_at_compile_time": true,
+              "hardware_advertised": true,
+              "name": "sse2",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "avx",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "avx2",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "fma",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "avx512f",
+              "process_usable": true
+            }
+          ],
+          "kernel_release": "7.0.0-1018-aws",
+          "memory": {
+            "host_available_bytes": 15353466880,
+            "host_total_bytes": 16464273408
+          },
+          "model": "Intel(R) Xeon(R) 6975P-C",
+          "numa_nodes": [
+            {
+              "cpu_ids": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "id": 0,
+              "total_memory_bytes": 16464273408
+            }
+          ],
+          "online_logical_cpus": 4,
+          "online_physical_cores": 2,
+          "os": "linux",
+          "schema_version": 1,
+          "vendor": "GenuineIntel"
+        },
+        "per_decoder_payload_limit": 33554432,
+        "prompt": [
+          1
+        ],
+        "schema_version": 1,
+        "scope": "Registered file identity verified by loader. Exact final-step cap and one-byte-short rejection with earlier completed results held; 1/2/4 sequences, 1/2 independent pools sharing one domain, contiguous and shared block-slab KV. All logits equal direct execution. Payload accounting only, not a latency, RSS or caller-owned memory limit. Domain remains valid after all pools drop; final results release every admission entry."
+      }
+    },
+    {
+      "checkpoint_id": "stories260k-q8_0-f32down",
+      "model_sha256": "965d20776151fb925b3fe69cf13b683b4d0747fc3825ee752cfeda423a57f38f",
+      "invocation": [
+        "/home/runner/work/JXAI2/JXAI2/target/release/examples/shared-admission",
+        "stories260k-q8_0-f32down",
+        "/home/runner/work/JXAI2/JXAI2/target/checkpoint-corpus/stories260K-Q8_0-f32down.gguf"
+      ],
+      "result": {
+        "cases": [
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554436,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 165892,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 640740,
+            "shared_allocations": 1,
+            "shared_bytes": 474848,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 640740
+          },
+          {
+            "accepted": 0,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554435,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 0,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 0,
+            "shared_allocations": 0,
+            "shared_bytes": 0,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 0
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 474848,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720328,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 331784,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 806632,
+            "shared_allocations": 1,
+            "shared_bytes": 474848,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1281480
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720327,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 165892,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 640740,
+            "shared_allocations": 1,
+            "shared_bytes": 474848,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 640740
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 474848,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720328,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 331784,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 806632,
+            "shared_allocations": 1,
+            "shared_bytes": 474848,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1281480
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720327,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 165892,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 640740,
+            "shared_allocations": 1,
+            "shared_bytes": 474848,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 640740
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 1424544,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052112,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 663568,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1138416,
+            "shared_allocations": 1,
+            "shared_bytes": 474848,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 2562960
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 949696,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052111,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 497676,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 972524,
+            "shared_allocations": 1,
+            "shared_bytes": 474848,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1922220
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 1424544,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052112,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 663568,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1138416,
+            "shared_allocations": 1,
+            "shared_bytes": 474848,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 2562960
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 949696,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052111,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 497676,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 972524,
+            "shared_allocations": 1,
+            "shared_bytes": 474848,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1922220
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554436,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 2052,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 640740,
+            "shared_allocations": 2,
+            "shared_bytes": 638688,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 640740
+          },
+          {
+            "accepted": 0,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554435,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 0,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 0,
+            "shared_allocations": 0,
+            "shared_bytes": 0,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 0
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 802528,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556488,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 4104,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 806632,
+            "shared_allocations": 2,
+            "shared_bytes": 802528,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 1609160
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556487,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 2052,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 804580,
+            "shared_allocations": 2,
+            "shared_bytes": 802528,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 804580
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 802528,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556488,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 4104,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 806632,
+            "shared_allocations": 2,
+            "shared_bytes": 802528,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 1609160
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556487,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 2052,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 804580,
+            "shared_allocations": 2,
+            "shared_bytes": 802528,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 804580
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 3390624,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560592,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 8208,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1138416,
+            "shared_allocations": 2,
+            "shared_bytes": 1130208,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 4529040
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 2260416,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560591,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 6156,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1136364,
+            "shared_allocations": 2,
+            "shared_bytes": 1130208,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 3396780
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 3390624,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560592,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 8208,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1138416,
+            "shared_allocations": 2,
+            "shared_bytes": 1130208,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 4529040
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 2260416,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560591,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 6156,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1136364,
+            "shared_allocations": 2,
+            "shared_bytes": 1130208,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 3396780
+          }
+        ],
+        "checkpoint_id": "stories260k-q8_0-f32down",
+        "context_limit": 128,
+        "hardware": {
+          "architecture": "x86_64",
+          "available_parallelism": 4,
+          "caches": [
+            {
+              "kind": "Data",
+              "level": 1,
+              "shared_cpu_ids": [
+                0,
+                2
+              ],
+              "size_bytes": 49152
+            },
+            {
+              "kind": "Data",
+              "level": 1,
+              "shared_cpu_ids": [
+                1,
+                3
+              ],
+              "size_bytes": 49152
+            },
+            {
+              "kind": "Instruction",
+              "level": 1,
+              "shared_cpu_ids": [
+                0,
+                2
+              ],
+              "size_bytes": 65536
+            },
+            {
+              "kind": "Instruction",
+              "level": 1,
+              "shared_cpu_ids": [
+                1,
+                3
+              ],
+              "size_bytes": 65536
+            },
+            {
+              "kind": "Unified",
+              "level": 2,
+              "shared_cpu_ids": [
+                0,
+                2
+              ],
+              "size_bytes": 2097152
+            },
+            {
+              "kind": "Unified",
+              "level": 2,
+              "shared_cpu_ids": [
+                1,
+                3
+              ],
+              "size_bytes": 2097152
+            },
+            {
+              "kind": "Unified",
+              "level": 3,
+              "shared_cpu_ids": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "size_bytes": 503316480
+            }
+          ],
+          "compiled_kernels": [],
+          "features": [
+            {
+              "enabled_at_compile_time": true,
+              "hardware_advertised": true,
+              "name": "sse2",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "avx",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "avx2",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "fma",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "avx512f",
+              "process_usable": true
+            }
+          ],
+          "kernel_release": "7.0.0-1018-aws",
+          "memory": {
+            "host_available_bytes": 15353040896,
+            "host_total_bytes": 16464273408
+          },
+          "model": "Intel(R) Xeon(R) 6975P-C",
+          "numa_nodes": [
+            {
+              "cpu_ids": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "id": 0,
+              "total_memory_bytes": 16464273408
+            }
+          ],
+          "online_logical_cpus": 4,
+          "online_physical_cores": 2,
+          "os": "linux",
+          "schema_version": 1,
+          "vendor": "GenuineIntel"
+        },
+        "per_decoder_payload_limit": 33554432,
+        "prompt": [
+          1
+        ],
+        "schema_version": 1,
+        "scope": "Registered file identity verified by loader. Exact final-step cap and one-byte-short rejection with earlier completed results held; 1/2/4 sequences, 1/2 independent pools sharing one domain, contiguous and shared block-slab KV. All logits equal direct execution. Payload accounting only, not a latency, RSS or caller-owned memory limit. Domain remains valid after all pools drop; final results release every admission entry."
+      }
+    },
+    {
+      "checkpoint_id": "stories260k-bf16",
+      "model_sha256": "633551c4cd934c2090c88fd56a8e7b1263b1bc6e91b22e41f398a16f4245ebb0",
+      "invocation": [
+        "/home/runner/work/JXAI2/JXAI2/target/release/examples/shared-admission",
+        "stories260k-bf16",
+        "/home/runner/work/JXAI2/JXAI2/target/checkpoint-corpus/stories260K-BF16.gguf"
+      ],
+      "result": {
+        "cases": [
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554436,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 165892,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 752900,
+            "shared_allocations": 1,
+            "shared_bytes": 587008,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 752900
+          },
+          {
+            "accepted": 0,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554435,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 0,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 0,
+            "shared_allocations": 0,
+            "shared_bytes": 0,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 0
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 587008,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720328,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 331784,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 918792,
+            "shared_allocations": 1,
+            "shared_bytes": 587008,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1505800
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720327,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 165892,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 752900,
+            "shared_allocations": 1,
+            "shared_bytes": 587008,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 752900
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 587008,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720328,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 331784,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 918792,
+            "shared_allocations": 1,
+            "shared_bytes": 587008,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 1505800
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33720327,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 165892,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 752900,
+            "shared_allocations": 1,
+            "shared_bytes": 587008,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 752900
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 1761024,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052112,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 663568,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1250576,
+            "shared_allocations": 1,
+            "shared_bytes": 587008,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 3011600
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 1174016,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052111,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 497676,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1084684,
+            "shared_allocations": 1,
+            "shared_bytes": 587008,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 2258700
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 1761024,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052112,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 663568,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1250576,
+            "shared_allocations": 1,
+            "shared_bytes": 587008,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 3011600
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 1174016,
+            "exact_direct_logits": true,
+            "limit_bytes": 34052111,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 497676,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1084684,
+            "shared_allocations": 1,
+            "shared_bytes": 587008,
+            "shared_slab": false,
+            "sum_logical_result_bytes": 2258700
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554436,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 2052,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 752900,
+            "shared_allocations": 2,
+            "shared_bytes": 750848,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 752900
+          },
+          {
+            "accepted": 0,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33554435,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 0,
+            "released_after_results_drop": true,
+            "requests": 1,
+            "retained_union_bytes": 0,
+            "shared_allocations": 0,
+            "shared_bytes": 0,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 0
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 914688,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556488,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 4104,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 918792,
+            "shared_allocations": 2,
+            "shared_bytes": 914688,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 1833480
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556487,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 2052,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 916740,
+            "shared_allocations": 2,
+            "shared_bytes": 914688,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 916740
+          },
+          {
+            "accepted": 2,
+            "deduplicated_bytes": 914688,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556488,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 4104,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 918792,
+            "shared_allocations": 2,
+            "shared_bytes": 914688,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 1833480
+          },
+          {
+            "accepted": 1,
+            "deduplicated_bytes": 0,
+            "exact_direct_logits": true,
+            "limit_bytes": 33556487,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 2052,
+            "released_after_results_drop": true,
+            "requests": 2,
+            "retained_union_bytes": 916740,
+            "shared_allocations": 2,
+            "shared_bytes": 914688,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 916740
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 3727104,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560592,
+            "one_byte_short": false,
+            "pools": 1,
+            "private_bytes": 8208,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1250576,
+            "shared_allocations": 2,
+            "shared_bytes": 1242368,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 4977680
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 2484736,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560591,
+            "one_byte_short": true,
+            "pools": 1,
+            "private_bytes": 6156,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1248524,
+            "shared_allocations": 2,
+            "shared_bytes": 1242368,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 3733260
+          },
+          {
+            "accepted": 4,
+            "deduplicated_bytes": 3727104,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560592,
+            "one_byte_short": false,
+            "pools": 2,
+            "private_bytes": 8208,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1250576,
+            "shared_allocations": 2,
+            "shared_bytes": 1242368,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 4977680
+          },
+          {
+            "accepted": 3,
+            "deduplicated_bytes": 2484736,
+            "exact_direct_logits": true,
+            "limit_bytes": 33560591,
+            "one_byte_short": true,
+            "pools": 2,
+            "private_bytes": 6156,
+            "released_after_results_drop": true,
+            "requests": 4,
+            "retained_union_bytes": 1248524,
+            "shared_allocations": 2,
+            "shared_bytes": 1242368,
+            "shared_slab": true,
+            "sum_logical_result_bytes": 3733260
+          }
+        ],
+        "checkpoint_id": "stories260k-bf16",
+        "context_limit": 128,
+        "hardware": {
+          "architecture": "x86_64",
+          "available_parallelism": 4,
+          "caches": [
+            {
+              "kind": "Data",
+              "level": 1,
+              "shared_cpu_ids": [
+                0,
+                2
+              ],
+              "size_bytes": 49152
+            },
+            {
+              "kind": "Data",
+              "level": 1,
+              "shared_cpu_ids": [
+                1,
+                3
+              ],
+              "size_bytes": 49152
+            },
+            {
+              "kind": "Instruction",
+              "level": 1,
+              "shared_cpu_ids": [
+                0,
+                2
+              ],
+              "size_bytes": 65536
+            },
+            {
+              "kind": "Instruction",
+              "level": 1,
+              "shared_cpu_ids": [
+                1,
+                3
+              ],
+              "size_bytes": 65536
+            },
+            {
+              "kind": "Unified",
+              "level": 2,
+              "shared_cpu_ids": [
+                0,
+                2
+              ],
+              "size_bytes": 2097152
+            },
+            {
+              "kind": "Unified",
+              "level": 2,
+              "shared_cpu_ids": [
+                1,
+                3
+              ],
+              "size_bytes": 2097152
+            },
+            {
+              "kind": "Unified",
+              "level": 3,
+              "shared_cpu_ids": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "size_bytes": 503316480
+            }
+          ],
+          "compiled_kernels": [],
+          "features": [
+            {
+              "enabled_at_compile_time": true,
+              "hardware_advertised": true,
+              "name": "sse2",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "avx",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "avx2",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "fma",
+              "process_usable": true
+            },
+            {
+              "enabled_at_compile_time": false,
+              "hardware_advertised": true,
+              "name": "avx512f",
+              "process_usable": true
+            }
+          ],
+          "kernel_release": "7.0.0-1018-aws",
+          "memory": {
+            "host_available_bytes": 15352614912,
+            "host_total_bytes": 16464273408
+          },
+          "model": "Intel(R) Xeon(R) 6975P-C",
+          "numa_nodes": [
+            {
+              "cpu_ids": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "id": 0,
+              "total_memory_bytes": 16464273408
+            }
+          ],
+          "online_logical_cpus": 4,
+          "online_physical_cores": 2,
+          "os": "linux",
+          "schema_version": 1,
+          "vendor": "GenuineIntel"
+        },
+        "per_decoder_payload_limit": 33554432,
+        "prompt": [
+          1
+        ],
+        "schema_version": 1,
+        "scope": "Registered file identity verified by loader. Exact final-step cap and one-byte-short rejection with earlier completed results held; 1/2/4 sequences, 1/2 independent pools sharing one domain, contiguous and shared block-slab KV. All logits equal direct execution. Payload accounting only, not a latency, RSS or caller-owned memory limit. Domain remains valid after all pools drop; final results release every admission entry."
+      }
+    }
+  ]
+}

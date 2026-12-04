@@ -1,0 +1,816 @@
+{
+  "schema_version": 1,
+  "measured_at_utc": "2026-12-04T04:41:58.979041+00:00",
+  "rust_report_sha256": "4cfa80b0294279b43cd7f5acc58f58d592d3c84ae975ea5dc821eed7c957f76f",
+  "model_sha256": "270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d",
+  "reference_revision": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+  "reference_server_sha256": "26ea6e892f9839f486db1fd87f6706ae71a1f69d51aa137dcef8945d11ce6120",
+  "reference_shared_libraries": {
+    "libggml-base.so": "b7cfe467afdb90aced39e5ecf05725ce356bbb6c513b4222e5ab815d9a2d8784",
+    "libggml-cpu.so": "5d78e0c737bd4d79380b4efc8fdba81c43709abf4c34053b696733e8aa955919",
+    "libggml.so": "1f8fd61dee758140ed2e249eb44a461ba0424813033e5fef8c54c6736f01ddf4",
+    "libllama-common.so": "1b17813730155d3f22dc5f85b453c34da8c466ea219628e6803cbf9418e97d75",
+    "libllama-quantize-impl.so": "dfc546bb8b831975a804959273f462a2086cb9cf8de6916475072769c094a90e",
+    "libllama-server-impl.so": "bd79dd25645b2e00f5ea007dc75398240820e68a4bf69a00ff5f141c3b0ff3e4",
+    "libllama.so": "7595b2337ce2401cec9b493d5e5458eae50acb4c3dedf1b0504ef3079769ccfd",
+    "libmtmd.so": "47b5fef4581d92475ea1f19c8916dce100acac8037627fc0b16a3fab2f7e495b"
+  },
+  "reference_build_info": "b1-59b7165",
+  "reference_invocation": [
+    "/tmp/jxai2-llama-cpp-build/bin/llama-server",
+    "--model",
+    "/tmp/jxai2-models/stories260K.gguf",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "53449",
+    "--ctx-size",
+    "256",
+    "--parallel",
+    "1",
+    "--threads",
+    "1",
+    "--threads-batch",
+    "1",
+    "--n-gpu-layers",
+    "0",
+    "--cache-type-k",
+    "f32",
+    "--cache-type-v",
+    "f32",
+    "--flash-attn",
+    "off",
+    "--no-warmup"
+  ],
+  "reference_source_configuration": "Pinned Release CPU build; AVX2/FMA enabled, GGML_NATIVE=OFF, OpenMP off. One thread, one slot, f32 KV, flash-attn off. Not a search for the fastest reference configuration.",
+  "reference_scope": "Server-reported prompt evaluation of all prompt tokens, verified prompt_n equals input length every run; HTTP/startup/one generated token excluded. Two warmups, ten samples, no prompt cache reuse.",
+  "scope_limitation": "Rust includes temporary allocation, prefix copies, all per-chunk prompt logits and cache commit; reference evaluates prompt and normally retains final prompt logits. HTTP wall times are separate observations. Ratios compare reported scopes, not identical end-to-end operations.",
+  "prompt_scope": "Synthetic repeated token-ID workload, BOS 1 then a repeated 16-ID sequence; no tokenizer or language-quality measurement.",
+  "rust_hardware": {
+    "architecture": "x86_64",
+    "available_parallelism": 4,
+    "caches": [
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 3,
+        "shared_cpu_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "size_bytes": 33554432
+      }
+    ],
+    "compiled_kernels": [],
+    "features": [
+      {
+        "enabled_at_compile_time": true,
+        "hardware_advertised": true,
+        "name": "sse2",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": true,
+        "name": "avx",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": true,
+        "name": "avx2",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": true,
+        "name": "fma",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": false,
+        "name": "avx512f",
+        "process_usable": false
+      }
+    ],
+    "kernel_release": "6.12.114",
+    "memory": {
+      "host_available_bytes": 4715745280,
+      "host_total_bytes": 8351035392
+    },
+    "model": "AMD EPYC",
+    "numa_nodes": [
+      {
+        "cpu_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "id": 0,
+        "total_memory_bytes": 8351035392
+      }
+    ],
+    "online_logical_cpus": 4,
+    "online_physical_cores": 4,
+    "os": "linux",
+    "schema_version": 1,
+    "vendor": "AuthenticAMD"
+  },
+  "rust_environment": {
+    "command": [
+      "target/release/examples/prefill-model",
+      "/tmp/jxai2-models/stories260K.gguf"
+    ],
+    "cpu_affinity_list": "0-3",
+    "cpu_identity_details": {
+      "cpu family": "6",
+      "microcode": "0x1000065",
+      "model": "63",
+      "stepping": "2"
+    },
+    "cpu_temperature_celsius": null,
+    "current_git_commit": "5ab1eb365a8eb9b49fec847f930907ac2f7033c6",
+    "current_git_dirty": true,
+    "governor_cpu0": null,
+    "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+    "load_average": "0.37 0.55 0.42 1/195 5",
+    "ram_speed": null,
+    "storage_model": null
+  },
+  "reference_platform": "Linux-6.12.114-x86_64-with-glibc2.43",
+  "cases": [
+    {
+      "tokens": 16,
+      "prompt": [
+        1,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426
+      ],
+      "reference_samples": [
+        {
+          "prompt_ms": 1.596,
+          "prompt_n": 16,
+          "http_wall_ns": 2369780
+        },
+        {
+          "prompt_ms": 1.572,
+          "prompt_n": 16,
+          "http_wall_ns": 2233550
+        },
+        {
+          "prompt_ms": 1.57,
+          "prompt_n": 16,
+          "http_wall_ns": 2210040
+        },
+        {
+          "prompt_ms": 1.589,
+          "prompt_n": 16,
+          "http_wall_ns": 2406190
+        },
+        {
+          "prompt_ms": 1.568,
+          "prompt_n": 16,
+          "http_wall_ns": 2200290
+        },
+        {
+          "prompt_ms": 1.592,
+          "prompt_n": 16,
+          "http_wall_ns": 2320890
+        },
+        {
+          "prompt_ms": 1.57,
+          "prompt_n": 16,
+          "http_wall_ns": 2156110
+        },
+        {
+          "prompt_ms": 1.603,
+          "prompt_n": 16,
+          "http_wall_ns": 2130030
+        },
+        {
+          "prompt_ms": 1.576,
+          "prompt_n": 16,
+          "http_wall_ns": 2239190
+        },
+        {
+          "prompt_ms": 1.71,
+          "prompt_n": 16,
+          "http_wall_ns": 2449500
+        }
+      ],
+      "reference_prompt_median_ms": 1.5825,
+      "numerical_verification": [
+        {
+          "attention": "reference",
+          "chunk_tokens": 16,
+          "max_probability_error": 4.903566237501877e-07
+        },
+        {
+          "attention": "online",
+          "chunk_tokens": 16,
+          "max_probability_error": 4.903566237501877e-07
+        },
+        {
+          "attention": "online-blocks16",
+          "chunk_tokens": 16,
+          "max_probability_error": 4.903566237501877e-07
+        }
+      ],
+      "rust_comparisons": [
+        {
+          "attention": "reference",
+          "chunk_tokens": 16,
+          "rust_median_ms": 1.32725,
+          "rust_over_reference_time_ratio": 0.8387045813586098,
+          "max_step_payload_bytes": 2002048
+        },
+        {
+          "attention": "online",
+          "chunk_tokens": 16,
+          "rust_median_ms": 1.07024,
+          "rust_over_reference_time_ratio": 0.6762969984202212,
+          "max_step_payload_bytes": 2002112
+        },
+        {
+          "attention": "online-blocks16",
+          "chunk_tokens": 16,
+          "rust_median_ms": 1.00381,
+          "rust_over_reference_time_ratio": 0.6343191153238548,
+          "max_step_payload_bytes": 1981632
+        }
+      ]
+    },
+    {
+      "tokens": 64,
+      "prompt": [
+        1,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426
+      ],
+      "reference_samples": [
+        {
+          "prompt_ms": 6.04,
+          "prompt_n": 64,
+          "http_wall_ns": 6878049
+        },
+        {
+          "prompt_ms": 6.5,
+          "prompt_n": 64,
+          "http_wall_ns": 7156110
+        },
+        {
+          "prompt_ms": 6.042,
+          "prompt_n": 64,
+          "http_wall_ns": 6892480
+        },
+        {
+          "prompt_ms": 6.047,
+          "prompt_n": 64,
+          "http_wall_ns": 6750870
+        },
+        {
+          "prompt_ms": 6.023,
+          "prompt_n": 64,
+          "http_wall_ns": 6669070
+        },
+        {
+          "prompt_ms": 6.044,
+          "prompt_n": 64,
+          "http_wall_ns": 6886460
+        },
+        {
+          "prompt_ms": 6.093,
+          "prompt_n": 64,
+          "http_wall_ns": 7196370
+        },
+        {
+          "prompt_ms": 6.042,
+          "prompt_n": 64,
+          "http_wall_ns": 6801060
+        },
+        {
+          "prompt_ms": 6.016,
+          "prompt_n": 64,
+          "http_wall_ns": 6674450
+        },
+        {
+          "prompt_ms": 6.034,
+          "prompt_n": 64,
+          "http_wall_ns": 6686131
+        }
+      ],
+      "reference_prompt_median_ms": 6.042,
+      "numerical_verification": [
+        {
+          "attention": "reference",
+          "chunk_tokens": 64,
+          "max_probability_error": 1.1005017458431965e-06
+        },
+        {
+          "attention": "reference",
+          "chunk_tokens": 16,
+          "max_probability_error": 1.1005017458431965e-06
+        },
+        {
+          "attention": "online",
+          "chunk_tokens": 64,
+          "max_probability_error": 1.1005017458431965e-06
+        },
+        {
+          "attention": "online",
+          "chunk_tokens": 16,
+          "max_probability_error": 1.1005017458431965e-06
+        },
+        {
+          "attention": "online-blocks16",
+          "chunk_tokens": 64,
+          "max_probability_error": 1.1005017458431965e-06
+        },
+        {
+          "attention": "online-blocks16",
+          "chunk_tokens": 16,
+          "max_probability_error": 1.1005017458431965e-06
+        }
+      ],
+      "rust_comparisons": [
+        {
+          "attention": "reference",
+          "chunk_tokens": 64,
+          "rust_median_ms": 9.032155,
+          "rust_over_reference_time_ratio": 1.4948949023502152,
+          "max_step_payload_bytes": 3511552
+        },
+        {
+          "attention": "reference",
+          "chunk_tokens": 16,
+          "rust_median_ms": 9.3907,
+          "rust_over_reference_time_ratio": 1.5542370076133731,
+          "max_step_payload_bytes": 2063872
+        },
+        {
+          "attention": "online",
+          "chunk_tokens": 64,
+          "rust_median_ms": 5.234585,
+          "rust_over_reference_time_ratio": 0.866366269447203,
+          "max_step_payload_bytes": 3511360
+        },
+        {
+          "attention": "online",
+          "chunk_tokens": 16,
+          "rust_median_ms": 5.55021,
+          "rust_over_reference_time_ratio": 0.918604766633565,
+          "max_step_payload_bytes": 2063680
+        },
+        {
+          "attention": "online-blocks16",
+          "chunk_tokens": 64,
+          "rust_median_ms": 4.987235,
+          "rust_over_reference_time_ratio": 0.8254278384640847,
+          "max_step_payload_bytes": 3429440
+        },
+        {
+          "attention": "online-blocks16",
+          "chunk_tokens": 16,
+          "rust_median_ms": 5.4548205,
+          "rust_over_reference_time_ratio": 0.9028170307845085,
+          "max_step_payload_bytes": 1981760
+        }
+      ]
+    },
+    {
+      "tokens": 128,
+      "prompt": [
+        1,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426
+      ],
+      "reference_samples": [
+        {
+          "prompt_ms": 12.054,
+          "prompt_n": 128,
+          "http_wall_ns": 12918900
+        },
+        {
+          "prompt_ms": 11.858,
+          "prompt_n": 128,
+          "http_wall_ns": 12590531
+        },
+        {
+          "prompt_ms": 12.057,
+          "prompt_n": 128,
+          "http_wall_ns": 12892291
+        },
+        {
+          "prompt_ms": 12.012,
+          "prompt_n": 128,
+          "http_wall_ns": 12674940
+        },
+        {
+          "prompt_ms": 12.083,
+          "prompt_n": 128,
+          "http_wall_ns": 12878270
+        },
+        {
+          "prompt_ms": 11.881,
+          "prompt_n": 128,
+          "http_wall_ns": 12564270
+        },
+        {
+          "prompt_ms": 12.033,
+          "prompt_n": 128,
+          "http_wall_ns": 12762690
+        },
+        {
+          "prompt_ms": 12.274,
+          "prompt_n": 128,
+          "http_wall_ns": 13116620
+        },
+        {
+          "prompt_ms": 11.85,
+          "prompt_n": 128,
+          "http_wall_ns": 12546420
+        },
+        {
+          "prompt_ms": 11.849,
+          "prompt_n": 128,
+          "http_wall_ns": 12625300
+        }
+      ],
+      "reference_prompt_median_ms": 12.0225,
+      "numerical_verification": [
+        {
+          "attention": "reference",
+          "chunk_tokens": 128,
+          "max_probability_error": 1.7481239836802942e-06
+        },
+        {
+          "attention": "reference",
+          "chunk_tokens": 16,
+          "max_probability_error": 1.7481239836802942e-06
+        },
+        {
+          "attention": "online",
+          "chunk_tokens": 128,
+          "max_probability_error": 1.7481239836802942e-06
+        },
+        {
+          "attention": "online",
+          "chunk_tokens": 16,
+          "max_probability_error": 1.7481239836802942e-06
+        },
+        {
+          "attention": "online-blocks16",
+          "chunk_tokens": 128,
+          "max_probability_error": 1.7481239836802942e-06
+        },
+        {
+          "attention": "online-blocks16",
+          "chunk_tokens": 16,
+          "max_probability_error": 1.7481239836802942e-06
+        }
+      ],
+      "rust_comparisons": [
+        {
+          "attention": "reference",
+          "chunk_tokens": 128,
+          "rust_median_ms": 28.1204255,
+          "rust_over_reference_time_ratio": 2.3389831981700975,
+          "max_step_payload_bytes": 5524224
+        },
+        {
+          "attention": "reference",
+          "chunk_tokens": 16,
+          "rust_median_ms": 29.770516,
+          "rust_over_reference_time_ratio": 2.476233395716365,
+          "max_step_payload_bytes": 2146304
+        },
+        {
+          "attention": "online",
+          "chunk_tokens": 128,
+          "rust_median_ms": 13.60775,
+          "rust_over_reference_time_ratio": 1.1318569349137033,
+          "max_step_payload_bytes": 5523520
+        },
+        {
+          "attention": "online",
+          "chunk_tokens": 16,
+          "rust_median_ms": 14.94346,
+          "rust_over_reference_time_ratio": 1.242957787481805,
+          "max_step_payload_bytes": 2145600
+        },
+        {
+          "attention": "online-blocks16",
+          "chunk_tokens": 128,
+          "rust_median_ms": 13.26613,
+          "rust_over_reference_time_ratio": 1.103441879808692,
+          "max_step_payload_bytes": 5359680
+        },
+        {
+          "attention": "online-blocks16",
+          "chunk_tokens": 16,
+          "rust_median_ms": 15.0995555,
+          "rust_over_reference_time_ratio": 1.2559414015387813,
+          "max_step_payload_bytes": 1981760
+        }
+      ]
+    }
+  ]
+}

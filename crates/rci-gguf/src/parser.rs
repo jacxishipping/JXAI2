@@ -235,6 +235,8 @@ pub(crate) fn parse<R: Read + Seek>(reader: &mut R, limits: &ParseLimits) -> Res
         let tensor_type = match type_id {
             0 => TensorType::F32,
             1 => TensorType::F16,
+            2 => TensorType::Q4_0,
+            8 => TensorType::Q8_0,
             24 => TensorType::I8,
             25 => TensorType::I16,
             26 => TensorType::I32,
@@ -243,8 +245,11 @@ pub(crate) fn parse<R: Read + Seek>(reader: &mut R, limits: &ParseLimits) -> Res
             30 => TensorType::BF16,
             _ => return Err(GgufError::UnsupportedTensorType { name, type_id }),
         };
-        let byte_len = elements
-            .checked_mul(tensor_type.element_bytes())
+        if dimensions[0] % tensor_type.block_elements() != 0 {
+            return Err(p.invalid("quantized row width must be a multiple of block size"));
+        }
+        let byte_len = (elements / tensor_type.block_elements())
+            .checked_mul(tensor_type.block_bytes())
             .ok_or_else(|| p.invalid("tensor byte length overflow"))?;
         let relative_offset = p.u64()?;
         if relative_offset % u64::from(alignment) != 0 {

@@ -27,7 +27,7 @@ fn row_kernels_match_independent_f64_math_and_dispatch_actual_implementations() 
             let b: Vec<_> = (0..r * w).map(|i| (i % 7) as f32 / 3. - 1.).collect();
             let weights: Vec<_> = (0..w).map(|i| 1. + i as f32 / 32.).collect();
             let mut data = vec![99.; r * w];
-            let registry = KernelRegistry::new();
+            let registry = KernelRegistry::scalar();
             let report = registry
                 .run(Request::AddRows {
                     a: &view(&a, &[r, w]),
@@ -122,7 +122,7 @@ fn strided_rows_broadcast_weights_and_padding_are_supported() {
 fn reshape_copies_equal_element_counts_and_preserves_input_bits() {
     let input = [-0., f32::NAN, f32::INFINITY, 3., 4., 5.];
     let mut data = [99.; 8];
-    let report = KernelRegistry::new()
+    let report = KernelRegistry::scalar()
         .run(Request::Reshape {
             input: &view(&input, &[2, 3]),
             out: &mut out(&mut data, &[1, 2, 3]),

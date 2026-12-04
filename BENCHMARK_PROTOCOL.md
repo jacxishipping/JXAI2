@@ -183,5 +183,10 @@ Never:
 
 Synthetic FP32 GEMM/GEMV measurements are available through `rci-bench` and
 Criterion. See [benchmark harness](docs/BENCHMARK_HARNESS.md) for implemented
-commands, report fields, timing scope and verification. The model inference
-and llama.cpp comparison commands above remain future interfaces.
+commands, report fields, timing scope and verification. Actual model commands
+and pinned optimized llama.cpp comparisons are documented in
+[chunked prefill](docs/CHUNKED_PREFILL.md) and [packed GEMM](docs/PACKED_GEMM.md);
+the illustrative generic `prefill --config`/`run --engine` syntax above is not an
+implemented CLI. [Same-host performance tracking](docs/PERFORMANCE_TRACKING.md)
+now records per-revision FP32 GEMM regression screens on both native platforms,
+including explicit noisy/inconclusive outcomes and the >5% investigation rule.

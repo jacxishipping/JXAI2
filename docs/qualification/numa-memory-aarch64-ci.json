@@ -1,0 +1,573 @@
+{
+  "allowed_nodes": [
+    0
+  ],
+  "allowed_nodes_error": null,
+  "build": {
+    "debug_assertions": false,
+    "debug_information": "false",
+    "encoded_rustflags": "",
+    "git_commit": "a1be0a2759f413244375432cd7b889a307e647f0",
+    "git_dirty": false,
+    "opt_level": "3",
+    "profile": "release",
+    "profile_environment_overrides": [],
+    "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: aarch64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+    "source_sha256": "87674eaa9eefc8986a610c76c06d5425ac2feea6b6d88daa1e7eea1787e7841d",
+    "target": "aarch64-unknown-linux-gnu",
+    "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+  },
+  "candidate_nodes": [
+    0
+  ],
+  "cases": [
+    {
+      "first_touch_probe": {
+        "allowed_nodes": [
+          0
+        ],
+        "mapped_bytes": 65536,
+        "node_ids": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "observed_policy_nodes": [],
+        "observed_raw_mode": 0,
+        "page_size": 4096,
+        "policy": {
+          "allowed_nodes": [
+            0
+          ],
+          "observation_error": null,
+          "observed_policy": {
+            "nodes": [],
+            "raw_mode": 0
+          },
+          "requested": "Inherit"
+        },
+        "status": "verified"
+      },
+      "policy": "Inherit",
+      "pool_startup": {
+        "observations": [
+          {
+            "allowed_nodes": [
+              0
+            ],
+            "observation_error": null,
+            "observed_policy": {
+              "nodes": [],
+              "raw_mode": 0
+            },
+            "requested": "Inherit"
+          },
+          {
+            "allowed_nodes": [
+              0
+            ],
+            "observation_error": null,
+            "observed_policy": {
+              "nodes": [],
+              "raw_mode": 0
+            },
+            "requested": "Inherit"
+          }
+        ],
+        "status": "started"
+      }
+    },
+    {
+      "first_touch_probe": {
+        "allowed_nodes": [
+          0
+        ],
+        "mapped_bytes": 65536,
+        "node_ids": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "observed_policy_nodes": [],
+        "observed_raw_mode": 0,
+        "page_size": 4096,
+        "policy": {
+          "allowed_nodes": [
+            0
+          ],
+          "observation_error": null,
+          "observed_policy": {
+            "nodes": [],
+            "raw_mode": 0
+          },
+          "requested": "Default"
+        },
+        "status": "verified"
+      },
+      "policy": "Default",
+      "pool_startup": {
+        "observations": [
+          {
+            "allowed_nodes": [
+              0
+            ],
+            "observation_error": null,
+            "observed_policy": {
+              "nodes": [],
+              "raw_mode": 0
+            },
+            "requested": "Default"
+          },
+          {
+            "allowed_nodes": [
+              0
+            ],
+            "observation_error": null,
+            "observed_policy": {
+              "nodes": [],
+              "raw_mode": 0
+            },
+            "requested": "Default"
+          }
+        ],
+        "status": "started"
+      }
+    },
+    {
+      "first_touch_probe": {
+        "allowed_nodes": [
+          0
+        ],
+        "mapped_bytes": 65536,
+        "node_ids": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "observed_policy_nodes": [
+          0
+        ],
+        "observed_raw_mode": 1,
+        "page_size": 4096,
+        "policy": {
+          "allowed_nodes": [
+            0
+          ],
+          "observation_error": null,
+          "observed_policy": {
+            "nodes": [
+              0
+            ],
+            "raw_mode": 1
+          },
+          "requested": "Preferred(0)"
+        },
+        "status": "verified"
+      },
+      "policy": "Preferred(0)",
+      "pool_startup": {
+        "observations": [
+          {
+            "allowed_nodes": [
+              0
+            ],
+            "observation_error": null,
+            "observed_policy": {
+              "nodes": [
+                0
+              ],
+              "raw_mode": 1
+            },
+            "requested": "Preferred(0)"
+          },
+          {
+            "allowed_nodes": [
+              0
+            ],
+            "observation_error": null,
+            "observed_policy": {
+              "nodes": [
+                0
+              ],
+              "raw_mode": 1
+            },
+            "requested": "Preferred(0)"
+          }
+        ],
+        "status": "started"
+      }
+    },
+    {
+      "first_touch_probe": {
+        "allowed_nodes": [
+          0
+        ],
+        "mapped_bytes": 65536,
+        "node_ids": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "observed_policy_nodes": [
+          0
+        ],
+        "observed_raw_mode": 2,
+        "page_size": 4096,
+        "policy": {
+          "allowed_nodes": [
+            0
+          ],
+          "observation_error": null,
+          "observed_policy": {
+            "nodes": [
+              0
+            ],
+            "raw_mode": 2
+          },
+          "requested": "Bind([0])"
+        },
+        "status": "verified"
+      },
+      "policy": "Bind([0])",
+      "pool_startup": {
+        "observations": [
+          {
+            "allowed_nodes": [
+              0
+            ],
+            "observation_error": null,
+            "observed_policy": {
+              "nodes": [
+                0
+              ],
+              "raw_mode": 2
+            },
+            "requested": "Bind([0])"
+          },
+          {
+            "allowed_nodes": [
+              0
+            ],
+            "observation_error": null,
+            "observed_policy": {
+              "nodes": [
+                0
+              ],
+              "raw_mode": 2
+            },
+            "requested": "Bind([0])"
+          }
+        ],
+        "status": "started"
+      }
+    },
+    {
+      "first_touch_probe": {
+        "allowed_nodes": [
+          0
+        ],
+        "mapped_bytes": 65536,
+        "node_ids": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "observed_policy_nodes": [
+          0
+        ],
+        "observed_raw_mode": 3,
+        "page_size": 4096,
+        "policy": {
+          "allowed_nodes": [
+            0
+          ],
+          "observation_error": null,
+          "observed_policy": {
+            "nodes": [
+              0
+            ],
+            "raw_mode": 3
+          },
+          "requested": "Interleave([0])"
+        },
+        "status": "verified"
+      },
+      "policy": "Interleave([0])",
+      "pool_startup": {
+        "observations": [
+          {
+            "allowed_nodes": [
+              0
+            ],
+            "observation_error": null,
+            "observed_policy": {
+              "nodes": [
+                0
+              ],
+              "raw_mode": 3
+            },
+            "requested": "Interleave([0])"
+          },
+          {
+            "allowed_nodes": [
+              0
+            ],
+            "observation_error": null,
+            "observed_policy": {
+              "nodes": [
+                0
+              ],
+              "raw_mode": 3
+            },
+            "requested": "Interleave([0])"
+          }
+        ],
+        "status": "started"
+      }
+    }
+  ],
+  "environment": {
+    "command": [
+      "target/release/examples/inspect-numa"
+    ],
+    "cpu_affinity_list": "0-3",
+    "cpu_identity_details": {
+      "CPU implementer": "0x41",
+      "CPU part": "0xd84",
+      "CPU revision": "1"
+    },
+    "cpu_temperature_celsius": null,
+    "current_git_commit": "a1be0a2759f413244375432cd7b889a307e647f0",
+    "current_git_dirty": false,
+    "governor_cpu0": null,
+    "linux_distribution": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+    "load_average": "3.01 1.29 0.49 1/250 14031",
+    "ram_speed": null,
+    "storage_model": null
+  },
+  "hardware": {
+    "architecture": "aarch64",
+    "available_parallelism": 4,
+    "caches": [
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 65536
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 65536
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 65536
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 65536
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 65536
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 65536
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 65536
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 65536
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 3145728
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 3145728
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 3145728
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 3145728
+      },
+      {
+        "kind": "Unified",
+        "level": 3,
+        "shared_cpu_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "size_bytes": 100663296
+      }
+    ],
+    "compiled_kernels": [],
+    "features": [
+      {
+        "enabled_at_compile_time": true,
+        "hardware_advertised": null,
+        "name": "neon",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": null,
+        "name": "sve",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": null,
+        "name": "sve2",
+        "process_usable": true
+      }
+    ],
+    "kernel_release": "7.0.0-1020-azure",
+    "memory": {
+      "host_available_bytes": 15375880192,
+      "host_total_bytes": 16715862016
+    },
+    "model": null,
+    "numa_nodes": [
+      {
+        "cpu_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "id": 0,
+        "total_memory_bytes": 16715862016
+      }
+    ],
+    "online_logical_cpus": 4,
+    "online_physical_cores": 4,
+    "os": "linux",
+    "schema_version": 1,
+    "vendor": null
+  },
+  "parent_policy_unchanged_verified": true,
+  "schema_version": 1,
+  "scope": "Dedicated worker policy read-back plus separate isolated-thread first-touch of 16 fresh anonymous base pages, at most 1 MiB. Pool unit tests also query pages inside a hosted worker. No migration or inspection of existing model/allocator pages. Permission/unavailability is retained, not counted as positive placement evidence. Up to eight candidate nodes; not a complete hardware/model qualification matrix."
+}

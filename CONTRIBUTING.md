@@ -37,7 +37,7 @@ must pass differential tests against scalar references on native hardware.
 
 ## Scope and licensing
 
-The project is in its foundation stage. Do not claim model or architecture
+The project is in its provisional SDK stage. Do not claim model or architecture
 support until its full path passes integration tests. Public interfaces remain
 provisional. The implementation spec proposes Apache-2.0, but the decision
 register leaves the repository license open; publishing is disabled until the

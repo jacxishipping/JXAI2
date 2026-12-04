@@ -19,6 +19,18 @@ pub fn fixture(
     layers: usize,
     ids: Vec<u32>,
 ) -> Result<Fixture, RuntimeError> {
+    fixture_with_window(heads, kv_heads, head_width, hidden, layers, ids, None)
+}
+/// Full-sequence graph fixture with an optional explicit sliding mask.
+pub fn fixture_with_window(
+    heads: usize,
+    kv_heads: usize,
+    head_width: usize,
+    hidden: usize,
+    layers: usize,
+    ids: Vec<u32>,
+    window: Option<u32>,
+) -> Result<Fixture, RuntimeError> {
     if heads == 0
         || kv_heads == 0
         || heads % kv_heads != 0
@@ -99,6 +111,16 @@ pub fn fixture(
                 source: source.into(),
             }
         })?;
+    let config = if let Some(window) = window {
+        config
+            .with_sliding_window(window)
+            .map_err(|source| RuntimeError::Kernel {
+                node: 0,
+                source: source.into(),
+            })?
+    } else {
+        config
+    };
     for layer in 0..layers {
         let w = 1 + 9 * layer;
         let norm = emit(

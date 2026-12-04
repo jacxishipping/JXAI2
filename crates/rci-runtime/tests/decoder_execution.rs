@@ -50,7 +50,7 @@ fn close(actual: f32, expected: f64) {
 
 #[test]
 fn token_graph_matches_independent_f64_math_and_reports_all_new_operators() {
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     for width in [0, 1, 3, 17] {
         for ids in [vec![0], vec![4, 0, 4], vec![0, 1, 2, 3, 4, 1, 0]] {
             let fixture = token_scores::fixture(width, ids.clone()).unwrap();
@@ -152,7 +152,7 @@ fn token_input_capacity_and_plan_logical_bytes_are_bounded() {
         plan.execute_with_tokens(
             &[tensor(&[2, 2], vec![1.; 4])],
             &[input],
-            &KernelRegistry::new()
+            &KernelRegistry::scalar()
         ),
         Err(RuntimeError::LimitExceeded(_))
     ));
@@ -269,7 +269,7 @@ fn compilation_rejects_bad_namespaces_arities_shapes_and_token_metadata_limits()
 fn token_count_length_and_late_invalid_ids_fail_preflight_without_mutating_inputs() {
     let plan = embedding_plan(2, 2, 1024);
     let inputs = [tensor(&[2, 2], vec![1., 2., 3., 4.])];
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     assert!(matches!(
         plan.execute(&inputs, &registry),
         Err(RuntimeError::TokenInputCount {
@@ -326,7 +326,7 @@ fn shared_tokens_are_validated_against_each_table_including_computed_tables() {
         tensor(&[2, 2], vec![3.; 4]),
     ];
     assert!(matches!(
-        plan.execute_with_tokens(&inputs, &[token(vec![4])], &KernelRegistry::new()),
+        plan.execute_with_tokens(&inputs, &[token(vec![4])], &KernelRegistry::scalar()),
         Err(RuntimeError::Kernel {
             node: 2,
             source: KernelError::InvalidEmbeddingId { vocabulary: 2, .. }
@@ -334,14 +334,14 @@ fn shared_tokens_are_validated_against_each_table_including_computed_tables() {
     ));
     let tokens = [token(vec![1])];
     let result = plan
-        .execute_with_tokens(&inputs, &tokens, &KernelRegistry::new())
+        .execute_with_tokens(&inputs, &tokens, &KernelRegistry::scalar())
         .unwrap();
     assert_eq!(result.output(1).unwrap().as_slice(), [12., 12.]);
 }
 
 #[test]
 fn empty_tokens_and_zero_width_embeddings_execute_and_validate_ids() {
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let fixture = token_scores::fixture(3, vec![]).unwrap();
     let result = fixture
         .plan
@@ -370,7 +370,7 @@ fn empty_tokens_and_zero_width_embeddings_execute_and_validate_ids() {
 
 #[test]
 fn sessions_release_token_capacity_on_reset_and_failed_rerun_then_recover() {
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let fixture = token_scores::fixture(3, vec![4, 0, 4]).unwrap();
     let mut session = fixture.plan.create_session(&registry);
     session
@@ -404,7 +404,7 @@ fn pool_retains_integer_capacity_and_results_outlive_shared_resources() {
     for workers in [1, 2, 4] {
         let fixture = token_scores::fixture(3, vec![4, 0, 4]).unwrap();
         let plan = Arc::new(fixture.plan);
-        let registry = Arc::new(KernelRegistry::new());
+        let registry = Arc::new(KernelRegistry::scalar());
         let expected = plan
             .execute_with_tokens(&fixture.inputs, &fixture.tokens, &registry)
             .unwrap()
@@ -447,7 +447,7 @@ fn pool_rejects_token_errors_before_reservation_and_releases_held_token_bytes() 
     })
     .unwrap();
     let plan = Arc::new(embedding_plan(1, 2, 28));
-    let registry = Arc::new(KernelRegistry::new());
+    let registry = Arc::new(KernelRegistry::scalar());
     let inputs = || vec![tensor(&[2, 2], vec![1.; 4])];
     assert!(matches!(
         pool.try_submit(Arc::clone(&plan), Arc::clone(&registry), inputs()),
@@ -527,7 +527,7 @@ fn softmax_failure_after_intermediate_computation_clears_session_and_pool_state(
         )
         .unwrap(),
     );
-    let registry = Arc::new(KernelRegistry::new());
+    let registry = Arc::new(KernelRegistry::scalar());
     let mut session = plan.create_session(&registry);
     session.run(vec![tensor(&[2], vec![0., 1.])]).unwrap();
     assert!(matches!(

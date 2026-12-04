@@ -1,6 +1,8 @@
 # FP32 benchmark harness
 
-The current harness measures synthetic GEMM/GEMV, using existing scalar kernels.
+The harness measures synthetic GEMM/GEMV with checked registry dispatch.
+The CLI uses automatic SIMD/scalar selection; `run_with_registry` supports
+explicit scalar baselines. See [SIMD_KERNELS.md](SIMD_KERNELS.md).
 It does not load models, measure token throughput or compare against llama.cpp.
 BENCHMARK_PROTOCOL.md remains the requirement for future inference comparisons.
 
@@ -74,7 +76,7 @@ Git changes trigger rebuilds. Git dirty state records the observation made at
 build time and can age if only nonbuild files change; runtime Git state is also
 shown when the original checkout remains available. Unknown Git data is explicit.
 
-Hardware metadata comes from the registry and lists actual compiled scalar
+Hardware metadata comes from the registry and lists actual compiled scalar/SIMD
 implementations. Process affinity, Linux distribution, CPU identity details
 including stepping/microcode when available, cpu0 governor and background load
 are recorded before warmup. Affinity/governor are observed, not changed. CPU

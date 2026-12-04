@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "mode": "tsan",
+  "measured_at_utc": "2026-12-04T20:04:11.643559+00:00",
+  "rust_source_sha256": "63057b8c7bc6f1b5e73a0a4f8516f86b1da05b319caafdba935bfaa0b32e3970",
+  "git_commit": "f0ccb12302261500f421d9031d097c88ac30d767",
+  "git_dirty": true,
+  "target": "x86_64-unknown-linux-gnu",
+  "rustc": "rustc 1.87.0-nightly (287487624 2025-02-28)\nbinary: rustc\ncommit-hash: 287487624357c19b22d27aa3ed584b8ccd080b4d\ncommit-date: 2025-02-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.87.0-nightly\nLLVM version: 20.1.0",
+  "script_sha256": {
+    "scripts/qualify_memory_safety.py": "e0a4fc7abc7344ca574fe8be89a865b0783346474c482d4eaeff7deb8c09829c",
+    "scripts/qualify_quantized_llama.py": "0fb8cded7aa1eb4306bdba5691b2e21af142345e452d466c1ad90aedd7e23198",
+    "scripts/qualify_llama.py": "00582dc5bbb2105f30ebe5681ccd4c5bf3c4ac4ec9a2a1a06d2af6cb519d4c33"
+  },
+  "environment": {
+    "RUSTUP_TOOLCHAIN": "nightly-2025-03-01",
+    "RUSTFLAGS": "-Zsanitizer=thread -Cdebug-assertions=yes -Coverflow-checks=yes",
+    "TSAN_OPTIONS": "halt_on_error=1",
+    "PROPTEST_CASES": "64",
+    "CARGO_TARGET_DIR": "/home/agent/workspace/JXAI2/target/tsan-tests",
+    "XDG_CACHE_HOME": "/home/agent/workspace/JXAI2/target/safety-cache"
+  },
+  "records": [
+    {
+      "phase": "pool-unit",
+      "invocation": [
+        "cargo",
+        "+nightly-2025-03-01",
+        "test",
+        "-Zbuild-std",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--locked",
+        "-p",
+        "rci-runtime",
+        "--lib",
+        "pool::tests::"
+      ],
+      "exit_code": 0,
+      "log": "pool-unit.log",
+      "log_sha256": "1cec09cc542fabe05433ed1767fcb809846530494a073729bfc819dda24c8d94",
+      "elapsed_seconds": 3.796026686002733,
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "phase": "pool-integration",
+      "invocation": [
+        "cargo",
+        "+nightly-2025-03-01",
+        "test",
+        "-Zbuild-std",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--locked",
+        "-p",
+        "rci-runtime",
+        "--test",
+        "pool",
+        "--test",
+        "decoder_pool"
+      ],
+      "exit_code": 0,
+      "log": "pool-integration.log",
+      "log_sha256": "b476d41236c97a2a9d8df51711350b5cfdeebdb0d4a256516b0d0409ed58f28f",
+      "elapsed_seconds": 1.29170358000556,
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "phase": "blocks",
+      "invocation": [
+        "cargo",
+        "+nightly-2025-03-01",
+        "test",
+        "-Zbuild-std",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--locked",
+        "-p",
+        "rci-attention",
+        "--test",
+        "blocks"
+      ],
+      "exit_code": 0,
+      "log": "blocks.log",
+      "log_sha256": "96fc20788238083e5fcca6550c71e5ea571d62347efef561f8a4550bd7f75de7",
+      "elapsed_seconds": 5.721250994989532,
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "scope": "Run bounded pinned-nightly Miri, AddressSanitizer or ThreadSanitizer checks.\n\nRequires nightly-2025-03-01; Miri additionally needs its miri/rust-src components.\nPrebuilt standard libraries are not ASan-instrumented. Miri intentionally covers\nportable tensor/workspace/block ownership, not SIMD or foreign mapping/NUMA ABI.\nTSan rebuilds std and covers native pool/decoder-pool/block ownership tests."
+}

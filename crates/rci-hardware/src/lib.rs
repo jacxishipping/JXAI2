@@ -7,6 +7,7 @@
 
 #![deny(unsafe_code)]
 
+pub mod affinity;
 mod features;
 #[cfg(target_os = "linux")]
 mod linux;

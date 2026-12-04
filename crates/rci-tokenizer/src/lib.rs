@@ -1,7 +1,12 @@
 //! Token-ID validation and tokenizer contracts. The byte tokenizer is a synthetic
-//! UTF-8 fixture, not a GGUF/BPE/SentencePiece model tokenizer.
+//! UTF-8 fixture. `SentencePieceBpe` implements original Llama score-based BPE.
 
 #![deny(unsafe_code)]
+
+pub mod qwen;
+pub use qwen::{BpeLimits, BpeMerge, BpeToken, BpeTokenKind, Qwen2Bpe};
+pub mod spm;
+pub use spm::{SentencePieceBpe, SpmLimits, SpmToken, SpmTokenKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TokenId(pub u32);
@@ -92,10 +97,25 @@ impl Default for DecodeOptions {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TokenizerError {
     EmptyVocabulary,
-    InvalidToken { index: Option<usize>, id: TokenId },
+    InvalidVocabulary(&'static str),
+    ResourceLimit {
+        resource: &'static str,
+        required: usize,
+        limit: usize,
+    },
+    InvalidToken {
+        index: Option<usize>,
+        id: TokenId,
+    },
     MissingSpecial(&'static str),
-    TokenLimit { required: usize, limit: usize },
-    ByteLimit { required: usize, limit: usize },
+    TokenLimit {
+        required: usize,
+        limit: usize,
+    },
+    ByteLimit {
+        required: usize,
+        limit: usize,
+    },
     SpecialNotDecodable(TokenId),
     InvalidUtf8,
     ArithmeticOverflow,
@@ -104,6 +124,12 @@ pub enum TokenizerError {
 impl std::fmt::Display for TokenizerError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::InvalidVocabulary(reason) => write!(f, "invalid tokenizer vocabulary: {reason}"),
+            Self::ResourceLimit {
+                resource,
+                required,
+                limit,
+            } => write!(f, "tokenizer {resource}: {required} exceeds {limit}"),
             Self::EmptyVocabulary => write!(f, "vocabulary must be nonempty"),
             Self::InvalidToken { index, id } => {
                 write!(f, "token {} at {index:?} is outside vocabulary", id.0)

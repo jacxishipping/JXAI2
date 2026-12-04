@@ -1,0 +1,908 @@
+{
+  "build": {
+    "debug_assertions": false,
+    "debug_information": "false",
+    "encoded_rustflags": "",
+    "git_commit": "7c2c0d7c53c598f9ce2c370e6f35b68115977b12",
+    "git_dirty": true,
+    "opt_level": "3",
+    "profile": "release",
+    "profile_environment_overrides": [],
+    "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+    "source_sha256": "aa8733ab5c88f84dbb833378e84fc07360461ee8e467fe3dc104b187df1b24e5",
+    "target": "x86_64-unknown-linux-gnu",
+    "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+  },
+  "cases": [
+    {
+      "dimensions": [
+        32,
+        32,
+        8,
+        4,
+        8,
+        8
+      ],
+      "input_sha256": "8d91ef7ba782ddca549afc1084a4b65ad51f3ba377d842964ff167ce2f21b4eb",
+      "maximum_output_absolute_error": 0.0,
+      "online_checksum": 1442.0973101710551,
+      "online_measured_ns": [
+        122140,
+        121920,
+        123211,
+        122409,
+        122050,
+        121850,
+        124440,
+        122280,
+        122550,
+        122850,
+        123040,
+        122920,
+        123530,
+        123430,
+        122750,
+        122300,
+        122340,
+        122370,
+        122150,
+        122400
+      ],
+      "online_median_ns": 122404.5,
+      "online_scratch_bytes": 320,
+      "online_selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.online_attention",
+            "rejections": []
+          }
+        ],
+        "operation": "online_attention",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F64",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.online_attention",
+          "layouts": "any_validated",
+          "operation": "online_attention",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            32,
+            32,
+            8,
+            4,
+            8,
+            8
+          ],
+          "reduction_size": 8
+        },
+        "workspace_bytes": 320
+      },
+      "reference_checksum": 1442.0973101710551,
+      "reference_measured_ns": [
+        293000,
+        292640,
+        429040,
+        305220,
+        293431,
+        292680,
+        292490,
+        292650,
+        292590,
+        292650,
+        292530,
+        293220,
+        292500,
+        301410,
+        292480,
+        292580,
+        293300,
+        305930,
+        293480,
+        292510
+      ],
+      "reference_median_ns": 292665.0,
+      "reference_over_online_ratio": 2.390966018406186,
+      "reference_scratch_bytes": 256,
+      "reference_selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.causal_attention",
+            "rejections": []
+          }
+        ],
+        "operation": "causal_attention",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F64",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.causal_attention",
+          "layouts": "any_validated",
+          "operation": "causal_attention",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            32,
+            32,
+            8,
+            4,
+            8,
+            8
+          ],
+          "reduction_size": 8
+        },
+        "workspace_bytes": 256
+      }
+    },
+    {
+      "dimensions": [
+        128,
+        128,
+        8,
+        4,
+        8,
+        8
+      ],
+      "input_sha256": "3c53e244b53ec9f204399365ba5ac9626ab589fe40b6788fc45f980fdf2095bb",
+      "maximum_output_absolute_error": 0.0,
+      "online_checksum": 5689.748439832125,
+      "online_measured_ns": [
+        1827340,
+        1599130,
+        1611820,
+        1616240,
+        1615090,
+        1598340,
+        1609280,
+        1602590,
+        1689810,
+        1600540,
+        1661210,
+        1601130,
+        1604129,
+        1605049,
+        1610240,
+        1604770,
+        1595400,
+        1607790,
+        1671830,
+        1626270
+      ],
+      "online_median_ns": 1608535.0,
+      "online_scratch_bytes": 320,
+      "online_selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.online_attention",
+            "rejections": []
+          }
+        ],
+        "operation": "online_attention",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F64",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.online_attention",
+          "layouts": "any_validated",
+          "operation": "online_attention",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            128,
+            128,
+            8,
+            4,
+            8,
+            8
+          ],
+          "reduction_size": 8
+        },
+        "workspace_bytes": 320
+      },
+      "reference_checksum": 5689.748439832125,
+      "reference_measured_ns": [
+        8289980,
+        4255960,
+        4269449,
+        4238990,
+        4236840,
+        4237610,
+        4249570,
+        4455700,
+        4479110,
+        4271390,
+        4267970,
+        4302590,
+        4235970,
+        4242971,
+        4238021,
+        4235910,
+        4246340,
+        4304360,
+        4480090,
+        4236610
+      ],
+      "reference_median_ns": 4252765.0,
+      "reference_over_online_ratio": 2.6438747058658967,
+      "reference_scratch_bytes": 1024,
+      "reference_selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.causal_attention",
+            "rejections": []
+          }
+        ],
+        "operation": "causal_attention",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F64",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.causal_attention",
+          "layouts": "any_validated",
+          "operation": "causal_attention",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            128,
+            128,
+            8,
+            4,
+            8,
+            8
+          ],
+          "reduction_size": 8
+        },
+        "workspace_bytes": 1024
+      }
+    },
+    {
+      "dimensions": [
+        64,
+        512,
+        8,
+        2,
+        32,
+        32
+      ],
+      "input_sha256": "7c39a9015227efe711ca13b0f9f377d99809f55275f5e9e405ae5685e4285d7b",
+      "maximum_output_absolute_error": 0.0,
+      "online_checksum": 12277.786003656278,
+      "online_measured_ns": [
+        16993910,
+        16442250,
+        16357390,
+        16986040,
+        16359950,
+        16317821,
+        16517080,
+        16307420,
+        16487380,
+        16332631,
+        16447340,
+        16439600,
+        28712910,
+        32138900,
+        22753961,
+        16317670,
+        16534000,
+        16353740,
+        16427480,
+        16477270
+      ],
+      "online_median_ns": 16444795.0,
+      "online_scratch_bytes": 512,
+      "online_selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.online_attention",
+            "rejections": []
+          }
+        ],
+        "operation": "online_attention",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F64",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.online_attention",
+          "layouts": "any_validated",
+          "operation": "online_attention",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            64,
+            512,
+            8,
+            2,
+            32,
+            32
+          ],
+          "reduction_size": 32
+        },
+        "workspace_bytes": 512
+      },
+      "reference_checksum": 12277.786003656278,
+      "reference_measured_ns": [
+        58295621,
+        58151111,
+        63995661,
+        57887390,
+        58332171,
+        71712611,
+        58158471,
+        58036461,
+        68245401,
+        66108661,
+        62151861,
+        58091551,
+        57726311,
+        67268001,
+        59689040,
+        58059311,
+        59397481,
+        57990581,
+        59309741,
+        58502291
+      ],
+      "reference_median_ns": 58417231.0,
+      "reference_over_online_ratio": 3.552323455537147,
+      "reference_scratch_bytes": 4096,
+      "reference_selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.causal_attention",
+            "rejections": []
+          }
+        ],
+        "operation": "causal_attention",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F64",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.causal_attention",
+          "layouts": "any_validated",
+          "operation": "causal_attention",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            64,
+            512,
+            8,
+            2,
+            32,
+            32
+          ],
+          "reduction_size": 32
+        },
+        "workspace_bytes": 4096
+      }
+    },
+    {
+      "dimensions": [
+        1,
+        2048,
+        8,
+        1,
+        32,
+        32
+      ],
+      "input_sha256": "11017c0f368f035c1c49401be01af6d34d78dfebadd63e2a28284089a498b746",
+      "maximum_output_absolute_error": 0.0,
+      "online_checksum": 190.1293656937778,
+      "online_measured_ns": [
+        1754750,
+        1659220,
+        1672630,
+        1660960,
+        1654720,
+        1657380,
+        1666200,
+        1668580,
+        1658960,
+        1665680,
+        1657840,
+        1677860,
+        1676320,
+        1676440,
+        1657650,
+        1682030,
+        1664200,
+        1669150,
+        1654811,
+        1669480
+      ],
+      "online_median_ns": 1665940.0,
+      "online_scratch_bytes": 512,
+      "online_selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.online_attention",
+            "rejections": []
+          }
+        ],
+        "operation": "online_attention",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F64",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.online_attention",
+          "layouts": "any_validated",
+          "operation": "online_attention",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            1,
+            2048,
+            8,
+            1,
+            32,
+            32
+          ],
+          "reduction_size": 32
+        },
+        "workspace_bytes": 512
+      },
+      "reference_checksum": 190.1293656937778,
+      "reference_measured_ns": [
+        4421150,
+        4559770,
+        4432180,
+        4434820,
+        4444820,
+        4419220,
+        4704940,
+        4425710,
+        4412160,
+        4418361,
+        4407330,
+        4502690,
+        4424700,
+        4412540,
+        4418890,
+        4503090,
+        4403400,
+        4505580,
+        4385730,
+        4444691
+      ],
+      "reference_median_ns": 4425205.0,
+      "reference_over_online_ratio": 2.656281138576419,
+      "reference_scratch_bytes": 16384,
+      "reference_selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.causal_attention",
+            "rejections": []
+          }
+        ],
+        "operation": "causal_attention",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F64",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.causal_attention",
+          "layouts": "any_validated",
+          "operation": "causal_attention",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            1,
+            2048,
+            8,
+            1,
+            32,
+            32
+          ],
+          "reduction_size": 32
+        },
+        "workspace_bytes": 16384
+      }
+    },
+    {
+      "dimensions": [
+        1,
+        16,
+        8,
+        4,
+        8,
+        8
+      ],
+      "input_sha256": "79beb2bb1b7c4bbd103488ce965c5a6a7a3fc85ae74eb8a2ba4c32eb540bac28",
+      "maximum_output_absolute_error": 0.0,
+      "online_checksum": 43.10440248576924,
+      "online_measured_ns": [
+        8760,
+        8700,
+        8680,
+        8740,
+        8720,
+        8680,
+        8671,
+        8700,
+        8649,
+        8660,
+        8651,
+        8620,
+        8660,
+        8651,
+        8631,
+        8640,
+        8669,
+        8671,
+        8640,
+        8620
+      ],
+      "online_median_ns": 8664.5,
+      "online_scratch_bytes": 192,
+      "online_selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.online_attention",
+            "rejections": []
+          }
+        ],
+        "operation": "online_attention",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F64",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.online_attention",
+          "layouts": "any_validated",
+          "operation": "online_attention",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            1,
+            16,
+            8,
+            4,
+            8,
+            8
+          ],
+          "reduction_size": 8
+        },
+        "workspace_bytes": 192
+      },
+      "reference_checksum": 43.10440248576924,
+      "reference_measured_ns": [
+        13860,
+        13831,
+        13829,
+        13800,
+        13800,
+        13891,
+        13820,
+        13831,
+        13840,
+        13840,
+        13860,
+        13820,
+        13829,
+        13811,
+        13791,
+        13840,
+        13800,
+        13831,
+        13820,
+        13820
+      ],
+      "reference_median_ns": 13829.0,
+      "reference_over_online_ratio": 1.5960528593686882,
+      "reference_scratch_bytes": 128,
+      "reference_selection": {
+        "candidates": [
+          {
+            "eligible": true,
+            "id": "scalar.f32.causal_attention",
+            "rejections": []
+          }
+        ],
+        "operation": "causal_attention",
+        "selected": {
+          "accepts_empty": true,
+          "accumulation": "F64",
+          "alignment": 4,
+          "architecture": null,
+          "backend": "scalar",
+          "dtype": "F32",
+          "id": "scalar.f32.causal_attention",
+          "layouts": "any_validated",
+          "operation": "causal_attention",
+          "priority": 0,
+          "reduction_multiple": 1,
+          "required_features": [],
+          "threading": "single_threaded",
+          "workspace_bytes": 0
+        },
+        "workload": {
+          "dimensions": [
+            1,
+            16,
+            8,
+            4,
+            8,
+            8
+          ],
+          "reduction_size": 8
+        },
+        "workspace_bytes": 128
+      }
+    }
+  ],
+  "environment": {
+    "command": [
+      "target/release/examples/compare-attention"
+    ],
+    "cpu_affinity_list": "0-3",
+    "cpu_identity_details": {
+      "cpu family": "6",
+      "microcode": "0x1000065",
+      "model": "63",
+      "stepping": "2"
+    },
+    "cpu_temperature_celsius": null,
+    "current_git_commit": "7c2c0d7c53c598f9ce2c370e6f35b68115977b12",
+    "current_git_dirty": true,
+    "governor_cpu0": null,
+    "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+    "load_average": "2.03 0.73 0.39 2/223 94",
+    "ram_speed": null,
+    "storage_model": null
+  },
+  "generator": "((index*7+seed)%29)/8-1; Q seed1,K seed3,V seed7",
+  "hardware": {
+    "architecture": "x86_64",
+    "available_parallelism": 4,
+    "caches": [
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 3,
+        "shared_cpu_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "size_bytes": 33554432
+      }
+    ],
+    "compiled_kernels": [],
+    "features": [
+      {
+        "enabled_at_compile_time": true,
+        "hardware_advertised": true,
+        "name": "sse2",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": true,
+        "name": "avx",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": true,
+        "name": "avx2",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": true,
+        "name": "fma",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": false,
+        "name": "avx512f",
+        "process_usable": false
+      }
+    ],
+    "kernel_release": "6.12.114",
+    "memory": {
+      "host_available_bytes": 4534165504,
+      "host_total_bytes": 8351035392
+    },
+    "model": "AMD EPYC",
+    "numa_nodes": [
+      {
+        "cpu_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "id": 0,
+        "total_memory_bytes": 8351035392
+      }
+    ],
+    "online_logical_cpus": 4,
+    "online_physical_cores": 4,
+    "os": "linux",
+    "schema_version": 1,
+    "vendor": "AuthenticAMD"
+  },
+  "measured_runs_per_backend": 20,
+  "schema_version": 1,
+  "scope": "Single-thread checked scalar registry attention including output-view construction, validation, report allocation, dispatch and result observation; excludes payload allocation, initialization, verification, warmup and JSON serialization. Alternating order; no model or llama.cpp timing.",
+  "unix_timestamp_seconds": 1796356068,
+  "warmup_runs_per_backend": 3
+}

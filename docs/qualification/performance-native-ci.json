@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "run_id": 47413800063,
+  "commit": "f0ccb12302261500f421d9031d097c88ac30d767",
+  "scope": "Same-host native FP32 GEMM regression screening. Workflow success is not performance acceptance for inconclusive measurements.",
+  "platforms": {
+    "x86_64": {
+      "runner": "ubuntu-24.04",
+      "status": "inconclusive",
+      "report": "performance-ci-x86_64.json",
+      "sha256": "fc3674dc7f9f07c06d9c67a9ce177a23e943f3f52372c44dfc5244eeb3e78e16",
+      "raw_reports": [
+        {
+          "path": "performance-ci-x86_64-baseline-0.json.gz",
+          "sha256": "823a9ff5a8df7019c249ff12a47473b9dc0e97d6e619f5a62e09ea617a234101",
+          "uncompressed_sha256": "2d0c92a68a432cda41e0e77cf03be39562b6deffc42870c8a1f1f8c0e714946d"
+        },
+        {
+          "path": "performance-ci-x86_64-candidate-0.json.gz",
+          "sha256": "c65ba336478ea3d2b1168192f3578585f8b2b167150a64badaf64fbdcefca028",
+          "uncompressed_sha256": "3c6b282784330664d6855c0691179075427286721fc1b190bca8cfae768df73b"
+        },
+        {
+          "path": "performance-ci-x86_64-candidate-1.json.gz",
+          "sha256": "b9ba683d84a2167edc39047c71e5d1f742677f95d21a857038844bb0aebe1400",
+          "uncompressed_sha256": "1fac8884cd3f9883cd15c84bfa8f674066f1bc29c8e709ae5b593dd04d264092"
+        },
+        {
+          "path": "performance-ci-x86_64-baseline-1.json.gz",
+          "sha256": "068ee6f93ac8283b0072ebce0d364fa3bd25b7e3f912c73e82beea443dc98bcc",
+          "uncompressed_sha256": "e55c3776907f4b63aa270f8d8b66461faae222faa31a9c920a497e2223838d67"
+        },
+        {
+          "path": "performance-ci-x86_64-baseline-2.json.gz",
+          "sha256": "df24af32e0fdadb382aca9ba7ffc96e33c119f7f0ec4ba8e61f436bddfacf952",
+          "uncompressed_sha256": "7c7a0271f99a9f5cbe69b17d18eced7d1d9d0426e75832c1ed742604c9e6e641"
+        },
+        {
+          "path": "performance-ci-x86_64-candidate-2.json.gz",
+          "sha256": "d21c160c2c15e72c6bfcbc232b271401e04381ca4aaf7f707ccf44d8451a4fad",
+          "uncompressed_sha256": "cf861525dae11cb6bb51c4ae4b62e165366897d382263d818da080299a0a809e"
+        },
+        {
+          "path": "performance-ci-x86_64-candidate-3.json.gz",
+          "sha256": "42e52dd3259e971c28a71309a15e70e7a691ead69d2fe63dbfbccc2bbc45b31d",
+          "uncompressed_sha256": "a4caeae17d7ae35f10c77fd58eb1f42bb8ae723bb871457685959eb70b4ea88e"
+        },
+        {
+          "path": "performance-ci-x86_64-baseline-3.json.gz",
+          "sha256": "6093268bf01f63ceb8fe4b75897f756a234acb93fd04a6d8eb74972c817fa0b8",
+          "uncompressed_sha256": "8d39c4cac52fc65b2184bfa2d86d6d491aa72beeb6e0ec2eee0a35f2ee8eea4f"
+        }
+      ]
+    },
+    "aarch64": {
+      "runner": "ubuntu-24.04-arm",
+      "status": "no_regression_observed",
+      "report": "performance-ci-aarch64.json",
+      "sha256": "e85fad1496581c3edff30b5dd2152452281817d5fcb67b64bd2cf9fda78ce8ce",
+      "raw_reports": [
+        {
+          "path": "performance-ci-aarch64-baseline-0.json.gz",
+          "sha256": "395a7b5359919496f4bb4d409a5474946414ef173b29f78b97a0c50cf13c97b6",
+          "uncompressed_sha256": "4de237bc6537c8fe10ba19f7367e540e75f51783432ff28e290364f98217b5d9"
+        },
+        {
+          "path": "performance-ci-aarch64-candidate-0.json.gz",
+          "sha256": "3ce5b3fa4449a21b95d6da0f82ed2e38def790491405cbdf5b1ab28fc43f34cb",
+          "uncompressed_sha256": "ffb969466ef9d486b13353e0712c20dd4d77b645ce4c6c703a555cd18e84fd15"
+        },
+        {
+          "path": "performance-ci-aarch64-candidate-1.json.gz",
+          "sha256": "ad36ac3a6534839516eab939f4b76b2c596dc4520fedfcd328da40337970bab6",
+          "uncompressed_sha256": "b871a1678452fae581e0d6fe08572c147cfc973cc4112e4b4b746fec86ed3812"
+        },
+        {
+          "path": "performance-ci-aarch64-baseline-1.json.gz",
+          "sha256": "b4783ec4ad288253d7be2d5c872a96713fb12960d2ea596dae4bb3db8529f903",
+          "uncompressed_sha256": "ce98095884d8bf151d3fbbb632a3e381db8e6d048e39ff4a7d9e59f8582f8bdc"
+        },
+        {
+          "path": "performance-ci-aarch64-baseline-2.json.gz",
+          "sha256": "df42cfca021abbfafb54d5aa8006c20417a257b89c978abb532872fa315855ef",
+          "uncompressed_sha256": "c069fea42b256eecfe2133d40ef0d1ed3e65ee3e0f0beb6294daf02aad8a6455"
+        },
+        {
+          "path": "performance-ci-aarch64-candidate-2.json.gz",
+          "sha256": "121d9bf2f707659f56ed5582c5b75c8f8046cecee1535857fb686ea04e15ca6b",
+          "uncompressed_sha256": "47d5e689542ad17b49df897ccf27c05eea2e7fbce7bfdd4b7583f73b9e4ec485"
+        },
+        {
+          "path": "performance-ci-aarch64-candidate-3.json.gz",
+          "sha256": "c12e9a51a139e721b3c4708d87f30efc1d06e9a91246ccc7f84cec9f94efd6fe",
+          "uncompressed_sha256": "e5098fa304d7a9330fcdb0ec8eeececbbdadc8d231309f9edb31ce3de56faf74"
+        },
+        {
+          "path": "performance-ci-aarch64-baseline-3.json.gz",
+          "sha256": "d7ac2b078355047da26583277156daa5602b0caaa85baa9373e43a0af01d10e6",
+          "uncompressed_sha256": "a4ef7fd1ee4d646759ec776c2562d7c29e435744b22713906313f456971d0b0e"
+        }
+      ]
+    }
+  }
+}

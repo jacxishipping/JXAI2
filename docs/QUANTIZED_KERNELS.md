@@ -1,0 +1,78 @@
+# Q4_0 and Q8_0 scalar references
+
+`rci-quant` provides explicit little-endian GGML Q4_0/Q8_0 descriptors,
+validated borrowed and owning compressed matrices, row/embedding decoding and scalar FP32-activation
+dot/GEMV/GEMM. The implementation is safe Rust with no dependencies, payload
+compute allocations, threads, optional ISA or C++ runtime dependency.
+
+| Format | GGUF ID | Elements/block | Bytes/block | Layout |
+|---|---:|---:|---:|---|
+| Q4_0 | 2 | 32 | 18 | FP16 scale, 16 packed bytes; low nibbles are first 16 values, high nibbles next 16; subtract 8 |
+| Q8_0 | 8 | 32 | 34 | FP16 scale, 32 signed int8 values |
+
+Both multiply integer values by the decoded FP16 scale. Zero, signed zero,
+negative, normal and subnormal scales are accepted. Nonfinite scales are rejected
+at construction, including in otherwise unused rows. Half conversion preserves
+sign and exact finite FP32 representations. Format IDs outside this table fail
+explicitly. Rows must contain complete 32-element blocks, without implicit
+padding, truncation or per-matrix flattening across row boundaries.
+
+`QuantMatrix::new(format,rows,columns,bytes)` validates dimension arithmetic,
+exact compressed byte length and all scales. It borrows immutable bytes in
+output-major row order (GGUF dimensions `[columns,rows]`). `decode_row` writes
+one full row into caller storage; it never owns decoded matrix storage.
+`dot_row` and `gemv` multiply compressed rows by FP32 inputs. `gemm` computes
+`output[tokens,rows] = activations[tokens,columns] * weights^T`. Compute decodes
+one block at a time into 32 stack FP32 values, so no full-model FP32 expansion
+is required by these entry points. Accumulation follows increasing column order
+with FP32 multiplication/addition and IEEE propagation. Activation nonfinite
+values and arithmetic overflow propagate; they are not silently sanitized.
+
+All argument lengths, row indices and products validate before output writes.
+Zero dimensions are explicit: zero reduction produces zero outputs, zero rows
+or tokens produce no outputs. Dimensions still determine required activation
+length, including zero-output calls. Matrix view ownership does not account for
+memory externally retained by callers. `OwnedQuantMatrix::from_vec` takes exclusive
+ownership without copying and budgets actual vector capacity, including spare
+bytes. It exposes immutable views without rescanning scales. The caller budgets
+the original allocation; the constructor does not allocate or expand weights.
+`embedding` validates all token IDs and output length before decoding any rows.
+
+A pinned ggml C implementation generated the checked-in block and decoded-byte
+fixtures. Differential tests require bit-exact decoded FP32 values, including
+signed/subnormal/max-finite scales and packed/signed code ordering. Compute
+matches expanded reference fixtures in increasing reduction order. Tests also
+cover malformed widths, truncated storage, late invalid scales, unsupported IDs,
+overflow arithmetic, invalid output lengths, unchanged output on error and
+empty dimensions. The fixtures and hashes are in
+[tests/fixtures](../crates/rci-quant/tests/fixtures/provenance.json).
+
+Reproduce using the same pinned llama.cpp source/build as
+[LLAMA_QUALIFICATION.md](LLAMA_QUALIFICATION.md):
+
+```sh
+python3 scripts/generate_quant_fixtures.py \
+  --reference-source /tmp/llama-reference \
+  --library /tmp/llama-reference-build/bin/libggml-base.so \
+  --output /tmp/quant-fixtures
+cargo test -p rci-quant --locked
+```
+
+The fixture generator uses Python ctypes solely to call the trusted local
+reference library; the Rust crate and its tests do not need Python or C++.
+The byte layout follows the pinned
+[ggml block structures](https://github.com/ggml-org/llama.cpp/blob/59b716523f1ba73be12a9f0f51eb4c072b7fa523/ggml/src/ggml-common.h)
+and [dequantizers](https://github.com/ggml-org/llama.cpp/blob/59b716523f1ba73be12a9f0f51eb4c072b7fa523/ggml/src/ggml-quants.c).
+
+The GGUF parser validates compressed block ranges. The [Llama loader](LLAMA_GGUF.md)
+and [incremental decoder](INCREMENTAL_DECODER.md) retain and execute Q4_0/Q8_0
+weights with FP32 activations and caches. Synthetic GGUF tests compare all
+compressed projections and embeddings against expanded weights, including tied
+output, mixed storage, chunking and reset. Direct compressed scalar operations
+are reported separately from the FP32 registry. [Tiny checkpoint comparisons
+and toy-corpus perplexity](QUANTIZED_QUALIFICATION.md) are recorded. Optimized
+quantized dispatch and broader model/downstream task measurements remain open.
+[Held-out tiny-checkpoint quality](HELDOUT_QUALITY.md) now has a pinned
+author-designated validation-shard sample, paired degradation measurements and
+documented tokenizer-training/sampling limitations.
+M4 is not yet fully qualified.

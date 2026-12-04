@@ -1,0 +1,1652 @@
+{
+  "schema_version": 1,
+  "measured_at_utc": "2026-12-04T13:35:56.936616+00:00",
+  "rust_source_sha256": "4872f3b7b5cba70ace4c07022101fe02600be09f9d3660e6ef480303a72fa80c",
+  "rust_git_commit": "c81a011ebb597c4a27847b91cef772b8e166782f",
+  "rust_git_dirty": true,
+  "qualification_script_sha256": "0a675bc5a28ab55de33e9767e68722ab6e42f1f883dfdf4ecd47eba72a575270",
+  "rust_tokenize_sha256": "46b79b14871ccc4adfe679807bb6ccad23f502bc1f6815122d407b1f4fc12897",
+  "rust_text_sha256": "3363a3df4a0c9a404d393c08bce795160b1bd17e91ad8de4f2fb3d842bcfdbf9",
+  "reference_revision": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+  "reference_binary_sha256": "814c41bba8b62fe6fdcc1a4f25bced3c721939a3410975cf37d05ce1c816613b",
+  "reference_libraries": {
+    "libllama.so.1": "7595b2337ce2401cec9b493d5e5458eae50acb4c3dedf1b0504ef3079769ccfd",
+    "libggml.so.1": "1f8fd61dee758140ed2e249eb44a461ba0424813033e5fef8c54c6736f01ddf4",
+    "libggml-base.so.1": "b7cfe467afdb90aced39e5ecf05725ce356bbb6c513b4222e5ab815d9a2d8784",
+    "libggml-cpu.so.1": "5d78e0c737bd4d79380b4efc8fdba81c43709abf4c34053b696733e8aa955919"
+  },
+  "reference_fixture_sha256": "be3138bd76e9936ab3bce38ad7ec4c3750c928ee21773b5de320e644c88786f3",
+  "reference_invocation": [
+    "/tmp/jxai2-qwen-tokenizer-reference",
+    "/home/agent/workspace/JXAI2/target/qualification-models/qwen2.5-0.5b-instruct-q8_0.gguf"
+  ],
+  "model_sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+  "fixture_encode_cases": 7334,
+  "fixture_decode_cases": 2286,
+  "fixture_vocabulary": 151936,
+  "fixture_merges": 151387,
+  "reference_kind_overrides": [
+    [
+      128247,
+      1,
+      7
+    ]
+  ],
+  "unicode_reference_binary_sha256": "77be1c60a6b950f5de455bc43eac0e426c09edca820cc55861cc9521314dc066",
+  "unicode_reference_driver_sha256": "dde88dcae6699eed9b53a9b53dadf0b48e26e30b804cceccc42498f647e035d8",
+  "unicode_reference_checksums": {
+    "flags_fnv1a64": 1295360780361196257,
+    "contraction_lower_fnv1a64": 17446936224156568997
+  },
+  "unicode_scalar_values": 1112064,
+  "checkpoint_reference_sha256": "77540754edf3f2a35ff8e84151d4c173d9a5342cbce5997e161f5f1fffc28d9c",
+  "retained_tokenizer_bytes": 9872574,
+  "tokenizer_cases": [
+    {
+      "request": {
+        "text": "",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [],
+      "decoded_bytes": []
+    },
+    {
+      "request": {
+        "text": "",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        151645
+      ],
+      "decoded_bytes": []
+    },
+    {
+      "request": {
+        "text": "",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [],
+      "decoded_bytes": []
+    },
+    {
+      "request": {
+        "text": "Hello",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        9707
+      ],
+      "decoded_bytes": [
+        72,
+        101,
+        108,
+        108,
+        111
+      ]
+    },
+    {
+      "request": {
+        "text": "Hello",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        9707,
+        151645
+      ],
+      "decoded_bytes": [
+        72,
+        101,
+        108,
+        108,
+        111
+      ]
+    },
+    {
+      "request": {
+        "text": "Hello",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        9707
+      ],
+      "decoded_bytes": [
+        72,
+        101,
+        108,
+        108,
+        111
+      ]
+    },
+    {
+      "request": {
+        "text": "The capital of France is",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "decoded_bytes": [
+        84,
+        104,
+        101,
+        32,
+        99,
+        97,
+        112,
+        105,
+        116,
+        97,
+        108,
+        32,
+        111,
+        102,
+        32,
+        70,
+        114,
+        97,
+        110,
+        99,
+        101,
+        32,
+        105,
+        115
+      ]
+    },
+    {
+      "request": {
+        "text": "The capital of France is",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        151645
+      ],
+      "decoded_bytes": [
+        84,
+        104,
+        101,
+        32,
+        99,
+        97,
+        112,
+        105,
+        116,
+        97,
+        108,
+        32,
+        111,
+        102,
+        32,
+        70,
+        114,
+        97,
+        110,
+        99,
+        101,
+        32,
+        105,
+        115
+      ]
+    },
+    {
+      "request": {
+        "text": "The capital of France is",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "decoded_bytes": [
+        84,
+        104,
+        101,
+        32,
+        99,
+        97,
+        112,
+        105,
+        116,
+        97,
+        108,
+        32,
+        111,
+        102,
+        32,
+        70,
+        114,
+        97,
+        110,
+        99,
+        101,
+        32,
+        105,
+        115
+      ]
+    },
+    {
+      "request": {
+        "text": "2 + 2 =",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        17,
+        488,
+        220,
+        17,
+        284
+      ],
+      "decoded_bytes": [
+        50,
+        32,
+        43,
+        32,
+        50,
+        32,
+        61
+      ]
+    },
+    {
+      "request": {
+        "text": "2 + 2 =",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        17,
+        488,
+        220,
+        17,
+        284,
+        151645
+      ],
+      "decoded_bytes": [
+        50,
+        32,
+        43,
+        32,
+        50,
+        32,
+        61
+      ]
+    },
+    {
+      "request": {
+        "text": "2 + 2 =",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        17,
+        488,
+        220,
+        17,
+        284
+      ],
+      "decoded_bytes": [
+        50,
+        32,
+        43,
+        32,
+        50,
+        32,
+        61
+      ]
+    },
+    {
+      "request": {
+        "text": "I'm we're THEY'VE",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        40,
+        2776,
+        582,
+        2299,
+        62493,
+        6,
+        4491
+      ],
+      "decoded_bytes": [
+        73,
+        39,
+        109,
+        32,
+        119,
+        101,
+        39,
+        114,
+        101,
+        32,
+        84,
+        72,
+        69,
+        89,
+        39,
+        86,
+        69
+      ]
+    },
+    {
+      "request": {
+        "text": "I'm we're THEY'VE",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        40,
+        2776,
+        582,
+        2299,
+        62493,
+        6,
+        4491,
+        151645
+      ],
+      "decoded_bytes": [
+        73,
+        39,
+        109,
+        32,
+        119,
+        101,
+        39,
+        114,
+        101,
+        32,
+        84,
+        72,
+        69,
+        89,
+        39,
+        86,
+        69
+      ]
+    },
+    {
+      "request": {
+        "text": "I'm we're THEY'VE",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        40,
+        2776,
+        582,
+        2299,
+        62493,
+        6,
+        4491
+      ],
+      "decoded_bytes": [
+        73,
+        39,
+        109,
+        32,
+        119,
+        101,
+        39,
+        114,
+        101,
+        32,
+        84,
+        72,
+        69,
+        89,
+        39,
+        86,
+        69
+      ]
+    },
+    {
+      "request": {
+        "text": "\u4f60\u597d\u4e16\u754c\ud83d\udc69\u200d\ud83d\udcbb",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        108386,
+        99489,
+        145233,
+        378,
+        235,
+        145851
+      ],
+      "decoded_bytes": [
+        228,
+        189,
+        160,
+        229,
+        165,
+        189,
+        228,
+        184,
+        150,
+        231,
+        149,
+        140,
+        240,
+        159,
+        145,
+        169,
+        226,
+        128,
+        141,
+        240,
+        159,
+        146,
+        187
+      ]
+    },
+    {
+      "request": {
+        "text": "\u4f60\u597d\u4e16\u754c\ud83d\udc69\u200d\ud83d\udcbb",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        108386,
+        99489,
+        145233,
+        378,
+        235,
+        145851,
+        151645
+      ],
+      "decoded_bytes": [
+        228,
+        189,
+        160,
+        229,
+        165,
+        189,
+        228,
+        184,
+        150,
+        231,
+        149,
+        140,
+        240,
+        159,
+        145,
+        169,
+        226,
+        128,
+        141,
+        240,
+        159,
+        146,
+        187
+      ]
+    },
+    {
+      "request": {
+        "text": "\u4f60\u597d\u4e16\u754c\ud83d\udc69\u200d\ud83d\udcbb",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        108386,
+        99489,
+        145233,
+        378,
+        235,
+        145851
+      ],
+      "decoded_bytes": [
+        228,
+        189,
+        160,
+        229,
+        165,
+        189,
+        228,
+        184,
+        150,
+        231,
+        149,
+        140,
+        240,
+        159,
+        145,
+        169,
+        226,
+        128,
+        141,
+        240,
+        159,
+        146,
+        187
+      ]
+    },
+    {
+      "request": {
+        "text": "\u00e9 e\u0301",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        963,
+        384,
+        53839
+      ],
+      "decoded_bytes": [
+        195,
+        169,
+        32,
+        101,
+        204,
+        129
+      ]
+    },
+    {
+      "request": {
+        "text": "\u00e9 e\u0301",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        963,
+        384,
+        53839,
+        151645
+      ],
+      "decoded_bytes": [
+        195,
+        169,
+        32,
+        101,
+        204,
+        129
+      ]
+    },
+    {
+      "request": {
+        "text": "\u00e9 e\u0301",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        963,
+        384,
+        53839
+      ],
+      "decoded_bytes": [
+        195,
+        169,
+        32,
+        101,
+        204,
+        129
+      ]
+    },
+    {
+      "request": {
+        "text": "\t \r\n  hi  ",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        78355,
+        220,
+        15588,
+        256
+      ],
+      "decoded_bytes": [
+        9,
+        32,
+        13,
+        10,
+        32,
+        32,
+        104,
+        105,
+        32,
+        32
+      ]
+    },
+    {
+      "request": {
+        "text": "\t \r\n  hi  ",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        78355,
+        220,
+        15588,
+        256,
+        151645
+      ],
+      "decoded_bytes": [
+        9,
+        32,
+        13,
+        10,
+        32,
+        32,
+        104,
+        105,
+        32,
+        32
+      ]
+    },
+    {
+      "request": {
+        "text": "\t \r\n  hi  ",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        78355,
+        220,
+        15588,
+        256
+      ],
+      "decoded_bytes": [
+        9,
+        32,
+        13,
+        10,
+        32,
+        32,
+        104,
+        105,
+        32,
+        32
+      ]
+    },
+    {
+      "request": {
+        "text": "\u2163\u00b2\u0663\uff19",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        70467,
+        96,
+        29456,
+        149,
+        96,
+        66993
+      ],
+      "decoded_bytes": [
+        226,
+        133,
+        163,
+        194,
+        178,
+        217,
+        163,
+        239,
+        188,
+        153
+      ]
+    },
+    {
+      "request": {
+        "text": "\u2163\u00b2\u0663\uff19",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        70467,
+        96,
+        29456,
+        149,
+        96,
+        66993,
+        151645
+      ],
+      "decoded_bytes": [
+        226,
+        133,
+        163,
+        194,
+        178,
+        217,
+        163,
+        239,
+        188,
+        153
+      ]
+    },
+    {
+      "request": {
+        "text": "\u2163\u00b2\u0663\uff19",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        70467,
+        96,
+        29456,
+        149,
+        96,
+        66993
+      ],
+      "decoded_bytes": [
+        226,
+        133,
+        163,
+        194,
+        178,
+        217,
+        163,
+        239,
+        188,
+        153
+      ]
+    },
+    {
+      "request": {
+        "text": "</s>",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        522,
+        82,
+        29
+      ],
+      "decoded_bytes": [
+        60,
+        47,
+        115,
+        62
+      ]
+    },
+    {
+      "request": {
+        "text": "</s>",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        128247,
+        151645
+      ],
+      "decoded_bytes": []
+    },
+    {
+      "request": {
+        "text": "</s>",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        522,
+        82,
+        29
+      ],
+      "decoded_bytes": [
+        60,
+        47,
+        115,
+        62
+      ]
+    },
+    {
+      "request": {
+        "text": "a</s>b",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        64,
+        522,
+        82,
+        51407
+      ],
+      "decoded_bytes": [
+        97,
+        60,
+        47,
+        115,
+        62,
+        98
+      ]
+    },
+    {
+      "request": {
+        "text": "a</s>b",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        64,
+        128247,
+        65,
+        151645
+      ],
+      "decoded_bytes": [
+        97,
+        98
+      ]
+    },
+    {
+      "request": {
+        "text": "a</s>b",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        64,
+        522,
+        82,
+        51407
+      ],
+      "decoded_bytes": [
+        97,
+        60,
+        47,
+        115,
+        62,
+        98
+      ]
+    },
+    {
+      "request": {
+        "text": "<tool_call>{\"a\":2}</tool_call>",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        151657,
+        4913,
+        64,
+        788,
+        17,
+        92,
+        151658
+      ],
+      "decoded_bytes": [
+        60,
+        116,
+        111,
+        111,
+        108,
+        95,
+        99,
+        97,
+        108,
+        108,
+        62,
+        123,
+        34,
+        97,
+        34,
+        58,
+        50,
+        125,
+        60,
+        47,
+        116,
+        111,
+        111,
+        108,
+        95,
+        99,
+        97,
+        108,
+        108,
+        62
+      ]
+    },
+    {
+      "request": {
+        "text": "<tool_call>{\"a\":2}</tool_call>",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        151657,
+        4913,
+        64,
+        788,
+        17,
+        92,
+        151658,
+        151645
+      ],
+      "decoded_bytes": [
+        60,
+        116,
+        111,
+        111,
+        108,
+        95,
+        99,
+        97,
+        108,
+        108,
+        62,
+        123,
+        34,
+        97,
+        34,
+        58,
+        50,
+        125,
+        60,
+        47,
+        116,
+        111,
+        111,
+        108,
+        95,
+        99,
+        97,
+        108,
+        108,
+        62
+      ]
+    },
+    {
+      "request": {
+        "text": "<tool_call>{\"a\":2}</tool_call>",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        151657,
+        4913,
+        64,
+        788,
+        17,
+        92,
+        151658
+      ],
+      "decoded_bytes": [
+        60,
+        116,
+        111,
+        111,
+        108,
+        95,
+        99,
+        97,
+        108,
+        108,
+        62,
+        123,
+        34,
+        97,
+        34,
+        58,
+        50,
+        125,
+        60,
+        47,
+        116,
+        111,
+        111,
+        108,
+        95,
+        99,
+        97,
+        108,
+        108,
+        62
+      ]
+    },
+    {
+      "request": {
+        "text": "<|im_start|>user\nHello<|im_end|>\n<|im_start|>assistant\n",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        27,
+        91,
+        318,
+        4906,
+        91,
+        29,
+        872,
+        198,
+        9707,
+        27,
+        91,
+        318,
+        6213,
+        91,
+        397,
+        27,
+        91,
+        318,
+        4906,
+        91,
+        29,
+        77091,
+        198
+      ],
+      "decoded_bytes": [
+        60,
+        124,
+        105,
+        109,
+        95,
+        115,
+        116,
+        97,
+        114,
+        116,
+        124,
+        62,
+        117,
+        115,
+        101,
+        114,
+        10,
+        72,
+        101,
+        108,
+        108,
+        111,
+        60,
+        124,
+        105,
+        109,
+        95,
+        101,
+        110,
+        100,
+        124,
+        62,
+        10,
+        60,
+        124,
+        105,
+        109,
+        95,
+        115,
+        116,
+        97,
+        114,
+        116,
+        124,
+        62,
+        97,
+        115,
+        115,
+        105,
+        115,
+        116,
+        97,
+        110,
+        116,
+        10
+      ]
+    },
+    {
+      "request": {
+        "text": "<|im_start|>user\nHello<|im_end|>\n<|im_start|>assistant\n",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        151644,
+        872,
+        198,
+        9707,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151645
+      ],
+      "decoded_bytes": [
+        117,
+        115,
+        101,
+        114,
+        10,
+        72,
+        101,
+        108,
+        108,
+        111,
+        10,
+        97,
+        115,
+        115,
+        105,
+        115,
+        116,
+        97,
+        110,
+        116,
+        10
+      ]
+    },
+    {
+      "request": {
+        "text": "<|im_start|>user\nHello<|im_end|>\n<|im_start|>assistant\n",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        27,
+        91,
+        318,
+        4906,
+        91,
+        29,
+        872,
+        198,
+        9707,
+        27,
+        91,
+        318,
+        6213,
+        91,
+        397,
+        27,
+        91,
+        318,
+        4906,
+        91,
+        29,
+        77091,
+        198
+      ],
+      "decoded_bytes": [
+        60,
+        124,
+        105,
+        109,
+        95,
+        115,
+        116,
+        97,
+        114,
+        116,
+        124,
+        62,
+        117,
+        115,
+        101,
+        114,
+        10,
+        72,
+        101,
+        108,
+        108,
+        111,
+        60,
+        124,
+        105,
+        109,
+        95,
+        101,
+        110,
+        100,
+        124,
+        62,
+        10,
+        60,
+        124,
+        105,
+        109,
+        95,
+        115,
+        116,
+        97,
+        114,
+        116,
+        124,
+        62,
+        97,
+        115,
+        115,
+        105,
+        115,
+        116,
+        97,
+        110,
+        116,
+        10
+      ]
+    },
+    {
+      "request": {
+        "text": "<|endoftext|>",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        27,
+        91,
+        8691,
+        723,
+        427,
+        91,
+        29
+      ],
+      "decoded_bytes": [
+        60,
+        124,
+        101,
+        110,
+        100,
+        111,
+        102,
+        116,
+        101,
+        120,
+        116,
+        124,
+        62
+      ]
+    },
+    {
+      "request": {
+        "text": "<|endoftext|>",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        151643,
+        151645
+      ],
+      "decoded_bytes": []
+    },
+    {
+      "request": {
+        "text": "<|endoftext|>",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        27,
+        91,
+        8691,
+        723,
+        427,
+        91,
+        29
+      ],
+      "decoded_bytes": [
+        60,
+        124,
+        101,
+        110,
+        100,
+        111,
+        102,
+        116,
+        101,
+        120,
+        116,
+        124,
+        62
+      ]
+    },
+    {
+      "request": {
+        "text": "\u0085\u00a0\u2028\u2029",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": false,
+        "parse_special": false
+      },
+      "tokens": [
+        126,
+        227,
+        4102,
+        378,
+        101,
+        378,
+        102
+      ],
+      "decoded_bytes": [
+        194,
+        133,
+        194,
+        160,
+        226,
+        128,
+        168,
+        226,
+        128,
+        169
+      ]
+    },
+    {
+      "request": {
+        "text": "\u0085\u00a0\u2028\u2029",
+        "add_bos": true,
+        "add_eos": true,
+        "skip_special": true,
+        "parse_special": true
+      },
+      "tokens": [
+        151643,
+        126,
+        227,
+        4102,
+        378,
+        101,
+        378,
+        102,
+        151645
+      ],
+      "decoded_bytes": [
+        194,
+        133,
+        194,
+        160,
+        226,
+        128,
+        168,
+        226,
+        128,
+        169
+      ]
+    },
+    {
+      "request": {
+        "text": "\u0085\u00a0\u2028\u2029",
+        "add_bos": false,
+        "add_eos": false,
+        "skip_special": true,
+        "parse_special": false
+      },
+      "tokens": [
+        126,
+        227,
+        4102,
+        378,
+        101,
+        378,
+        102
+      ],
+      "decoded_bytes": [
+        194,
+        133,
+        194,
+        160,
+        226,
+        128,
+        168,
+        226,
+        128,
+        169
+      ]
+    }
+  ],
+  "generation_cases": [
+    {
+      "text": "Hello",
+      "prompt_ids": [
+        9707
+      ],
+      "generated_ids": [
+        271,
+        40,
+        1079,
+        4460,
+        311,
+        1855,
+        264,
+        2025
+      ],
+      "generated_bytes": [
+        10,
+        10,
+        73,
+        32,
+        97,
+        109,
+        32,
+        116,
+        114,
+        121,
+        105,
+        110,
+        103,
+        32,
+        116,
+        111,
+        32,
+        99,
+        114,
+        101,
+        97,
+        116,
+        101,
+        32,
+        97,
+        32,
+        112,
+        114,
+        111,
+        103,
+        114,
+        97,
+        109
+      ]
+    },
+    {
+      "text": "The capital of France is",
+      "prompt_ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "generated_ids": [
+        12095,
+        13,
+        1084,
+        374,
+        279,
+        7772,
+        3283,
+        304
+      ],
+      "generated_bytes": [
+        32,
+        80,
+        97,
+        114,
+        105,
+        115,
+        46,
+        32,
+        73,
+        116,
+        32,
+        105,
+        115,
+        32,
+        116,
+        104,
+        101,
+        32,
+        108,
+        97,
+        114,
+        103,
+        101,
+        115,
+        116,
+        32,
+        99,
+        105,
+        116,
+        121,
+        32,
+        105,
+        110
+      ]
+    },
+    {
+      "text": "2 + 2 =",
+      "prompt_ids": [
+        17,
+        488,
+        220,
+        17,
+        284
+      ],
+      "generated_ids": [
+        220,
+        19,
+        198,
+        59,
+        2533,
+        54815,
+        11,
+        279
+      ],
+      "generated_bytes": [
+        32,
+        52,
+        10,
+        92,
+        93,
+        10,
+        10,
+        84,
+        104,
+        101,
+        114,
+        101,
+        102,
+        111,
+        114,
+        101,
+        44,
+        32,
+        116,
+        104,
+        101
+      ]
+    }
+  ],
+  "scope": "Pinned official Qwen2.5-0.5B Q8_0 GGUF; Qwen2 pretokenizer, explicit control parsing, user-defined strings and byte rendering; local x86-64. Exact generated IDs use the existing F32-expanded arithmetic reference; native Q8 activations differ. Chat templates, extra stop IDs, other model/tokenizer profiles, quality and production performance are not qualified."
+}

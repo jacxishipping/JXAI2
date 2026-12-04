@@ -117,8 +117,9 @@ and any other live executions. Metadata counts are bounded; this is not a proces
 RSS or concurrency admission guarantee. Payload allocation is fallible; ordinary
 metadata/report allocations follow Rust allocation behavior.
 
-The runtime has no cancellation, tokenizer, architecture registry, KV cache or
-model-loading path. Causal attention nodes are available as described below. M1 is partially
+The graph executor has no integrated checkpoint tokenizer or architecture inference.
+Separate incremental decoder, GGUF loader and [cancellation APIs](CANCELLATION.md)
+are documented independently. Causal attention nodes are available below. M1 is partially
 implemented; the complete synthetic forward-pass fixture is now described in
 SYNTHETIC_TRANSFORMER.md. This projection/residual graph exercises the initial execution slice:
 
@@ -176,8 +177,9 @@ those references remain in use.
 
 Independent sessions may share the same immutable plan and registry. Native
 thread tests exercise separate sessions on four threads; each kernel still
-executes on one calling thread. No internal worker pool, asynchronous run,
-cancellation, KV state or model inference session is implemented. Payload budgets
+executes on one calling thread. The worker pool is described below;
+[cancellation](CANCELLATION.md) is cooperative. Graph sessions have no KV state
+or integrated model ownership. Payload budgets
 apply per execution and exclude other sessions and metadata/report overhead.
 
 Eight session tests cover run/reset/drop behavior, 200 changing-input runs,
@@ -282,7 +284,9 @@ The normal panic hook may still log. Abort builds and allocation aborts cannot
 be recovered by catch_unwind.
 
 Dropping the pool disconnects submission, drains accepted work and joins every
-worker. This can block until requests finish; there is no timeout or cancellation.
+worker. This can block until requests finish; there is no timeout. Explicit
+[cooperative cancellation](CANCELLATION.md) is available but pool drop does not
+automatically signal requests.
 Thread-spawn failure cleans up workers already created. Finished results and
 handles remain usable after the pool drops. No unsafe code or external thread
 runtime dependency was introduced.

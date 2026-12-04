@@ -1,0 +1,277 @@
+{
+  "build": {
+    "debug_assertions": false,
+    "debug_information": "false",
+    "encoded_rustflags": "",
+    "git_commit": "ae34c5ea287759c1c49e9dac1a9ab48056cb1dd7",
+    "git_dirty": true,
+    "opt_level": "3",
+    "profile": "release",
+    "profile_environment_overrides": [],
+    "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+    "source_sha256": "56d63f7d85fe9177b90832ee5a87e12d8272493f1cebe0014d8786fe3c9f04b1",
+    "target": "x86_64-unknown-linux-gnu",
+    "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+  },
+  "cases": [
+    {
+      "private_kv_payload_bytes": 327680,
+      "sessions": 1,
+      "shared_weights": false,
+      "sum_conservative_decoder_charges": 802528,
+      "unique_retained_payload_bytes": 802528,
+      "unique_weight_owners": 1,
+      "unique_weight_payload_bytes": 474848,
+      "verified_logits_checksum": -6903.706334408373
+    },
+    {
+      "private_kv_payload_bytes": 327680,
+      "sessions": 1,
+      "shared_weights": true,
+      "sum_conservative_decoder_charges": 802528,
+      "unique_retained_payload_bytes": 802528,
+      "unique_weight_owners": 1,
+      "unique_weight_payload_bytes": 474848,
+      "verified_logits_checksum": -6903.706334408373
+    },
+    {
+      "private_kv_payload_bytes": 655360,
+      "sessions": 2,
+      "shared_weights": false,
+      "sum_conservative_decoder_charges": 1605056,
+      "unique_retained_payload_bytes": 1605056,
+      "unique_weight_owners": 2,
+      "unique_weight_payload_bytes": 949696,
+      "verified_logits_checksum": -6903.706334408373
+    },
+    {
+      "private_kv_payload_bytes": 655360,
+      "sessions": 2,
+      "shared_weights": true,
+      "sum_conservative_decoder_charges": 1605056,
+      "unique_retained_payload_bytes": 1130208,
+      "unique_weight_owners": 1,
+      "unique_weight_payload_bytes": 474848,
+      "verified_logits_checksum": -6903.706334408373
+    },
+    {
+      "private_kv_payload_bytes": 1310720,
+      "sessions": 4,
+      "shared_weights": false,
+      "sum_conservative_decoder_charges": 3210112,
+      "unique_retained_payload_bytes": 3210112,
+      "unique_weight_owners": 4,
+      "unique_weight_payload_bytes": 1899392,
+      "verified_logits_checksum": -6903.706334408373
+    },
+    {
+      "private_kv_payload_bytes": 1310720,
+      "sessions": 4,
+      "shared_weights": true,
+      "sum_conservative_decoder_charges": 3210112,
+      "unique_retained_payload_bytes": 1785568,
+      "unique_weight_owners": 1,
+      "unique_weight_payload_bytes": 474848,
+      "verified_logits_checksum": -6903.706334408373
+    }
+  ],
+  "context_limit": 256,
+  "environment": {
+    "command": [
+      "target/release/examples/shared-model",
+      "/tmp/jxai2-quant-qualification/stories260K-Q8_0-f32down.gguf"
+    ],
+    "cpu_affinity_list": "0-3",
+    "cpu_identity_details": {
+      "cpu family": "6",
+      "microcode": "0x1000065",
+      "model": "63",
+      "stepping": "2"
+    },
+    "cpu_temperature_celsius": null,
+    "current_git_commit": "ae34c5ea287759c1c49e9dac1a9ab48056cb1dd7",
+    "current_git_dirty": true,
+    "governor_cpu0": null,
+    "linux_distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+    "load_average": "0.76 0.52 0.26 1/197 194",
+    "ram_speed": null,
+    "storage_model": null
+  },
+  "hardware": {
+    "architecture": "x86_64",
+    "available_parallelism": 4,
+    "caches": [
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Data",
+        "level": 1,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Instruction",
+        "level": 1,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 32768
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          0
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          1
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          2
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 2,
+        "shared_cpu_ids": [
+          3
+        ],
+        "size_bytes": 524288
+      },
+      {
+        "kind": "Unified",
+        "level": 3,
+        "shared_cpu_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "size_bytes": 33554432
+      }
+    ],
+    "compiled_kernels": [],
+    "features": [
+      {
+        "enabled_at_compile_time": true,
+        "hardware_advertised": true,
+        "name": "sse2",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": true,
+        "name": "avx",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": true,
+        "name": "avx2",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": true,
+        "name": "fma",
+        "process_usable": true
+      },
+      {
+        "enabled_at_compile_time": false,
+        "hardware_advertised": false,
+        "name": "avx512f",
+        "process_usable": false
+      }
+    ],
+    "kernel_release": "6.12.114",
+    "memory": {
+      "host_available_bytes": 4551815168,
+      "host_total_bytes": 8351035392
+    },
+    "model": "AMD EPYC",
+    "numa_nodes": [
+      {
+        "cpu_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "id": 0,
+        "total_memory_bytes": 8351035392
+      }
+    ],
+    "online_logical_cpus": 4,
+    "online_physical_cores": 4,
+    "os": "linux",
+    "schema_version": 1,
+    "vendor": "AuthenticAMD"
+  },
+  "model_sha256": "965d20776151fb925b3fe69cf13b683b4d0747fc3825ee752cfeda423a57f38f",
+  "prompt": [
+    1,
+    2,
+    3
+  ],
+  "schema_version": 1,
+  "scope": "Retained validated weight and full-capacity contiguous KV allocation payloads, deduplicated by actual Arc identity. No timing or RSS claim; excludes metadata, allocator/Arc overhead, transient loading/step buffers, outputs and unrelated process state. Each decoder still conservatively charges all shared weights. All session logits compared exactly against independently loaded weights."
+}

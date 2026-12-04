@@ -27,6 +27,7 @@ mod admission;
 #[allow(unsafe_code)]
 mod mapping;
 mod metrics;
+pub mod numa;
 mod workspace;
 
 pub use admission::{Admission, MemoryEstimate, MemoryPlan};

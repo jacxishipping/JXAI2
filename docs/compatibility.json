@@ -1,0 +1,328 @@
+{
+  "architectures": [
+    {
+      "gguf_architecture": "llama",
+      "id": "llama",
+      "requires_explicit_window": false,
+      "strict_loader": "rci_runtime::registry::load_architecture(llama)"
+    },
+    {
+      "gguf_architecture": "qwen2",
+      "id": "qwen2",
+      "requires_explicit_window": false,
+      "strict_loader": "rci_runtime::registry::load_architecture(qwen2)"
+    },
+    {
+      "gguf_architecture": "llama",
+      "id": "mistral_swa",
+      "requires_explicit_window": true,
+      "strict_loader": "rci_runtime::registry::load_architecture(mistral_swa)"
+    },
+    {
+      "gguf_architecture": "gemma3",
+      "id": "gemma3",
+      "requires_explicit_window": false,
+      "strict_loader": "rci_runtime::registry::load_architecture(gemma3)"
+    }
+  ],
+  "checkpoints": [
+    {
+      "activation_dtype": "F32",
+      "architecture": "llama",
+      "attention_policy": {
+        "kind": "full_causal"
+      },
+      "bos_token": 1,
+      "derivation": null,
+      "dimensions": {
+        "declared_context": 2048,
+        "embedding_width": 64,
+        "feed_forward_width": 172,
+        "head_width": 8,
+        "heads": 8,
+        "kv_heads": 4,
+        "layers": 5,
+        "vocabulary": 512
+      },
+      "eos_token": 2,
+      "evidence_records_json_pointer": "/records",
+      "evidence_report": "docs/qualification/stories260k-f32.json",
+      "evidence_sha256_json_pointer": "/model_sha256",
+      "file_len": 1185376,
+      "file_name_hint": "stories260K.gguf",
+      "id": "stories260k-f32",
+      "matrix_formats": [
+        "F32"
+      ],
+      "measured_retained_payload_bytes": 1171200,
+      "normalization_dtype": "F32",
+      "policy_authority": "GGUF conventional dense Llama metadata",
+      "repository": "ggml-org/models",
+      "repository_revision": "499bc8821c6b12b4e53c5bffcb21ec206f212d81",
+      "sha256": "270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d",
+      "smoke_first_id": 403,
+      "smoke_prompt": [
+        1
+      ],
+      "tokenizer_evidence_report": "docs/qualification/stories260k-spm.json",
+      "tokenizer_profile": "llama_spm"
+    },
+    {
+      "activation_dtype": "F32",
+      "architecture": "llama",
+      "attention_policy": {
+        "kind": "full_causal"
+      },
+      "bos_token": 1,
+      "derivation": "pinned llama-quantize --pure --tensor-type ffn_down=f32 Q4_0",
+      "dimensions": {
+        "declared_context": 2048,
+        "embedding_width": 64,
+        "feed_forward_width": 172,
+        "head_width": 8,
+        "heads": 8,
+        "kv_heads": 4,
+        "layers": 5,
+        "vocabulary": 512
+      },
+      "eos_token": 2,
+      "evidence_records_json_pointer": "/results/Q4_0/expanded-f32/records",
+      "evidence_report": "docs/qualification/stories260k-quantized.json",
+      "evidence_sha256_json_pointer": "/results/Q4_0/expanded-f32/model_sha256",
+      "file_len": 370720,
+      "file_name_hint": "stories260K-Q4_0-f32down.gguf",
+      "id": "stories260k-q4_0-f32down",
+      "matrix_formats": [
+        "F32",
+        "Q4_0"
+      ],
+      "measured_retained_payload_bytes": 356320,
+      "normalization_dtype": "F32",
+      "policy_authority": "GGUF conventional dense Llama metadata",
+      "repository": "ggml-org/models",
+      "repository_revision": "499bc8821c6b12b4e53c5bffcb21ec206f212d81",
+      "sha256": "c56de803f40abc25afd6d346008a9e876a4c4150640328c07c0dc9d7bdf637c2",
+      "smoke_first_id": 403,
+      "smoke_prompt": [
+        1
+      ],
+      "tokenizer_evidence_report": "docs/qualification/stories260k-spm.json",
+      "tokenizer_profile": "llama_spm"
+    },
+    {
+      "activation_dtype": "F32",
+      "architecture": "llama",
+      "attention_policy": {
+        "kind": "full_causal"
+      },
+      "bos_token": 1,
+      "derivation": "pinned llama-quantize --pure --tensor-type ffn_down=f32 Q8_0",
+      "dimensions": {
+        "declared_context": 2048,
+        "embedding_width": 64,
+        "feed_forward_width": 172,
+        "head_width": 8,
+        "heads": 8,
+        "kv_heads": 4,
+        "layers": 5,
+        "vocabulary": 512
+      },
+      "eos_token": 2,
+      "evidence_records_json_pointer": "/results/Q8_0/expanded-f32/records",
+      "evidence_report": "docs/qualification/stories260k-quantized.json",
+      "evidence_sha256_json_pointer": "/results/Q8_0/expanded-f32/model_sha256",
+      "file_len": 489248,
+      "file_name_hint": "stories260K-Q8_0-f32down.gguf",
+      "id": "stories260k-q8_0-f32down",
+      "matrix_formats": [
+        "F32",
+        "Q8_0"
+      ],
+      "measured_retained_payload_bytes": 474848,
+      "normalization_dtype": "F32",
+      "policy_authority": "GGUF conventional dense Llama metadata",
+      "repository": "ggml-org/models",
+      "repository_revision": "499bc8821c6b12b4e53c5bffcb21ec206f212d81",
+      "sha256": "965d20776151fb925b3fe69cf13b683b4d0747fc3825ee752cfeda423a57f38f",
+      "smoke_first_id": 403,
+      "smoke_prompt": [
+        1
+      ],
+      "tokenizer_evidence_report": "docs/qualification/stories260k-spm.json",
+      "tokenizer_profile": "llama_spm"
+    },
+    {
+      "activation_dtype": "F32",
+      "architecture": "llama",
+      "attention_policy": {
+        "kind": "full_causal"
+      },
+      "bos_token": 1,
+      "derivation": "pinned llama-quantize --pure BF16",
+      "dimensions": {
+        "declared_context": 2048,
+        "embedding_width": 64,
+        "feed_forward_width": 172,
+        "head_width": 8,
+        "heads": 8,
+        "kv_heads": 4,
+        "layers": 5,
+        "vocabulary": 512
+      },
+      "eos_token": 2,
+      "evidence_records_json_pointer": "/results/BF16/expanded-f32/records",
+      "evidence_report": "docs/qualification/stories260k-bf16.json",
+      "evidence_sha256_json_pointer": "/results/BF16/expanded-f32/model_sha256",
+      "file_len": 601248,
+      "file_name_hint": "stories260K-BF16.gguf",
+      "id": "stories260k-bf16",
+      "matrix_formats": [
+        "BF16"
+      ],
+      "measured_retained_payload_bytes": 587008,
+      "normalization_dtype": "F32",
+      "policy_authority": "GGUF conventional dense Llama metadata",
+      "repository": "ggml-org/models",
+      "repository_revision": "499bc8821c6b12b4e53c5bffcb21ec206f212d81",
+      "sha256": "633551c4cd934c2090c88fd56a8e7b1263b1bc6e91b22e41f398a16f4245ebb0",
+      "smoke_first_id": 403,
+      "smoke_prompt": [
+        1
+      ],
+      "tokenizer_evidence_report": "docs/qualification/stories260k-spm.json",
+      "tokenizer_profile": "llama_spm"
+    },
+    {
+      "activation_dtype": "F32",
+      "architecture": "qwen2",
+      "attention_policy": {
+        "kind": "full_causal"
+      },
+      "bos_token": 151643,
+      "derivation": null,
+      "dimensions": {
+        "declared_context": 32768,
+        "embedding_width": 896,
+        "feed_forward_width": 4864,
+        "head_width": 64,
+        "heads": 14,
+        "kv_heads": 2,
+        "layers": 24,
+        "vocabulary": 151936
+      },
+      "eos_token": 151645,
+      "evidence_records_json_pointer": "/results/expanded-f32/records",
+      "evidence_report": "docs/qualification/qwen2.5-0.5b-q8.json",
+      "evidence_sha256_json_pointer": "/model_sha256",
+      "file_len": 675710816,
+      "file_name_hint": "qwen2.5-0.5b-instruct-q8_0.gguf",
+      "id": "qwen2.5-0.5b-instruct-q8_0",
+      "matrix_formats": [
+        "Q8_0"
+      ],
+      "measured_retained_payload_bytes": 669763072,
+      "normalization_dtype": "F32",
+      "policy_authority": "GGUF dense Qwen2 metadata",
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "repository_revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+      "sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+      "smoke_first_id": 271,
+      "smoke_prompt": [
+        9707
+      ],
+      "tokenizer_evidence_report": "docs/qualification/qwen2.5-0.5b-tokenizer.json",
+      "tokenizer_profile": "qwen2_bpe"
+    },
+    {
+      "activation_dtype": "F32",
+      "architecture": "mistral_swa",
+      "attention_policy": {
+        "kind": "sliding",
+        "window": 32
+      },
+      "bos_token": 32000,
+      "derivation": null,
+      "dimensions": {
+        "declared_context": 32768,
+        "embedding_width": 1024,
+        "feed_forward_width": 4096,
+        "head_width": 32,
+        "heads": 32,
+        "kv_heads": 8,
+        "layers": 12,
+        "vocabulary": 32005
+      },
+      "eos_token": 32001,
+      "evidence_records_json_pointer": "/records",
+      "evidence_report": "docs/qualification/tinymistral-248m-q8.json",
+      "evidence_sha256_json_pointer": "/model_sha256",
+      "file_len": 265261344,
+      "file_name_hint": "tinymistral-248m.q8_0.gguf",
+      "id": "tinymistral-248m-q8_0",
+      "matrix_formats": [
+        "Q8_0"
+      ],
+      "measured_retained_payload_bytes": 263600768,
+      "normalization_dtype": "F32",
+      "policy_authority": "Locutusque/TinyMistral-248M config.json at e84fb52945d42de4f2361b6047decdc65426dc2b; absent in pinned GGUF",
+      "repository": "afrideva/TinyMistral-248M-GGUF",
+      "repository_revision": "0f29010c4bb4fb72d9df79e7b3212b3987cbd84d",
+      "sha256": "dc363a8e84cd930b4ab25265ae147a2b9724381fc51d055fa05366565275ebd0",
+      "smoke_first_id": 9649,
+      "smoke_prompt": [
+        1,
+        450,
+        4996,
+        338
+      ],
+      "tokenizer_evidence_report": null,
+      "tokenizer_profile": null
+    },
+    {
+      "activation_dtype": "F32",
+      "architecture": "gemma3",
+      "attention_policy": {
+        "full_attention_interval": 6,
+        "kind": "hybrid",
+        "window": 512
+      },
+      "bos_token": 2,
+      "derivation": null,
+      "dimensions": {
+        "declared_context": 32768,
+        "embedding_width": 640,
+        "feed_forward_width": 2048,
+        "head_width": 256,
+        "heads": 4,
+        "kv_heads": 1,
+        "layers": 18,
+        "vocabulary": 262144
+      },
+      "eos_token": 1,
+      "evidence_records_json_pointer": "/records",
+      "evidence_report": "docs/qualification/gemma3-270m-q8.json",
+      "evidence_sha256_json_pointer": "/model_sha256",
+      "file_len": 291543744,
+      "file_name_hint": "gemma-3-270m-Q8_0.gguf",
+      "id": "gemma3-270m-q8_0",
+      "matrix_formats": [
+        "Q8_0"
+      ],
+      "measured_retained_payload_bytes": 463276544,
+      "normalization_dtype": "F32",
+      "policy_authority": "GGUF window 512; pinned llama.cpp 59b716523f1ba73be12a9f0f51eb4c072b7fa523 defaults interval 6 and local RoPE base 10000",
+      "repository": "ggml-org/gemma-3-270m-GGUF",
+      "repository_revision": "360e988e4c99209d62d171ca1a46aceb4b224791",
+      "sha256": "e00cf79514204dfe2f4d6943f277ffea7fd8a4c8e955b4b7a869cfc157694881",
+      "smoke_first_id": 236764,
+      "smoke_prompt": [
+        2,
+        9259
+      ],
+      "tokenizer_evidence_report": null,
+      "tokenizer_profile": null
+    }
+  ],
+  "schema_version": 2,
+  "scope": "Exact individually measured GGUF artifacts, not general family or release support. Hash verification plus strict runtime validation is required. Tokenizer labels are separate qualified profiles, not automatically executed. Declared context is a GGUF metadata ceiling, not verified training history."
+}

@@ -2,7 +2,7 @@
 //!
 //! All operations validate ranks and dimensions before writing output. Matrix
 //! operations overwrite output; empty reductions produce zero. These are scalar
-//! source implementations, with no specialized SIMD backend yet.
+//! references are preserved alongside checked AVX2/NEON backends.
 //! The compiler may autovectorize ordinary Rust loops.
 //!
 //! ```
@@ -26,6 +26,7 @@ pub mod registry;
 pub mod rope;
 pub mod rows;
 pub mod scalar;
+pub mod simd;
 mod validation;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

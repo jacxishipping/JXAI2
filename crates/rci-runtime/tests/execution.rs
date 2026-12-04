@@ -40,7 +40,7 @@ fn branched_projection_residual_graph_is_repeatable_and_reports_actual_kernels()
     )
     .unwrap();
     let inputs = [tensor(&[2, 2], &[1., 2., 3., 4.]), tensor(&[2], &[2., 1.])];
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let first = p.execute(&inputs, &registry).unwrap();
     let second = p.execute(&inputs, &registry).unwrap();
     assert_eq!(first.output(0).unwrap().as_slice(), &[8., 12.]);
@@ -83,7 +83,7 @@ fn gemm_multiply_and_weighted_norm_execute_with_inferred_shapes() {
         tensor(&[3, 1], &[1., 2., 3.]),
         tensor(&[2], &[1., 1.]),
     ];
-    let result = p.execute(&inputs, &KernelRegistry::new()).unwrap();
+    let result = p.execute(&inputs, &KernelRegistry::scalar()).unwrap();
     assert_eq!(result.output(0).unwrap().as_slice(), &[14., 32.]);
     assert_eq!(
         result.output(0).unwrap().metadata().shape().dimensions(),
@@ -140,7 +140,7 @@ fn operand_counts_ranks_dimensions_and_epsilon_fail_at_compilation() {
 #[test]
 fn invalid_inputs_fail_without_mutating_borrowed_storage() {
     let p = plan(&[&[2], &[2]], vec![node(Operator::Add, &[0, 1])], &[2]).unwrap();
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     assert!(matches!(
         p.execute(&[], &registry),
         Err(RuntimeError::InputCount { .. })
@@ -186,7 +186,7 @@ fn payload_and_metadata_limits_are_enforced() {
     )
     .unwrap();
     assert!(
-        p.execute(&[tensor(&[2], &[1., 2.])], &KernelRegistry::new())
+        p.execute(&[tensor(&[2], &[1., 2.])], &KernelRegistry::scalar())
             .is_ok()
     );
 }
@@ -206,7 +206,7 @@ fn retained_input_capacity_is_counted_before_intermediate_allocation() {
     data.push(1.);
     let inputs = [OwnedTensor::from_vec(shape(&[1]), data, 128).unwrap()];
     assert!(matches!(
-        p.execute(&inputs, &KernelRegistry::new()),
+        p.execute(&inputs, &KernelRegistry::scalar()),
         Err(RuntimeError::LimitExceeded("payload bytes"))
     ));
     assert_eq!(inputs[0].as_slice(), &[1.]);
@@ -215,7 +215,7 @@ fn retained_input_capacity_is_counted_before_intermediate_allocation() {
 fn repeated_and_input_outputs_share_storage_without_copying() {
     let p = plan(&[&[2]], vec![], &[0, 0]).unwrap();
     let inputs = [tensor(&[2], &[3., 4.])];
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let result = p.execute(&inputs, &registry).unwrap();
     assert!(std::ptr::eq(
         result.output(0).unwrap(),
@@ -236,7 +236,7 @@ fn empty_reductions_and_zero_node_plans_are_defined() {
     )
     .unwrap();
     let inputs = [tensor(&[2, 0], &[]), tensor(&[0], &[])];
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let result = p.execute(&inputs, &registry).unwrap();
     assert_eq!(result.output(0).unwrap().as_slice(), &[0., 0.]);
     assert_eq!(result.output(1).unwrap().as_slice(), &[0.]);
@@ -266,7 +266,7 @@ fn input_capacity_that_fits_alone_can_exhaust_intermediate_budget() {
     data.push(1f32);
     let inputs = [OwnedTensor::from_vec(shape(&[1]), data, 8).unwrap()];
     assert!(matches!(
-        p.execute(&inputs, &KernelRegistry::new()),
+        p.execute(&inputs, &KernelRegistry::scalar()),
         Err(RuntimeError::LimitExceeded("payload bytes"))
     ));
 }
@@ -308,7 +308,7 @@ fn long_chain_reuses_two_slots_without_in_place_aliasing() {
     }
     assert_eq!(lives[0].slot, lives[2].slot);
     let inputs = [tensor(&[4], &[1., 2., 3., 4.])];
-    let result = p.execute(&inputs, &KernelRegistry::new()).unwrap();
+    let result = p.execute(&inputs, &KernelRegistry::scalar()).unwrap();
     assert_eq!(result.output(0).unwrap().as_slice(), inputs[0].as_slice());
     assert_eq!(result.retained_payload_bytes(), 48);
     assert_eq!(result.reports().len(), 100);
@@ -344,7 +344,7 @@ fn selected_early_outputs_and_duplicate_outputs_are_pinned() {
     assert_eq!(lives[0].live_through, 6);
     assert!(lives[1..].iter().all(|l| l.slot != lives[0].slot));
     let inputs = [tensor(&[2], &[1., 3.])];
-    let result = p.execute(&inputs, &KernelRegistry::new()).unwrap();
+    let result = p.execute(&inputs, &KernelRegistry::scalar()).unwrap();
     assert_eq!(result.output(0).unwrap().as_slice(), &[2., 6.]);
     assert!(std::ptr::eq(
         result.output(0).unwrap(),
@@ -372,7 +372,7 @@ fn last_use_includes_repeated_operands_and_late_branch_consumers() {
         assert_ne!(l.slot, lives[0].slot);
     }
     let inputs = [tensor(&[2], &[1., 2.])];
-    let result = p.execute(&inputs, &KernelRegistry::new()).unwrap();
+    let result = p.execute(&inputs, &KernelRegistry::scalar()).unwrap();
     assert_eq!(result.output(0).unwrap().as_slice(), &[4., 8.]);
     assert_eq!(result.output(1).unwrap().as_slice(), &[8., 16.]);
 }
@@ -398,7 +398,7 @@ fn slots_require_exact_shapes_even_with_equal_element_counts() {
         tensor(&[1, 2], &[1., 2.]),
         tensor(&[2, 2], &[1., 2., 3., 4.]),
     ];
-    let result = p.execute(&inputs, &KernelRegistry::new()).unwrap();
+    let result = p.execute(&inputs, &KernelRegistry::scalar()).unwrap();
     assert_eq!(result.output(0).unwrap().as_slice(), &[7., 10.]);
     assert_eq!(result.output(1).unwrap().as_slice(), &[3., 6.]);
 }
@@ -417,7 +417,7 @@ fn zero_byte_slots_obey_lifetimes_and_repeated_execution_has_fresh_state() {
     .unwrap();
     assert_eq!(p.memory_plan().slot_count(), 2);
     let inputs = [tensor(&[0], &[])];
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     for _ in 0..3 {
         let result = p.execute(&inputs, &registry).unwrap();
         assert!(result.output(0).unwrap().as_slice().is_empty());
@@ -427,7 +427,7 @@ fn zero_byte_slots_obey_lifetimes_and_repeated_execution_has_fresh_state() {
 
 #[test]
 fn generated_dags_match_non_reusing_interpreter_and_disjoint_slot_intervals() {
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     for seed in 1..=100u64 {
         let mut state = seed;
         let mut next = || {

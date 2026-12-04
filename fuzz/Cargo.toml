@@ -1,0 +1,23 @@
+[package]
+name = "rci-parser-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+# Keep libFuzzer and its native build dependencies outside the inference
+# workspace's lockfile, normal build, runtime dependency graph and MSRV.
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "=0.4.10"
+rci-gguf = { path = "../crates/rci-gguf" }
+
+[[bin]]
+name = "gguf"
+path = "fuzz_targets/gguf.rs"
+test = false
+doc = false
+bench = false

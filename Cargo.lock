@@ -452,6 +452,7 @@ name = "rci-hardware"
 version = "0.1.0"
 dependencies = [
  "raw-cpuid",
+ "rustix",
  "serde",
  "serde_json",
 ]
@@ -471,7 +472,9 @@ dependencies = [
 name = "rci-memory"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "memmap2",
+ "rustix",
  "tempfile",
 ]
 
@@ -480,6 +483,7 @@ name = "rci-model"
 version = "0.1.0"
 dependencies = [
  "rci-tokenizer",
+ "serde_json",
 ]
 
 [[package]]
@@ -490,8 +494,17 @@ version = "0.1.0"
 name = "rci-runtime"
 version = "0.1.0"
 dependencies = [
+ "rci-attention",
+ "rci-gguf",
+ "rci-hardware",
  "rci-kernels",
+ "rci-memory",
+ "rci-model",
+ "rci-quant",
  "rci-tensor",
+ "rci-tokenizer",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
@@ -508,6 +521,9 @@ dependencies = [
 [[package]]
 name = "rci-tokenizer"
 version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
 
 [[package]]
 name = "regex"

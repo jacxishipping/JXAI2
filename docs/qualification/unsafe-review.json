@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "reviewed_at_utc": "2026-12-04T19:18:51.166146+00:00",
+  "rust_source_sha256": "003afc660d59dde4a642c1d2f8d4dd1f04ac17147a23093dc2a89db4b75f1c29",
+  "scope": "Focused author review of all currently explicit project production unsafe blocks/functions in crates/, with partial called-dependency boundary tracing. Not an independent human audit or a proof over macro expansions, all dependency implementations, compiler/OS behavior or every future input/schedule.",
+  "independent_review": false,
+  "critical_findings_in_reviewed_scope": [],
+  "production_unsafe_blocks": 17,
+  "production_unsafe_functions": 11,
+  "modules": [
+    {
+      "path": "crates/rci-memory/src/mapping.rs",
+      "sha256": "9817af595134589e14b0853f2576f7615218876828e1635d4eb3d35af3ec52b2",
+      "unsafe_blocks": 1,
+      "unsafe_functions": 1,
+      "area": "Read-only mapping",
+      "review": "Unsafe caller contract begins before metadata inspection and covers immutable/nontruncated suitable backing through the mapping and all borrows. Regular-file/length/limit checks precede mapping; zero-length maps avoid mmap; only checked shared byte slices escape. memmap2 owns unmapping. No mutable or typed pointer escapes."
+    },
+    {
+      "path": "crates/rci-memory/src/numa.rs",
+      "sha256": "a1e21d2f30e398f7ef7165d2cc45e7ed80a0fdb3f8aed48f70cc39e738fb2e97",
+      "unsafe_blocks": 4,
+      "unsafe_functions": 0,
+      "area": "Linux current-thread NUMA ABI",
+      "review": "Four syscall blocks use initialized aligned C int/unsigned-long storage, fixed 4096-bit masks, validated in-range nodes, machine-word scalar varargs and synchronous pointers. Default uses null/zero mask. The bounded anonymous probe faults only in-range pages and queries their node without exporting pointers/maps. Startup errors join isolated workers; policy changes after a failed read-back remain documented."
+    },
+    {
+      "path": "crates/rci-kernels/src/simd/mod.rs",
+      "sha256": "71add179fa08e04becd9b193c7ed07ab6abdfb2afefba77eac4889919c8e3b08",
+      "unsafe_blocks": 2,
+      "unsafe_functions": 0,
+      "area": "Safe SIMD and packed-tile entry",
+      "review": "Request validation proves ranks/products/view lengths before raw calls. Contiguous slices preserve checked bounds; Rust borrows enforce exclusive outputs. Process CPU/OS usability is rechecked at both direct entry paths. Packed rows/depth and fixed stack arrays bound all backend loads; padding and sum arrays are initialized. No pointer escapes or shared mutable kernel state."
+    },
+    {
+      "path": "crates/rci-kernels/src/simd/x86_64.rs",
+      "sha256": "b434a030bf1b76a955c67625fb7c90f81e8e6556e61e2da02687e26a0a9fc0ce",
+      "unsafe_blocks": 5,
+      "unsafe_functions": 5,
+      "area": "Private AVX2 intrinsics",
+      "review": "Five private target_feature functions are reached only through checked entry points. Eight-lane guards stay in slices, unaligned loads require only f32 alignment, scalar tails are checked. Matrix indices are bounded by validated products. Packed depth <=64 and rows <=4 stay in 1024-float B and 64-float sum arrays; all loaded lanes are initialized. Separate multiply/add and increasing K order retain documented arithmetic."
+    },
+    {
+      "path": "crates/rci-kernels/src/simd/aarch64.rs",
+      "sha256": "0843b3c20f355cd8d933c4239ee5a3bfb29eca8677b0f2d93e0245751cc2987b",
+      "unsafe_blocks": 5,
+      "unsafe_functions": 5,
+      "area": "Private NEON intrinsics",
+      "review": "The same ownership/bounds argument applies to four-lane native vectors. Packed depth <=64 and rows <=4 stay in 512-float B and 32-float sum arrays. All lane loads/stores are unaligned-compatible and bounded. Native ARM ordinary differential/checkpoint tests pass; local ASan is x86_64 only until the new ARM sanitizer job is observed."
+    }
+  ],
+  "test_only_unsafe_blocks": 4,
+  "test_only_file": "crates/rci-memory/tests/foundations.rs",
+  "dependency_boundary_reviews": [
+    {
+      "package": "memmap2-0.9.12",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "sha256": "f64a847a02c70c2d0818dcb9ad2a84f6fa74a88d1f6165bb83c283717cf393aa"
+        },
+        {
+          "path": "src/unix.rs",
+          "sha256": "7cc89518012aa6e741802a110e4d5d4607ed0e739a72aee98bd873b3728540ec"
+        }
+      ],
+      "review": "Reviewed only the called whole-file offset-zero read-only mapping and bounded anonymous-map construction, pointer/length ownership, unmap-on-drop and Send/Sync boundary. Arbitrary options, remapping, executable maps, other OS implementations and unrelated APIs are not reviewed."
+    },
+    {
+      "package": "rustix-0.38.44",
+      "files": [
+        {
+          "path": "src/process/sched.rs",
+          "sha256": "4f566593f7a6c12873ecb18f21b9806162791b33815c9147065d3c8d812b562c"
+        }
+      ],
+      "review": "Reviewed the called safe current-thread affinity wrappers: initialized CpuSet, borrowed bounded masks, None thread ID. Project wrapper checks CPU bounds/allowed set and exact singleton read-back. This is interface tracing, not complete raw-syscall/backend review."
+    }
+  ],
+  "limitations": [
+    "Foreign mmap/NUMA contracts remain caller/kernel preconditions.",
+    "ASan does not instrument prebuilt std and cannot establish every backing-file invariant.",
+    "Miri covers portable ownership/alignment/block concurrency; it does not run the native SIMD or mapping/NUMA ABI paths.",
+    "Dependency advisory matching is separate; complete dependency-source and independent review remain open."
+  ]
+}
