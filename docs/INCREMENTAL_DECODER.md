@@ -17,8 +17,8 @@ It checks every shape and finite value and bounds actual retained tensor capacit
 `DecoderWeights::from_mixed` accepts `DecoderWeight::F32` and
 `DecoderWeight::Quantized(OwnedQuantMatrix)`. Compressed projections use
 `[output,input]` rows; embeddings use `[vocabulary,width]` in both forms.
-Normalization weights must be FP32. Every compressed input width must contain
-complete 32-element blocks. Compressed bytes remain owned and immutable.
+Normalization weights must be FP32. Q4_0/Q8_0 input widths must contain
+complete 32-element blocks; BF16 has one element per two-byte block. Compressed bytes remain owned and immutable.
 
 `IncrementalDecoder` shares immutable weights through Arc and owns one K/V cache per layer,
 starting at position zero. `step(&[u32])` requires a nonempty chunk that fits the
@@ -102,3 +102,24 @@ They apply in place to existing temporaries and identify themselves through
 `DecodeOutput.bias_reports`. Existing constructors remain bias-free. See
 [QWEN2_GGUF.md](QWEN2_GGUF.md) for shape/error contracts, tests and supported
 checkpoint scope.
+
+## Gemma 3 text policy
+
+`DecoderWeights::from_gemma3` adds the explicit [Gemma 3](GEMMA3_GGUF.md)
+computation. Embedding/residual width may differ from `heads * head_width`;
+`embedding_width()` reports it without changing the existing `DecoderConfig`
+fields or Llama/Qwen/Mistral constructors. The profile declares local RoPE,
+positive sliding window and full-attention interval. Four additional F32 norm
+vectors per layer cover Q/K heads and attention/FFN output branches. All supplied
+norms are shifted GGUF multipliers, with no hidden addition by the runtime.
+
+Gemma scales embeddings, normalizes Q/K heads before split-half rotary, alternates
+local/global masking and rotary bases, applies post-branch RMS before residuals,
+and uses tanh GeGLU. Scalar embedding/GeGLU operations appear in the new
+`DecodeOutput.gemma_reports`; normalization/projection/rotary report through the
+existing registry. Existing scalar compressed and block attention reports retain
+their meaning. This field is another documented provisional pre-1.0 API addition.
+A uniform sliding-window override rejects Gemma weights. Caches remain fully
+budgeted, with staged all-layer commit and cancellation/budget rollback on all
+storage backends. The Gemma document lists exact trained checkpoint scope,
+unsupported variants and reproduction commands.

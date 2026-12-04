@@ -1036,6 +1036,66 @@ Q4/Q8, BF16 and SPM regressions also passed. The preceding Qwen tokenizer commit
 compatibility registry, broader tokenizer/checkpoint scope, representative
 quality/performance and later milestone acceptance remain open.
 
+## M7 — Gemma 3 text, rectangular attention and trained window boundary
+
+Added `gemma3::load_gemma3` / `load_gemma3_f32`, an explicit retained-weight
+Gemma 3 text decoder and a bounded local token-ID generation/probe example.
+Embedding/residual width is independent of query-head width; the pinned converted
+270M checkpoint is 640 vs 1024. Existing decoder configuration fields and
+Llama/Qwen/Mistral constructor defaults remain intact. The new profile supplies
+per-head Q/K RMS, scaled embeddings, split-half rotary, per-layer local/global
+masking and rotary bases, post-attention/post-FFN RMS and tanh GeGLU. All norm
+weights are already shifted GGUF multipliers. Immutable shared ownership,
+capacity-based payload admission and staged all-layer cache commit remain in use.
+
+Strict preflight rejects unknown execution metadata, malformed dimensions/types,
+unsupported biases/softcaps/rotary variants and insufficient budgets before
+payload reads. The known Gemma 3 27B scale variant rejects explicitly. The
+qualified file retains 127 Q8_0 matrices and 109 F32 norm vectors; tied output
+copies its embedding in retained storage and both copies are charged, for
+463,276,544 bytes. No full-model FP32 expansion occurs in Rust. `Gemma3Config`,
+`Gemma3LayerNorms`, `from_gemma3`, embedding-width/policy accessors and separate
+Gemma scalar-operation reports document the provisional API additions.
+
+An independent f64 full-sequence oracle covers rectangular projections,
+nonidentity norms, distinct local/global bases, hybrid layers, all four retained
+matrix formats, chunk partitions and all three cache backends. Removing masking,
+layer alternation or the local base must change the oracle output. Constructor,
+preflight-guard, payload-bound, reset and finite-value checks are included.
+Cancellation-at-every-boundary and late budget rollback now also exercise Gemma,
+checking prior caches/leases and exact successful retries.
+
+The pinned trained GGUF is `ggml-org/gemma-3-270m-GGUF` at revision
+`360e988e4c99209d62d171ca1a46aceb4b224791`, SHA256
+`e00cf79514204dfe2f4d6943f277ffea7fd8a4c8e955b4b7a869cfc157694881`.
+An optional CPU PyTorch 2.9.1+cpu / Transformers 4.57.3 reference runs unmodified
+Gemma decoder math over the same F32-expanded weights, reversing only the norm
+storage shift and using the converted GGUF/default policy. Original gated
+weights/config were not downloaded. Five prefixes (2/6/511/512/513 IDs) compare
+every one of 262144 probabilities; maximum observed error is 3.2071e-7 against
+predeclared 2e-5 tolerance. All 24 generated IDs on three continuations and the
+two intermediate prefix argmax checks match. The visibility-only control agrees
+through prefix 512 and differs by 0.00031731 at prefix 513. Pinned llama.cpp also
+matches all 24 generated IDs; its FP16 GELU lookup arithmetic is separately
+labelled (maximum probability difference 0.00013228), not the FP32 oracle.
+
+See `GEMMA3_GGUF.md`, `gemma3_reference.py`, `qualify_gemma3.py` and the committed
+`qualification/gemma3-270m-q8.json` for exact mappings, pins, commands and
+source/binary/reference hashes. The optional large-checkpoint regression checks
+all three cache backends and the window boundary using shared prefix work.
+The new `SUPPORT_MATRIX.md` separates executable profile, format, tokenizer,
+checkpoint and hardware evidence without broadening historical reports.
+
+Local validation passed 360 default workspace tests/doctests with seven optional
+checkpoint regressions excluded by default, strict Clippy, formatting,
+warning-denying docs and all-target AArch64 checks. All seven optional checkpoint
+regressions passed separately on this source: the new all-cache-backend Gemma
+regression took 460.75 seconds; existing Mistral and Qwen regressions took 134.17
+and 109.82 seconds, and the Llama/Q4/Q8/BF16/SPM regressions also passed. Previous
+Mistral commit `0bb1c03` passed both native CI jobs in run `47351978721`. This adds a trained
+Gemma baseline; the executable compatibility registry, additional family/tokenizer
+profiles, representative quality/performance and later release gates remain open.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;

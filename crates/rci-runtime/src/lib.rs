@@ -32,6 +32,7 @@ pub mod batching;
 pub mod cancellation;
 mod config;
 pub mod decoder;
+pub mod gemma3;
 pub mod generation;
 pub mod llama;
 pub mod llama_tokenizer;

@@ -1,0 +1,91 @@
+# Provisional implementation and qualification matrix
+
+This index distinguishes executable adapters, retained formats with synthetic
+correctness coverage and individually measured checkpoints. It is **not a stable
+release guarantee**, a claim that every file with an architecture name loads,
+or the executable compatibility registry still required by M7. Strict loaders
+remain the authority for a file's metadata, names, shapes, formats and budgets.
+
+## Decoder and tokenizer profiles
+
+| Explicit adapter | Synthetic matrix-format coverage | Individually measured trained files | Qualified text profile |
+|---|---|---|---|
+| Conventional dense Llama | F32, Q4_0, Q8_0, BF16; F32 norms | stories260K F32; derived Q4_0/Q8_0 with F32 FFN down; derived BF16 | Original Llama SentencePiece BPE for the pinned 512-token vocabulary |
+| Dense Qwen2 | F32, Q4_0, Q8_0, BF16; F32 norms and Q/K/V biases | Qwen2.5-0.5B-Instruct Q8_0 | Pinned Qwen2 byte BPE; raw text and explicit special parsing |
+| Explicit dense Mistral SWA | F32, Q4_0, Q8_0, BF16; F32 norms | Converted TinyMistral-248M Q8_0, explicit window 32 | Token IDs only; old converted tokenizer metadata is unsupported |
+| Gemma 3 text | F32, Q4_0, Q8_0, BF16; F32 head/branch norms | Converted Gemma 3 270M Q8_0, window 512, full-attention interval 6 | Token IDs only; no Gemma tokenizer/chat qualification |
+
+All four compute with FP32 activations. Q4_0/Q8_0 matrices retain block data and
+use direct scalar compute, not native llama.cpp quantized-activation arithmetic.
+BF16 is retained one-element/two-byte storage. Norms and supported biases must
+be F32. Typed/shape-aware loader validation still applies to each tensor.
+
+Unsupported execution includes F16, K-quants/IQ variants, scaled/partial rotary
+profiles, unimplemented architecture names, MoE, fused projections, unsupported
+biases/softcaps, vision/audio paths and family-specific variants not explicitly
+mapped. The Gemma 3 27B attention-scale variant rejects. A general architecture
+name or metadata abstraction never bypasses a strict loader.
+
+Tokenizer support is narrower than the GGUF vocabulary container. A model's
+pieces are not automatically a working encoder/decoder. Normalizer maps,
+unqualified token types/pretokenizers, chat-template execution, model-specific
+multi-stop/EOG sets and unsupported special parsing reject or remain outside
+the documented interface. The raw token-ID path does not silently infer text
+behavior. Greedy selection and single declared EOS are supported; stochastic
+sampling and chat orchestration remain open.
+
+## Checkpoint evidence
+
+| Checkpoint/profile | Mathematical comparison and limits | Reproduction and report |
+|---|---|---|
+| stories260K F32 | 3 prompts, 16 greedy IDs each; all 512 probabilities; pinned llama.cpp F32 K/V | [FP32 qualification](LLAMA_QUALIFICATION.md), [report](qualification/stories260k-f32.json) |
+| stories260K Q4_0/Q8_0 + F32 FFN down | Same retained weights expanded only for the FP32 reference; native quantized arithmetic separately measured; toy corpus is not representative quality | [Q4/Q8 qualification](QUANTIZED_QUALIFICATION.md), [report](qualification/stories260k-quantized.json) |
+| stories260K BF16 | Exhaustive BF16 decoder fixtures, expanded same-weight checkpoint reference and toy-corpus measurement | [BF16 qualification](BF16_QUALIFICATION.md), [report](qualification/stories260k-bf16.json) |
+| stories260K SPM | Complete 512-token vocabulary fixtures, ID/byte differential corpus and text-to-generation comparisons across retained formats | [SPM profile](SPM_TOKENIZER.md), [report](qualification/stories260k-spm.json) |
+| Qwen2.5-0.5B-Instruct Q8_0 | 3 prompts × 8 greedy IDs, all 151936 probabilities; same-expanded-weight FP32 comparison; native Q8 activation differences separately labelled | [Dense Qwen2](QWEN2_GGUF.md), [report](qualification/qwen2.5-0.5b-q8.json) |
+| Qwen2 tokenizer | Complete vocabulary and merge fixtures, pinned Unicode category audit and trained text continuations | [Qwen2 byte BPE](QWEN2_TOKENIZER.md), [report](qualification/qwen2.5-0.5b-tokenizer.json) |
+| TinyMistral-248M Q8_0 | Five prefixes around window 32, 40 exact greedy IDs and full-vocabulary FP32 Transformers comparison; pinned legacy llama.cpp is only a full-causal control | [Explicit Mistral SWA](MISTRAL_GGUF.md), [report](qualification/tinymistral-248m-q8.json) |
+| Gemma 3 270M Q8_0 | Five prefixes around window 512, all 262144 probabilities; 24 exact generated IDs and two prefix argmax checks against FP32 Transformers; CPP FP16 GELU lookup separately measured | [Gemma 3 text](GEMMA3_GGUF.md), [report](qualification/gemma3-270m-q8.json) |
+
+Each report pins its model(s), reference, executable, source state, configuration
+and measured workload. A source or binary hash in a historical report identifies
+that run; it does not imply the latest source has repeated all measurements.
+The optional checkpoint regressions recheck selected continuations on the
+current worktree; the individual documents give their environment variables.
+Models and optional reference environments are obtained separately and are not
+bundled or relicensed by this repository.
+
+## Hardware and execution evidence
+
+Linux x86-64 and Linux AArch64 have native CI configurations for the pinned Rust
+toolchain, formatting, warning-denying Clippy/docs, workspace tests, release
+builds and benchmark smoke tests. The previous Mistral commit `0bb1c03` passed
+both jobs in CI run `47351978721`. The Gemma work also has local x86-64 default
+fixtures, optional trained-checkpoint tests and an AArch64 all-target cross-check;
+native CI for each new commit must be checked separately. Passing a cross-check
+is not native execution, and synthetic native tests do not establish trained
+checkpoint parity on that CPU.
+
+Recorded performance/placement examples include:
+
+| Area | x86-64 evidence | Native AArch64 evidence | Qualification limit |
+|---|---|---|---|
+| Packed FP32 GEMM | [CPU/workload report](qualification/packed-gemm-x86_64.json), [CI report](qualification/packed-gemm-x86_64-ci.json) | [Neoverse N2 workload](qualification/packed-gemm-neoverse-n2.json), [CI report](qualification/packed-gemm-aarch64-ci.json) | Named workloads and dispatch thresholds; not a universal speedup |
+| Worker CPU affinity | [placement report](qualification/worker-placement-x86_64.json), [CI report](qualification/worker-placement-x86_64-ci.json) | [CI report](qualification/worker-placement-aarch64-ci.json) | Actual allowed-mask verification; broader scaling/locality remains open |
+| NUMA memory policy | [placement report](qualification/numa-memory-x86_64.json), [CI report](qualification/numa-memory-x86_64-ci.json) | [CI report](qualification/numa-memory-aarch64-ci.json) | Node-0 evidence; not verified multi-node locality or scaling |
+
+Scalar references and runtime feature/OS checks guard AVX2/NEON dispatch.
+Optional AVX-512/SVE are not promised. Trained Gemma/Qwen/Mistral independent
+reference qualification currently describes the local x86-64 host; it does not
+qualify trained ARM64 execution, arbitrary CPUs, operating systems or compilers.
+
+## Remaining acceptance
+
+Representative held-out quality/perplexity, broader model/type combinations,
+optimized compressed execution, broad per-CPU performance, steady-state thread
+scaling/tail latency, deduplicated global shared-memory admission and multi-node
+NUMA locality remain open. So do the executable compatibility registry, full
+fuzz/stress/unsafe audit and API/release review. License, stable API, versioned
+support policy, publishing and release artifacts require their own completed
+qualification and governance. See [implementation status](IMPLEMENTATION_STATUS.md)
+and [the original roadmap](../ROADMAP.md); this matrix does not close those gates.

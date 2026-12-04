@@ -158,6 +158,31 @@ pub struct DecoderWeights {
     qkv_biases: Vec<[OwnedTensor<f32>; 3]>,
     output_bias: Option<OwnedTensor<f32>>,
     sliding_window: Option<u32>,
+    gemma3: Option<Gemma3State>,
+}
+/// Explicit Gemma 3 text policy. Width is independent of heads * head_width.
+/// Norm vectors supplied to `from_gemma3` are already shifted GGUF multipliers,
+/// not the original Hugging Face offsets (which would require adding one).
+#[derive(Debug, Clone, Copy)]
+pub struct Gemma3Config {
+    pub embedding_width: usize,
+    pub local_rope: RopeConfig,
+    pub sliding_window: u32,
+    /// Every Nth layer (one-based) uses full attention and global RoPE.
+    pub full_attention_interval: usize,
+}
+#[derive(Debug)]
+pub struct Gemma3LayerNorms {
+    pub query: OwnedTensor<f32>,
+    pub key: OwnedTensor<f32>,
+    pub post_attention: OwnedTensor<f32>,
+    pub post_feedforward: OwnedTensor<f32>,
+}
+#[derive(Debug)]
+struct Gemma3State {
+    config: Gemma3Config,
+    // Q norm, K norm, post-attention norm, post-FFN norm per layer.
+    norms: Vec<[DecoderWeight; 4]>,
 }
 impl DecoderWeights {
     pub fn new(
@@ -176,7 +201,19 @@ impl DecoderWeights {
         tensors: Vec<DecoderWeight>,
         max_bytes: u64,
     ) -> Result<Self, DecoderError> {
-        let (width, kv) = config.widths()?;
+        let width = config.widths()?.0;
+        Self::validate_main(config, tensors, width, max_bytes)
+    }
+    fn validate_main(
+        config: DecoderConfig,
+        tensors: Vec<DecoderWeight>,
+        width: usize,
+        max_bytes: u64,
+    ) -> Result<Self, DecoderError> {
+        let (query, kv) = config.widths()?;
+        if width == 0 {
+            return Err(DecoderError::InvalidConfig);
+        }
         if tensors.len() != config.layers * 9 + 3 {
             return Err(DecoderError::InvalidWeights {
                 index: tensors.len(),
@@ -193,7 +230,8 @@ impl DecoderWeights {
             } else {
                 match (index - 1) % 9 {
                     0 | 5 => vec![width],
-                    1 | 4 => vec![width, width],
+                    1 => vec![width, query],
+                    4 => vec![query, width],
                     2 | 3 => vec![width, kv],
                     6 | 7 => vec![width, config.hidden_width],
                     _ => vec![config.hidden_width, width],
@@ -231,14 +269,82 @@ impl DecoderWeights {
             qkv_biases: Vec::new(),
             output_bias: None,
             sliding_window: None,
+            gemma3: None,
         })
+    }
+    /// Construct a Gemma 3 text decoder: scaled embeddings, headwise Q/K RMS,
+    /// hybrid local/global RoPE and masks, post-branch RMS, tanh GeGLU.
+    /// Main tensor ordering is unchanged; all norms are finite F32 multipliers.
+    pub fn from_gemma3(
+        config: DecoderConfig,
+        tensors: Vec<DecoderWeight>,
+        profile: Gemma3Config,
+        norms: Vec<Gemma3LayerNorms>,
+        max_bytes: u64,
+    ) -> Result<Self, DecoderError> {
+        config.widths()?;
+        if profile.embedding_width == 0
+            || profile.sliding_window == 0
+            || profile.full_attention_interval == 0
+            || profile.local_rope.rotary_width() != config.head_width
+            || config.rope.rotary_width() != config.head_width
+            || profile.local_rope.context_length() < config.context
+            || profile.local_rope.layout() != crate::RopeLayout::SplitHalf
+            || config.rope.layout() != crate::RopeLayout::SplitHalf
+            || norms.len() != config.layers
+        {
+            return Err(DecoderError::InvalidConfig);
+        }
+        let mut model = Self::validate_main(config, tensors, profile.embedding_width, max_bytes)?;
+        let mut retained = Vec::new();
+        retained
+            .try_reserve_exact(norms.len())
+            .map_err(|_| TensorError::AllocationFailed)?;
+        let mut index = model.tensors.len();
+        for n in norms {
+            let values = [n.query, n.key, n.post_attention, n.post_feedforward];
+            for (t, size) in values.iter().zip([
+                config.head_width,
+                config.head_width,
+                profile.embedding_width,
+                profile.embedding_width,
+            ]) {
+                if t.metadata().shape().dimensions() != [size]
+                    || t.as_slice().iter().any(|v| !v.is_finite())
+                {
+                    return Err(DecoderError::InvalidWeights { index });
+                }
+                model.bytes = model
+                    .bytes
+                    .checked_add(t.allocation_bytes())
+                    .filter(|&n| n <= max_bytes)
+                    .ok_or(DecoderError::BudgetExceeded)?;
+                index += 1;
+            }
+            retained.push(values.map(DecoderWeight::F32));
+        }
+        model.gemma3 = Some(Gemma3State {
+            config: profile,
+            norms: retained,
+        });
+        Ok(model)
+    }
+    pub fn embedding_width(&self) -> usize {
+        self.gemma3
+            .as_ref()
+            .map_or(self.config.heads * self.config.head_width, |g| {
+                g.config.embedding_width
+            })
+    }
+    pub fn gemma3_config(&self) -> Option<Gemma3Config> {
+        self.gemma3.as_ref().map(|g| g.config)
     }
     /// Apply an immutable standard sliding mask to every attention layer.
     /// The current query is included; at most `window` positions are visible.
     /// Cache allocation, absolute RoPE positions and context remain unchanged.
     /// Existing constructors use full causal attention.
     pub fn with_sliding_window(mut self, window: u32) -> Result<Self, DecoderError> {
-        if window == 0 {
+        if window == 0 || self.gemma3.is_some() {
             return Err(DecoderError::InvalidConfig);
         }
         self.sliding_window = Some(window);
@@ -341,8 +447,20 @@ pub struct DecodeOutput {
     pub bias_reports: Vec<BiasReport>,
     /// Direct block/staged online attention, outside the tensor-view registry.
     pub block_attention_reports: Vec<BlockAttentionReport>,
+    /// Gemma-specific scalar operations outside the kernel registry.
+    pub gemma_reports: Vec<GemmaReport>,
     pub start_position: usize,
     pub conservative_payload_bytes: u64,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GemmaOperation {
+    EmbeddingScale,
+    GeluGating,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GemmaReport {
+    pub operation: GemmaOperation,
+    pub elements: usize,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BlockAttentionReport {
@@ -613,7 +731,8 @@ impl IncrementalDecoder {
             return Err(DecoderError::Cancelled);
         }
         let cfg = self.weights.config;
-        let (width, kv) = cfg.widths()?;
+        let (query_width, kv) = cfg.widths()?;
+        let width = self.weights.embedding_width();
         let tokens = ids.len();
         let pool = self.blocks.as_ref().map(|b| b.pool.clone());
         let reservation = match (&pool, &mut self.blocks) {
@@ -621,6 +740,7 @@ impl IncrementalDecoder {
             _ => None,
         };
         let mut block_attention_reports = Vec::new();
+        let mut gemma_reports = Vec::new();
         let mut run = Run {
             registry: &self.registry,
             bytes: self.persistent_bytes,
@@ -658,12 +778,23 @@ impl IncrementalDecoder {
                 run.record_quantized(QuantizedOperation::Embedding, q, tokens);
             }
         }
+        if self.weights.gemma3.is_some() {
+            run.check_cancelled()?;
+            let scale = (width as f32).sqrt();
+            for value in residual.as_mut_slice() {
+                *value *= scale;
+            }
+            gemma_reports.push(GemmaReport {
+                operation: GemmaOperation::EmbeddingScale,
+                elements: residual.as_slice().len(),
+            });
+        }
         let mut staged = Vec::new();
         for layer in 0..cfg.layers {
             let w = 1 + 9 * layer;
             let weights = &self.weights.tensors;
             let norm = run.norm(&residual, &weights[w], cfg.epsilon)?;
-            let mut q = run.gemm(&norm, &weights[w + 1], &[tokens, width])?;
+            let mut q = run.gemm(&norm, &weights[w + 1], &[tokens, query_width])?;
             let mut k = run.gemm(&norm, &weights[w + 2], &[tokens, kv])?;
             let mut v = run.gemm(&norm, &weights[w + 3], &[tokens, kv])?;
             if let Some(biases) = self.weights.qkv_biases.get(layer) {
@@ -671,11 +802,23 @@ impl IncrementalDecoder {
                 run.bias(&mut k, &biases[1], BiasOperation::Key)?;
                 run.bias(&mut v, &biases[2], BiasOperation::Value)?;
             }
+            if let Some(gemma) = &self.weights.gemma3 {
+                let q_rows = run.reshape(&q, &[tokens * cfg.heads, cfg.head_width])?;
+                let k_rows = run.reshape(&k, &[tokens * cfg.kv_heads, cfg.head_width])?;
+                q = run.norm(&q_rows, &gemma.norms[layer][0], cfg.epsilon)?;
+                k = run.norm(&k_rows, &gemma.norms[layer][1], cfg.epsilon)?;
+            }
+            let local = self
+                .weights
+                .gemma3
+                .as_ref()
+                .filter(|g| (layer + 1) % g.config.full_attention_interval != 0);
+            let rope = local.map_or(cfg.rope, |g| g.config.local_rope);
             let q = run.reshape(&q, &[tokens, cfg.heads, cfg.head_width])?;
             let k = run.reshape(&k, &[tokens, cfg.kv_heads, cfg.head_width])?;
             let v = run.reshape(&v, &[tokens, cfg.kv_heads, cfg.head_width])?;
-            let q = run.rope(&q, cfg.rope, self.len as u32)?;
-            let k = run.rope(&k, cfg.rope, self.len as u32)?;
+            let q = run.rope(&q, rope, self.len as u32)?;
+            let k = run.rope(&k, rope, self.len as u32)?;
             let mut attended = run.allocate(&[tokens, cfg.heads, cfg.head_width])?;
             let mut config = CausalConfig::new(
                 1. / (cfg.head_width as f32).sqrt(),
@@ -684,7 +827,10 @@ impl IncrementalDecoder {
                 cfg.context,
             )
             .map_err(KernelError::from)?;
-            if let Some(window) = self.weights.sliding_window {
+            if let Some(window) = local
+                .map(|g| g.config.sliding_window)
+                .or(self.weights.sliding_window)
+            {
                 config = config
                     .with_sliding_window(window)
                     .map_err(KernelError::from)?;
@@ -736,19 +882,42 @@ impl IncrementalDecoder {
                 };
                 run.dispatch(request)?;
             }
-            let merged = run.reshape(&attended, &[tokens, width])?;
-            let projected = run.gemm(&merged, &weights[w + 4], &[tokens, width])?;
+            let merged = run.reshape(&attended, &[tokens, query_width])?;
+            let mut projected = run.gemm(&merged, &weights[w + 4], &[tokens, width])?;
+            if let Some(gemma) = &self.weights.gemma3 {
+                projected = run.norm(&projected, &gemma.norms[layer][2], cfg.epsilon)?;
+            }
             let attention_residual = run.add(&residual, &projected)?;
             let norm = run.norm(&attention_residual, &weights[w + 5], cfg.epsilon)?;
             let gate = run.gemm(&norm, &weights[w + 6], &[tokens, cfg.hidden_width])?;
             let up = run.gemm(&norm, &weights[w + 7], &[tokens, cfg.hidden_width])?;
             let mut gated = run.allocate(&[tokens, cfg.hidden_width])?;
-            run.dispatch(Request::SwiGluRows {
-                gate: &gate.view(),
-                up: &up.view(),
-                out: &mut gated.view_mut(),
-            })?;
-            let down = run.gemm(&gated, &weights[w + 8], &[tokens, width])?;
+            if self.weights.gemma3.is_some() {
+                run.check_cancelled()?;
+                // PyTorch/ggml tanh GELU convention, followed by elementwise up.
+                for ((out, &x), &u) in gated
+                    .as_mut_slice()
+                    .iter_mut()
+                    .zip(gate.as_slice())
+                    .zip(up.as_slice())
+                {
+                    *out = gelu_tanh(x) * u;
+                }
+                gemma_reports.push(GemmaReport {
+                    operation: GemmaOperation::GeluGating,
+                    elements: gated.as_slice().len(),
+                });
+            } else {
+                run.dispatch(Request::SwiGluRows {
+                    gate: &gate.view(),
+                    up: &up.view(),
+                    out: &mut gated.view_mut(),
+                })?;
+            }
+            let mut down = run.gemm(&gated, &weights[w + 8], &[tokens, width])?;
+            if let Some(gemma) = &self.weights.gemma3 {
+                down = run.norm(&down, &gemma.norms[layer][3], cfg.epsilon)?;
+            }
             residual = run.add(&attention_residual, &down)?;
             staged.push((k, v));
         }
@@ -799,10 +968,18 @@ impl IncrementalDecoder {
             quantized_reports: run.quantized_reports,
             bias_reports: run.bias_reports,
             block_attention_reports,
+            gemma_reports,
             start_position,
             conservative_payload_bytes: run.bytes,
         })
     }
+}
+fn gelu_tanh(x: f32) -> f32 {
+    // The negative-infinity limit is zero, not -inf * 0 = NaN.
+    if x == f32::NEG_INFINITY {
+        return -0.;
+    }
+    0.5 * x * (1. + (std::f32::consts::FRAC_2_PI.sqrt() * (x + 0.044715 * x * x * x)).tanh())
 }
 // Deliberately conservative: charges every temporary allocation in a step even
 // after it is dropped. This bounds peak capacity without a new reuse planner.
@@ -1065,6 +1242,122 @@ mod cancellation_tests {
             IncrementalDecoder::new_with_attention(weights, 1 << 20, backend).unwrap()
         }
     }
+    fn gemma_decoder(backend: AttentionBackend, blocked: bool, window: u32) -> IncrementalDecoder {
+        let plain = decoder_with_storage(backend, blocked);
+        let main = Arc::try_unwrap(plain.weights).unwrap();
+        let cfg = main.config;
+        let vector = |n, offset: usize| {
+            OwnedTensor::from_vec(
+                TensorShape::new(&[n]).unwrap(),
+                (0..n).map(|i| 0.75 + (i + offset) as f32 / 32.).collect(),
+                1 << 20,
+            )
+            .unwrap()
+        };
+        let norms = (0..cfg.layers)
+            .map(|i| Gemma3LayerNorms {
+                query: vector(cfg.head_width, i),
+                key: vector(cfg.head_width, i + 1),
+                post_attention: vector(4, i + 2),
+                post_feedforward: vector(4, i + 3),
+            })
+            .collect();
+        let weights = DecoderWeights::from_gemma3(
+            cfg,
+            main.tensors,
+            Gemma3Config {
+                embedding_width: 4,
+                local_rope: RopeConfig::new(2, 17., 1., 16, crate::RopeLayout::SplitHalf).unwrap(),
+                sliding_window: window,
+                full_attention_interval: 2,
+            },
+            norms,
+            1 << 20,
+        )
+        .unwrap();
+        if blocked {
+            IncrementalDecoder::new_with_blocks(weights, 1 << 20, 2).unwrap()
+        } else {
+            IncrementalDecoder::new_with_attention(weights, 1 << 20, backend).unwrap()
+        }
+    }
+    #[test]
+    fn gemma_policy_validation_and_gelu_limits() {
+        assert_eq!(gelu_tanh(f32::NEG_INFINITY), -0.);
+        assert_eq!(gelu_tanh(f32::INFINITY), f32::INFINITY);
+        assert!(gelu_tanh(f32::NAN).is_nan());
+        for x in [-100., -10., -3., -1., 0., 0.25, 1., 3., 10., 100.] {
+            let expected = 0.5
+                * x as f64
+                * (1.
+                    + (std::f64::consts::FRAC_2_PI.sqrt()
+                        * (x as f64 + 0.044715 * (x as f64).powi(3)))
+                    .tanh());
+            assert!((gelu_tanh(x) as f64 - expected).abs() < 2e-6 * (1. + expected.abs()));
+        }
+        for variant in 0..10 {
+            let state = gemma_decoder(AttentionBackend::Reference, false, 2);
+            let mut weights = Arc::try_unwrap(state.weights).unwrap();
+            let mut gemma = weights.gemma3.take().unwrap();
+            let mut budget = 1 << 20;
+            match variant {
+                0 => gemma.config.embedding_width = 0,
+                1 => gemma.config.sliding_window = 0,
+                2 => gemma.config.full_attention_interval = 0,
+                3 => {
+                    gemma.norms.pop();
+                }
+                4 => {
+                    gemma.config.local_rope =
+                        RopeConfig::new(2, 17., 1., 1, crate::RopeLayout::SplitHalf).unwrap()
+                }
+                5 => {
+                    gemma.config.local_rope =
+                        RopeConfig::new(2, 17., 1., 16, crate::RopeLayout::Interleaved).unwrap()
+                }
+                6 => {
+                    if let DecoderWeight::F32(n) = &mut gemma.norms[0][0] {
+                        n.as_mut_slice()[0] = f32::NAN;
+                    }
+                }
+                7 => {
+                    gemma.norms[0][0] = DecoderWeight::F32(
+                        OwnedTensor::filled(TensorShape::new(&[3]).unwrap(), 1., 1024).unwrap(),
+                    )
+                }
+                8 => budget = weights.bytes - 1,
+                _ => {
+                    weights.config.rope =
+                        RopeConfig::new(2, 17., 1., 16, crate::RopeLayout::Interleaved).unwrap()
+                }
+            }
+            let vector = |v| match v {
+                DecoderWeight::F32(t) => t,
+                _ => unreachable!(),
+            };
+            let norms = gemma
+                .norms
+                .into_iter()
+                .map(|[q, k, a, f]| Gemma3LayerNorms {
+                    query: vector(q),
+                    key: vector(k),
+                    post_attention: vector(a),
+                    post_feedforward: vector(f),
+                })
+                .collect();
+            assert!(
+                DecoderWeights::from_gemma3(
+                    weights.config,
+                    weights.tensors,
+                    gemma.config,
+                    norms,
+                    budget
+                )
+                .is_err(),
+                "variant {variant}"
+            );
+        }
+    }
     fn snapshot(state: &IncrementalDecoder) -> Vec<Vec<f32>> {
         if let Some(blocks) = &state.blocks {
             let cfg = state.config();
@@ -1095,21 +1388,26 @@ mod cancellation_tests {
     #[test]
     fn every_decoder_checkpoint_including_precommit_preserves_all_caches_and_allows_retry() {
         for window in [None, Some(1), Some(2)] {
-            for (backend, blocked, biased) in [
-                (AttentionBackend::Reference, false, false),
-                (AttentionBackend::Online, false, false),
-                (AttentionBackend::Online, true, false),
-                (AttentionBackend::Reference, false, true),
-                (AttentionBackend::Online, false, true),
-                (AttentionBackend::Online, true, true),
+            for (backend, blocked, mode) in [
+                (AttentionBackend::Reference, false, 0),
+                (AttentionBackend::Online, false, 0),
+                (AttentionBackend::Online, true, 0),
+                (AttentionBackend::Reference, false, 1),
+                (AttentionBackend::Online, false, 1),
+                (AttentionBackend::Online, true, 1),
+                (AttentionBackend::Reference, false, 2),
+                (AttentionBackend::Online, false, 2),
+                (AttentionBackend::Online, true, 2),
             ] {
                 let make = || {
-                    let mut decoder = if biased {
-                        biased_decoder(backend, blocked)
-                    } else {
-                        decoder_with_storage(backend, blocked)
+                    let mut decoder = match mode {
+                        1 => biased_decoder(backend, blocked),
+                        2 => gemma_decoder(backend, blocked, window.unwrap_or(3)),
+                        _ => decoder_with_storage(backend, blocked),
                     };
-                    Arc::get_mut(&mut decoder.weights).unwrap().sliding_window = window;
+                    if mode != 2 {
+                        Arc::get_mut(&mut decoder.weights).unwrap().sliding_window = window;
+                    }
                     decoder
                 };
                 let mut probe = make();
@@ -1151,24 +1449,33 @@ mod cancellation_tests {
     }
     #[test]
     fn late_temporary_budget_failure_returns_all_layer_block_leases_and_allows_retry() {
-        let mut oracle = decoder_with_storage(AttentionBackend::Online, true);
-        oracle.step(&[1]).unwrap();
-        let expected = oracle.step(&[2, 0]).unwrap();
-        let mut state = decoder_with_storage(AttentionBackend::Online, true);
-        state.step(&[1]).unwrap();
-        let before = snapshot(&state);
-        let stats = state.block_cache_stats().unwrap();
-        state.max_bytes = expected.conservative_payload_bytes - 1;
-        assert!(state.step(&[2, 0]).is_err());
-        assert_eq!(state.len(), 1);
-        assert_eq!(snapshot(&state), before);
-        assert_eq!(state.block_cache_stats().unwrap(), stats);
-        state.max_bytes = 1 << 20;
-        assert_eq!(
-            state.step(&[2, 0]).unwrap().logits.as_slice(),
-            expected.logits.as_slice()
-        );
-        assert_eq!(snapshot(&state), snapshot(&oracle));
+        for gemma in [false, true] {
+            let make = || {
+                if gemma {
+                    gemma_decoder(AttentionBackend::Online, true, 2)
+                } else {
+                    decoder_with_storage(AttentionBackend::Online, true)
+                }
+            };
+            let mut oracle = make();
+            oracle.step(&[1]).unwrap();
+            let expected = oracle.step(&[2, 0]).unwrap();
+            let mut state = make();
+            state.step(&[1]).unwrap();
+            let before = snapshot(&state);
+            let stats = state.block_cache_stats().unwrap();
+            state.max_bytes = expected.conservative_payload_bytes - 1;
+            assert!(state.step(&[2, 0]).is_err());
+            assert_eq!(state.len(), 1);
+            assert_eq!(snapshot(&state), before);
+            assert_eq!(state.block_cache_stats().unwrap(), stats);
+            state.max_bytes = 1 << 20;
+            assert_eq!(
+                state.step(&[2, 0]).unwrap().logits.as_slice(),
+                expected.logits.as_slice()
+            );
+            assert_eq!(snapshot(&state), snapshot(&oracle));
+        }
     }
     #[test]
     fn cancellation_during_later_prefill_chunk_reports_committed_prefix_and_suffix_retry() {

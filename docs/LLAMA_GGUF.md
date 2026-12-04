@@ -105,3 +105,7 @@ architecture-neutral. See [QWEN2_GGUF.md](QWEN2_GGUF.md).
 Legacy `llama`-encoded dense Mistral checkpoints with sliding windows use a
 separate [explicit Mistral profile](MISTRAL_GGUF.md). Ordinary Llama loading still
 rejects sliding-window metadata; it never guesses missing model execution fields.
+
+Gemma 3 text uses a separate [Gemma adapter](GEMMA3_GGUF.md), with rectangular
+projections, additional norms, tanh GeGLU and hybrid local/global attention.
+Ordinary Llama loading does not reinterpret a `gemma3` file.

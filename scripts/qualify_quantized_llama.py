@@ -48,13 +48,13 @@ def request(url, path, body=None):
         return json.load(response)
 
 @contextlib.contextmanager
-def server(binary, model, log, startup_timeout=30, extra_args=()):
+def server(binary, model, log, startup_timeout=30, extra_args=(), context=256):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
     url = f'http://127.0.0.1:{port}'
     args = [str(binary.resolve()), '--model', str(model.resolve()), '--host', '127.0.0.1',
-            '--port', str(port), '--ctx-size', '256', '--parallel', '1', '--threads', '1',
+            '--port', str(port), '--ctx-size', str(context), '--parallel', '1', '--threads', '1',
             '--threads-batch', '1', '--n-gpu-layers', '0', '--cache-type-k', 'f32',
             '--cache-type-v', 'f32', '--flash-attn', 'off', '--no-warmup', *extra_args]
     with log.open('w') as stream:
@@ -75,7 +75,7 @@ def server(binary, model, log, startup_timeout=30, extra_args=()):
                 raise AssertionError('reference server build does not match pin')
             if pathlib.Path(props.get('model_path', '')).resolve() != model.resolve():
                 raise AssertionError('reference model path mismatch')
-            if props.get('default_generation_settings', {}).get('n_ctx') != 256:
+            if props.get('default_generation_settings', {}).get('n_ctx') != context:
                 raise AssertionError('reference context mismatch')
             yield url, props, args
         finally:

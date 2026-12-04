@@ -193,6 +193,12 @@ An [explicit Mistral sliding-window adapter](docs/MISTRAL_GGUF.md) adds trained
 TinyMistral-248M Q8_0 token-ID inference with boundary-crossing reference checks.
 The old GGUF omits its window field, so this profile requires the caller to
 supply the authoritative positive window; no filename-based inference is used.
+The [provisional support matrix](docs/SUPPORT_MATRIX.md) separates implemented
+profiles from exact checkpoint, tokenizer and hardware evidence.
+A [Gemma 3 text adapter](docs/GEMMA3_GGUF.md) adds independent embedding/query
+widths, per-head and post-branch norms, tanh GeGLU and hybrid local/global
+attention. Its pinned 270M Q8_0 token-ID checkpoint is compared to independent
+FP32 Transformers and pinned llama.cpp, including the 512-position boundary.
 
 Q4_0/Q8_0 block decoding and compressed scalar dot/GEMV/GEMM references are
 available in `rci-quant`. The GGUF loader and incremental decoder also execute

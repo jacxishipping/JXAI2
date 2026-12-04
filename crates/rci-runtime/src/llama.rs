@@ -3,7 +3,9 @@
 //! pairs), not original Hugging Face or Meta tensor files. Token IDs only.
 use crate::{
     RopeConfig, RopeLayout,
-    decoder::{DecoderConfig, DecoderError, DecoderWeight, DecoderWeights},
+    decoder::{
+        DecoderConfig, DecoderError, DecoderWeight, DecoderWeights, Gemma3Config, Gemma3LayerNorms,
+    },
 };
 use rci_gguf::{GgufError, GgufInfo, MetadataValue, ParseLimits, TensorInfo, TensorType};
 use rci_quant::{OwnedQuantMatrix, QuantError, QuantFormat};
@@ -176,12 +178,14 @@ pub(crate) enum DenseArchitecture {
     Llama,
     Qwen2,
     MistralSwa(u32),
+    Gemma3,
 }
 impl DenseArchitecture {
     fn name(self) -> &'static str {
         match self {
             Self::Llama | Self::MistralSwa(_) => "llama",
             Self::Qwen2 => "qwen2",
+            Self::Gemma3 => "gemma3",
         }
     }
 }
@@ -228,7 +232,14 @@ pub(crate) fn load_arch<R: Read + Seek>(
         if let Some(suffix) = key.strip_prefix(&prefix) {
             if !(ALLOWED.contains(&suffix)
                 || suffix == "attention.sliding_window"
-                    && matches!(architecture, DenseArchitecture::MistralSwa(_)))
+                    && matches!(architecture, DenseArchitecture::MistralSwa(_))
+                || architecture == DenseArchitecture::Gemma3
+                    && [
+                        "attention.sliding_window",
+                        "attention.sliding_window_pattern",
+                        "rope.freq_base_swa",
+                    ]
+                    .contains(&suffix))
             {
                 return Err(LlamaLoadError::Unsupported(key.clone()));
             }
@@ -280,16 +291,33 @@ pub(crate) fn load_arch<R: Read + Seek>(
     };
     let layers = integer(&info, &metadata_key("block_count"))?;
     let hidden = integer(&info, &metadata_key("feed_forward_length"))?;
-    if width % heads != 0 || heads % kv_heads != 0 || layers > 4096 {
+    // The pinned Gemma3 27B profile scales scores by embedding_width/heads,
+    // not head_width. Do not silently apply this adapter's baseline scale.
+    if architecture == DenseArchitecture::Gemma3 && layers == 62 {
+        return Err(LlamaLoadError::Unsupported(
+            "Gemma3 27B non-head-width attention scaling".into(),
+        ));
+    }
+    if (architecture != DenseArchitecture::Gemma3 && width % heads != 0)
+        || heads % kv_heads != 0
+        || layers > 4096
+    {
         return Err(LlamaLoadError::Metadata(
             "head divisibility or block count".into(),
         ));
     }
-    let d = width / heads;
-    let rotary = if architecture == DenseArchitecture::Qwen2
-        && !info
-            .metadata
-            .contains_key(&metadata_key("rope.dimension_count"))
+    let d = if architecture == DenseArchitecture::Gemma3 {
+        integer(&info, &metadata_key("attention.key_length"))?
+    } else {
+        width / heads
+    };
+    let query = heads.checked_mul(d).ok_or(LlamaLoadError::BudgetExceeded)?;
+    let rotary = if matches!(
+        architecture,
+        DenseArchitecture::Qwen2 | DenseArchitecture::Gemma3
+    ) && !info
+        .metadata
+        .contains_key(&metadata_key("rope.dimension_count"))
     {
         d
     } else {
@@ -348,16 +376,53 @@ pub(crate) fn load_arch<R: Read + Seek>(
         )?,
         rope: RopeConfig::new(
             rotary,
-            float(&info, &metadata_key("rope.freq_base"), Some(10000.))?,
+            float(
+                &info,
+                &metadata_key("rope.freq_base"),
+                if architecture == DenseArchitecture::Gemma3 {
+                    None
+                } else {
+                    Some(10000.)
+                },
+            )?,
             1.,
             context,
-            if architecture == DenseArchitecture::Qwen2 {
+            if matches!(
+                architecture,
+                DenseArchitecture::Qwen2 | DenseArchitecture::Gemma3
+            ) {
                 RopeLayout::SplitHalf
             } else {
                 RopeLayout::Interleaved
             },
         )
         .map_err(|e| LlamaLoadError::Decoder(DecoderError::Kernel(e)))?,
+    };
+    let gemma3 = if architecture == DenseArchitecture::Gemma3 {
+        let key = metadata_key("attention.sliding_window");
+        let sliding_window =
+            u32::try_from(integer(&info, &key)?).map_err(|_| LlamaLoadError::Metadata(key))?;
+        let pattern = metadata_key("attention.sliding_window_pattern");
+        let full_attention_interval = if info.metadata.contains_key(&pattern) {
+            integer(&info, &pattern)?
+        } else {
+            6
+        };
+        Some(Gemma3Config {
+            embedding_width: width,
+            local_rope: RopeConfig::new(
+                d,
+                float(&info, &metadata_key("rope.freq_base_swa"), Some(10000.))?,
+                1.,
+                context,
+                RopeLayout::SplitHalf,
+            )
+            .map_err(|e| LlamaLoadError::Decoder(DecoderError::Kernel(e)))?,
+            sliding_window,
+            full_attention_interval,
+        })
+    } else {
+        None
     };
     let kv = kv_heads
         .checked_mul(d)
@@ -370,10 +435,10 @@ pub(crate) fn load_arch<R: Read + Seek>(
     for layer in 0..layers {
         for (name, shape, transpose) in [
             ("attn_norm", vec![width], false),
-            ("attn_q", vec![width, width], true),
+            ("attn_q", vec![width, query], true),
             ("attn_k", vec![width, kv], true),
             ("attn_v", vec![width, kv], true),
-            ("attn_output", vec![width, width], true),
+            ("attn_output", vec![query, width], true),
             ("ffn_norm", vec![width], false),
             ("ffn_gate", vec![width, hidden], true),
             ("ffn_up", vec![width, hidden], true),
@@ -412,6 +477,22 @@ pub(crate) fn load_arch<R: Read + Seek>(
         }
         if has_output_bias {
             mapping.push(Mapping::new("output.bias".into(), &[tokens], false));
+        }
+    }
+    if gemma3.is_some() {
+        for layer in 0..layers {
+            for (name, count) in [
+                ("attn_q_norm", d),
+                ("attn_k_norm", d),
+                ("post_attention_norm", width),
+                ("post_ffw_norm", width),
+            ] {
+                mapping.push(Mapping::new(
+                    format!("blk.{layer}.{name}.weight"),
+                    &[count],
+                    false,
+                ));
+            }
         }
     }
     let directory: BTreeMap<_, _> = info.tensors.iter().map(|t| (t.name.as_str(), t)).collect();
@@ -491,7 +572,27 @@ pub(crate) fn load_arch<R: Read + Seek>(
         };
         tensors.push(weight);
     }
-    let weights = if architecture == DenseArchitecture::Qwen2 {
+    let weights = if let Some(profile) = gemma3 {
+        let mut norms = Vec::new();
+        norms
+            .try_reserve_exact(layers)
+            .map_err(|_| TensorError::AllocationFailed)?;
+        let mut extra = tensors.drain(config.layers * 9 + 3..);
+        let vector = |value| match value {
+            DecoderWeight::F32(t) => t,
+            _ => unreachable!("preflight requires F32 norms"),
+        };
+        for _ in 0..layers {
+            norms.push(Gemma3LayerNorms {
+                query: vector(extra.next().unwrap()),
+                key: vector(extra.next().unwrap()),
+                post_attention: vector(extra.next().unwrap()),
+                post_feedforward: vector(extra.next().unwrap()),
+            });
+        }
+        drop(extra);
+        DecoderWeights::from_gemma3(config, tensors, profile, norms, options.max_weight_bytes)?
+    } else if architecture == DenseArchitecture::Qwen2 {
         let mut biases = Vec::new();
         biases
             .try_reserve_exact(layers)
