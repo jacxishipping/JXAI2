@@ -38,6 +38,11 @@ sampling and chat orchestration remain open.
 
 ## Checkpoint evidence
 
+See [native trained-checkpoint CI](NATIVE_CHECKPOINT_CI.md) for automated corpus
+preparation, native x86-64/ARM64 regression jobs, evidence artifacts and current
+execution status. These regressions complement the independent mathematical
+comparisons below.
+
 | Checkpoint/profile | Mathematical comparison and limits | Reproduction and report |
 |---|---|---|
 | stories260K F32 | 3 prompts, 16 greedy IDs each; all 512 probabilities; pinned llama.cpp F32 K/V | [FP32 qualification](LLAMA_QUALIFICATION.md), [report](qualification/stories260k-f32.json) |

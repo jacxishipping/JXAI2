@@ -191,3 +191,8 @@ passed both release CLI qualification and the optional release regression; the
 latter took 7.72 seconds. These identity/first-token checks complement, rather
 than repeat, the longer independent mathematical reports. Previous Gemma commit
 `91495ab` passed native x86-64/ARM64 CI in run `47358671623`.
+
+The [native checkpoint CI](NATIVE_CHECKPOINT_CI.md) now prepares this exact corpus
+and explicitly runs all eight optional trained-checkpoint regressions on both
+native runner architectures. Default fixture tests remain independent of model
+downloads; see that document for execution status and retained evidence.

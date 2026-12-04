@@ -51,6 +51,8 @@ The toolchain is pinned in `rust-toolchain.toml`. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for all checks and the unsafe-code policy, and
 [implementation status](docs/IMPLEMENTATION_STATUS.md) for completed scope and
 next steps. See the [Llama GGUF adapter](docs/LLAMA_GGUF.md) for the experimental token-ID inference path.
+The [native trained-checkpoint jobs](docs/NATIVE_CHECKPOINT_CI.md) prepare seven
+exact public artifacts and run the optional model regressions on x86-64 and ARM64.
 
 Inspect this machine as JSON:
 

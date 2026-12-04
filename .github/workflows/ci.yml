@@ -3,6 +3,7 @@ name: Rust
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,6 +24,8 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      - name: Corpus preparation integrity tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - run: cargo bench -p rci-bench --bench scalar --locked -- --test
       - run: cargo build --workspace --release --locked
       - name: Native packed GEMM measurements
@@ -51,3 +54,75 @@ jobs:
       - run: cargo doc --workspace --no-deps --locked
         env:
           RUSTDOCFLAGS: -D warnings
+
+  checkpoints:
+    name: Trained checkpoints (${{ matrix.runner }})
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned toolchain
+        run: rustup show active-toolchain
+      - name: Fetch pinned conversion source
+        uses: actions/checkout@v4
+        with:
+          repository: ggml-org/llama.cpp
+          ref: 59b716523f1ba73be12a9f0f51eb4c072b7fa523
+          path: target/checkpoint-reference
+          persist-credentials: false
+      - name: Build native corpus quantizer
+        run: |
+          cmake -S target/checkpoint-reference -B target/checkpoint-reference-build \
+            -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF \
+            -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF
+          cmake --build target/checkpoint-reference-build --target llama-quantize -j 2
+      - name: Prepare and verify all seven exact artifacts
+        run: |
+          mkdir -p "$RUNNER_TEMP/checkpoint-evidence"
+          lscpu --json > "$RUNNER_TEMP/checkpoint-evidence/cpu.json"
+          rustc -Vv > "$RUNNER_TEMP/checkpoint-evidence/rustc.txt"
+          git -C target/checkpoint-reference rev-parse HEAD > "$RUNNER_TEMP/checkpoint-evidence/conversion-revision.txt"
+          sha256sum target/checkpoint-reference-build/bin/llama-quantize > "$RUNNER_TEMP/checkpoint-evidence/conversion-binary.sha256"
+          sha256sum target/checkpoint-reference-build/bin/*.so > "$RUNNER_TEMP/checkpoint-evidence/conversion-libraries.sha256"
+          cp target/checkpoint-reference-build/CMakeCache.txt "$RUNNER_TEMP/checkpoint-evidence/"
+          python3 scripts/prepare_checkpoint_corpus.py \
+            --directory target/checkpoint-corpus \
+            --quantizer target/checkpoint-reference-build/bin/llama-quantize
+          cp target/checkpoint-corpus/preparation.json "$RUNNER_TEMP/checkpoint-evidence/"
+      - name: Build native registered generator
+        run: cargo build --release -p rci-runtime --example registered-generate --locked
+      - name: Qualify exact registry loading and committed first tokens
+        run: |
+          python3 scripts/qualify_registry.py --files target/checkpoint-corpus/files.json \
+            --rust-example target/release/examples/registered-generate \
+            --output "$RUNNER_TEMP/checkpoint-evidence/registry.json"
+      - name: Run every trained-checkpoint regression
+        shell: bash
+        run: |
+          set -o pipefail
+          export RCI_CHECKPOINT_FILES="$PWD/target/checkpoint-corpus/files.json"
+          export RCI_STORIES260K="$PWD/target/checkpoint-corpus/stories260K.gguf"
+          export RCI_QUANT_STORIES_DIR="$PWD/target/checkpoint-corpus"
+          export RCI_BF16_STORIES="$PWD/target/checkpoint-corpus/stories260K-BF16.gguf"
+          export RCI_QWEN2_MODEL="$PWD/target/checkpoint-corpus/qwen2.5-0.5b-instruct-q8_0.gguf"
+          export RCI_MISTRAL_MODEL="$PWD/target/checkpoint-corpus/tinymistral-248m.q8_0.gguf"
+          export RCI_GEMMA3_MODEL="$PWD/target/checkpoint-corpus/gemma-3-270m-Q8_0.gguf"
+          cargo test --release -p rci-runtime --locked \
+            --test registry_checkpoints --test llama_checkpoint --test quantized_checkpoint \
+            --test bf16_checkpoint --test spm_checkpoint --test qwen2_checkpoint \
+            --test mistral_checkpoint --test gemma3_checkpoint \
+            -- --ignored --test-threads=1 --nocapture 2>&1 \
+            | tee "$RUNNER_TEMP/checkpoint-evidence/regressions.log"
+      - name: Retain native trained-model evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trained-checkpoints-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/checkpoint-evidence/
+            target/checkpoint-corpus/*.quantize.log
+          if-no-files-found: warn

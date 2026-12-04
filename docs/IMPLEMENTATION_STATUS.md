@@ -1150,6 +1150,20 @@ registry/corpus implementation; formal milestone/release review, additional
 qualified combinations and remaining roadmap quality/performance gates are
 separate acceptance work.
 
+## M8 native trained-checkpoint CI expansion
+
+Registry commit `f0a14e4` passed both native default jobs in run `47366220038`.
+The new separate trained-checkpoint jobs prepare all seven exact catalogue
+artifacts and explicitly run all eight optional release regressions on native
+x86-64 and ARM64. The conversion source is pinned and every downloaded or
+derived artifact must match the catalogue's complete-file hash and length.
+The jobs retain CPU/compiler/converter provenance, identity reports and test
+logs on failure as well as success. Local integrity tests, real tiny-model
+download, byte-identical derivative reproduction and all-seven CLI checks passed.
+The workflow YAML and runner matrix parsed successfully. Native execution status
+and limitations are tracked in [native checkpoint CI](NATIVE_CHECKPOINT_CI.md).
+This closes an automation gap, not the full M8 qualification milestone.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;

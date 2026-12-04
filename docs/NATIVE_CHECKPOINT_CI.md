@@ -1,0 +1,86 @@
+# Native trained-checkpoint qualification
+
+The `Trained checkpoints` jobs in `.github/workflows/ci.yml` execute the same
+seven-artifact corpus on native `ubuntu-24.04` x86-64 and `ubuntu-24.04-arm`
+ARM64 runners. They run on pushes, pull requests and manual dispatch. Each job
+has a 45-minute limit; a failed download, conversion, hash, token or boundary
+check fails the job. A default test run still skips the large optional tests.
+
+## Corpus preparation
+
+`scripts/prepare_checkpoint_corpus.py` downloads four public files at the
+repository revisions in [the canonical catalogue](compatibility.json). It
+reproduces the three tiny Q4_0/Q8_0/BF16 derivatives using `llama-quantize`
+from commit `59b716523f1ba73be12a9f0f51eb4c072b7fa523`. CI checks out that exact
+source and builds the converter natively with native CPU tuning and OpenMP off.
+This C++ tool is a test-data preparation dependency, not a runtime dependency.
+
+Every file must match both the catalogue's complete-file length and SHA256,
+including locally generated variants on ARM64. A different-but-plausible
+conversion fails. Existing files are fully verified before reuse; corrupt
+files fail without replacement. Downloads use bounded chunks and reject
+truncation or excess bytes independently of HTTP content-length headers.
+New downloads and conversions use temporary files in the destination directory
+and are renamed only after verification. A failed preparation emits no new
+manifest. The complete `files.json` maps all checkpoint IDs to absolute paths.
+
+The files total approximately 1.24 GB. No expanded large FP32 files, Python
+ML packages, gated original weights, tokens or cloud credentials are needed.
+Derived files retain the original qualification's F32 FFN-down override where
+the 172-element dimension is not a complete quantization block.
+
+## Executed checks and retained evidence
+
+1. Build the registered generator in release mode and run `qualify_registry.py`.
+   Independently capture file hashes in Python and verify Rust's complete-file
+   identity, strict adapter, attention policy, dimensions, retained payload and
+   one committed greedy token for every entry. Reports record the actual host
+   architecture, compiler, source and binary fingerprints.
+2. Run all eight optional runtime checkpoint tests in release mode, sequentially:
+   registry, original Llama, Q4/Q8, BF16, SPM text, Qwen2 text, Mistral and Gemma3.
+   The existing architecture tests check longer pinned continuations and
+   reference/online/blocked cache paths, including Mistral's window-32 and
+   Gemma's window-512 transitions. `--test-threads=1` bounds concurrent model
+   residency. The eight tests cover seven model files because some tests share
+   artifacts or exercise several retained formats.
+3. Upload `trained-checkpoints-<runner>` even on failure: registry JSON when
+   produced, preparation provenance, regression stdout/stderr, CPU JSON,
+   compiler identity, conversion source revision, binary/shared-library hashes,
+   CMake configuration and conversion logs. `pipefail` preserves test failures
+   when output is also captured with `tee`.
+
+These jobs extend native model-path regression coverage. They do not rerun
+independent Transformers/llama.cpp numerical oracles, establish representative
+task quality, benchmark CPU performance, audit dependencies or qualify every
+member of a model family. Historical mathematical reports retain their original
+source fingerprints. Passing this corpus is one M8 gate, not full release
+acceptance.
+
+## Reproduction
+
+Build the converter from the exact revision above; then:
+
+```sh
+python3 -m unittest discover -s scripts -p 'test_*.py'
+python3 scripts/prepare_checkpoint_corpus.py \
+  --directory target/checkpoint-corpus \
+  --quantizer /path/to/pinned-build/bin/llama-quantize
+cargo build --release -p rci-runtime --example registered-generate --locked
+python3 scripts/qualify_registry.py --files target/checkpoint-corpus/files.json \
+  --rust-example target/release/examples/registered-generate \
+  --output target/checkpoint-corpus/registry.json
+```
+
+The workflow contains the complete environment-variable map and exact command
+for all eight ignored tests. The preparation script's converter path is supplied
+by the caller; outside CI its provenance is the caller's responsibility. Output
+hashes are always enforced. Unit tests cover exact download/reuse, truncation,
+oversized input, wrong digest and preservation/rejection of a corrupt cache.
+
+## Validation status
+
+Registry commit `f0a14e4` passed the original default native jobs in CI run
+`47366220038`; those jobs did not execute trained-model tests. Locally, the new
+preparation script fetched the pinned tiny FP32 file, regenerated all three
+derivatives with exact matching hashes and verified the existing three larger
+files. Native trained-model results will be recorded after the new jobs finish.
