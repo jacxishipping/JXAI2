@@ -106,7 +106,7 @@ Converted input:
 - File `tinymistral-248m.q8_0.gguf`, **265,261,344 bytes**, SHA256
   `dc363a8e84cd930b4ab25265ae147a2b9724381fc51d055fa05366565275ebd0`.
 - 12 layers, width 1024, 32 query heads, 8 KV heads, head width 32, FFN 4096,
-  vocabulary 32,005, trained context 32,768, RMS epsilon 1e-6, rotary base 10,000.
+  vocabulary 32,005, GGUF-declared context 32,768, RMS epsilon 1e-6, rotary base 10,000.
 - 86 Q8_0 matrices and 25 F32 normalization vectors; retained tensor payload
   **263,600,768 bytes**. Runtime activations and increasing-column matrix
   accumulation remain F32; no full-model F32 expansion occurs in Rust.

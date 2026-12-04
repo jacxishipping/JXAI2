@@ -1280,13 +1280,32 @@ entry contracts and partially traced called dependency boundaries. No critical
 finding was identified within that scope; independent review and complete
 dependency implementation audit remain open. New change-triggered/weekly CI
 adds native x86-64/ARM64 ASan and portable x86-64 Miri, preserving reports/logs
-with source/tool identities. Its newly added jobs still require observation.
+with source/tool identities. Run `47407836417` at `ead0a15` subsequently passed
+all three jobs: 77 ASan tests/doctests per native architecture and 25 isolated
+Miri tests/doctests. The corrected recorder's complete reports, CPU artifacts
+and compressed raw phase logs are committed with a native CI evidence index.
 See [memory safety](MEMORY_SAFETY.md) and the committed raw evidence.
 
 The preceding `65a1b91` commit passed all four native Rust CI jobs in run
 `47402482653`. Both trained-checkpoint hosts also passed all 80 shared-admission
 cases and eight trained regression harnesses; the current admission/CPU artifacts
 are retained byte-for-byte with an evidence index.
+
+## M8 API/provenance review — declared context
+
+The review identified a misleading training-provenance label: GGUF context
+metadata was exported as `trained_context`, although it does not establish
+historical training length. The pinned stories260K author recipe specifies 512
+tokens while that converted GGUF declares 2048. Catalogue schema 2 renames the
+field to `declared_context`; loader/dimension documentation now describes the
+actual configured/file-declared ceiling. No numeric ceiling, artifact hash,
+mapping, policy or inference arithmetic changes. The canonical export regression
+checks schema/value/key migration explicitly, and all four targeted model/runtime
+registry tests pass. Existing historical qualification hashes retain their
+original snapshot attribution; reports are not rewritten to imply a new run.
+See [the catalogue migration](COMPATIBILITY_REGISTRY.md#catalogue-schema-2-context-provenance).
+This finding/correction is part of the ongoing pre-stability API review, not a
+claim that the full M8/M9 API/release gates have been completed.
 
 ## Remaining milestone acceptance
 

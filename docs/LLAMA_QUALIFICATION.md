@@ -14,7 +14,7 @@ measured maximum errors are below `7e-7`. The machine-readable evidence is
 | Model SHA-256 | `270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d` |
 | Reference | llama.cpp `59b716523f1ba73be12a9f0f51eb4c072b7fa523` |
 | Runtime format | All FP32; width 64, 5 layers, 8 query / 4 KV heads, head width 8, FFN 172, vocabulary 512 |
-| Context | 256 for both engines; trained context 2048 |
+| Context | 256 for both engines; GGUF-declared context 2048 |
 | Prompts | `[1]`, `[1,403,407]`, `[1,261,376,298]` |
 | Decoding | Greedy, no repetition penalty, maximum 16 new IDs, EOS respected |
 

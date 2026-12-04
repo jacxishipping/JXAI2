@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "mode": "miri",
+  "measured_at_utc": "2026-12-04T19:25:20.235304+00:00",
+  "rust_source_sha256": "003afc660d59dde4a642c1d2f8d4dd1f04ac17147a23093dc2a89db4b75f1c29",
+  "git_commit": "ead0a156c76a7dc5f872564a950f96c851f265ea",
+  "git_dirty": false,
+  "target": "x86_64-unknown-linux-gnu",
+  "rustc": "rustc 1.87.0-nightly (287487624 2025-02-28)\nbinary: rustc\ncommit-hash: 287487624357c19b22d27aa3ed584b8ccd080b4d\ncommit-date: 2025-02-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.87.0-nightly\nLLVM version: 20.1.0",
+  "script_sha256": {
+    "scripts/qualify_memory_safety.py": "1a0c7b17254eb773eeb475c301cb521321703b51271fca4b9f0292ca428ee4eb",
+    "scripts/qualify_quantized_llama.py": "0fb8cded7aa1eb4306bdba5691b2e21af142345e452d466c1ad90aedd7e23198",
+    "scripts/qualify_llama.py": "00582dc5bbb2105f30ebe5681ccd4c5bf3c4ac4ec9a2a1a06d2af6cb519d4c33"
+  },
+  "environment": {
+    "RUSTUP_TOOLCHAIN": "nightly-2025-03-01",
+    "MIRIFLAGS": "-Zmiri-env-forward=PROPTEST_DISABLE_FAILURE_PERSISTENCE -Zmiri-env-forward=PROPTEST_CASES",
+    "PROPTEST_CASES": "8",
+    "PROPTEST_DISABLE_FAILURE_PERSISTENCE": "1",
+    "CARGO_TARGET_DIR": "/home/runner/work/JXAI2/JXAI2/target/safety-miri",
+    "XDG_CACHE_HOME": "/home/runner/work/JXAI2/JXAI2/target/safety-cache"
+  },
+  "records": [
+    {
+      "phase": "tensor",
+      "invocation": [
+        "cargo",
+        "+nightly-2025-03-01",
+        "miri",
+        "test",
+        "-p",
+        "rci-tensor",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "log": "tensor.log",
+      "log_sha256": "e4844cabc5d917be4e1476a843efb5de77665c193ee1b00798de7ed02e734eed",
+      "elapsed_seconds": 33.194505638,
+      "passed": 19,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "phase": "arena",
+      "invocation": [
+        "cargo",
+        "+nightly-2025-03-01",
+        "miri",
+        "test",
+        "-p",
+        "rci-memory",
+        "--test",
+        "foundations",
+        "--locked",
+        "arena_"
+      ],
+      "exit_code": 0,
+      "log": "arena.log",
+      "log_sha256": "fee7f25dc4760fc2ab26044f9051c0b329722734f2411bcaeefbe2d2e53858d3",
+      "elapsed_seconds": 3.8974102490000035,
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "phase": "workspace",
+      "invocation": [
+        "cargo",
+        "+nightly-2025-03-01",
+        "miri",
+        "test",
+        "-p",
+        "rci-memory",
+        "--test",
+        "foundations",
+        "--locked",
+        "workspace"
+      ],
+      "exit_code": 0,
+      "log": "workspace.log",
+      "log_sha256": "94cd1ab9e4b24fafd0dfc437e2fe1ca9ccf9bd92814a7231cbbdf1d7fddc48b1",
+      "elapsed_seconds": 17.31469541,
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "phase": "blocks",
+      "invocation": [
+        "cargo",
+        "+nightly-2025-03-01",
+        "miri",
+        "test",
+        "-p",
+        "rci-attention",
+        "--test",
+        "blocks",
+        "--locked",
+        "concurrent_"
+      ],
+      "exit_code": 0,
+      "log": "blocks.log",
+      "log_sha256": "89be9d40a008d71d83a93a61e9b4ac6f213105c0c3d2c1388691413a66db62b5",
+      "elapsed_seconds": 32.258396387999994,
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "scope": "Run bounded pinned-nightly Miri or native AddressSanitizer qualification.\n\nRequires nightly-2025-03-01; Miri additionally needs its miri/rust-src components.\nPrebuilt standard libraries are not ASan-instrumented. Miri intentionally covers\nportable tensor/workspace/block ownership, not SIMD or foreign mapping/NUMA ABI.",
+  "miri": "miri 0.1.0 (2874876243 2025-02-28)"
+}

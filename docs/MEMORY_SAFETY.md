@@ -60,6 +60,14 @@ the two test subprocesses actually passed. The minimum is corrected to two;
 the local index is explicitly curated from passing subprocess logs, and the
 new workflow validates the corrected runner end to end.
 
+The corrected runner subsequently passed all three jobs in native CI run
+`47407836417` at `ead0a15`: **77 ASan tests/doctests on each x86-64 and ARM64 host,
+and all 25 Miri tests/doctests**. The [native CI index](qualification/memory-safety-native-ci.json)
+retains successful job results, byte-identical generated reports, CPU evidence
+and hashes of the compressed raw phase logs. These reports identify the same
+Rust source fingerprint as the local safety evidence. This is actual complete
+recorder execution, independent of the local postprocessing corrections above.
+
 ## Explicit unsafe boundary review
 
 The [source-pinned review](qualification/unsafe-review.json) inventories all
@@ -108,5 +116,6 @@ regressions against empty, failing, ignored and sanitizer-error logs.
 `.github/workflows/memory-safety.yml` runs ASan on native x86-64 and ARM64 and
 Miri on x86-64 on relevant changes, weekly and on demand. It retains logs/reports
 even after failures. Adding that workflow is not a claim that its new jobs have
-already passed. Broader sanitizer/race campaigns, dependency/independent audit,
+already passed; the recorded successful run above supplies that evidence.
+Broader sanitizer/race campaigns, dependency/independent audit,
 performance regression tracking and API/release review remain separate M8 gates.

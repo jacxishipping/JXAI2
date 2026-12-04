@@ -79,6 +79,25 @@ qualification evidence. `Checkpoint` fields are private; entries are immutable
 and returned from a canonical static table. External callers cannot construct a
 different artifact and label it a built-in qualified checkpoint.
 
+### Catalogue schema 2: context provenance
+
+`dimensions.declared_context` is the GGUF metadata ceiling checked by loading,
+not independent evidence of the checkpoint's actual training sequence length.
+Schema 1 called this field `trained_context`, which overstated its provenance.
+For example, stories260K declares 2048 in GGUF, while its author's pinned
+training recipe specifies 512; the existing qualification runs use at most 256.
+The [quality provenance record](qualification/heldout-corpus.json) pins that
+recipe. The loader's numeric ceiling, artifact identities, tensor mappings,
+attention policies and inference arithmetic have not changed.
+
+Before API stability, catalogue consumers should require `schema_version == 2`
+and replace reads of `dimensions.trained_context` with
+`dimensions.declared_context`. Do not reinterpret that value as training-history
+proof. Historical reports retain the catalogue SHA/schema captured when they ran;
+their input hashes must be checked against that recorded Git snapshot, not a
+later edited catalogue. The export regression checks schema 2, the declared
+value and absence of the old misleading key.
+
 The Q4_0/Q8_0 stories files retain F32 FFN-down matrices because their input width
 172 is not a complete 32-element block width. BF16 is a separate retained format.
 The original/derived model descriptions point to their actual reference reports;

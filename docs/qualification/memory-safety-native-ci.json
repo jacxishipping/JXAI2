@@ -1,0 +1,293 @@
+{
+  "conclusion": "success",
+  "databaseId": 47407836417,
+  "headSha": "ead0a156c76a7dc5f872564a950f96c851f265ea",
+  "jobs": [
+    {
+      "completedAt": "2026-12-04T19:24:18Z",
+      "conclusion": "success",
+      "databaseId": 145303025006,
+      "name": "AddressSanitizer (ubuntu-24.04)",
+      "startedAt": "2026-12-04T19:23:43Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-04T19:23:48Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-04T19:23:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:23:55Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-04T19:23:48Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:24:05Z",
+          "conclusion": "success",
+          "name": "Install pinned sanitizer compiler",
+          "number": 3,
+          "startedAt": "2026-12-04T19:23:55Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:24:14Z",
+          "conclusion": "success",
+          "name": "Run native kernel and memory sanitizer qualification",
+          "number": 4,
+          "startedAt": "2026-12-04T19:24:05Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:24:16Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 5,
+          "startedAt": "2026-12-04T19:24:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:24:16Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 10,
+          "startedAt": "2026-12-04T19:24:16Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:24:16Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 11,
+          "startedAt": "2026-12-04T19:24:16Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/jacxishipping/JXAI2/actions/runs/47407836417/job/145303025006"
+    },
+    {
+      "completedAt": "2026-12-04T19:24:06Z",
+      "conclusion": "success",
+      "databaseId": 145303025403,
+      "name": "AddressSanitizer (ubuntu-24.04-arm)",
+      "startedAt": "2026-12-04T19:23:45Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-04T19:23:46Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-04T19:23:46Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:23:47Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-04T19:23:46Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:23:53Z",
+          "conclusion": "success",
+          "name": "Install pinned sanitizer compiler",
+          "number": 3,
+          "startedAt": "2026-12-04T19:23:47Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:24:01Z",
+          "conclusion": "success",
+          "name": "Run native kernel and memory sanitizer qualification",
+          "number": 4,
+          "startedAt": "2026-12-04T19:23:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:24:03Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 5,
+          "startedAt": "2026-12-04T19:24:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:24:03Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 10,
+          "startedAt": "2026-12-04T19:24:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:24:03Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 11,
+          "startedAt": "2026-12-04T19:24:03Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/jacxishipping/JXAI2/actions/runs/47407836417/job/145303025403"
+    },
+    {
+      "completedAt": "2026-12-04T19:25:23Z",
+      "conclusion": "success",
+      "databaseId": 145303025645,
+      "name": "Miri ownership and concurrent blocks",
+      "startedAt": "2026-12-04T19:23:43Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-04T19:23:44Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-04T19:23:43Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:23:45Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-04T19:23:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:23:53Z",
+          "conclusion": "success",
+          "name": "Install pinned interpreter and sources",
+          "number": 3,
+          "startedAt": "2026-12-04T19:23:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:25:20Z",
+          "conclusion": "success",
+          "name": "Interpret ownership, alignment and concurrent KV block tests",
+          "number": 4,
+          "startedAt": "2026-12-04T19:23:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:25:21Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 5,
+          "startedAt": "2026-12-04T19:25:20Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:25:21Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 10,
+          "startedAt": "2026-12-04T19:25:21Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-04T19:25:21Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 11,
+          "startedAt": "2026-12-04T19:25:21Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/jacxishipping/JXAI2/actions/runs/47407836417/job/145303025645"
+    }
+  ],
+  "status": "completed",
+  "schema_version": 1,
+  "rust_source_sha256": "003afc660d59dde4a642c1d2f8d4dd1f04ac17147a23093dc2a89db4b75f1c29",
+  "records": [
+    {
+      "mode": "asan",
+      "target": "x86_64-unknown-linux-gnu",
+      "report": "memory-safety-ci-asan-x86_64.json",
+      "report_sha256": "fd0515e01bb5408708cff8b2ee4bbedeb6c36168bfd064632a20d1cc3e134f44",
+      "records": [
+        {
+          "phase": "native",
+          "passed": 73,
+          "log": "memory-safety-ci-asan-x86_64-native.log.gz",
+          "log_sha256": "a1109d6fa565f38dd9c34cdcfce8a4a916b2b11345240ea1a845ec93754676ca"
+        },
+        {
+          "phase": "docs",
+          "passed": 4,
+          "log": "memory-safety-ci-asan-x86_64-docs.log.gz",
+          "log_sha256": "31d863f20b331cf48315f3ddb439b6f2cb12e8595f302bd711687d753ae39f8e"
+        }
+      ],
+      "passed": 77,
+      "cpu": "memory-safety-ci-asan-x86_64-cpu.json",
+      "cpu_sha256": "c52152516043af950817d9a6418d9768113006132756117a407d89a24b7a91cf"
+    },
+    {
+      "mode": "asan",
+      "target": "aarch64-unknown-linux-gnu",
+      "report": "memory-safety-ci-asan-aarch64.json",
+      "report_sha256": "5d6872e3e1ab96deb8e45c90c4f40c7f8dfb26aada7d92a57e26842224314887",
+      "records": [
+        {
+          "phase": "native",
+          "passed": 73,
+          "log": "memory-safety-ci-asan-aarch64-native.log.gz",
+          "log_sha256": "9f5837540cd706a0610bc93d87eb2a6c252e92e7b72587a11e584d7894d81a67"
+        },
+        {
+          "phase": "docs",
+          "passed": 4,
+          "log": "memory-safety-ci-asan-aarch64-docs.log.gz",
+          "log_sha256": "31d863f20b331cf48315f3ddb439b6f2cb12e8595f302bd711687d753ae39f8e"
+        }
+      ],
+      "passed": 77,
+      "cpu": "memory-safety-ci-asan-aarch64-cpu.json",
+      "cpu_sha256": "69b23f5d591548561ebd56f140304e31afafd72abc86c2b975bfebaada23158c"
+    },
+    {
+      "mode": "miri",
+      "target": "x86_64-unknown-linux-gnu",
+      "report": "memory-safety-ci-miri-x86_64.json",
+      "report_sha256": "c3f17b8e98e4593cf691ed8495dab96d4583f34e44e1a86bca62935b1372ee4c",
+      "records": [
+        {
+          "phase": "tensor",
+          "passed": 19,
+          "log": "memory-safety-ci-miri-x86_64-tensor.log.gz",
+          "log_sha256": "21fbe7c4b6c4ffeae3683ad5dc9222dace6c2cd86a80aac827d05b1775a71150"
+        },
+        {
+          "phase": "arena",
+          "passed": 2,
+          "log": "memory-safety-ci-miri-x86_64-arena.log.gz",
+          "log_sha256": "713178b410086ae7538e01b5af6553f2f4b8dafd895164eddeab1f563ef9885e"
+        },
+        {
+          "phase": "workspace",
+          "passed": 2,
+          "log": "memory-safety-ci-miri-x86_64-workspace.log.gz",
+          "log_sha256": "f4c1f5533e645cea120318805cb9f615e23682e950cd5b99fa2cecebd954aa9d"
+        },
+        {
+          "phase": "blocks",
+          "passed": 2,
+          "log": "memory-safety-ci-miri-x86_64-blocks.log.gz",
+          "log_sha256": "7de2502fefa3baa3df07229fea64a4fe9f1d8abdf35156bc62bedfdcbd4e32b0"
+        }
+      ],
+      "passed": 25
+    }
+  ],
+  "scope": "All three native CI memory-safety jobs passed at ead0a15. Complete corrected recorder execution: 77 ASan tests/doctests on each Linux x86_64/aarch64 host, and 25 isolated Miri tests/doctests. Reports copied byte-for-byte; source/tool/flags/log identities retained. Same limitations as the qualification script: prebuilt std uninstrumented; Miri portable subset only; not exhaustive or independent safety proof."
+}

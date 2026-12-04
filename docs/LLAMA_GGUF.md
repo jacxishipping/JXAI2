@@ -29,7 +29,8 @@ The loader accepts positive U32/U64 dimension metadata, validates head
 relationships and bounds layers to 4096. `tokenizer.ggml.tokens` must be a
 nonempty string array; optional `llama.vocab_size` must agree. BOS/EOS IDs are
 validated, but no IDs are added implicitly. Runtime context may be reduced,
-never extended beyond trained context. Frequency base defaults to 10000.
+never extended beyond the GGUF-declared context ceiling. That metadata does not
+independently prove the actual training length. Frequency base defaults to 10000.
 RMS epsilon is required. Full rotary width is required. Only absent or
 `reference` tensor layout and absent/`none` scaling with unit factors are
 accepted. Unknown `llama.*` metadata fails closed, so new architecture features

@@ -53,7 +53,7 @@ all absolute positions and allocated context remain budgeted.
 
 `Gemma3LoadOptions` aliases the provisional dense load options: parser limits,
 retained tensor budget and optional positive context limit no greater than the
-trained context. `LoadedGemma3` and `Gemma3LoadError` alias the dense result/error
+GGUF-declared context. `LoadedGemma3` and `Gemma3LoadError` alias the dense result/error
 surface. `load_gemma3_f32` rejects compressed tensors before payload reads.
 
 The loader requires `general.architecture=gemma3`, embedding/FFN/layer/context
@@ -118,7 +118,7 @@ not qualify trained Q4_0/BF16 checkpoints.
 - File `gemma-3-270m-Q8_0.gguf`, **291,543,744 bytes**, SHA256
   `e00cf79514204dfe2f4d6943f277ffea7fd8a4c8e955b4b7a869cfc157694881`.
 - 18 layers, embedding 640, query heads 4, KV heads 1, head width 256, FFN 2048,
-  vocabulary 262144, trained context 32768, RMS epsilon 1e-6, global RoPE base
+  vocabulary 262144, GGUF-declared context 32768, RMS epsilon 1e-6, global RoPE base
   1e6, local base 10000, window 512 and full-attention interval 6.
 - BOS 2, EOS 1, PAD 0 come from GGUF. The example uses explicit prompt IDs and
   only declared EOS; it does not infer additional end-of-generation IDs.

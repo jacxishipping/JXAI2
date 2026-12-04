@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "mode": "asan",
+  "measured_at_utc": "2026-12-04T19:24:14.583906+00:00",
+  "rust_source_sha256": "003afc660d59dde4a642c1d2f8d4dd1f04ac17147a23093dc2a89db4b75f1c29",
+  "git_commit": "ead0a156c76a7dc5f872564a950f96c851f265ea",
+  "git_dirty": false,
+  "target": "x86_64-unknown-linux-gnu",
+  "rustc": "rustc 1.87.0-nightly (287487624 2025-02-28)\nbinary: rustc\ncommit-hash: 287487624357c19b22d27aa3ed584b8ccd080b4d\ncommit-date: 2025-02-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.87.0-nightly\nLLVM version: 20.1.0",
+  "script_sha256": {
+    "scripts/qualify_memory_safety.py": "1a0c7b17254eb773eeb475c301cb521321703b51271fca4b9f0292ca428ee4eb",
+    "scripts/qualify_quantized_llama.py": "0fb8cded7aa1eb4306bdba5691b2e21af142345e452d466c1ad90aedd7e23198",
+    "scripts/qualify_llama.py": "00582dc5bbb2105f30ebe5681ccd4c5bf3c4ac4ec9a2a1a06d2af6cb519d4c33"
+  },
+  "environment": {
+    "RUSTUP_TOOLCHAIN": "nightly-2025-03-01",
+    "RUSTFLAGS": "-Zsanitizer=address -Cdebug-assertions=yes -Coverflow-checks=yes",
+    "RUSTDOCFLAGS": "-Zsanitizer=address -Cdebug-assertions=yes -Coverflow-checks=yes",
+    "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",
+    "PROPTEST_CASES": "64",
+    "CARGO_TARGET_DIR": "/home/runner/work/JXAI2/JXAI2/target/safety-asan",
+    "XDG_CACHE_HOME": "/home/runner/work/JXAI2/JXAI2/target/safety-cache"
+  },
+  "records": [
+    {
+      "phase": "native",
+      "invocation": [
+        "cargo",
+        "+nightly-2025-03-01",
+        "test",
+        "--lib",
+        "--tests",
+        "-p",
+        "rci-kernels",
+        "-p",
+        "rci-memory",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "log": "native.log",
+      "log_sha256": "bf456272a22b1b2c2bc0fc327c101dd5acaad0165cd7554ae26e52e022cf7004",
+      "elapsed_seconds": 9.042831129000007,
+      "passed": 73,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "phase": "docs",
+      "invocation": [
+        "cargo",
+        "+nightly-2025-03-01",
+        "test",
+        "--doc",
+        "-p",
+        "rci-kernels",
+        "-p",
+        "rci-memory",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "log": "docs.log",
+      "log_sha256": "fab67ede940aba8943cc7f33e1d1add77764ce97bb2f340715be260555e98b3f",
+      "elapsed_seconds": 0.45630728399999043,
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "scope": "Run bounded pinned-nightly Miri or native AddressSanitizer qualification.\n\nRequires nightly-2025-03-01; Miri additionally needs its miri/rust-src components.\nPrebuilt standard libraries are not ASan-instrumented. Miri intentionally covers\nportable tensor/workspace/block ownership, not SIMD or foreign mapping/NUMA ABI."
+}

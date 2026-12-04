@@ -79,8 +79,9 @@ impl From<DecoderError> for LlamaLoadError {
 pub struct LlamaLoadOptions {
     pub parse_limits: ParseLimits,
     pub max_weight_bytes: u64,
-    /// None uses the trained context. A smaller positive context bounds caches;
-    /// extension beyond trained context is unsupported.
+    /// None uses the GGUF-declared context. A smaller positive context bounds
+    /// caches; extension beyond the declared ceiling is unsupported. Metadata
+    /// alone does not establish the checkpoint's actual training context.
     pub context_limit: Option<u32>,
 }
 impl Default for LlamaLoadOptions {

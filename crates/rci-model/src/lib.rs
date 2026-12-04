@@ -10,6 +10,7 @@ pub use compatibility::{ArchitectureId, ArchitectureRegistry};
 /// Untrusted caller configuration; validate through ModelMetadata::new.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DecoderDimensions {
+    /// Declared/configured context ceiling, not proof of actual training length.
     pub context_length: usize,
     pub embedding_length: usize,
     pub feed_forward_length: usize,

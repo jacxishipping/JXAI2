@@ -35,13 +35,13 @@
       "bos_token": 1,
       "derivation": null,
       "dimensions": {
+        "declared_context": 2048,
         "embedding_width": 64,
         "feed_forward_width": 172,
         "head_width": 8,
         "heads": 8,
         "kv_heads": 4,
         "layers": 5,
-        "trained_context": 2048,
         "vocabulary": 512
       },
       "eos_token": 2,
@@ -76,13 +76,13 @@
       "bos_token": 1,
       "derivation": "pinned llama-quantize --pure --tensor-type ffn_down=f32 Q4_0",
       "dimensions": {
+        "declared_context": 2048,
         "embedding_width": 64,
         "feed_forward_width": 172,
         "head_width": 8,
         "heads": 8,
         "kv_heads": 4,
         "layers": 5,
-        "trained_context": 2048,
         "vocabulary": 512
       },
       "eos_token": 2,
@@ -118,13 +118,13 @@
       "bos_token": 1,
       "derivation": "pinned llama-quantize --pure --tensor-type ffn_down=f32 Q8_0",
       "dimensions": {
+        "declared_context": 2048,
         "embedding_width": 64,
         "feed_forward_width": 172,
         "head_width": 8,
         "heads": 8,
         "kv_heads": 4,
         "layers": 5,
-        "trained_context": 2048,
         "vocabulary": 512
       },
       "eos_token": 2,
@@ -160,13 +160,13 @@
       "bos_token": 1,
       "derivation": "pinned llama-quantize --pure BF16",
       "dimensions": {
+        "declared_context": 2048,
         "embedding_width": 64,
         "feed_forward_width": 172,
         "head_width": 8,
         "heads": 8,
         "kv_heads": 4,
         "layers": 5,
-        "trained_context": 2048,
         "vocabulary": 512
       },
       "eos_token": 2,
@@ -201,13 +201,13 @@
       "bos_token": 151643,
       "derivation": null,
       "dimensions": {
+        "declared_context": 32768,
         "embedding_width": 896,
         "feed_forward_width": 4864,
         "head_width": 64,
         "heads": 14,
         "kv_heads": 2,
         "layers": 24,
-        "trained_context": 32768,
         "vocabulary": 151936
       },
       "eos_token": 151645,
@@ -243,13 +243,13 @@
       "bos_token": 32000,
       "derivation": null,
       "dimensions": {
+        "declared_context": 32768,
         "embedding_width": 1024,
         "feed_forward_width": 4096,
         "head_width": 32,
         "heads": 32,
         "kv_heads": 8,
         "layers": 12,
-        "trained_context": 32768,
         "vocabulary": 32005
       },
       "eos_token": 32001,
@@ -289,13 +289,13 @@
       "bos_token": 2,
       "derivation": null,
       "dimensions": {
+        "declared_context": 32768,
         "embedding_width": 640,
         "feed_forward_width": 2048,
         "head_width": 256,
         "heads": 4,
         "kv_heads": 1,
         "layers": 18,
-        "trained_context": 32768,
         "vocabulary": 262144
       },
       "eos_token": 1,
@@ -323,6 +323,6 @@
       "tokenizer_profile": null
     }
   ],
-  "schema_version": 1,
-  "scope": "Exact individually measured GGUF artifacts, not general family or release support. Hash verification plus strict runtime validation is required. Tokenizer labels are separate qualified profiles, not automatically executed."
+  "schema_version": 2,
+  "scope": "Exact individually measured GGUF artifacts, not general family or release support. Hash verification plus strict runtime validation is required. Tokenizer labels are separate qualified profiles, not automatically executed. Declared context is a GGUF metadata ceiling, not verified training history."
 }

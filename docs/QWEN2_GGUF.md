@@ -75,7 +75,7 @@ The input is the official `Qwen/Qwen2.5-0.5B-Instruct-GGUF` repository at revisi
 - File bytes: **675,710,816**.
 - SHA256: `ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e`.
 - 24 layers, width 896, 14 query heads, 2 KV heads, head width 64, FFN width
-  4,864 and vocabulary 151,936; trained context 32,768, evaluation context 256.
+  4,864 and vocabulary 151,936; GGUF-declared context 32,768, evaluation context 256.
 - 170 Q8_0 matrices and 121 F32 vectors (49 norms and 72 attention biases).
 - Runtime retained weight payload: **669,763,072 bytes**. Returned vocabulary
   pieces/parser metadata are outside the weight/decoder payload number.

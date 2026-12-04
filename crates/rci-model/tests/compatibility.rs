@@ -108,4 +108,17 @@ fn exported_json_matches_checked_in_machine_readable_matrix() {
     let checked: serde_json::Value =
         serde_json::from_str(include_str!("../../../docs/compatibility.json")).unwrap();
     assert_eq!(catalogue::catalogue_json(), checked);
+    assert_eq!(checked["schema_version"], 2);
+    for (entry, checkpoint) in checked["checkpoints"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(checkpoints())
+    {
+        assert_eq!(
+            entry["dimensions"]["declared_context"],
+            checkpoint.dimensions().context_length
+        );
+        assert!(entry["dimensions"].get("trained_context").is_none());
+    }
 }
