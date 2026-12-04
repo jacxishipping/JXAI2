@@ -441,8 +441,34 @@ On 2026-12-04, pinned Rust 1.85.0 Linux x86-64 formatting, strict all-target
 Clippy, 158 tests and twelve doctests, release build, warning-free docs and
 all-target AArch64 cross-compilation passed.
 
+## M1 — Direct causal MHA/GQA reference
+
+Added a scalar rci-attention reference with explicit contiguous query/key
+position ranges, validated MHA/GQA/MQA shapes and caller-owned f64 row scratch.
+Q/K/V/output are FP32 views; scores, max-subtracted softmax and weighted-value
+sums use f64 to provide an oracle for future optimized implementations. Shared
+shape/position/scratch and all finite-value checks precede any output/scratch
+writes, including masked future inputs. The implementation allocates nothing.
+
+Nine tests cover 48 shape/head/position/width fixtures against independently
+materialized f64 scores, known causal averages, GQA head mapping, future-key
+isolation, prefill versus incremental-prefix parity, extreme finite data,
+strided/broadcast views, padding, empty axes and validation failure preservation.
+An executable GQA example returns [2,2,10,10,3,3,15,15,5,5,20,20] with 24 scratch
+bytes. This is direct reference execution; registry/runtime dispatch, runtime
+scratch accounting and cache ownership remain pending. No unsafe code or external
+dependency was added; attention now depends on the existing tensor crate.
+
+Token-input/RoPE work was committed and pushed as da6b6d3 and passed native
+x86-64 and ARM CI: [run 47236435398](https://github.com/jacxishipping/JXAI2/actions/runs/47236435398).
+On 2026-12-04, pinned Rust 1.85.0 Linux x86-64 formatting, strict all-target
+Clippy, 167 tests and twelve doctests, release build, warning-free docs,
+all-target AArch64 cross-compilation and six Criterion smoke workloads passed.
+The attention reference remains local/uncommitted and awaits native ARM CI after push.
+See [CAUSAL_ATTENTION.md](CAUSAL_ATTENTION.md) for its numerical and resource scope.
+
 ## Next work
 
-Implement causal MHA/GQA attention, followed by batched decoder integration for
-a complete synthetic transformer graph. Actual checkpoint/tokenizer provenance and inference qualification remain
+Integrate causal attention into registry/runtime dispatch with bounded scratch,
+then add batched decoder integration for a complete synthetic transformer graph. Actual checkpoint/tokenizer provenance and inference qualification remain
 separate. Broader isolated pool scaling remains qualification work.

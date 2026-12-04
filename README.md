@@ -156,3 +156,7 @@ cargo run -p rci-runtime --example token-scores --locked
 
 See [runtime contracts](docs/RUNTIME_CORE.md) for token namespaces, ownership and
 payload accounting. A complete transformer and checkpoint inference are pending.
+
+A direct scalar causal MHA/GQA/MQA reference is available with explicit position
+ranges and caller-owned scratch; see [causal attention](docs/CAUSAL_ATTENTION.md).
+Runtime attention dispatch and a complete transformer remain pending.

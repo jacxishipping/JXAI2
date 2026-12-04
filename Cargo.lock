@@ -411,6 +411,9 @@ dependencies = [
 [[package]]
 name = "rci-attention"
 version = "0.1.0"
+dependencies = [
+ "rci-tensor",
+]
 
 [[package]]
 name = "rci-bench"
