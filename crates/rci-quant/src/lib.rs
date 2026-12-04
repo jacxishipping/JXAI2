@@ -1,42 +1,50 @@
-//! Checked little-endian GGML Q4_0/Q8_0 storage and scalar reference compute.
+//! Checked little-endian GGML Q4_0/Q8_0 and BF16 retained storage and compute.
 //! Weight bytes remain compressed; compute decodes individual blocks without
 //! full matrix expansion, allocation, SIMD, threads or activation quantization.
 #![deny(unsafe_code)]
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Retained weight format. BF16 is a floating-point format, not block quantization.
 pub enum QuantFormat {
     Q4_0,
     Q8_0,
+    BF16,
 }
 impl QuantFormat {
     pub const fn gguf_type_id(self) -> u32 {
         match self {
             Self::Q4_0 => 2,
             Self::Q8_0 => 8,
+            Self::BF16 => 30,
         }
     }
     pub const fn block_elements(self) -> usize {
-        32
+        match self {
+            Self::BF16 => 1,
+            Self::Q4_0 | Self::Q8_0 => 32,
+        }
     }
     pub const fn block_bytes(self) -> usize {
         match self {
             Self::Q4_0 => 18,
             Self::Q8_0 => 34,
+            Self::BF16 => 2,
         }
     }
     pub fn from_gguf_type_id(id: u32) -> Result<Self, QuantError> {
         match id {
             2 => Ok(Self::Q4_0),
             8 => Ok(Self::Q8_0),
+            30 => Ok(Self::BF16),
             _ => Err(QuantError::UnsupportedType(id)),
         }
     }
     /// Every row must contain complete blocks; no ceil or padded reinterpretation.
     pub fn row_bytes(self, columns: usize) -> Result<usize, QuantError> {
-        if columns % 32 != 0 {
+        if columns % self.block_elements() != 0 {
             return Err(QuantError::BlockWidth);
         }
-        (columns / 32)
+        (columns / self.block_elements())
             .checked_mul(self.block_bytes())
             .ok_or(QuantError::Overflow)
     }
@@ -48,6 +56,7 @@ pub enum QuantError {
     Overflow,
     Length { expected: usize, actual: usize },
     NonFiniteScale { block: usize },
+    NonFiniteWeight { element: usize },
     Index,
     BudgetExceeded,
 }
@@ -56,7 +65,7 @@ impl std::fmt::Display for QuantError {
         match self {
             Self::UnsupportedType(id) => write!(
                 f,
-                "unsupported GGUF quantization type {id}; expected Q4_0 (2) or Q8_0 (8)"
+                "unsupported GGUF quantization type {id}; expected Q4_0 (2), Q8_0 (8) or BF16 (30)"
             ),
             Self::BlockWidth => write!(f, "quantized row width must be a multiple of 32"),
             Self::Overflow => write!(f, "quantized tensor size overflow"),
@@ -65,6 +74,9 @@ impl std::fmt::Display for QuantError {
             }
             Self::NonFiniteScale { block } => {
                 write!(f, "nonfinite FP16 scale in quantized block {block}")
+            }
+            Self::NonFiniteWeight { element } => {
+                write!(f, "nonfinite BF16 weight at element {element}")
             }
             Self::Index => write!(f, "quantized row index outside matrix"),
             Self::BudgetExceeded => write!(f, "compressed weight payload budget exceeded"),
@@ -78,6 +90,14 @@ fn exact(actual: usize, expected: usize) -> Result<(), QuantError> {
     } else {
         Err(QuantError::Length { expected, actual })
     }
+}
+/// Widen an IEEE BF16 encoding exactly, including signed zero and NaN payloads.
+/// Matrix constructors separately reject nonfinite weights.
+pub fn bf16_to_f32(bits: u16) -> f32 {
+    f32::from_bits(u32::from(bits) << 16)
+}
+fn bf16(bytes: &[u8]) -> f32 {
+    bf16_to_f32(u16::from_le_bytes([bytes[0], bytes[1]]))
 }
 fn half(bits: u16) -> f32 {
     let sign = u32::from(bits & 0x8000) << 16;
@@ -99,15 +119,17 @@ fn scale(block: &[u8]) -> f32 {
     half(u16::from_le_bytes([block[0], block[1]]))
 }
 fn decode(format: QuantFormat, block: &[u8], out: &mut [f32; 32]) {
-    let d = scale(block);
     match format {
+        QuantFormat::BF16 => out[0] = bf16(block),
         QuantFormat::Q4_0 => {
+            let d = scale(block);
             for j in 0..16 {
                 out[j] = f32::from(i16::from(block[2 + j] & 15) - 8) * d;
                 out[j + 16] = f32::from(i16::from(block[2 + j] >> 4) - 8) * d;
             }
         }
         QuantFormat::Q8_0 => {
+            let d = scale(block);
             for j in 0..32 {
                 out[j] = f32::from(i8::from_ne_bytes([block[2 + j]])) * d;
             }
@@ -166,7 +188,8 @@ impl OwnedQuantMatrix {
 }
 /// Immutable validated output-major rows. In GGUF, dimensions are `[columns,rows]`.
 /// Dimensions may be zero; lengths must match exactly and every block's FP16
-/// scale must be finite. Signed and subnormal scales are supported.
+/// scale must be finite. Signed and subnormal scales are supported. BF16 rows
+/// may have any width; every stored BF16 value must be finite.
 #[derive(Debug, Clone, Copy)]
 pub struct QuantMatrix<'a> {
     format: QuantFormat,
@@ -189,7 +212,11 @@ impl<'a> QuantMatrix<'a> {
             rows.checked_mul(row_bytes).ok_or(QuantError::Overflow)?,
         )?;
         for (index, block) in data.chunks_exact(format.block_bytes()).enumerate() {
-            if !scale(block).is_finite() {
+            if format == QuantFormat::BF16 {
+                if !bf16(block).is_finite() {
+                    return Err(QuantError::NonFiniteWeight { element: index });
+                }
+            } else if !scale(block).is_finite() {
                 return Err(QuantError::NonFiniteScale { block: index });
             }
         }
@@ -220,6 +247,12 @@ impl<'a> QuantMatrix<'a> {
         }
         exact(out.len(), self.columns)?;
         let data = &self.data[row * self.row_bytes..(row + 1) * self.row_bytes];
+        if self.format == QuantFormat::BF16 {
+            for (bytes, value) in data.chunks_exact(2).zip(out) {
+                *value = bf16(bytes);
+            }
+            return Ok(());
+        }
         for (block, output) in data
             .chunks_exact(self.format.block_bytes())
             .zip(out.chunks_exact_mut(32))
@@ -266,6 +299,12 @@ impl<'a> QuantMatrix<'a> {
     fn dot_valid(&self, row: usize, input: &[f32]) -> f32 {
         let data = &self.data[row * self.row_bytes..(row + 1) * self.row_bytes];
         let mut sum = 0f32;
+        if self.format == QuantFormat::BF16 {
+            for (bytes, activation) in data.chunks_exact(2).zip(input) {
+                sum += bf16(bytes) * activation;
+            }
+            return sum;
+        }
         for (block, activation) in data
             .chunks_exact(self.format.block_bytes())
             .zip(input.chunks_exact(32))

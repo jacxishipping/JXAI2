@@ -49,15 +49,32 @@ fn weights(format: QuantFormat, mixed: bool) -> (DecoderWeights, DecoderWeights)
             (dims[1], dims[0])
         };
         let mut bytes = vec![0; rows * format.row_bytes(cols).unwrap()];
-        for (block_index, block) in bytes.chunks_exact_mut(format.block_bytes()).enumerate() {
-            block[..2].copy_from_slice(&0x2400u16.to_le_bytes()); // exact scale 1/64
-            for (i, code) in block[2..].iter_mut().enumerate() {
-                *code = match format {
-                    QuantFormat::Q4_0 => ((i + block_index * 3 + index) % 256) as u8,
-                    QuantFormat::Q8_0 => {
-                        ((i as i32 * 7 + block_index as i32 + index as i32) % 23 - 11) as i8 as u8
-                    }
-                };
+        if format == QuantFormat::BF16 {
+            for row in 0..rows {
+                for col in 0..cols {
+                    let offset = if index == 0 {
+                        row * cols + col
+                    } else {
+                        col * rows + row
+                    };
+                    let bits = (tensor.as_slice()[offset].to_bits() >> 16) as u16;
+                    let target = (row * cols + col) * 2;
+                    bytes[target..target + 2].copy_from_slice(&bits.to_le_bytes());
+                }
+            }
+        } else {
+            for (block_index, block) in bytes.chunks_exact_mut(format.block_bytes()).enumerate() {
+                block[..2].copy_from_slice(&0x2400u16.to_le_bytes()); // exact scale 1/64
+                for (i, code) in block[2..].iter_mut().enumerate() {
+                    *code = match format {
+                        QuantFormat::BF16 => unreachable!("Q4/Q8 fixture"),
+                        QuantFormat::Q4_0 => ((i + block_index * 3 + index) % 256) as u8,
+                        QuantFormat::Q8_0 => {
+                            ((i as i32 * 7 + block_index as i32 + index as i32) % 23 - 11) as i8
+                                as u8
+                        }
+                    };
+                }
             }
         }
         let q = QuantMatrix::new(format, rows, cols, &bytes).unwrap();
@@ -87,7 +104,7 @@ fn weights(format: QuantFormat, mixed: bool) -> (DecoderWeights, DecoderWeights)
 }
 #[test]
 fn compressed_embeddings_and_all_projections_match_expanded_decoder_across_chunks() {
-    for format in [QuantFormat::Q4_0, QuantFormat::Q8_0] {
+    for format in [QuantFormat::Q4_0, QuantFormat::Q8_0, QuantFormat::BF16] {
         for mixed in [false, true] {
             for chunks in [vec![5], vec![1; 5], vec![2, 3]] {
                 let (compressed, expanded) = weights(format, mixed);
@@ -145,7 +162,7 @@ fn compressed_payload_admission_is_enforced_before_cache_allocation() {
 
 #[test]
 fn compressed_weights_execute_with_block_staging_and_identify_both_direct_paths() {
-    for format in [QuantFormat::Q4_0, QuantFormat::Q8_0] {
+    for format in [QuantFormat::Q4_0, QuantFormat::Q8_0, QuantFormat::BF16] {
         for mixed in [false, true] {
             let (compressed, expanded) = weights(format, mixed);
             let mut actual = IncrementalDecoder::new_with_blocks(compressed, BUDGET, 3).unwrap();
@@ -179,7 +196,7 @@ fn compressed_weights_execute_with_block_staging_and_identify_both_direct_paths(
 #[test]
 fn compressed_weight_payload_is_shared_between_independent_decoders() {
     use std::sync::Arc;
-    for format in [QuantFormat::Q4_0, QuantFormat::Q8_0] {
+    for format in [QuantFormat::Q4_0, QuantFormat::Q8_0, QuantFormat::BF16] {
         for mixed in [false, true] {
             let (compressed, _) = weights(format, mixed);
             let shared = Arc::new(compressed);

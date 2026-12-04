@@ -3,7 +3,7 @@
 `rci_runtime::llama::load_llama` reads a little-endian v2/v3 GGUF and
 constructs explicit decoder weights. It supports conventional dense Llama
 pre-norm RMS/SiLU-SwiGLU blocks with MHA/GQA/MQA, equal full rotary key/value
-head widths, no biases and no RoPE scaling. It accepts FP32 normalization weights and FP32/Q4_0/Q8_0 matrices.
+head widths, no biases and no RoPE scaling. It accepts FP32 normalization weights and FP32/Q4_0/Q8_0/BF16 matrices.
 `load_llama_f32` remains a strict FP32-only entry point. The example uses
 `load_llama`. F16 and other matrix formats fail explicitly.
 This adapter is separate from the abstract `rci-model::ArchitectureRegistry`,
@@ -79,3 +79,10 @@ records successful stories260K FP32 qualification.
 The mapping follows the primary [GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md),
 [Llama tensor graph](https://github.com/ggml-org/llama.cpp/blob/59b716523f1ba73be12a9f0f51eb4c072b7fa523/src/models/llama.cpp)
 and [converter Q/K permutation](https://github.com/ggml-org/llama.cpp/blob/59b716523f1ba73be12a9f0f51eb4c072b7fa523/conversion/llama.py).
+
+## BF16 matrix extension
+
+`load_llama` also accepts retained BF16 (GGUF type 30) matrices with F32 norms.
+F16 and BF16 normalization vectors remain unsupported. See
+[BF16_QUALIFICATION.md](BF16_QUALIFICATION.md) for numerical, memory and checkpoint
+evidence, supported combinations and reproduction.

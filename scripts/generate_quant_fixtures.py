@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Q4_0/Q8_0 fixtures through the pinned ggml shared C reference."""
+"""Generate Q4_0/Q8_0/BF16 fixtures through the pinned ggml shared C reference."""
 import argparse
 import ctypes
 import hashlib
@@ -7,6 +7,7 @@ import json
 import pathlib
 import struct
 import subprocess
+import sys
 
 REVISION = "59b716523f1ba73be12a9f0f51eb4c072b7fa523"
 
@@ -38,6 +39,20 @@ def main():
             filename = f"{name}.{suffix}.bin"
             (args.output / filename).write_bytes(content)
             report["files"][filename] = dict(bytes=len(content), sha256=hashlib.sha256(content).hexdigest())
+    if sys.byteorder != "little":
+        parser.error("raw BF16 reference capture requires a little-endian host")
+    source = (ctypes.c_uint16 * 65536)(*range(65536))
+    output = (ctypes.c_float * 65536)()
+    function = library.ggml_bf16_to_fp32_row
+    function.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_float), ctypes.c_int64]
+    function.restype = None
+    function(source, output, len(output))
+    # Copy C memory directly: converting NaNs through Python floats can quiet them.
+    reference = ctypes.string_at(ctypes.addressof(output), ctypes.sizeof(output))
+    filename = "bf16.decoded.bin"
+    (args.output / filename).write_bytes(reference)
+    report["files"][filename] = dict(bytes=len(reference), sha256=hashlib.sha256(reference).hexdigest())
+    report["bf16_input"] = "all uint16 encodings in increasing order, including NaN payloads"
     (args.output / "provenance.json").write_text(json.dumps(report, indent=2) + "\n")
 
 if __name__ == "__main__":

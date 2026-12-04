@@ -184,7 +184,10 @@ available in `rci-quant`. The GGUF loader and incremental decoder also execute
 compressed Q4_0/Q8_0 matrices with FP32 activations. [Tiny-checkpoint numerical
 and perplexity measurements](docs/QUANTIZED_QUALIFICATION.md) are available;
 representative quality qualification remains open. See [quantized kernels](docs/QUANTIZED_KERNELS.md).
-Broader quantized checkpoint and representative quality qualification remain pending.
+[Retained BF16 matrices](docs/BF16_QUALIFICATION.md) are also supported with F32
+normalization vectors and FP32 activations. Exhaustive conversion fixtures and
+a pinned tiny-checkpoint comparison are available. Broader checkpoint and
+representative quality qualification remain pending.
 
 [Tiled online causal attention](docs/ONLINE_ATTENTION.md) is available as an
 explicit incremental-decoder option with bounded score scratch and local

@@ -161,7 +161,7 @@ pub fn load_llama_f32<R: Read + Seek>(
 ) -> Result<LoadedLlama> {
     load(reader, options, false)
 }
-/// Load FP32 normalization weights and FP32/Q4_0/Q8_0 matrices. Compressed
+/// Load FP32 normalization weights and FP32/Q4_0/Q8_0/BF16 matrices. Retained
 /// matrices retain their GGUF output-major blocks; no FP32 matrix expansion.
 /// Tied output weights are copied in their retained format and budgeted twice.
 /// Other tensor types, including F16, remain explicitly unsupported.
@@ -350,10 +350,13 @@ fn load<R: Read + Seek>(
         if tensor.tensor_type != TensorType::F32
             && !(compressed
                 && m.shape.len() == 2
-                && matches!(tensor.tensor_type, TensorType::Q4_0 | TensorType::Q8_0))
+                && matches!(
+                    tensor.tensor_type,
+                    TensorType::Q4_0 | TensorType::Q8_0 | TensorType::BF16
+                ))
         {
             return Err(LlamaLoadError::Unsupported(format!(
-                "{}: {:?}; expected F32, or Q4_0/Q8_0 for matrices in load_llama",
+                "{}: {:?}; expected F32, or Q4_0/Q8_0/BF16 for matrices in load_llama",
                 m.name, tensor.tensor_type
             )));
         }
@@ -381,6 +384,7 @@ fn load<R: Read + Seek>(
             let format = match tensor.tensor_type {
                 TensorType::Q4_0 => QuantFormat::Q4_0,
                 TensorType::Q8_0 => QuantFormat::Q8_0,
+                TensorType::BF16 => QuantFormat::BF16,
                 _ => unreachable!("types checked in preflight"),
             };
             let len =

@@ -17,6 +17,11 @@
     "q8_0.decoded.bin": {
       "bytes": 1024,
       "sha256": "26be24a615d88570a7fea11cb79adbcd2039142ab5315330d5747455ef980a32"
+    },
+    "bf16.decoded.bin": {
+      "bytes": 262144,
+      "sha256": "9207d7eb28680a098c73dbe536d1ff7b94311dc417b9a385e0af6660683e93ca"
     }
-  }
+  },
+  "bf16_input": "all uint16 encodings in increasing order, including NaN payloads"
 }

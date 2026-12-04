@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce Q4/Q8 checkpoint numerical and toy-corpus quality qualification.
+"""Reproduce Q4/Q8/BF16 checkpoint numerical and toy-corpus quality qualification.
 
 Uses trusted local pinned llama.cpp binaries; no downloads. Creates derived GGUF
 files in --work-dir and starts/stops its own loopback reference server processes.
@@ -24,6 +24,21 @@ PROMPTS = [[1], [1, 403, 407], [1, 261, 376, 298]]
 def sha(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+def source_sha256():
+    # Same framed source inventory as crates/rci-bench/build.rs. Capture before
+    # execution too, so concurrent edits fail rather than misattribute a report.
+    root = pathlib.Path(command('git', 'rev-parse', '--show-toplevel'))
+    paths = [p for p in (root / 'crates').rglob('*') if p.is_file() and p.suffix in ['.rs', '.toml']]
+    paths += [root / name for name in ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml', '.cargo/config'] if (root / name).is_file()]
+    digest = hashlib.sha256()
+    for path in sorted(paths):
+        name = path.relative_to(root).as_posix().encode()
+        content = path.read_bytes()
+        for value in [name, content]:
+            digest.update(len(value).to_bytes(8, 'little'))
+            digest.update(value)
+    return digest.hexdigest()
 
 def request(url, path, body=None):
     req = urllib.request.Request(url + path,
@@ -143,6 +158,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['model', 'reference-source', 'quantizer', 'server', 'rust-generate', 'rust-logits', 'work-dir', 'corpus', 'output']:
         parser.add_argument('--'+name, type=pathlib.Path, required=True)
+    parser.add_argument("--formats", nargs="+", choices=["Q4_0", "Q8_0", "BF16"], default=["Q4_0", "Q8_0"])
     args = parser.parse_args()
     if sha(args.model) != MODEL_SHA256:
         parser.error('FP32 model differs from pinned stories260K')
@@ -150,6 +166,7 @@ def main():
         parser.error('reference source revision differs from pin')
     if command('git', '-C', str(args.reference_source), 'status', '--porcelain'):
         parser.error('reference source must be clean')
+    source_hash = source_sha256()
     args.work_dir.mkdir(parents=True, exist_ok=True)
     corpus = json.loads(args.corpus.read_text())
     with server(args.server, args.model, args.work_dir / 'tokenizer.log') as (url, _, _):
@@ -162,11 +179,13 @@ def main():
         baseline.append(logits)
     results = {}
     invocations = []
-    for format_name in ['Q4_0', 'Q8_0']:
-        model = args.work_dir / f'stories260K-{format_name}-f32down.gguf'
+    for format_name in args.formats:
+        suffix = '' if format_name == 'BF16' else '-f32down'
+        model = args.work_dir / f'stories260K-{format_name}{suffix}.gguf'
+        overrides = [] if format_name == 'BF16' else ['--tensor-type', 'ffn_down=f32']
         expanded = args.work_dir / f'stories260K-{format_name}-expanded.gguf'
         for invocation in [
-            [str(args.quantizer.resolve()), '--pure', '--tensor-type', 'ffn_down=f32', str(args.model.resolve()), str(model.resolve()), format_name, '1'],
+            [str(args.quantizer.resolve()), '--pure', *overrides, str(args.model.resolve()), str(model.resolve()), format_name, '1'],
             [str(args.quantizer.resolve()), '--allow-requantize', str(model.resolve()), str(expanded.resolve()), 'F32', '1']]:
             with (args.work_dir / f'{pathlib.Path(invocation[-3]).stem}.quantize.log').open('w') as log:
                 subprocess.run(invocation, check=True, stdout=log, stderr=subprocess.STDOUT)
@@ -175,8 +194,11 @@ def main():
         for mode, reference in [('native-quantized', model), ('expanded-f32', expanded)]:
             results[format_name][mode] = compare(args, model, reference, mode, tokens, baseline, baseline_weights)
             print(f'{"PASS" if mode == "expanded-f32" else "MEASURED"} {format_name} {mode}', flush=True)
-    report = dict(schema_version=1, measured_at_utc=datetime.now(timezone.utc).isoformat(),
+    if source_hash != source_sha256():
+        raise AssertionError("workspace source changed during qualification")
+    report = dict(schema_version=1, rust_source_sha256=source_hash, measured_at_utc=datetime.now(timezone.utc).isoformat(),
         model_sha256=sha(args.model), reference_revision=REFERENCE_REVISION,
+        qualification_script_sha256=sha(pathlib.Path(__file__)),
         quantizer_sha256=sha(args.quantizer), reference_server_sha256=sha(args.server),
         reference_shared_libraries={p.name: sha(p) for p in sorted(args.server.parent.glob('*.so'))},
         quantization_invocations=invocations, corpus_sha256=sha(args.corpus),

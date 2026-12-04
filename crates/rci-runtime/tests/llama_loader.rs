@@ -253,6 +253,7 @@ fn q4_q8_gguf_matrices_stay_compressed_and_match_expanded_weights_including_tied
                     for block in 0..blocks {
                         raw.extend(0x2400u16.to_le_bytes());
                         match format {
+                            QuantFormat::BF16 => unreachable!("Q4/Q8 fixture"),
                             QuantFormat::Q4_0 => {
                                 let codes: Vec<u8> = (0..16)
                                     .map(|k| ((block * 7 + index * 3 + k * 11) % 256) as u8)
@@ -344,4 +345,134 @@ fn compressed_loader_rejects_bad_norms_and_budgets_before_payload_and_nonfinite_
         ),
         Err(LlamaLoadError::Quant(_))
     ));
+}
+
+fn bf16_fixture(tied: bool, mixed: bool) -> (gguf::File, gguf::File) {
+    // Odd FFN width exercises BF16 rows that cannot be Q4/Q8 blocks.
+    let f = transformer::fixture(2, 1, 4, 11, 2, vec![1]).unwrap();
+    let mut file = gguf::File::from_weights(2, 1, 4, 11, 2, &f.inputs);
+    if tied {
+        file.tensors.pop();
+    }
+    let mut expanded = gguf::File {
+        metadata: file.metadata.clone(),
+        tensors: file.tensors.clone(),
+    };
+    for (index, (tensor, reference)) in file
+        .tensors
+        .iter_mut()
+        .zip(&mut expanded.tensors)
+        .enumerate()
+    {
+        if tensor.dims.len() != 2 || (mixed && index % 3 == 2) {
+            continue;
+        }
+        let mut raw = Vec::new();
+        for value in &mut reference.values {
+            // Independent truncation fixture: these chosen finite weights need no
+            // rounding contract. Runtime only widens stored encodings.
+            let bits = (value.to_bits() >> 16) as u16;
+            raw.extend(bits.to_le_bytes());
+            *value = f32::from_bits(u32::from(bits) << 16);
+        }
+        tensor.kind = 30;
+        tensor.raw = Some(raw);
+    }
+    (file, expanded)
+}
+#[test]
+fn bf16_gguf_retains_two_byte_matrices_and_matches_expanded_full_and_chunked_logits() {
+    use rci_runtime::llama::load_llama;
+    for tied in [false, true] {
+        for mixed in [false, true] {
+            let (file, expanded) = bf16_fixture(tied, mixed);
+            let bytes = file.bytes().0;
+            let loaded =
+                load_llama(&mut Cursor::new(&bytes), &LlamaLoadOptions::default()).unwrap();
+            let expected_bytes: u64 = file
+                .tensors
+                .iter()
+                .map(|t| t.raw.as_ref().map_or(t.values.len() * 4, Vec::len) as u64)
+                .sum::<u64>()
+                + if tied {
+                    file.tensors[0]
+                        .raw
+                        .as_ref()
+                        .map_or(file.tensors[0].values.len() * 4, Vec::len)
+                        as u64
+                } else {
+                    0
+                };
+            assert_eq!(loaded.weights.retained_payload_bytes(), expected_bytes);
+            let expected = load(&expanded).unwrap();
+            assert!(expected_bytes < expected.weights.retained_payload_bytes());
+            assert!(
+                load_llama_f32(&mut Cursor::new(&bytes), &LlamaLoadOptions::default()).is_err()
+            );
+            let mut actual = IncrementalDecoder::new(loaded.weights, BUDGET).unwrap();
+            let mut reference = IncrementalDecoder::new(expected.weights, BUDGET).unwrap();
+            for ids in [&[1, 4][..], &[2, 0, 6][..]] {
+                let a = actual.step(ids).unwrap();
+                let b = reference.step(ids).unwrap();
+                assert!(!a.quantized_reports.is_empty());
+                assert_eq!(a.logits.as_slice(), b.logits.as_slice());
+            }
+            let options = LlamaLoadOptions {
+                max_weight_bytes: expected_bytes,
+                ..Default::default()
+            };
+            assert!(load_llama(&mut Cursor::new(&bytes), &options).is_ok());
+            let options = LlamaLoadOptions {
+                max_weight_bytes: expected_bytes - 1,
+                ..Default::default()
+            };
+            let (_, payload) = file.bytes();
+            let mut reader = Observed {
+                input: Cursor::new(bytes),
+                payload: payload as u64,
+                read_payload: false,
+            };
+            assert!(matches!(
+                load_llama(&mut reader, &options),
+                Err(LlamaLoadError::BudgetExceeded)
+            ));
+            assert!(!reader.read_payload);
+        }
+    }
+}
+#[test]
+fn bf16_invalid_weights_norms_and_truncated_payload_are_rejected() {
+    use rci_quant::QuantError;
+    use rci_runtime::llama::load_llama;
+    for bits in [0x7f80u16, 0xff80, 0x7fc1, 0xff81] {
+        let (mut file, _) = bf16_fixture(false, false);
+        let raw = file.tensors[0].raw.as_mut().unwrap();
+        let offset = raw.len() - 2;
+        raw[offset..].copy_from_slice(&bits.to_le_bytes());
+        assert!(matches!(
+            load_llama(
+                &mut Cursor::new(file.bytes().0),
+                &LlamaLoadOptions::default()
+            ),
+            Err(LlamaLoadError::Quant(QuantError::NonFiniteWeight { .. }))
+        ));
+    }
+    let (mut file, _) = bf16_fixture(false, false);
+    file.tensors[1].kind = 30;
+    file.tensors[1].raw = Some(vec![0; file.tensors[1].values.len() * 2]);
+    let (bytes, payload) = file.bytes();
+    let mut reader = Observed {
+        input: Cursor::new(bytes),
+        payload: payload as u64,
+        read_payload: false,
+    };
+    assert!(matches!(
+        load_llama(&mut reader, &LlamaLoadOptions::default()),
+        Err(LlamaLoadError::Unsupported(_))
+    ));
+    assert!(!reader.read_payload);
+    let (file, _) = bf16_fixture(false, false);
+    let mut bytes = file.bytes().0;
+    bytes.pop();
+    assert!(load_llama(&mut Cursor::new(bytes), &LlamaLoadOptions::default()).is_err());
 }

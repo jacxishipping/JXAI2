@@ -97,7 +97,8 @@ impl From<BlockCacheError> for DecoderError {
 
 /// FP32 projections use `[input,output]`; compressed projections use output-major
 /// `[output,input]` rows. Embeddings use `[vocabulary,width]` in both forms.
-/// Normalization weights must remain FP32.
+/// Normalization weights must remain FP32. The historical `Quantized` variant
+/// also stores retained BF16 matrices; activations and accumulation remain FP32.
 #[derive(Debug)]
 pub enum DecoderWeight {
     F32(OwnedTensor<f32>),

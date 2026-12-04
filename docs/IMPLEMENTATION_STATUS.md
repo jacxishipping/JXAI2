@@ -861,6 +861,30 @@ locations on node 0, without unavailable/permission bypass. Paired CPU snapshots
 identify Xeon 6975P-C and Neoverse-N2 respectively. Raw reports are retained;
 this strengthens ABI evidence but does not substitute for multi-node testing.
 
+## M7 — Retained BF16 Llama matrices
+
+Added BF16 matrix storage and fused scalar embedding/dot/GEMV/GEMM with FP32
+activations and accumulation. GGUF type 30 matrices support arbitrary row widths,
+mixed formats and tied output; norms remain F32 and strict F32 loading still
+rejects BF16. No full FP32 matrix expansion is used by the runtime. The historical
+Quantized/QuantFormat/report names include this retained floating-point format.
+
+Seven new default tests exhaust all 65,536 BF16 encodings against pinned C output,
+reject all nonfinite matrix encodings, validate compute/budget/guard behavior and
+exercise mixed/tied odd-width GGUF loading. Existing decoder tests now also cover
+BF16 contiguous/block caches, chunking, rollback, reset and shared weights.
+An optional real checkpoint regression covers three prompts across nine
+chunk/cache combinations. Local qualification matches all 48 greedy tokens in
+both reference modes and retains 587,008 weight bytes versus 1,171,200 for F32.
+The largest probability error against F32-expanded reference is 6.301e-7;
+native BF16 arithmetic differs, as documented. See
+[BF16_QUALIFICATION.md](BF16_QUALIFICATION.md) for raw evidence, reproduction and
+toy-corpus limitations. This does not complete M7 architecture/tokenizer scope.
+Local validation passed 321 default workspace tests/doctests, all three optional
+pinned checkpoint regressions, strict Clippy, warning-free docs, formatting and
+all-target AArch64 cross-checks. The preceding NUMA documentation commit
+`2cb2d5f` passed both native CI jobs in run `47311817170`.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
