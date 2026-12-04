@@ -151,3 +151,25 @@ separate. No throughput improvement is inferred from these correctness probes.
 Primary contracts: [Linux kernel NUMA memory policy](https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html),
 [set_mempolicy](https://man7.org/linux/man-pages/man2/set_mempolicy.2.html) and
 [get_mempolicy](https://man7.org/linux/man-pages/man2/get_mempolicy.2.html).
+
+## Native x86-64 and ARM64 policy qualification
+
+Commit `a1be0a2` passed both native CI jobs in run `47310740261`.
+Each architecture verified two-worker startup/read-back for all five policy
+cases, 16 freshly written page locations per case, and unchanged parent policy.
+Every observed page was on the job's single allowed node 0. These runs therefore
+exercise real syscalls on both ABIs, with no permission/unavailable bypass, while
+still leaving multi-node behavior unqualified. Matching lscpu snapshots identify
+the actual job CPU models:
+
+| Architecture | Reported CPU | Policies with verified probes | Sampled page locations | Allowed nodes |
+|---|---|---:|---:|---|
+| x86_64 | Intel(R) Xeon(R) 6975P-C | 5 | 80 | [0] |
+| aarch64 | Neoverse-V3 | 5 | 80 | [0] |
+
+Raw paired evidence: [x86-64 policy/pages](qualification/numa-memory-x86_64-ci.json),
+[x86-64 CPU](qualification/numa-memory-x86_64-cpu.json),
+[ARM64 policy/pages](qualification/numa-memory-aarch64-ci.json) and
+[ARM64 CPU](qualification/numa-memory-aarch64-cpu.json). Each report's source hash
+matches the committed implementation exactly. Neither CPU assignment nor this
+fresh-page experiment demonstrates relocation of existing model buffers.

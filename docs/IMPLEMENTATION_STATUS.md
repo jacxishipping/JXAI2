@@ -855,6 +855,11 @@ reports are retained by the new workflow. See [NUMA_MEMORY.md](NUMA_MEMORY.md)
 for raw evidence, syscall safety author review and limitations. This adds four
 scoped unsafe syscall blocks in rci-memory; no local unsafe code is added to
 runtime/hardware. Independent M8 unsafe audit and multi-node qualification remain.
+Commit `a1be0a2` subsequently passed native x86-64/ARM64 CI (run `47310740261`).
+Both jobs positively verified all five memory-policy cases and 80 fresh page
+locations on node 0, without unavailable/permission bypass. Paired CPU snapshots
+identify Xeon 6975P-C and Neoverse-N2 respectively. Raw reports are retained;
+this strengthens ABI evidence but does not substitute for multi-node testing.
 
 ## Remaining milestone acceptance
 
