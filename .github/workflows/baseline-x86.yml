@@ -1,0 +1,83 @@
+name: Baseline x86 CPU qualification
+
+on:
+  push:
+    paths:
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - 'scripts/qualify_baseline_kvm.py'
+      - 'scripts/test_baseline_kvm.py'
+      - 'scripts/baseline_isa_probe.c'
+      - '.github/workflows/baseline-x86.yml'
+  pull_request:
+    paths:
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - 'scripts/qualify_baseline_kvm.py'
+      - 'scripts/test_baseline_kvm.py'
+      - 'scripts/baseline_isa_probe.c'
+      - '.github/workflows/baseline-x86.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    name: Hardware-accelerated Linux without AVX
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require actual KVM access
+        run: |
+          mkdir -p "$RUNNER_TEMP/baseline-evidence/host"
+          lscpu --json > "$RUNNER_TEMP/baseline-evidence/host/cpu.json"
+          test -c /dev/kvm || { echo 'KVM unavailable; no software-emulation substitute is permitted'; exit 1; }
+          sudo chown "$(id -u):$(id -g)" /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Install guest boot tools and pinned Rust compiler
+        run: |
+          rustup show active-toolchain
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 busybox-static linux-image-virtual
+          dpkg-query -W qemu-system-x86 busybox-static linux-image-virtual \
+            > "$RUNNER_TEMP/baseline-evidence/host/packages.txt"
+      - name: Verify harness and obtain exact FP32 checkpoint
+        run: |
+          python3 -m unittest discover -s scripts -p test_baseline_kvm.py
+          python3 - <<'PY'
+          import json, pathlib, sys, urllib.parse
+          sys.path.insert(0, 'scripts')
+          from prepare_checkpoint_corpus import download
+          entry = next(e for e in json.load(open('docs/compatibility.json'))['checkpoints'] if e['id'] == 'stories260k-f32')
+          path = pathlib.Path('target/baseline-models') / entry['file_name_hint']
+          path.parent.mkdir(parents=True, exist_ok=True)
+          url = ('https://huggingface.co/' + entry['repository'] + '/resolve/' + entry['repository_revision']
+                 + '/tinyllamas/' + urllib.parse.quote(entry['file_name_hint']))
+          download(url, path, entry)
+          PY
+      - name: Compile, boot KVM and verify every requested execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          kernel=$(find /boot -maxdepth 1 -type f -name 'vmlinuz-*-generic' | sort -V | tail -n 1)
+          test -n "$kernel"
+          sudo cp "$kernel" "$RUNNER_TEMP/baseline-kernel"
+          sudo chown "$(id -u):$(id -g)" "$RUNNER_TEMP/baseline-kernel"
+          chmod 0644 "$RUNNER_TEMP/baseline-kernel"
+          python3 scripts/qualify_baseline_kvm.py \
+            --kernel "$RUNNER_TEMP/baseline-kernel" --busybox /bin/busybox \
+            --model target/baseline-models/stories260K.gguf \
+            --work-directory target/baseline-kvm-work \
+            --output-directory "$RUNNER_TEMP/baseline-evidence/qualification"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baseline-x86-kvm
+          path: ${{ runner.temp }}/baseline-evidence/
+          if-no-files-found: error
