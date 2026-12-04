@@ -1264,6 +1264,30 @@ measurements address quality degradation for the named tiny formats, not full
 shard/document loss, the author's training-loss reproduction, arbitrary models or
 downstream semantic task qualification.
 
+## M8 — Native sanitizer and portable interpreter checks
+
+Pinned-nightly AddressSanitizer passed all 73 native kernel/memory tests plus
+four doctests locally. Matching Rust/rustdoc flags enable address/leak checking
+with debug/overflow checks; prebuilt std remains outside instrumentation. Miri
+passed 25 tensor, arena, workspace and concurrent KV-block tests/doctests with
+host isolation and only explicit property-harness settings forwarded. Counts
+include one compile-fail contract per tool; failed harness configurations and
+their corrections are recorded separately from the passing test phases.
+
+A focused author review inventoried all 17 explicit production unsafe blocks
+and 11 unsafe functions in the five mapping/NUMA/SIMD files, checked their safe
+entry contracts and partially traced called dependency boundaries. No critical
+finding was identified within that scope; independent review and complete
+dependency implementation audit remain open. New change-triggered/weekly CI
+adds native x86-64/ARM64 ASan and portable x86-64 Miri, preserving reports/logs
+with source/tool identities. Its newly added jobs still require observation.
+See [memory safety](MEMORY_SAFETY.md) and the committed raw evidence.
+
+The preceding `65a1b91` commit passed all four native Rust CI jobs in run
+`47402482653`. Both trained-checkpoint hosts also passed all 80 shared-admission
+cases and eight trained regression harnesses; the current admission/CPU artifacts
+are retained byte-for-byte with an evidence index.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;

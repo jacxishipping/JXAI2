@@ -136,6 +136,13 @@ result's shared owners; the difference is removed from aggregate admission:
 These are reservation-accounting differences, not allocations reclaimed from
 the process: all decoders already share their actual weights/slab in both counts.
 
+Native CI run `47402482653` at `65a1b91` passed all four jobs, including all eight
+trained-checkpoint regression harnesses and these 80 admission cases on **each**
+native x86-64/ARM64 host. The [CI evidence index](qualification/shared-admission-native-ci.json)
+pins the downloaded admission reports and CPU files; their source fingerprint
+matches the local admission report. Historical timing reports below keep their
+own original source attribution.
+
 The following counts and timings describe the original hosting qualification;
 they retain their original source hashes and do not remeasure the new accounting.
 

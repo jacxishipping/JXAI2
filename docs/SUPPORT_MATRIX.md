@@ -98,8 +98,10 @@ weight/slab admission is enforced within and across explicitly joined pools;
 see [decoder hosting](DECODER_POOL.md) for limits and qualification. The
 [tiny-checkpoint validation-shard evaluation](HELDOUT_QUALITY.md) measures
 FP32/Q4_0/Q8_0/BF16 degradation on 128 sampled stories and documents its scope.
-Full
-stress/unsafe audit and API/release review also remain open. [Parser fuzzing](PARSER_FUZZING.md)
+Broader stress, dependency/independent audit and API/release review remain open.
+[Memory-safety qualification](MEMORY_SAFETY.md) now adds bounded local ASan/Miri
+checks, a source-pinned explicit unsafe-boundary author review and new native CI.
+[Parser fuzzing](PARSER_FUZZING.md)
 now has bounded local and CI AddressSanitizer campaigns, while broader fuzz
 targets and safety qualification remain open. The [locked dependency advisory
 baseline](DEPENDENCY_AUDIT.md) reports no known vulnerabilities or warnings for
