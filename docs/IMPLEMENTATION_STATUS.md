@@ -1199,6 +1199,43 @@ See [dependency audit](DEPENDENCY_AUDIT.md) for commands and limits. This is
 advisory matching; dependency source/unsafe review and license/release decisions
 remain distinct open gates.
 
+## M6 — Deduplicated aggregate shared payload admission
+
+Hosted decoder requests now charge actual shared weight owners and fixed KV
+slabs once per aggregate admission domain. Each private step allowance and token
+capacity is still reserved independently; contiguous KV remains private. Equal
+bytes in distinct allocations never deduplicate. Standalone decoder budgets are
+unchanged. Graph reservations use the same atomic cap, including when several
+worker pools join a cloned `PayloadAdmission` handle. Default pool construction
+retains independent domains; mismatched explicit limits fail before startup.
+
+Coherent private/shared/total observations and per-result logical/private/shared
+getters make the distinction visible. Strong allocation owners stay pinned until
+their last ledger registration is removed; queue failures, cancellation, model
+errors, abandoned results and panic unwinding release leases. Domain handles and
+held results can outlive every worker pool. The ledger never spans model
+execution or slab locking. External caller owners, independent domains, metadata
+and RSS remain outside this cap.
+
+Six additional Rust tests cover all weight/slab identity combinations, equal-size
+distinct allocations, exact caps and one-byte-short rejection, queue rollback,
+concurrent decoder/graph accounting, overflow/unwind cleanup, cross-pool admission
+and final-result lifecycle. The trained-checkpoint qualifier adds 80 executable
+FP32/Q4_0/Q8_0/BF16 cases with direct-logit equality, held results, 1/2/4 sequences,
+1/2 pools, shared-slab/contiguous KV and exact/one-byte-short caps. Both native
+checkpoint CI hosts run it and preserve reports. See
+[decoder hosting](DECODER_POOL.md) for reproduction and the current local report.
+This supersedes the earlier per-request duplicate-charging admission limitation;
+it does not establish resident scheduling, fused batches, NUMA storage locality
+or steady-state tail-latency qualification.
+
+Local validation passed 373 workspace tests/doctests (eight artifact-dependent
+tests remain opt-in), all 80 trained admission cases, strict all-target Clippy,
+AArch64 cross-compilation, warning-denying documentation, formatting and the
+three corpus-preparation integrity tests. The committed local admission report
+captures the final Rust source and executable hashes; its exact/short caps and
+logit checks passed on all four tiny storage formats.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
@@ -1213,8 +1250,8 @@ criteria require actual evidence and cannot be inferred from implemented code.
 
 ## Next work
 
-Continue multi-node NUMA qualification and model-storage locality, deduplicated global
-shared-session admission, per-CPU kernel tuning and broader steady-state
+Continue multi-node NUMA qualification and model-storage locality,
+per-CPU kernel tuning and broader steady-state
 thread-scaling/tail-latency qualification. Representative quantization quality, broader native hardware performance,
 additional architecture/checkpoint mappings and tokenizer compatibility remain
 tracked. Batch formation and cooperative cancellation do not satisfy these gates.

@@ -644,6 +644,10 @@ impl IncrementalDecoder {
     pub fn shared_weights(&self) -> Arc<DecoderWeights> {
         Arc::clone(&self.weights)
     }
+    /// Pool admission pins the actual slab owner, independently of cache state.
+    pub(crate) fn shared_block_pool(&self) -> Option<KvBlockPool> {
+        self.blocks.as_ref().map(|blocks| blocks.pool.clone())
+    }
     pub fn config(&self) -> DecoderConfig {
         self.weights.config
     }

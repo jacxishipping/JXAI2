@@ -44,7 +44,10 @@ per-decoder limits are not additive physical-memory counters: aggregate actual
 payload must count each shared weight owner and each shared slab once, plus
 private caches and live request/output payloads. Arc/metadata/allocator overhead,
 compiler stack frames and unrelated process memory are outside payload accounting.
-There is no global shared-session admission manager in this slice.
+For hosted requests, [DECODER_POOL.md](DECODER_POOL.md) now describes enforced
+union admission: actual shared weight/slab owners are charged once per
+`PayloadAdmission` domain. Clone that handle across pools to enforce one cap.
+Direct caller-owned decoders remain outside those domains.
 
 `shared-model` constructs groups of 1, 2 and 4 decoders with independently loaded
 or shared weights, deduplicates actual Arc identities, sums retained allocation
@@ -86,6 +89,8 @@ block exhaustion, all-layer rollback and checkpoint regressions still pass.
 Local validation passed 288 workspace tests/doctests, both optional pinned real
 checkpoint regressions, strict Clippy, formatting, warning-free docs and AArch64
 cross-compilation. Bounded owned-step hosting and initial request-scaling/tail samples are now
-implemented in [DECODER_POOL.md](DECODER_POOL.md). Deduplicated shared allocation
-admission, topology/affinity and broader hardware/latency qualification remain
-open. Shared weights alone do not complete M6.
+implemented in [DECODER_POOL.md](DECODER_POOL.md), including deduplicated aggregate
+admission across pools. Optional verified affinity and worker NUMA policy also
+have separate evidence. Broader hardware, steady-state latency and multi-node
+model-storage locality qualification remain open. Shared weights alone do not
+complete M6.

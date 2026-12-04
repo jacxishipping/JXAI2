@@ -7,6 +7,20 @@ use rci_attention::{
 use rci_tensor::{DType, TensorMetadata, TensorShape, TensorView, TensorViewMut};
 use std::sync::{Arc, Barrier};
 
+#[test]
+fn pool_identity_tracks_the_live_allocation_not_identical_configuration() {
+    let config = KvBlockConfig::new(4, 2, 1, 2, 2).unwrap();
+    let a = KvBlockPool::new(config, config.logical_bytes()).unwrap();
+    let b = KvBlockPool::new(config, config.logical_bytes()).unwrap();
+    let clone = a.clone();
+    let id = a.allocation_id();
+    assert_eq!(id, clone.allocation_id());
+    assert_ne!(id, b.allocation_id());
+    drop(a);
+    assert_eq!(id, clone.allocation_id());
+    assert_ne!(id, b.allocation_id());
+}
+
 fn meta(d: &[usize]) -> TensorMetadata {
     TensorMetadata::contiguous(DType::F32, TensorShape::new(d).unwrap()).unwrap()
 }

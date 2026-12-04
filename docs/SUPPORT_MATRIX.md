@@ -93,9 +93,10 @@ compilers, or repeats the independent reference environment on ARM64.
 
 Representative held-out quality/perplexity, broader model/type combinations,
 optimized compressed execution, broad per-CPU performance, steady-state thread
-scaling/tail latency, deduplicated global shared-memory admission and multi-node
-NUMA locality remain open. So do the full
-stress/unsafe audit and API/release review. [Parser fuzzing](PARSER_FUZZING.md)
+scaling/tail latency and multi-node NUMA locality remain open. Deduplicated
+weight/slab admission is enforced within and across explicitly joined pools;
+see [decoder hosting](DECODER_POOL.md) for limits and qualification. Full
+stress/unsafe audit and API/release review also remain open. [Parser fuzzing](PARSER_FUZZING.md)
 now has bounded local and CI AddressSanitizer campaigns, while broader fuzz
 targets and safety qualification remain open. The [locked dependency advisory
 baseline](DEPENDENCY_AUDIT.md) reports no known vulnerabilities or warnings for

@@ -93,8 +93,13 @@ jobs:
             --directory target/checkpoint-corpus \
             --quantizer target/checkpoint-reference-build/bin/llama-quantize
           cp target/checkpoint-corpus/preparation.json "$RUNNER_TEMP/checkpoint-evidence/"
-      - name: Build native registered generator
-        run: cargo build --release -p rci-runtime --example registered-generate --locked
+      - name: Build native registered generator and admission qualifier
+        run: cargo build --release -p rci-runtime --example registered-generate --example shared-admission --locked
+      - name: Qualify shared admission on all four tiny formats
+        run: |
+          python3 scripts/qualify_shared_admission.py --files target/checkpoint-corpus/files.json \
+            --rust-example target/release/examples/shared-admission \
+            --output "$RUNNER_TEMP/checkpoint-evidence/shared-admission.json"
       - name: Qualify exact registry loading and committed first tokens
         run: |
           python3 scripts/qualify_registry.py --files target/checkpoint-corpus/files.json \

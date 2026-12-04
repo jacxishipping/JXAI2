@@ -154,7 +154,17 @@ struct Shared {
 /// ownership baseline, not a parallel attention or NUMA placement policy.
 #[derive(Debug, Clone)]
 pub struct KvBlockPool(Arc<Shared>);
+/// Process-local allocation identity, not a content hash or persistent ID.
+/// Equality is meaningful while at least one associated pool/cache stays alive;
+/// after its last owner drops, a future allocation may reuse the identity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct KvBlockPoolId(usize);
 impl KvBlockPool {
+    /// Cloned handles and their caches share this identity. Keep a pool/cache
+    /// owner alive when using the ID as a resource-accounting key.
+    pub fn allocation_id(&self) -> KvBlockPoolId {
+        KvBlockPoolId(Arc::as_ptr(&self.0) as usize)
+    }
     pub fn config(&self) -> KvBlockConfig {
         self.0.config
     }

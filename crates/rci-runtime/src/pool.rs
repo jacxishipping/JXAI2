@@ -1,13 +1,15 @@
 //! Bounded request-level parallelism. Operators within each request stay serial.
 use crate::cancellation::CancellationToken;
-use crate::decoder::{DecodeOutput, DecoderError, IncrementalDecoder};
+use crate::decoder::{DecodeOutput, DecoderError, DecoderWeights, IncrementalDecoder};
 use crate::placement::{
     self, NumaObservation, NumaPolicy, PlacementError, PlacementPlan, WorkerBinding, WorkerOptions,
     WorkerPlacement,
 };
 use crate::{ExecutionPlan, ExecutionStorage, RuntimeError, TokenInput};
+use rci_attention::blocks::{KvBlockPool, KvBlockPoolId};
 use rci_kernels::registry::{KernelRegistry, SelectionReport};
 use rci_tensor::OwnedTensor;
+use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread::{self, JoinHandle};
@@ -23,12 +25,47 @@ pub struct PoolConfig {
     pub workers: usize,
     pub queue_capacity: usize,
     /// Maximum reserved payload across queued/active requests and held results.
+    /// Pools sharing a PayloadAdmission must specify its same aggregate limit.
     pub max_payload_bytes: u64,
+}
+/// Point-in-time payload accounting for one aggregate admission domain.
+/// Shared decoder weights/slabs are counted by allocation identity, not content.
+/// Metadata, caller-owned allocations and independent domains are excluded.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PoolPayloadStats {
+    pub reserved_payload_bytes: u64,
+    /// Includes graph reservations and each decoder's private working/retained
+    /// payload plus owned token/logit capacities.
+    pub private_payload_bytes: u64,
+    pub shared_payload_bytes: u64,
+    pub shared_allocations: usize,
+}
+/// Cloneable aggregate admission domain. Default pool construction creates a
+/// private domain; pass the same handle to several pools to enforce one cap and
+/// one deduplicated weight/slab ledger across their requests and held results.
+/// This does not account for unrelated caller owners or arbitrary process RSS.
+#[derive(Debug, Clone)]
+pub struct PayloadAdmission(Arc<Budget>);
+impl PayloadAdmission {
+    pub fn new(max_payload_bytes: u64) -> Self {
+        Self(Arc::new(Budget {
+            reserved: AtomicU64::new(0),
+            limit: max_payload_bytes,
+            shared: Mutex::new(BTreeMap::new()),
+        }))
+    }
+    pub fn limit_bytes(&self) -> u64 {
+        self.0.limit
+    }
+    pub fn payload_stats(&self) -> PoolPayloadStats {
+        self.0.stats()
+    }
 }
 #[derive(Debug)]
 pub enum PoolError {
     InvalidConfig,
     PayloadBudgetExceeded,
+    AdmissionLimitMismatch { expected: u64, actual: u64 },
     Spawn(std::io::Error),
     Placement(PlacementError),
     QueueFull,
@@ -43,6 +80,10 @@ impl std::fmt::Display for PoolError {
                 write!(f, "pool requires 1..=64 workers and 1..=1024 queue slots")
             }
             Self::PayloadBudgetExceeded => write!(f, "pool payload reservation budget exceeded"),
+            Self::AdmissionLimitMismatch { expected, actual } => write!(
+                f,
+                "pool payload limit {actual} differs from shared admission limit {expected}"
+            ),
             Self::Spawn(e) => write!(f, "cannot spawn runtime worker: {e}"),
             Self::Placement(e) => write!(f, "worker placement: {e}"),
             Self::QueueFull => write!(f, "runtime request queue is full"),
@@ -99,8 +140,27 @@ impl WorkerPool {
     /// Configure CPU affinity and an independently verified current-thread NUMA
     /// memory policy. Policy applies to future page faults, not existing buffers.
     pub fn new_with_options(config: PoolConfig, options: WorkerOptions) -> Result<Self, PoolError> {
+        Self::new_with_admission(
+            config,
+            options,
+            PayloadAdmission::new(config.max_payload_bytes),
+        )
+    }
+    /// Join an explicit aggregate admission domain while retaining this pool's
+    /// own worker, queue, affinity and memory-placement configuration.
+    pub fn new_with_admission(
+        config: PoolConfig,
+        options: WorkerOptions,
+        admission: PayloadAdmission,
+    ) -> Result<Self, PoolError> {
         if !(1..=64).contains(&config.workers) || !(1..=1024).contains(&config.queue_capacity) {
             return Err(PoolError::InvalidConfig);
+        }
+        if config.max_payload_bytes != admission.limit_bytes() {
+            return Err(PoolError::AdmissionLimitMismatch {
+                expected: admission.limit_bytes(),
+                actual: config.max_payload_bytes,
+            });
         }
         options
             .memory_policy
@@ -110,13 +170,20 @@ impl WorkerPool {
             .placement
             .plan(config.workers)
             .map_err(PoolError::Placement)?;
-        Self::build(config, plan, options.memory_policy, placement::initialize)
+        Self::build(
+            config,
+            plan,
+            options.memory_policy,
+            placement::initialize,
+            admission.0,
+        )
     }
     fn build<F>(
         config: PoolConfig,
         placement: PlacementPlan,
         memory_policy: NumaPolicy,
         initialize: F,
+        budget: Arc<Budget>,
     ) -> Result<Self, PoolError>
     where
         F: Fn(usize, Option<usize>) -> Result<WorkerBinding, PlacementError>
@@ -134,10 +201,7 @@ impl WorkerPool {
             sender: Some(sender),
             workers: Vec::new(),
             config,
-            budget: Arc::new(Budget {
-                reserved: AtomicU64::new(0),
-                limit: config.max_payload_bytes,
-            }),
+            budget,
             placement,
             bindings: Vec::new(),
             memory_policies: Vec::new(),
@@ -200,6 +264,16 @@ impl WorkerPool {
     /// Current payload reservations, including completed results not yet dropped.
     pub fn reserved_payload_bytes(&self) -> u64 {
         self.budget.reserved.load(Ordering::Acquire)
+    }
+    /// Join another pool to this same admission domain, or observe reservations
+    /// after this pool drops while accepted results remain alive.
+    pub fn admission(&self) -> PayloadAdmission {
+        PayloadAdmission(self.budget.clone())
+    }
+    /// Coherent union/private snapshot. The shared ledger lock is held only
+    /// while accounting; it is never held during model execution or slab work.
+    pub fn payload_stats(&self) -> PoolPayloadStats {
+        self.budget.stats()
     }
     /// Move inputs into an independent request. On rejection they are dropped;
     /// on success they live until the returned result or abandoned job drops.
@@ -282,8 +356,10 @@ impl WorkerPool {
     }
     /// Execute one owned incremental step on this pool. On any synchronous
     /// rejection, return the entire request unchanged. Admission reserves the
-    /// decoder's full step limit plus retained token capacity; shared weights
-    /// and slabs are charged conservatively for every concurrent request.
+    /// decoder's private step allowance plus retained token capacity. Actual
+    /// shared weight/slab owners are charged once across queued/active requests
+    /// and held results in this admission domain. Per-decoder limits remain
+    /// conservative.
     /// Accepted model errors return the decoder with its state preserved.
     pub fn try_submit_decoder(
         &self,
@@ -297,10 +373,9 @@ impl WorkerPool {
             }));
         }
         let token_bytes = (request.tokens.capacity() as u64).checked_mul(4);
-        let bytes = token_bytes.and_then(|n| n.checked_add(request.decoder.payload_limit_bytes()));
-        let lease = match bytes
+        let lease = match token_bytes
             .ok_or(PoolError::PayloadBudgetExceeded)
-            .and_then(|bytes| Lease::acquire(self.budget.clone(), bytes))
+            .and_then(|bytes| DecoderLease::acquire(self.budget.clone(), &request.decoder, bytes))
         {
             Ok(lease) => lease,
             Err(error) => return Err(Box::new(DecoderRejection { error, request })),
@@ -373,6 +448,171 @@ impl WorkerPool {
 struct Budget {
     reserved: AtomicU64,
     limit: u64,
+    shared: Mutex<BTreeMap<SharedKey, SharedReservation>>,
+}
+impl Budget {
+    fn stats(&self) -> PoolPayloadStats {
+        let ledger = self
+            .shared
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let shared = ledger.values().map(|entry| entry.bytes).sum::<u64>();
+        let reserved = self.reserved.load(Ordering::Acquire);
+        PoolPayloadStats {
+            reserved_payload_bytes: reserved,
+            private_payload_bytes: reserved - shared,
+            shared_payload_bytes: shared,
+            shared_allocations: ledger.len(),
+        }
+    }
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum SharedKey {
+    Weights(usize),
+    Blocks(KvBlockPoolId),
+}
+#[derive(Debug)]
+struct SharedReservation {
+    bytes: u64,
+    leases: usize,
+}
+// Owners stay pinned until DecoderLease::drop unregisters them. IDs cannot be
+// recycled while registered, even when the original decoder drops first.
+enum SharedAllocation {
+    Weights(Arc<DecoderWeights>),
+    Blocks { owner: KvBlockPool, bytes: u64 },
+}
+impl SharedAllocation {
+    fn key(&self) -> SharedKey {
+        match self {
+            Self::Weights(owner) => SharedKey::Weights(Arc::as_ptr(owner) as usize),
+            Self::Blocks { owner, .. } => SharedKey::Blocks(owner.allocation_id()),
+        }
+    }
+    fn bytes(&self) -> u64 {
+        match self {
+            Self::Weights(owner) => owner.retained_payload_bytes(),
+            Self::Blocks { bytes, .. } => *bytes,
+        }
+    }
+}
+struct DecoderLease {
+    private: Lease,
+    shared: Vec<SharedAllocation>,
+    shared_bytes: u64,
+}
+impl DecoderLease {
+    fn acquire(
+        budget: Arc<Budget>,
+        decoder: &IncrementalDecoder,
+        tokens: u64,
+    ) -> Result<Self, PoolError> {
+        let weights = decoder.shared_weights();
+        let weight_bytes = weights.retained_payload_bytes();
+        let mut shared = vec![SharedAllocation::Weights(weights)];
+        if let Some(owner) = decoder.shared_block_pool() {
+            // Block decoders retain only weights plus the fixed complete slab.
+            // No storage lock/stat call is needed, including for poisoned slabs.
+            shared.push(SharedAllocation::Blocks {
+                owner,
+                bytes: decoder.retained_payload_bytes() - weight_bytes,
+            });
+        }
+        let shared_bytes = shared.iter().map(SharedAllocation::bytes).sum::<u64>();
+        let private = decoder
+            .payload_limit_bytes()
+            .checked_sub(shared_bytes)
+            .and_then(|n| n.checked_add(tokens))
+            .ok_or(PoolError::PayloadBudgetExceeded)?;
+        Self::acquire_parts(budget, private, shared, shared_bytes)
+    }
+    fn acquire_parts(
+        budget: Arc<Budget>,
+        private: u64,
+        shared: Vec<SharedAllocation>,
+        shared_bytes: u64,
+    ) -> Result<Self, PoolError> {
+        let mut ledger = budget
+            .shared
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut additional = private;
+        // Validate the entire transaction before changing references or bytes.
+        for allocation in &shared {
+            match ledger.get(&allocation.key()) {
+                Some(entry) => {
+                    assert_eq!(
+                        entry.bytes,
+                        allocation.bytes(),
+                        "immutable shared allocation size"
+                    );
+                    entry
+                        .leases
+                        .checked_add(1)
+                        .ok_or(PoolError::PayloadBudgetExceeded)?;
+                }
+                None => {
+                    additional = additional
+                        .checked_add(allocation.bytes())
+                        .ok_or(PoolError::PayloadBudgetExceeded)?
+                }
+            }
+        }
+        let mut lease = Lease::acquire(budget.clone(), additional)?;
+        for allocation in &shared {
+            ledger
+                .entry(allocation.key())
+                .and_modify(|entry| entry.leases += 1)
+                .or_insert(SharedReservation {
+                    bytes: allocation.bytes(),
+                    leases: 1,
+                });
+        }
+        // Move shared-byte responsibility from the temporary aggregate lease
+        // to the ledger without subtracting it from the atomic global total.
+        lease.bytes = private;
+        drop(ledger);
+        Ok(Self {
+            private: lease,
+            shared,
+            shared_bytes,
+        })
+    }
+    fn shrink(&mut self, logical_bytes: u64) {
+        self.private.shrink(
+            logical_bytes
+                .checked_sub(self.shared_bytes)
+                .expect("retained decoder keeps its immutable shared allocations"),
+        );
+    }
+    fn logical_bytes(&self) -> u64 {
+        self.private.bytes + self.shared_bytes
+    }
+}
+impl Drop for DecoderLease {
+    fn drop(&mut self) {
+        let mut ledger = self
+            .private
+            .budget
+            .shared
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut released = 0;
+        for allocation in &self.shared {
+            let key = allocation.key();
+            let entry = ledger.get_mut(&key).expect("registered decoder allocation");
+            entry.leases -= 1;
+            if entry.leases == 0 {
+                released += ledger.remove(&key).expect("last allocation lease").bytes;
+            }
+        }
+        self.private
+            .budget
+            .reserved
+            .fetch_sub(released, Ordering::AcqRel);
+        // Both owner handles and the private reservation remain alive until
+        // this body releases the ledger lock and unregistering is complete.
+    }
 }
 #[derive(Debug)]
 struct Lease {
@@ -508,7 +748,7 @@ pub struct DecoderExecution {
     request: DecoderRequest,
     output: Result<DecodeOutput, DecoderError>,
     timing: DecoderTiming,
-    _lease: Lease,
+    _lease: DecoderLease,
 }
 impl DecoderExecution {
     pub fn timing(&self) -> DecoderTiming {
@@ -521,7 +761,16 @@ impl DecoderExecution {
         self.output.as_ref()
     }
     pub fn retained_payload_bytes(&self) -> u64 {
-        self._lease.bytes
+        self._lease.logical_bytes()
+    }
+    /// Request-local retained payload; excludes deduplicated weights/slab.
+    pub fn private_payload_bytes(&self) -> u64 {
+        self._lease.private.bytes
+    }
+    /// Full shared payload referenced by this result, also referenced by other
+    /// results when owners are shared. The pool charges the union only once.
+    pub fn shared_payload_bytes(&self) -> u64 {
+        self._lease.shared_bytes
     }
     /// Transfer ownership out of pool admission and release its reservation.
     /// Caller-owned state/results thereafter require caller-side accounting.
@@ -648,6 +897,7 @@ mod tests {
                         startup_cpu_id: None,
                     })
                 },
+                PayloadAdmission::new(0).0,
             );
             if panic {
                 assert!(matches!(result, Err(PoolError::WorkerPanicked)));
@@ -751,6 +1001,246 @@ mod tests {
             vec![1],
         )
     }
+    fn block_worker(pool: &WorkerPool) -> mpsc::Sender<()> {
+        let (started, active) = mpsc::channel();
+        let (release, wait) = mpsc::channel();
+        pool.enqueue(Box::new(move || {
+            started.send(()).unwrap();
+            // Disconnection during assertion unwinding must also release it.
+            let _ = wait.recv_timeout(Duration::from_secs(30));
+        }))
+        .unwrap();
+        active.recv_timeout(Duration::from_secs(5)).unwrap();
+        release
+    }
+    #[test]
+    fn decoder_union_admission_counts_owner_identity_and_rolls_back_exactly() {
+        use rci_attention::blocks::KvBlockConfig;
+        const STEP: u64 = 1024 * 1024;
+        for blocked in [false, true] {
+            for same_weights in [false, true] {
+                for same_slab in [false, true] {
+                    for short in [false, true] {
+                        let weights = decoder_request().decoder.shared_weights();
+                        let other = if same_weights {
+                            weights.clone()
+                        } else {
+                            decoder_request().decoder.shared_weights()
+                        };
+                        let cfg = KvBlockConfig::new(16, 2, 1, 2, 2).unwrap();
+                        let slab = KvBlockPool::new(cfg, STEP).unwrap();
+                        let other_slab = if same_slab {
+                            slab.clone()
+                        } else {
+                            KvBlockPool::new(cfg, STEP).unwrap()
+                        };
+                        let w = weights.retained_payload_bytes();
+                        assert_eq!(other.retained_payload_bytes(), w);
+                        let s = if blocked {
+                            slab.stats().unwrap().retained_payload_bytes
+                        } else {
+                            0
+                        };
+                        let shared = w * if same_weights { 1 } else { 2 }
+                            + s * if same_slab { 1 } else { 2 };
+                        let private = STEP - w - s + 4;
+                        let needed = 2 * private + shared;
+                        let pool = WorkerPool::new(PoolConfig {
+                            workers: 1,
+                            queue_capacity: 2,
+                            max_payload_bytes: needed - u64::from(short),
+                        })
+                        .unwrap();
+                        let release = block_worker(&pool);
+                        let make = |weights, slab| {
+                            DecoderRequest::new(
+                                if blocked {
+                                    IncrementalDecoder::new_shared_with_block_pool(
+                                        weights, STEP, slab,
+                                    )
+                                } else {
+                                    IncrementalDecoder::new_shared(weights, STEP)
+                                }
+                                .unwrap(),
+                                vec![1],
+                            )
+                        };
+                        let first = pool
+                            .try_submit_decoder(make(weights.clone(), slab))
+                            .unwrap();
+                        let before = pool.payload_stats();
+                        assert_eq!(before.reserved_payload_bytes, STEP + 4);
+                        let second = pool.try_submit_decoder(make(other, other_slab));
+                        if short {
+                            let rejected = second.err().expect("one byte below union must reject");
+                            assert!(matches!(rejected.error, PoolError::PayloadBudgetExceeded));
+                            assert_eq!(rejected.request.tokens, [1]);
+                            assert!(rejected.request.decoder.is_empty());
+                            assert_eq!(pool.payload_stats(), before);
+                            release.send(()).unwrap();
+                            drop(first.wait().unwrap());
+                        } else {
+                            let second = second.unwrap();
+                            assert_eq!(
+                                pool.payload_stats(),
+                                PoolPayloadStats {
+                                    reserved_payload_bytes: needed,
+                                    private_payload_bytes: private * 2,
+                                    shared_payload_bytes: shared,
+                                    shared_allocations: if same_weights { 1 } else { 2 }
+                                        + if blocked {
+                                            if same_slab { 1 } else { 2 }
+                                        } else {
+                                            0
+                                        },
+                                }
+                            );
+                            release.send(()).unwrap();
+                            let a = first.wait().unwrap();
+                            let b = second.wait().unwrap();
+                            assert_eq!(
+                                a.output().unwrap().logits.as_slice(),
+                                b.output().unwrap().logits.as_slice()
+                            );
+                            assert_eq!(a.shared_payload_bytes(), w + s);
+                            assert_eq!(
+                                a.retained_payload_bytes(),
+                                a.private_payload_bytes() + w + s
+                            );
+                            assert_eq!(
+                                pool.reserved_payload_bytes(),
+                                a.private_payload_bytes() + b.private_payload_bytes() + shared
+                            );
+                            let parts = a.into_parts();
+                            // Transferred external owners no longer participate.
+                            assert_eq!(pool.reserved_payload_bytes(), b.retained_payload_bytes());
+                            let admission = pool.admission();
+                            drop(pool);
+                            assert_eq!(
+                                admission.payload_stats().reserved_payload_bytes,
+                                b.retained_payload_bytes()
+                            );
+                            drop(b);
+                            assert_eq!(admission.payload_stats().reserved_payload_bytes, 0);
+                            assert_eq!(admission.payload_stats().shared_allocations, 0);
+                            drop(parts);
+                            continue;
+                        }
+                        assert_eq!(pool.payload_stats().reserved_payload_bytes, 0);
+                        assert_eq!(pool.payload_stats().shared_allocations, 0);
+                    }
+                }
+            }
+        }
+    }
+    #[test]
+    fn shared_decoder_queue_rejection_preserves_live_owner_registration() {
+        let pool = WorkerPool::new(PoolConfig {
+            workers: 1,
+            queue_capacity: 1,
+            max_payload_bytes: 4 * 1024 * 1024,
+        })
+        .unwrap();
+        let release = block_worker(&pool);
+        let request = decoder_request();
+        let weights = request.decoder.shared_weights();
+        let first = pool.try_submit_decoder(request).unwrap();
+        let before = pool.payload_stats();
+        let request = DecoderRequest::new(
+            IncrementalDecoder::new_shared(weights.clone(), 1024 * 1024).unwrap(),
+            vec![1],
+        );
+        let rejected = pool.try_submit_decoder(request).err().unwrap();
+        assert!(matches!(rejected.error, PoolError::QueueFull));
+        assert_eq!(pool.payload_stats(), before);
+        assert!(Arc::ptr_eq(
+            &weights,
+            &rejected.request.decoder.shared_weights()
+        ));
+        first.cancel();
+        release.send(()).unwrap();
+        let result = first.wait().unwrap();
+        assert!(matches!(result.output(), Err(DecoderError::Cancelled)));
+        drop(result);
+        assert_eq!(pool.payload_stats().shared_allocations, 0);
+        assert_eq!(pool.reserved_payload_bytes(), 0);
+    }
+    #[test]
+    fn shared_decoder_and_graph_atomic_cap_survives_contention_overflow_and_unwind() {
+        use std::sync::Barrier;
+        let weights = decoder_request().decoder.shared_weights();
+        let w = weights.retained_payload_bytes();
+        let admission = PayloadAdmission::new(w + 64);
+        let budget = admission.0.clone();
+        let graph = Lease::acquire(budget.clone(), 16).unwrap();
+        let barrier = Arc::new(Barrier::new(17));
+        let accepted = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let mut threads = Vec::new();
+        for _ in 0..16 {
+            let (barrier, budget, weights, accepted) = (
+                barrier.clone(),
+                budget.clone(),
+                weights.clone(),
+                accepted.clone(),
+            );
+            threads.push(thread::spawn(move || {
+                barrier.wait();
+                let lease = DecoderLease::acquire_parts(
+                    budget,
+                    8,
+                    vec![SharedAllocation::Weights(weights)],
+                    w,
+                );
+                if lease.is_ok() {
+                    accepted.fetch_add(1, Ordering::SeqCst);
+                } else {
+                    assert!(matches!(lease, Err(PoolError::PayloadBudgetExceeded)));
+                }
+                barrier.wait();
+                barrier.wait();
+                drop(lease);
+            }));
+        }
+        barrier.wait();
+        barrier.wait();
+        assert_eq!(accepted.load(Ordering::SeqCst), 6);
+        assert_eq!(
+            admission.payload_stats(),
+            PoolPayloadStats {
+                reserved_payload_bytes: w + 64,
+                private_payload_bytes: 64,
+                shared_payload_bytes: w,
+                shared_allocations: 1
+            }
+        );
+        barrier.wait();
+        for t in threads {
+            t.join().unwrap();
+        }
+        assert_eq!(admission.payload_stats().reserved_payload_bytes, 16);
+        drop(graph);
+        assert_eq!(admission.payload_stats().reserved_payload_bytes, 0);
+        let overflow = DecoderLease::acquire_parts(
+            budget.clone(),
+            u64::MAX,
+            vec![SharedAllocation::Weights(weights.clone())],
+            w,
+        );
+        assert!(matches!(overflow, Err(PoolError::PayloadBudgetExceeded)));
+        let unwind: Result<(), PoolError> = catch_request(|| {
+            let _lease = DecoderLease::acquire_parts(
+                budget.clone(),
+                8,
+                vec![SharedAllocation::Weights(weights.clone())],
+                w,
+            )?;
+            panic!("injected decoder panic");
+        });
+        assert!(matches!(unwind, Err(PoolError::WorkerPanicked)));
+        assert_eq!(admission.payload_stats().shared_allocations, 0);
+        assert_eq!(admission.payload_stats().reserved_payload_bytes, 0);
+        assert_eq!(Arc::strong_count(&weights), 1);
+    }
     #[test]
     fn decoder_queue_rejection_returns_ownership_and_queued_cancellation_releases_admission() {
         let pool = WorkerPool::new(PoolConfig {
@@ -832,7 +1322,7 @@ mod tests {
         let request = decoder_request();
         let weights = request.decoder.shared_weights();
         let job = pool.try_submit_decoder(request).unwrap();
-        assert_eq!(Arc::strong_count(&weights), 2);
+        assert_eq!(Arc::strong_count(&weights), 3);
         drop(job);
         release.send(()).unwrap();
         drop(pool);
@@ -1012,6 +1502,7 @@ mod tests {
         let budget = Arc::new(Budget {
             reserved: AtomicU64::new(0),
             limit: 64,
+            shared: Mutex::new(BTreeMap::new()),
         });
         let barrier = Arc::new(std::sync::Barrier::new(17));
         let mut handles = Vec::new();

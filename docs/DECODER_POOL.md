@@ -40,11 +40,39 @@ Results and weight owners may outlive the pool.
 
 ## Admission and observations
 
-Graph and decoder requests use the same atomic global payload budget. Submission
-reserves the decoder's full step limit plus `tokens.capacity() * 4` bytes. Each
-request conservatively includes full weights and any shared slab; those shared
-allocations are deliberately not deduplicated for admission. This is safe but
-can reject work that a deduplicated shared-session planner could admit.
+Graph and decoder requests use the same atomic aggregate payload budget.
+Decoder submission reserves its private step allowance plus
+`tokens.capacity() * 4`, and charges each actual shared weight owner and fixed
+KV slab once across all accepted requests and held results in the domain.
+Equal bytes in independently loaded owners do not deduplicate. Each standalone
+decoder's own conservative limit still includes complete weights/slab.
+
+For decoder limit `L`, shared weights `W`, optional shared slab `S`, and token
+capacity bytes `T`, private admission is `L - W - S + T`. The aggregate charge is
+the sum of private allowances plus the union of live shared allocations. A
+contiguous cache stays private. A block slab includes its free capacity, never
+only its currently occupied blocks. Graph reservations use the same atomic
+counter and compete with these charges under one cap.
+
+Existing pool constructors create an independent domain. To enforce one global
+cap across several pools, clone a `PayloadAdmission` into each constructor:
+
+```rust
+use rci_runtime::{PayloadAdmission, PoolConfig, WorkerPool};
+use rci_runtime::placement::WorkerOptions;
+let limit = 512 * 1024 * 1024;
+let domain = PayloadAdmission::new(limit);
+let config = PoolConfig { workers: 2, queue_capacity: 8, max_payload_bytes: limit };
+let a = WorkerPool::new_with_admission(config, WorkerOptions::default(), domain.clone())?;
+let b = WorkerPool::new_with_admission(config, WorkerOptions::default(), a.admission())?;
+Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Each pool keeps its own workers, queue and placement policy; both report the
+same domain totals. A mismatched configured limit returns
+`PoolError::AdmissionLimitMismatch` before worker creation. Retain the domain
+handle to observe reservations after either pool drops. Independent domains
+have independent caps and may charge the same owner separately.
 
 When execution finishes, admission shrinks to retained decoder payload, owned
 tokens and actual logits capacity (zero logits on model error). Holding a
@@ -54,13 +82,62 @@ ownership are outside pool admission and require caller-side accounting.
 The pool is not an RSS or caller-lifetime memory limiter. Metadata, report
 vectors, queue/Arc/Mutex overhead and kernel stack frames are excluded.
 
-`reserved_payload_bytes()` observes current reservations. `DecoderTiming` exposes
+`reserved_payload_bytes()` observes the atomic domain total. `payload_stats()`
+on the pool or domain returns total/private/shared bytes and the unique shared
+allocation count. `DecoderExecution::retained_payload_bytes()` remains that
+result's logical full payload (including its complete referenced weights/slab),
+so summing results can exceed the union charged to the domain. Its
+`private_payload_bytes()` and `shared_payload_bytes()` expose this split.
+The shared ledger holds strong owner handles through unregistering, preventing
+allocation-ID reuse while charged. Its lock covers accounting only, never model
+execution or slab operations. Queue failures, admission failures, cancellation,
+errors, abandoned handles and unwinding preserve cleanup/ownership guarantees.
+
+`DecoderTiming` exposes
 submission-entry-to-worker-step-start (`queue_wait`, including admission/handoff)
 and checked-step `execution` durations. Their sum ends at step completion before
 lease shrink and result transport. It excludes caller observation delay; timing
 is diagnostic rather than a response-time guarantee.
 
 ## Validation
+
+Additional shared-admission tests cover all weight/slab sharing combinations,
+equal-content distinct allocations, exact and one-byte-short caps, transactional
+queue rejection, concurrent graph/decoder accounting, checked overflow, panic
+cleanup, independent domains, cross-pool caps and results outliving all pools.
+`KvBlockPool::allocation_id()` is process-local allocation identity, valid while
+an associated owner remains alive; it is neither persistent nor a content hash.
+
+The trained-checkpoint admission qualifier checks FP32/Q4_0/Q8_0/BF16 with 1/2/4
+sequences, 1/2 pools, contiguous/shared-slab KV, exact caps and one-byte-short
+rejection (80 cases). It compares all logits exactly to direct execution and
+verifies all reservations disappear after the last result drops. Native x86-64
+and ARM64 checkpoint CI runs it and preserves the JSON with other artifacts.
+The [local report](qualification/shared-admission-x86_64.json) pins source,
+binary, catalogue, model and script hashes. Reproduce without network access:
+
+```sh
+cargo build --release -p rci-runtime --example shared-admission --locked
+python3 scripts/qualify_shared_admission.py --files /path/files.json \
+  --rust-example target/release/examples/shared-admission --output admission.json
+```
+
+In the recorded four-sequence/two-pool shared-slab cases, completed admitted
+payload is the following union. The logical sum intentionally repeats each
+result's shared owners; the difference is removed from aggregate admission:
+
+| Storage | Union bytes | Logical sum bytes | Duplicate bytes avoided |
+|---|---:|---:|---:|
+| FP32 | 1,834,768 | 7,314,448 | 5,479,680 |
+| Q4_0 + FP32 down | 1,019,888 | 4,054,928 | 3,035,040 |
+| Q8_0 + FP32 down | 1,138,416 | 4,529,040 | 3,390,624 |
+| BF16 | 1,250,576 | 4,977,680 | 3,727,104 |
+
+These are reservation-accounting differences, not allocations reclaimed from
+the process: all decoders already share their actual weights/slab in both counts.
+
+The following counts and timings describe the original hosting qualification;
+they retain their original source hashes and do not remeasure the new accounting.
 
 Three integration tests cover 1/2/4 workers, eight distinct sequences, private
 contiguous/block caches, exact direct logits, continued steps, shared owner
@@ -120,7 +197,7 @@ hardware and environment:
 - [Q8_0 with FP32 down projections](qualification/stories260k-q8-concurrent-prefill.json)
 
 Broader models, longer steady-state decode, variable arrivals, fused batches,
-shared-slab contention, global deduplicated admission, worker affinity/NUMA and
+shared-slab contention, worker affinity/NUMA and
 cross-hardware tail-latency qualification remain open. Hosting owned steps is
 not a resident sequence scheduler or automatic batch-execution engine.
 

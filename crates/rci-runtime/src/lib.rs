@@ -50,7 +50,7 @@ pub use config::WorkerConfig;
 pub use memory_plan::{MemoryPlan, TensorLifetime};
 pub use pool::{
     DecoderExecution, DecoderJobHandle, DecoderRejection, DecoderRequest, DecoderTiming, JobHandle,
-    OwnedExecution, PoolConfig, PoolError, WorkerPool,
+    OwnedExecution, PayloadAdmission, PoolConfig, PoolError, PoolPayloadStats, WorkerPool,
 };
 pub use rci_kernels::CausalConfig;
 use rci_kernels::rope::RopePositions;
