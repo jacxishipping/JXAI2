@@ -493,6 +493,7 @@ dependencies = [
  "rci-attention",
  "rci-gguf",
  "rci-kernels",
+ "rci-quant",
  "rci-tensor",
 ]
 

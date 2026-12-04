@@ -1,7 +1,7 @@
-# Explicit incremental FP32 decoder
+# Explicit incremental decoder
 
 `rci_runtime::decoder` executes the same explicit pre-norm transformer convention
-as the synthetic full-sequence graph. It accepts validated owning FP32 tensors;
+as the synthetic full-sequence graph. It accepts validated owning FP32 tensors or Q4_0/Q8_0 matrices;
 it does not infer a checkpoint architecture. Run the synthetic parity example:
 
 ```sh
@@ -14,6 +14,11 @@ must be divisible by KV heads. Projections use `[input,output]` storage.
 `DecoderWeights::new` requires exactly: embedding; nine tensors per layer
 (attention norm, Q, K, V, O, FFN norm, gate, up, down); final norm; output projection.
 It checks every shape and finite value and bounds actual retained tensor capacity.
+`DecoderWeights::from_mixed` accepts `DecoderWeight::F32` and
+`DecoderWeight::Quantized(OwnedQuantMatrix)`. Compressed projections use
+`[output,input]` rows; embeddings use `[vocabulary,width]` in both forms.
+Normalization weights must be FP32. Every compressed input width must contain
+complete 32-element blocks. Compressed bytes remain owned and immutable.
 
 `IncrementalDecoder` owns weights and one fixed-capacity K/V cache per layer,
 starting at position zero. `step(&[u32])` requires a nonempty chunk that fits the
@@ -27,7 +32,11 @@ arithmetic overflow even when all weights are finite.
 
 The returned `DecodeOutput` owns `[chunk,vocabulary]` logits independently of
 state. It includes the starting position, kernel selection reports and a
-conservative payload byte count. Prefix concatenation copies are direct tensor
+conservative payload byte count. `quantized_reports` separately records direct
+scalar compressed operations (format, operation and dimensions); `reports`
+contains only FP32 registry selections. Each vector preserves its own execution
+order; together they are not a single ordered trace. This adds a field to the
+provisional pre-1.0 output API. Prefix concatenation copies are direct tensor
 copies and do not generate kernel reports. `reset` zeroes caches, restores
 position zero and retains allocated cache capacity and immutable weights.
 
@@ -46,7 +55,9 @@ independent f64 reference test). They also check reset/reuse, output ownership,
 context admission, bad token IDs, finite-weight overflow, weight validation,
 constructor limits and retry after budget failure following successful decoding.
 
-This is incremental execution for explicitly supplied FP32 weights. GGUF tensor
-mapping, checkpoint tokenizer compatibility, trained-model reference acceptance,
-stochastic sampling, pool integration and optimized execution remain open.
+Compressed decoder tests compare Q4_0/Q8_0 and mixed weights to expanded FP32
+references across chunks and reset, and check payload admission. The separate
+[Llama GGUF adapter](LLAMA_GGUF.md) maps supported files into these weights.
+Checkpoint tokenizer compatibility, stochastic sampling, pool integration and
+optimized compressed execution remain open.
 Bounded greedy token-ID generation is available; see [GENERATION.md](GENERATION.md).

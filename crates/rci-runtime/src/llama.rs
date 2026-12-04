@@ -1,11 +1,12 @@
-//! Strict, bounded GGUF FP32 adapter for conventional dense Llama decoders.
+//! Strict, bounded GGUF adapter for conventional dense Llama decoders.
 //! This adapter consumes already converted GGUF Q/K ordering (adjacent RoPE
 //! pairs), not original Hugging Face or Meta tensor files. Token IDs only.
 use crate::{
     RopeConfig, RopeLayout,
-    decoder::{DecoderConfig, DecoderError, DecoderWeights},
+    decoder::{DecoderConfig, DecoderError, DecoderWeight, DecoderWeights},
 };
 use rci_gguf::{GgufError, GgufInfo, MetadataValue, ParseLimits, TensorInfo, TensorType};
+use rci_quant::{OwnedQuantMatrix, QuantError, QuantFormat};
 use rci_tensor::{OwnedTensor, TensorError, TensorShape};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Read, Seek, SeekFrom};
@@ -20,6 +21,7 @@ pub enum LlamaLoadError {
     BudgetExceeded,
     Storage(TensorError),
     Decoder(DecoderError),
+    Quant(QuantError),
 }
 impl std::fmt::Display for LlamaLoadError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -32,9 +34,10 @@ impl std::fmt::Display for LlamaLoadError {
                 f,
                 "missing, unexpected, nonfinite or misshaped Llama tensor: {name}"
             ),
-            Self::BudgetExceeded => write!(f, "Llama decoded weight payload budget exceeded"),
+            Self::BudgetExceeded => write!(f, "Llama retained weight payload budget exceeded"),
             Self::Storage(e) => write!(f, "Llama weight storage: {e}"),
             Self::Decoder(e) => write!(f, "Llama decoder configuration: {e}"),
+            Self::Quant(e) => write!(f, "Llama compressed weight: {e}"),
         }
     }
 }
@@ -45,6 +48,7 @@ impl std::error::Error for LlamaLoadError {
             Self::Io(e) => Some(e),
             Self::Storage(e) => Some(e),
             Self::Decoder(e) => Some(e),
+            Self::Quant(e) => Some(e),
             _ => None,
         }
     }
@@ -86,7 +90,7 @@ impl Default for LlamaLoadOptions {
         }
     }
 }
-/// Owns decoded weights and vocabulary pieces, not an encoding algorithm.
+/// Owns weights and vocabulary pieces, not an encoding algorithm.
 /// Pieces may contain tokenizer-specific markers and are not decoded text.
 pub struct LoadedLlama {
     pub weights: DecoderWeights,
@@ -154,6 +158,23 @@ impl Mapping {
 pub fn load_llama_f32<R: Read + Seek>(
     reader: &mut R,
     options: &LlamaLoadOptions,
+) -> Result<LoadedLlama> {
+    load(reader, options, false)
+}
+/// Load FP32 normalization weights and FP32/Q4_0/Q8_0 matrices. Compressed
+/// matrices retain their GGUF output-major blocks; no FP32 matrix expansion.
+/// Tied output weights are copied in their retained format and budgeted twice.
+/// Other tensor types, including F16, remain explicitly unsupported.
+pub fn load_llama<R: Read + Seek>(
+    reader: &mut R,
+    options: &LlamaLoadOptions,
+) -> Result<LoadedLlama> {
+    load(reader, options, true)
+}
+fn load<R: Read + Seek>(
+    reader: &mut R,
+    options: &LlamaLoadOptions,
+    compressed: bool,
 ) -> Result<LoadedLlama> {
     let mut info = GgufInfo::read(reader, &options.parse_limits)?;
     if !matches!(info.metadata.get("general.architecture"), Some(MetadataValue::String(s)) if s == "llama")
@@ -326,9 +347,13 @@ pub fn load_llama_f32<R: Read + Seek>(
         let tensor = directory
             .get(m.name.as_str())
             .ok_or_else(|| LlamaLoadError::Tensor(m.name.clone()))?;
-        if tensor.tensor_type != TensorType::F32 {
+        if tensor.tensor_type != TensorType::F32
+            && !(compressed
+                && m.shape.len() == 2
+                && matches!(tensor.tensor_type, TensorType::Q4_0 | TensorType::Q8_0))
+        {
             return Err(LlamaLoadError::Unsupported(format!(
-                "{}: {:?}; expected F32",
+                "{}: {:?}; expected F32, or Q4_0/Q8_0 for matrices in load_llama",
                 m.name, tensor.tensor_type
             )));
         }
@@ -344,11 +369,46 @@ pub fn load_llama_f32<R: Read + Seek>(
     let mut retained = 0;
     for m in &mapping {
         let tensor = directory[m.name.as_str()];
-        let weight = read_weight(reader, tensor, m, options.max_weight_bytes - retained)?;
-        retained += weight.allocation_bytes();
+        let remaining = options.max_weight_bytes - retained;
+        let weight = if tensor.tensor_type == TensorType::F32 {
+            let weight = read_weight(reader, tensor, m, remaining)?;
+            retained += weight.allocation_bytes();
+            DecoderWeight::F32(weight)
+        } else {
+            if tensor.byte_len > remaining {
+                return Err(LlamaLoadError::BudgetExceeded);
+            }
+            let format = match tensor.tensor_type {
+                TensorType::Q4_0 => QuantFormat::Q4_0,
+                TensorType::Q8_0 => QuantFormat::Q8_0,
+                _ => unreachable!("types checked in preflight"),
+            };
+            let len =
+                usize::try_from(tensor.byte_len).map_err(|_| LlamaLoadError::BudgetExceeded)?;
+            let mut data = Vec::new();
+            data.try_reserve_exact(len)
+                .map_err(|_| TensorError::AllocationFailed)?;
+            if u64::try_from(data.capacity()).map_err(|_| LlamaLoadError::BudgetExceeded)?
+                > remaining
+            {
+                return Err(LlamaLoadError::BudgetExceeded);
+            }
+            data.resize(len, 0u8);
+            reader.seek(SeekFrom::Start(tensor.file_offset))?;
+            reader.read_exact(&mut data)?;
+            let (rows, cols) = if m.transpose {
+                (m.shape[1], m.shape[0])
+            } else {
+                (m.shape[0], m.shape[1])
+            };
+            let weight = OwnedQuantMatrix::from_vec(format, rows, cols, data, remaining)
+                .map_err(LlamaLoadError::Quant)?;
+            retained += weight.allocation_bytes();
+            DecoderWeight::Quantized(weight)
+        };
         tensors.push(weight);
     }
-    let weights = DecoderWeights::new(config, tensors, options.max_weight_bytes)?;
+    let weights = DecoderWeights::from_mixed(config, tensors, options.max_weight_bytes)?;
     let token_pieces = match info.metadata.remove("tokenizer.ggml.tokens").unwrap() {
         MetadataValue::Array { values, .. } => values
             .into_iter()

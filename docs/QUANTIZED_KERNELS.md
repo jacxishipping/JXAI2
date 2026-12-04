@@ -1,9 +1,9 @@
 # Q4_0 and Q8_0 scalar references
 
 `rci-quant` provides explicit little-endian GGML Q4_0/Q8_0 descriptors,
-validated borrowed compressed matrices, row decoding and scalar FP32-activation
+validated borrowed and owning compressed matrices, row/embedding decoding and scalar FP32-activation
 dot/GEMV/GEMM. The implementation is safe Rust with no dependencies, payload
-allocations, threads, optional ISA or C++ runtime dependency.
+compute allocations, threads, optional ISA or C++ runtime dependency.
 
 | Format | GGUF ID | Elements/block | Bytes/block | Layout |
 |---|---:|---:|---:|---|
@@ -32,8 +32,11 @@ All argument lengths, row indices and products validate before output writes.
 Zero dimensions are explicit: zero reduction produces zero outputs, zero rows
 or tokens produce no outputs. Dimensions still determine required activation
 length, including zero-output calls. Matrix view ownership does not account for
-memory externally retained by callers; future owning model integration must
-budget compressed payloads and activations independently.
+memory externally retained by callers. `OwnedQuantMatrix::from_vec` takes exclusive
+ownership without copying and budgets actual vector capacity, including spare
+bytes. It exposes immutable views without rescanning scales. The caller budgets
+the original allocation; the constructor does not allocate or expand weights.
+`embedding` validates all token IDs and output length before decoding any rows.
 
 A pinned ggml C implementation generated the checked-in block and decoded-byte
 fixtures. Differential tests require bit-exact decoded FP32 values, including
@@ -61,7 +64,11 @@ The byte layout follows the pinned
 [ggml block structures](https://github.com/ggml-org/llama.cpp/blob/59b716523f1ba73be12a9f0f51eb4c072b7fa523/ggml/src/ggml-common.h)
 and [dequantizers](https://github.com/ggml-org/llama.cpp/blob/59b716523f1ba73be12a9f0f51eb4c072b7fa523/ggml/src/ggml-quants.c).
 
-This is the M4 reference compute slice. GGUF parser block ranges, compressed
-owning decoder weights, registry integration, quantized end-to-end checkpoints,
-quality/perplexity measurements and optimized quantized dispatch remain open.
-The FP32 Llama loader continues to reject quantized files explicitly.
+The GGUF parser validates compressed block ranges. The [Llama loader](LLAMA_GGUF.md)
+and [incremental decoder](INCREMENTAL_DECODER.md) retain and execute Q4_0/Q8_0
+weights with FP32 activations and caches. Synthetic GGUF tests compare all
+compressed projections and embeddings against expanded weights, including tied
+output, mixed storage, chunking and reset. Direct compressed scalar operations
+are reported separately from the FP32 registry; optimized quantized dispatch,
+trained quantized checkpoint comparisons and output/task-quality/perplexity
+measurements remain open. M4 is not yet qualified.

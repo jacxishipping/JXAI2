@@ -221,3 +221,127 @@ fn weight_read_failure_is_structured_and_exposes_no_partial_model() {
     ));
     assert!(load(&fixture()).is_ok());
 }
+
+#[test]
+fn q4_q8_gguf_matrices_stay_compressed_and_match_expanded_weights_including_tied_output() {
+    use rci_quant::QuantFormat;
+    use rci_runtime::llama::load_llama;
+    for format in [QuantFormat::Q4_0, QuantFormat::Q8_0] {
+        for tied in [false, true] {
+            for mixed in [false, true] {
+                let f = transformer::fixture(8, 4, 4, 64, 2, vec![1]).unwrap();
+                let mut file = gguf::File::from_weights(8, 4, 4, 64, 2, &f.inputs);
+                if tied {
+                    file.tensors.pop();
+                }
+                let mut expanded = gguf::File {
+                    metadata: file.metadata.clone(),
+                    tensors: file.tensors.clone(),
+                };
+                for (index, (tensor, reference)) in file
+                    .tensors
+                    .iter_mut()
+                    .zip(&mut expanded.tensors)
+                    .enumerate()
+                {
+                    if tensor.dims.len() == 1 || (mixed && index % 3 == 2) {
+                        continue;
+                    }
+                    let blocks = tensor.values.len() / 32;
+                    let mut raw = Vec::new();
+                    let mut decoded = Vec::new();
+                    for block in 0..blocks {
+                        raw.extend(0x2400u16.to_le_bytes());
+                        match format {
+                            QuantFormat::Q4_0 => {
+                                let codes: Vec<u8> = (0..16)
+                                    .map(|k| ((block * 7 + index * 3 + k * 11) % 256) as u8)
+                                    .collect();
+                                raw.extend_from_slice(&codes);
+                                decoded.extend(
+                                    codes.iter().map(|b| (i32::from(b & 15) - 8) as f32 / 64.),
+                                );
+                                decoded.extend(
+                                    codes.iter().map(|b| (i32::from(b >> 4) - 8) as f32 / 64.),
+                                );
+                            }
+                            QuantFormat::Q8_0 => {
+                                for k in 0..32 {
+                                    let code = ((block * 7 + index * 3 + k * 11) % 31) as i8 - 15;
+                                    raw.push(code as u8);
+                                    decoded.push(f32::from(code) / 64.);
+                                }
+                            }
+                        }
+                    }
+                    reference.values = decoded;
+                    tensor.kind = format.gguf_type_id();
+                    tensor.raw = Some(raw);
+                }
+                let (bytes, _) = file.bytes();
+                let loaded =
+                    load_llama(&mut Cursor::new(&bytes), &LlamaLoadOptions::default()).unwrap();
+                let expected = load(&expanded).unwrap();
+                assert!(
+                    loaded.weights.retained_payload_bytes()
+                        < expected.weights.retained_payload_bytes()
+                );
+                assert!(
+                    load_llama_f32(&mut Cursor::new(&bytes), &LlamaLoadOptions::default()).is_err()
+                );
+                let mut actual = IncrementalDecoder::new(loaded.weights, BUDGET).unwrap();
+                let mut expected = IncrementalDecoder::new(expected.weights, BUDGET).unwrap();
+                for ids in [&[1, 4][..], &[2, 0, 6][..]] {
+                    let a = actual.step(ids).unwrap();
+                    let b = expected.step(ids).unwrap();
+                    assert!(!a.quantized_reports.is_empty());
+                    assert_eq!(a.logits.as_slice(), b.logits.as_slice());
+                }
+            }
+        }
+    }
+}
+#[test]
+fn compressed_loader_rejects_bad_norms_and_budgets_before_payload_and_nonfinite_scales_on_read() {
+    use rci_runtime::llama::load_llama;
+    let f = transformer::fixture(8, 4, 4, 64, 2, vec![1]).unwrap();
+    let make = || {
+        let mut file = gguf::File::from_weights(8, 4, 4, 64, 2, &f.inputs);
+        let embedding = &mut file.tensors[0];
+        embedding.kind = 2;
+        embedding.raw = Some(vec![0; embedding.values.len() / 32 * 18]);
+        file
+    };
+    for bad_norm in [false, true] {
+        let mut file = make();
+        let options = if bad_norm {
+            file.tensors[1].kind = 2;
+            file.tensors[1].raw = Some(vec![0; 18]);
+            LlamaLoadOptions::default()
+        } else {
+            LlamaLoadOptions {
+                max_weight_bytes: 1,
+                ..Default::default()
+            }
+        };
+        let (bytes, payload) = file.bytes();
+        let mut reader = Observed {
+            input: Cursor::new(bytes),
+            payload: payload as u64,
+            read_payload: false,
+        };
+        assert!(load_llama(&mut reader, &options).is_err());
+        assert!(!reader.read_payload);
+    }
+    let mut file = make();
+    let raw = file.tensors[0].raw.as_mut().unwrap();
+    let last = raw.len() - 18;
+    raw[last..last + 2].copy_from_slice(&0x7c00u16.to_le_bytes());
+    assert!(matches!(
+        load_llama(
+            &mut Cursor::new(file.bytes().0),
+            &LlamaLoadOptions::default()
+        ),
+        Err(LlamaLoadError::Quant(_))
+    ));
+}

@@ -13,6 +13,7 @@ pub struct Tensor {
     pub dims: Vec<u64>,
     pub kind: u32,
     pub values: Vec<f32>,
+    pub raw: Option<Vec<u8>>,
 }
 pub struct File {
     pub metadata: Vec<(String, Meta)>,
@@ -104,6 +105,7 @@ impl File {
                     dims,
                     kind: 0,
                     values,
+                    raw: None,
                 }
             })
             .collect();
@@ -151,8 +153,12 @@ impl File {
             }
             out.extend(tensor.kind.to_le_bytes());
             out.extend((payload.len() as u64).to_le_bytes());
-            for n in &tensor.values {
-                payload.extend(n.to_le_bytes());
+            if let Some(raw) = &tensor.raw {
+                payload.extend(raw);
+            } else {
+                for n in &tensor.values {
+                    payload.extend(n.to_le_bytes());
+                }
             }
         }
         while out.len() % 32 != 0 {

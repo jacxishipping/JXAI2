@@ -1,9 +1,11 @@
-# Experimental Llama FP32 GGUF loading
+# Experimental Llama GGUF loading
 
-`rci_runtime::llama::load_llama_f32` reads a little-endian v2/v3 GGUF and
+`rci_runtime::llama::load_llama` reads a little-endian v2/v3 GGUF and
 constructs explicit decoder weights. It supports conventional dense Llama
 pre-norm RMS/SiLU-SwiGLU blocks with MHA/GQA/MQA, equal full rotary key/value
-head widths, no biases and no RoPE scaling. It requires FP32 for every tensor.
+head widths, no biases and no RoPE scaling. It accepts FP32 normalization weights and FP32/Q4_0/Q8_0 matrices.
+`load_llama_f32` remains a strict FP32-only entry point. The example uses
+`load_llama`. F16 and other matrix formats fail explicitly.
 This adapter is separate from the abstract `rci-model::ArchitectureRegistry`,
 which still has no generally qualified architecture entries.
 
@@ -42,27 +44,33 @@ Tensor mapping, with GGUF contiguous-first dimensions:
 | `blk.N.ffn_down.weight` | `[hidden,width]` | transpose to input/output |
 | `output.weight` | `[width,vocab]` | transpose to input/output |
 
-Missing output weights tie to embeddings with an owned transposed copy counted
-in the weight budget. Every other missing/unexpected tensor, unsupported scalar
+The table describes FP32 runtime storage. Compressed matrices retain GGUF
+output-major rows without transposition or full FP32 expansion. Their input
+widths must be multiples of 32. Missing output weights tie to embeddings with an
+owned copy counted in the weight budget: FP32 is transposed, compressed blocks
+are copied unchanged. Every other missing/unexpected tensor, unsupported scalar
 type, bias or frequency-factor tensor fails explicitly. GGUF Q/K are already
 permuted during conversion for adjacent rotary pairs; the adapter uses
 interleaved RoPE directly, not the synthetic fixture's split-half convention.
 
 The loader parses and checks the complete directory, semantics, all required
-shapes/types and aggregate logical decoded weight bytes before any payload
+shapes/types and aggregate retained-format logical weight bytes before any payload
 read. It allocates each output tensor fallibly, counting actual retained
-capacities against one weight budget, and reads through a fixed 4 KiB buffer.
+capacities against one weight budget. FP32 reads use a fixed 4 KiB buffer;
+compressed reads write directly into final owned byte storage.
 Transposition writes directly into final storage without a full tensor staging
-copy. Every decoded value must be finite. Parser metadata, mapping metadata and
+copy. Every FP32 value and every compressed FP16 scale must be finite. Parser metadata, mapping metadata and
 read buffers are outside the weight budget. `LoadedLlama` owns weights and token
 pieces, so the input reader can close after successful load. Keep the input an
 immutable file snapshot throughout loading; a shared mutable file is unsupported.
 Decoder creation separately admits caches and temporary execution allocations.
 
-Six loader integration tests check twelve head/width conversion combinations,
+Eight loader integration tests check twelve head/width conversion combinations,
 tied output, metadata defaults, context overrides, exact budget boundaries,
 nonfinite payloads, injected payload I/O failure and rejection before payload reads. These fixtures validate
-mapping behavior; [checkpoint/reference evidence](LLAMA_QUALIFICATION.md)
+mapping behavior, including Q4/Q8 embeddings/projections, tied output and mixed
+formats against independently expanded GGUF payloads. Compressed trained-checkpoint
+and quality qualification remain open; [checkpoint/reference evidence](LLAMA_QUALIFICATION.md)
 records successful stories260K FP32 qualification.
 
 The mapping follows the primary [GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md),

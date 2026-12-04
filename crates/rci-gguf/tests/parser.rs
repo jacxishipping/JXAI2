@@ -173,7 +173,7 @@ fn unsupported_versions_magic_and_types_fail_explicitly() {
         );
     }
     assert!(parse(b"FUGG\x03\0\0\0").is_err());
-    for type_id in [2, 8, 31, u32::MAX] {
+    for type_id in [3, 9, 31, u32::MAX] {
         let mut out = header(3, 1, 0);
         tensor(&mut out, "quant", &[32], type_id, 0);
         assert!(
@@ -531,5 +531,64 @@ proptest! {
         // Removing the final byte always truncates a nonempty encoded directory.
         bytes.pop();
         prop_assert!(parse(&bytes).is_err());
+    }
+}
+
+#[test]
+fn q4_q8_ranges_use_complete_blocks_per_row() {
+    for (id, kind, size) in [(2, TensorType::Q4_0, 18), (8, TensorType::Q8_0, 34)] {
+        for version in [2, 3] {
+            let mut bytes = header(version, 1, 0);
+            tensor(&mut bytes, "quant", &[64, 3, 2], id, 0);
+            pad(&mut bytes, 32);
+            let start = bytes.len();
+            bytes.resize(start + 12 * size, 0);
+            let info = parse(&bytes).unwrap();
+            let t = &info.tensors[0];
+            assert_eq!(t.tensor_type, kind);
+            assert_eq!(t.byte_len, (12 * size) as u64);
+            assert_eq!(t.file_offset, start as u64);
+            assert_eq!(kind.element_bytes(), None);
+            assert_eq!(kind.block_elements(), 32);
+            assert_eq!(kind.block_bytes(), size as u64);
+            assert!(parse(&bytes[..bytes.len() - 1]).is_err());
+        }
+        // Total element count divisible by 32 cannot compensate a partial row.
+        for shape in [&[16, 2][..], &[33, 32][..], &[1, 32][..]] {
+            let mut bytes = header(3, 1, 0);
+            tensor(&mut bytes, "bad-row", shape, id, 0);
+            pad(&mut bytes, 32);
+            bytes.resize(bytes.len() + 4096, 0);
+            assert!(matches!(
+                parse(&bytes),
+                Err(GgufError::Invalid {
+                    reason: "quantized row width must be a multiple of block size",
+                    ..
+                })
+            ));
+        }
+    }
+}
+#[test]
+fn compressed_ranges_still_reject_overlap_overflow_and_unaligned_offsets() {
+    for id in [2, 8] {
+        let mut overlap = header(3, 2, 0);
+        tensor(&mut overlap, "a", &[64, 2], id, 0);
+        tensor(&mut overlap, "b", &[64, 2], id, 32);
+        pad(&mut overlap, 32);
+        overlap.resize(overlap.len() + 1024, 0);
+        assert!(matches!(
+            parse(&overlap),
+            Err(GgufError::Invalid {
+                reason: "overlapping tensor ranges",
+                ..
+            })
+        ));
+        let mut overflow = header(3, 1, 0);
+        tensor(&mut overflow, "a", &[32, u64::MAX], id, 0);
+        assert!(parse(&overflow).is_err());
+        let mut offset = header(3, 1, 0);
+        tensor(&mut offset, "a", &[32], id, 1);
+        assert!(parse(&offset).is_err());
     }
 }

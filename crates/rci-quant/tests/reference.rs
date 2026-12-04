@@ -141,3 +141,56 @@ fn empty_dimensions_and_zero_reductions_have_explicit_behavior() {
             .unwrap();
     }
 }
+
+#[test]
+fn owned_payload_counts_spare_capacity_and_views_keep_original_allocation() {
+    use rci_quant::OwnedQuantMatrix;
+    for (format, bytes, _) in fixtures() {
+        let mut data = Vec::with_capacity(bytes.len() + 100);
+        data.extend_from_slice(bytes);
+        let capacity = data.capacity() as u64;
+        let ptr = data.as_ptr();
+        assert!(capacity > bytes.len() as u64);
+        let owned = OwnedQuantMatrix::from_vec(format, 4, 64, data, capacity).unwrap();
+        assert_eq!(owned.allocation_bytes(), capacity);
+        assert_eq!(owned.view().bytes().as_ptr(), ptr);
+        assert_eq!(owned.view().bytes(), bytes);
+        let mut data = Vec::with_capacity(bytes.len() + 100);
+        data.extend_from_slice(bytes);
+        assert!(matches!(
+            OwnedQuantMatrix::from_vec(format, 4, 64, data, bytes.len() as u64),
+            Err(QuantError::BudgetExceeded)
+        ));
+        assert!(
+            OwnedQuantMatrix::from_vec(format, 4, 64, vec![0; bytes.len() - 1], u64::MAX).is_err()
+        );
+    }
+}
+#[test]
+fn embedding_checks_every_id_before_writing_and_supports_repeated_rows() {
+    for (format, bytes, reference) in fixtures() {
+        let matrix = QuantMatrix::new(format, 4, 64, bytes).unwrap();
+        let mut output = [99.; 192];
+        assert_eq!(
+            matrix.embedding(&[1, 2, 4], &mut output),
+            Err(QuantError::Index)
+        );
+        assert_eq!(output, [99.; 192]);
+        assert!(matrix.embedding(&[1, 2], &mut output).is_err());
+        assert_eq!(output, [99.; 192]);
+        matrix.embedding(&[3, 0, 3], &mut output).unwrap();
+        for (t, row) in [3, 0, 3].into_iter().enumerate() {
+            for c in 0..64 {
+                let offset = (row * 64 + c) * 4;
+                assert_eq!(
+                    output[t * 64 + c].to_bits(),
+                    u32::from_le_bytes(reference[offset..offset + 4].try_into().unwrap())
+                );
+            }
+        }
+        matrix.embedding(&[], &mut []).unwrap();
+        let empty = QuantMatrix::new(format, 2, 0, &[]).unwrap();
+        empty.embedding(&[0, 1], &mut []).unwrap();
+        assert_eq!(empty.embedding(&[0, 2], &mut []), Err(QuantError::Index));
+    }
+}

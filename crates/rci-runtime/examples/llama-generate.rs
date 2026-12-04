@@ -2,7 +2,7 @@
 use rci_runtime::{
     decoder::IncrementalDecoder,
     generation::{GenerationConfig, GreedyGenerator},
-    llama::{LlamaLoadOptions, load_llama_f32},
+    llama::{LlamaLoadOptions, load_llama},
 };
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
@@ -28,7 +28,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .checked_mul(1024 * 1024)
         .ok_or("budget overflow")?;
     let mut input = std::io::BufReader::new(std::fs::File::open(&args[0])?);
-    let loaded = load_llama_f32(
+    let loaded = load_llama(
         &mut input,
         &LlamaLoadOptions {
             max_weight_bytes: budget,

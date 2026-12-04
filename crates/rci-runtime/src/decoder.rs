@@ -1,4 +1,4 @@
-//! Explicit FP32 pre-norm decoder state. No checkpoint architecture is inferred.
+//! Explicit pre-norm decoder with FP32 activations and FP32 or compressed weights.
 use crate::RopeConfig;
 use rci_attention::{
     CausalConfig,
@@ -9,6 +9,7 @@ use rci_kernels::{
     registry::{KernelRegistry, Request, SelectionReport},
     rope::RopePositions,
 };
+use rci_quant::{OwnedQuantMatrix, QuantError, QuantFormat};
 use rci_tensor::{OwnedTensor, TensorError, TensorShape};
 
 #[derive(Debug)]
@@ -22,6 +23,7 @@ pub enum DecoderError {
     Tensor(TensorError),
     Kernel(KernelError),
     Cache(CacheError),
+    Quant(QuantError),
 }
 impl std::fmt::Display for DecoderError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -40,6 +42,7 @@ impl std::fmt::Display for DecoderError {
             Self::Tensor(e) => write!(f, "decoder tensor: {e}"),
             Self::Kernel(e) => write!(f, "decoder kernel: {e}"),
             Self::Cache(e) => write!(f, "decoder cache: {e}"),
+            Self::Quant(e) => write!(f, "decoder compressed weight: {e}"),
         }
     }
 }
@@ -49,6 +52,7 @@ impl std::error::Error for DecoderError {
             Self::Tensor(e) => Some(e),
             Self::Kernel(e) => Some(e),
             Self::Cache(e) => Some(e),
+            Self::Quant(e) => Some(e),
             _ => None,
         }
     }
@@ -67,6 +71,20 @@ impl From<CacheError> for DecoderError {
     fn from(e: CacheError) -> Self {
         Self::Cache(e)
     }
+}
+impl From<QuantError> for DecoderError {
+    fn from(e: QuantError) -> Self {
+        Self::Quant(e)
+    }
+}
+
+/// FP32 projections use `[input,output]`; compressed projections use output-major
+/// `[output,input]` rows. Embeddings use `[vocabulary,width]` in both forms.
+/// Normalization weights must remain FP32.
+#[derive(Debug)]
+pub enum DecoderWeight {
+    F32(OwnedTensor<f32>),
+    Quantized(OwnedQuantMatrix),
 }
 
 /// Explicit graph convention: `[input,output]` projection weights, split/merge
@@ -113,17 +131,28 @@ impl DecoderConfig {
 }
 /// Immutable validated weights. Ordering: embedding; nine tensors per block
 /// (attn norm,Q,K,V,O,FFN norm,gate,up,down); final norm; output projection.
-/// Every tensor is FP32, projections `[input,output]`; normalization weights rank one.
+/// See `DecoderWeight` for the explicit storage orientation of each variant.
 #[derive(Debug)]
 pub struct DecoderWeights {
     config: DecoderConfig,
-    tensors: Vec<OwnedTensor<f32>>,
+    tensors: Vec<DecoderWeight>,
     bytes: u64,
 }
 impl DecoderWeights {
     pub fn new(
         config: DecoderConfig,
         tensors: Vec<OwnedTensor<f32>>,
+        max_bytes: u64,
+    ) -> Result<Self, DecoderError> {
+        Self::from_mixed(
+            config,
+            tensors.into_iter().map(DecoderWeight::F32).collect(),
+            max_bytes,
+        )
+    }
+    pub fn from_mixed(
+        config: DecoderConfig,
+        tensors: Vec<DecoderWeight>,
         max_bytes: u64,
     ) -> Result<Self, DecoderError> {
         let (width, kv) = config.widths()?;
@@ -149,13 +178,28 @@ impl DecoderWeights {
                     _ => vec![config.hidden_width, width],
                 }
             };
-            if tensor.metadata().shape().dimensions() != dims
-                || tensor.as_slice().iter().any(|x| !x.is_finite())
-            {
+            let (valid, allocation) = match tensor {
+                DecoderWeight::F32(t) => (
+                    t.metadata().shape().dimensions() == dims
+                        && t.as_slice().iter().all(|x| x.is_finite()),
+                    t.allocation_bytes(),
+                ),
+                DecoderWeight::Quantized(t) => {
+                    let q = t.view();
+                    let valid = dims.len() == 2
+                        && if index == 0 {
+                            q.rows() == dims[0] && q.columns() == dims[1]
+                        } else {
+                            q.rows() == dims[1] && q.columns() == dims[0]
+                        };
+                    (valid, t.allocation_bytes())
+                }
+            };
+            if !valid {
                 return Err(DecoderError::InvalidWeights { index });
             }
             bytes = bytes
-                .checked_add(tensor.allocation_bytes())
+                .checked_add(allocation)
                 .filter(|&n| n <= max_bytes)
                 .ok_or(DecoderError::BudgetExceeded)?;
         }
@@ -176,7 +220,7 @@ impl DecoderWeights {
 /// One sequence, owning immutable weights and fixed-capacity caches. step()
 /// stages every layer's K/V and commits only after finite final logits and all
 /// append checks succeed. Any returned error preserves previous length/cache.
-/// No pool integration, sampling, checkpoint loader or shared-weight accounting.
+/// No pool integration, stochastic sampling or shared-weight accounting.
 pub struct IncrementalDecoder {
     weights: DecoderWeights,
     caches: Vec<KvCache>,
@@ -190,8 +234,23 @@ pub struct IncrementalDecoder {
 pub struct DecodeOutput {
     pub logits: OwnedTensor<f32>,
     pub reports: Vec<SelectionReport>,
+    /// Direct scalar compressed operations, outside the FP32 kernel registry.
+    pub quantized_reports: Vec<QuantizedReport>,
     pub start_position: usize,
     pub conservative_payload_bytes: u64,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuantizedOperation {
+    Embedding,
+    Gemm,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct QuantizedReport {
+    pub operation: QuantizedOperation,
+    pub format: QuantFormat,
+    pub tokens: usize,
+    pub rows: usize,
+    pub columns: usize,
 }
 impl IncrementalDecoder {
     pub fn new(weights: DecoderWeights, max_bytes: u64) -> Result<Self, DecoderError> {
@@ -280,16 +339,24 @@ impl IncrementalDecoder {
             bytes: self.persistent_bytes,
             limit: self.max_bytes,
             reports: Vec::new(),
+            quantized_reports: Vec::new(),
         };
         // Bound scratch separately, counting actual capacity in the same step budget.
         let mut scratch = OwnedTensor::filled(TensorShape::new(&[end])?, 0f64, run.remaining())?;
         run.charge(scratch.allocation_bytes())?;
         let mut residual = run.allocate(&[tokens, width])?;
-        run.dispatch(Request::Embedding {
-            table: &self.weights.tensors[0].view(),
-            ids,
-            out: &mut residual.view_mut(),
-        })?;
+        match &self.weights.tensors[0] {
+            DecoderWeight::F32(table) => run.dispatch(Request::Embedding {
+                table: &table.view(),
+                ids,
+                out: &mut residual.view_mut(),
+            })?,
+            DecoderWeight::Quantized(table) => {
+                let q = table.view();
+                q.embedding(ids, residual.as_mut_slice())?;
+                run.record_quantized(QuantizedOperation::Embedding, q, tokens);
+            }
+        }
         let mut staged = Vec::new();
         for layer in 0..cfg.layers {
             let w = 1 + 9 * layer;
@@ -362,6 +429,7 @@ impl IncrementalDecoder {
         Ok(DecodeOutput {
             logits,
             reports: run.reports,
+            quantized_reports: run.quantized_reports,
             start_position,
             conservative_payload_bytes: run.bytes,
         })
@@ -374,8 +442,23 @@ struct Run<'a> {
     bytes: u64,
     limit: u64,
     reports: Vec<SelectionReport>,
+    quantized_reports: Vec<QuantizedReport>,
 }
 impl Run<'_> {
+    fn record_quantized(
+        &mut self,
+        operation: QuantizedOperation,
+        q: rci_quant::QuantMatrix<'_>,
+        tokens: usize,
+    ) {
+        self.quantized_reports.push(QuantizedReport {
+            operation,
+            format: q.format(),
+            tokens,
+            rows: q.rows(),
+            columns: q.columns(),
+        });
+    }
     fn remaining(&self) -> u64 {
         self.limit - self.bytes
     }
@@ -399,23 +482,33 @@ impl Run<'_> {
     fn gemm(
         &mut self,
         a: &OwnedTensor<f32>,
-        b: &OwnedTensor<f32>,
+        b: &DecoderWeight,
         dims: &[usize],
     ) -> Result<OwnedTensor<f32>, DecoderError> {
         let mut out = self.allocate(dims)?;
-        self.dispatch(Request::Gemm {
-            a: &a.view(),
-            b: &b.view(),
-            out: &mut out.view_mut(),
-        })?;
+        match b {
+            DecoderWeight::F32(b) => self.dispatch(Request::Gemm {
+                a: &a.view(),
+                b: &b.view(),
+                out: &mut out.view_mut(),
+            })?,
+            DecoderWeight::Quantized(b) => {
+                let q = b.view();
+                q.gemm(dims[0], a.as_slice(), out.as_mut_slice())?;
+                self.record_quantized(QuantizedOperation::Gemm, q, dims[0]);
+            }
+        }
         Ok(out)
     }
     fn norm(
         &mut self,
         x: &OwnedTensor<f32>,
-        weight: &OwnedTensor<f32>,
+        weight: &DecoderWeight,
         epsilon: f32,
     ) -> Result<OwnedTensor<f32>, DecoderError> {
+        let DecoderWeight::F32(weight) = weight else {
+            return Err(DecoderError::InvalidConfig);
+        };
         let mut out = self.allocate(x.metadata().shape().dimensions())?;
         self.dispatch(Request::RmsNormRows {
             input: &x.view(),

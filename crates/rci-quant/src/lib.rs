@@ -49,6 +49,7 @@ pub enum QuantError {
     Length { expected: usize, actual: usize },
     NonFiniteScale { block: usize },
     Index,
+    BudgetExceeded,
 }
 impl std::fmt::Display for QuantError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -66,6 +67,7 @@ impl std::fmt::Display for QuantError {
                 write!(f, "nonfinite FP16 scale in quantized block {block}")
             }
             Self::Index => write!(f, "quantized row index outside matrix"),
+            Self::BudgetExceeded => write!(f, "compressed weight payload budget exceeded"),
         }
     }
 }
@@ -110,6 +112,56 @@ fn decode(format: QuantFormat, block: &[u8], out: &mut [f32; 32]) {
                 out[j] = f32::from(i8::from_ne_bytes([block[2 + j]])) * d;
             }
         }
+    }
+}
+/// Owns compressed output-major rows without a decoded matrix allocation.
+/// The payload budget counts the vector's actual capacity, including spare bytes.
+/// Collection metadata and allocator bookkeeping are outside this payload budget.
+#[derive(Debug)]
+pub struct OwnedQuantMatrix {
+    format: QuantFormat,
+    rows: usize,
+    columns: usize,
+    row_bytes: usize,
+    data: Vec<u8>,
+}
+impl OwnedQuantMatrix {
+    /// Validate existing storage and take exclusive ownership without copying it.
+    /// The caller is responsible for budgeting its allocation before this call.
+    pub fn from_vec(
+        format: QuantFormat,
+        rows: usize,
+        columns: usize,
+        data: Vec<u8>,
+        max_bytes: u64,
+    ) -> Result<Self, QuantError> {
+        let allocation_bytes = u64::try_from(data.capacity()).map_err(|_| QuantError::Overflow)?;
+        if allocation_bytes > max_bytes {
+            return Err(QuantError::BudgetExceeded);
+        }
+        let view = QuantMatrix::new(format, rows, columns, &data)?;
+        let row_bytes = view.row_bytes;
+        Ok(Self {
+            format,
+            rows,
+            columns,
+            row_bytes,
+            data,
+        })
+    }
+    /// Immutable views need not rescan scales: payload mutation is not exposed.
+    pub fn view(&self) -> QuantMatrix<'_> {
+        QuantMatrix {
+            format: self.format,
+            rows: self.rows,
+            columns: self.columns,
+            row_bytes: self.row_bytes,
+            data: &self.data,
+        }
+    }
+    pub fn allocation_bytes(&self) -> u64 {
+        // Construction verified that this capacity fits u64; it never changes.
+        self.data.capacity() as u64
     }
 }
 /// Immutable validated output-major rows. In GGUF, dimensions are `[columns,rows]`.
@@ -175,6 +227,30 @@ impl<'a> QuantMatrix<'a> {
             let mut values = [0.; 32];
             decode(self.format, block, &mut values);
             output.copy_from_slice(&values);
+        }
+        Ok(())
+    }
+    /// Decode embedding rows into `output[tokens,columns]`. Validates the entire
+    /// token sequence before any output writes, including late invalid IDs.
+    pub fn embedding(&self, tokens: &[u32], output: &mut [f32]) -> Result<(), QuantError> {
+        exact(
+            output.len(),
+            tokens
+                .len()
+                .checked_mul(self.columns)
+                .ok_or(QuantError::Overflow)?,
+        )?;
+        for &token in tokens {
+            let row = usize::try_from(token).map_err(|_| QuantError::Index)?;
+            if row >= self.rows {
+                return Err(QuantError::Index);
+            }
+        }
+        for (index, &token) in tokens.iter().enumerate() {
+            self.decode_row(
+                token as usize,
+                &mut output[index * self.columns..(index + 1) * self.columns],
+            )?;
         }
         Ok(())
     }

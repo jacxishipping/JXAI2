@@ -14,3 +14,4 @@ rci-tensor = { path = "../rci-tensor" }
 rci-kernels = { path = "../rci-kernels" }
 rci-attention = { path = "../rci-attention" }
 rci-gguf = { path = "../rci-gguf" }
+rci-quant = { path = "../rci-quant" }
