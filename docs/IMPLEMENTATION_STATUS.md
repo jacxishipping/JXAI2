@@ -785,6 +785,33 @@ than 5,995,520; private KV capacities remain unchanged. This is retained payload
 not RSS or concurrency throughput. Worker hosting and shared global admission
 remain open alongside thread-scaling/tail-latency and affinity/NUMA evidence.
 
+## M6 — Bounded incremental worker hosting
+
+The existing fixed worker pool now accepts owned incremental decoder chunks.
+Synchronous rejection returns complete sequence/token ownership; accepted model
+errors return the decoder under its existing all-layer rollback guarantee.
+Completed results retain payload reservations until dropped or explicitly
+transferred back to caller ownership. Cancellation, queue bounds and global
+atomic admission are shared with graph requests. Admission conservatively counts
+full shared weights/slabs per submitted decoder, rather than deduplicating them.
+No resident sequence-ID scheduler or fused tensor batch is implied.
+
+Six new tests cover request continuation and exact logits with 1/2/4 workers,
+private contiguous/block storage, capacity-based admission, error/cancellation
+retry, queue-full/disconnected ownership return, abandoned handles and shared
+graph/decoder reservations. Local validation passed 294 workspace tests/doctests,
+both optional pinned real checkpoint regressions, strict Clippy, warning-free
+docs, AArch64 cross-checks and formatting. FP32/Q4_0/Q8_0 real-model experiments
+retain all request samples and verify complete logits against direct serial
+execution. See [DECODER_POOL.md](DECODER_POOL.md) for scaling/tail samples and
+accounting/timing scope. These short shared-host experiments do not establish a
+production latency guarantee or the full M6/M8 hardware matrix.
+
+The preceding shared-weight commit `16eed35` passed both native x86-64/ARM64 CI
+jobs in run `47302044097`. That run's matching lscpu and kernel artifacts identify
+the ARM processor as Neoverse-N2 and retain attributed performance evidence.
+Affinity/NUMA, deduplicated session admission and broader qualification remain.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
@@ -799,9 +826,9 @@ criteria require actual evidence and cannot be inferred from implemented code.
 
 ## Next work
 
-Continue native packed-GEMM performance qualification and per-CPU tuning,
-worker hosting/global admission for shared-weight sessions, then measure thread scaling and
-concurrent tail latency. Representative quantization quality, broader native hardware performance,
+Continue topology/affinity and optional NUMA placement, deduplicated global
+shared-session admission, per-CPU kernel tuning and broader steady-state
+thread-scaling/tail-latency qualification. Representative quantization quality, broader native hardware performance,
 additional architecture/checkpoint mappings and tokenizer compatibility remain
 tracked. Batch formation and cooperative cancellation do not satisfy these gates.
 License, support policy and hardware qualification remain explicit release inputs.

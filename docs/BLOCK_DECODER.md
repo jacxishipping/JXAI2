@@ -182,3 +182,7 @@ separate documented slices. M5/M6 remain open for shared-weight worker
 hosting, fused multi-sequence execution, affinity/NUMA placement and measured
 thread scaling/concurrent tail latency. The slab mutex still serializes attention
 and this slice supplies no multi-request throughput claim.
+
+Owned block-backed steps can now run through the bounded worker pool; see
+[DECODER_POOL.md](DECODER_POOL.md). Its first scaling reports use private
+contiguous KV, so they do not establish shared-slab contention performance.

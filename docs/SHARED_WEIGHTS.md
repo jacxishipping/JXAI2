@@ -22,7 +22,7 @@ use rci_runtime::{
     decoder::IncrementalDecoder,
     llama::{load_llama, LlamaLoadOptions},
 };
-# fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
 let loaded = load_llama(&mut BufReader::new(File::open("model.gguf")?),
                          &LlamaLoadOptions::default())?;
 let weights = Arc::new(loaded.weights);
@@ -31,8 +31,8 @@ let mut second = IncrementalDecoder::new_shared(weights.clone(), 1 << 30)?;
 first.step(&[1, 2])?;
 second.step(&[1, 3])?;
 assert!(Arc::ptr_eq(&first.shared_weights(), &second.shared_weights()));
-# Ok(())
-# }
+Ok(())
+}
 ```
 
 ## Accounting and retained payload evidence
@@ -85,6 +85,7 @@ block exhaustion, all-layer rollback and checkpoint regressions still pass.
 
 Local validation passed 288 workspace tests/doctests, both optional pinned real
 checkpoint regressions, strict Clippy, formatting, warning-free docs and AArch64
-cross-compilation. Fixed worker hosting of incremental sessions, global shared
-allocation admission, topology/affinity and thread-scaling/tail-latency reports
-remain separate work. Shared weights alone do not complete M6.
+cross-compilation. Bounded owned-step hosting and initial request-scaling/tail samples are now
+implemented in [DECODER_POOL.md](DECODER_POOL.md). Deduplicated shared allocation
+admission, topology/affinity and broader hardware/latency qualification remain
+open. Shared weights alone do not complete M6.

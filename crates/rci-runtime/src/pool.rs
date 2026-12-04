@@ -1,11 +1,13 @@
 //! Bounded request-level parallelism. Operators within each request stay serial.
 use crate::cancellation::CancellationToken;
+use crate::decoder::{DecodeOutput, DecoderError, IncrementalDecoder};
 use crate::{ExecutionPlan, ExecutionStorage, RuntimeError, TokenInput};
 use rci_kernels::registry::{KernelRegistry, SelectionReport};
 use rci_tensor::OwnedTensor;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
 
 type Task = Box<dyn FnOnce() + Send + 'static>;
 
@@ -187,6 +189,84 @@ impl WorkerPool {
             cancellation,
         })
     }
+    /// Execute one owned incremental step on this pool. On any synchronous
+    /// rejection, return the entire request unchanged. Admission reserves the
+    /// decoder's full step limit plus retained token capacity; shared weights
+    /// and slabs are charged conservatively for every concurrent request.
+    /// Accepted model errors return the decoder with its state preserved.
+    pub fn try_submit_decoder(
+        &self,
+        request: DecoderRequest,
+    ) -> Result<DecoderJobHandle, Box<DecoderRejection>> {
+        let submitted = Instant::now();
+        if request.cancellation.is_cancelled() {
+            return Err(Box::new(DecoderRejection {
+                error: PoolError::Execution(RuntimeError::Cancelled),
+                request,
+            }));
+        }
+        let token_bytes = (request.tokens.capacity() as u64).checked_mul(4);
+        let bytes = token_bytes.and_then(|n| n.checked_add(request.decoder.payload_limit_bytes()));
+        let lease = match bytes
+            .ok_or(PoolError::PayloadBudgetExceeded)
+            .and_then(|bytes| Lease::acquire(self.budget.clone(), bytes))
+        {
+            Ok(lease) => lease,
+            Err(error) => return Err(Box::new(DecoderRejection { error, request })),
+        };
+        let token_bytes = token_bytes.expect("validated token payload");
+        let cancellation = request.cancellation.clone();
+        // Ownership handoff only: the private lock is released before model
+        // execution. A rejected task never ran, so its request is still present.
+        // This preserves the existing closure queue and its worker lifecycle.
+        let slot = Arc::new(Mutex::new(Some(request)));
+        let worker_slot = slot.clone();
+        let (sender, receiver) = mpsc::sync_channel(1);
+        let task = Box::new(move || {
+            let result = catch_request(|| {
+                let mut request = worker_slot
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .take()
+                    .expect("one worker owns each accepted decoder request");
+                let started = Instant::now();
+                let queue_wait = started.duration_since(submitted);
+                let output = request
+                    .decoder
+                    .step_cancellable(&request.tokens, &request.cancellation);
+                let timing = DecoderTiming {
+                    queue_wait,
+                    execution: started.elapsed(),
+                };
+                let bytes = request.decoder.retained_payload_bytes()
+                    + token_bytes
+                    + output
+                        .as_ref()
+                        .map_or(0, |out| out.logits.allocation_bytes());
+                let mut lease = lease;
+                lease.shrink(bytes);
+                Ok(DecoderExecution {
+                    request,
+                    output,
+                    timing,
+                    _lease: lease,
+                })
+            });
+            let _ = sender.send(result);
+        });
+        if let Err(error) = self.enqueue(task) {
+            let request = slot
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .take()
+                .expect("a rejected decoder task has not executed");
+            return Err(Box::new(DecoderRejection { error, request }));
+        }
+        Ok(DecoderJobHandle {
+            receiver,
+            cancellation,
+        })
+    }
     fn enqueue(&self, task: Task) -> Result<(), PoolError> {
         self.sender
             .as_ref()
@@ -267,6 +347,98 @@ impl JobHandle {
     }
 }
 
+/// Owned sequence and one token chunk. Use a fresh cancellation token per
+/// step; tokens are one-way. Queue rejection returns these fields unchanged.
+pub struct DecoderRequest {
+    pub decoder: IncrementalDecoder,
+    pub tokens: Vec<u32>,
+    pub cancellation: CancellationToken,
+}
+impl DecoderRequest {
+    pub fn new(decoder: IncrementalDecoder, tokens: Vec<u32>) -> Self {
+        Self {
+            decoder,
+            tokens,
+            cancellation: CancellationToken::new(),
+        }
+    }
+}
+pub struct DecoderRejection {
+    pub error: PoolError,
+    pub request: DecoderRequest,
+}
+impl std::fmt::Debug for DecoderRejection {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DecoderRejection")
+            .field("error", &self.error)
+            .finish_non_exhaustive()
+    }
+}
+impl std::fmt::Display for DecoderRejection {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.error.fmt(f)
+    }
+}
+impl std::error::Error for DecoderRejection {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.error)
+    }
+}
+/// Dropping the handle abandons observation; accepted work still runs and its
+/// decoder/results are dropped. Cancellation is cooperative, as for graph jobs.
+pub struct DecoderJobHandle {
+    receiver: mpsc::Receiver<Result<DecoderExecution, PoolError>>,
+    cancellation: CancellationToken,
+}
+impl DecoderJobHandle {
+    pub fn cancel(&self) {
+        self.cancellation.cancel();
+    }
+    pub fn cancellation_token(&self) -> CancellationToken {
+        self.cancellation.clone()
+    }
+    pub fn wait(self) -> Result<DecoderExecution, PoolError> {
+        self.receiver.recv().map_err(|_| PoolError::Disconnected)?
+    }
+}
+/// In-process diagnostic clocks; excludes result transport/observer delay.
+#[derive(Debug, Clone, Copy)]
+pub struct DecoderTiming {
+    /// Submission entry through admission, enqueue and worker handoff.
+    pub queue_wait: Duration,
+    /// The checked decoder step, including its allocation and kernel work.
+    pub execution: Duration,
+}
+/// A returned model error retains the uncommitted sequence for retry. Panics
+/// become PoolError::WorkerPanicked and discard the decoder rather than expose
+/// potentially inconsistent state. Retained payload remains admitted while this
+/// result is held, even after the pool drops.
+pub struct DecoderExecution {
+    request: DecoderRequest,
+    output: Result<DecodeOutput, DecoderError>,
+    timing: DecoderTiming,
+    _lease: Lease,
+}
+impl DecoderExecution {
+    pub fn timing(&self) -> DecoderTiming {
+        self.timing
+    }
+    pub fn request(&self) -> &DecoderRequest {
+        &self.request
+    }
+    pub fn output(&self) -> Result<&DecodeOutput, &DecoderError> {
+        self.output.as_ref()
+    }
+    pub fn retained_payload_bytes(&self) -> u64 {
+        self._lease.bytes
+    }
+    /// Transfer ownership out of pool admission and release its reservation.
+    /// Caller-owned state/results thereafter require caller-side accounting.
+    pub fn into_parts(self) -> (DecoderRequest, Result<DecodeOutput, DecoderError>) {
+        (self.request, self.output)
+    }
+}
+
 /// Independent owning result that may outlive the pool, plan and registry.
 /// Inputs and slots are moved, not copied; duplicate output IDs share storage.
 #[derive(Debug)]
@@ -299,6 +471,187 @@ mod tests {
     use super::*;
     use std::time::Duration;
 
+    fn decoder_request() -> DecoderRequest {
+        use crate::decoder::{DecoderConfig, DecoderWeights};
+        use crate::{RopeConfig, RopeLayout};
+        use rci_tensor::TensorShape;
+        let config = DecoderConfig {
+            vocabulary: 7,
+            heads: 1,
+            kv_heads: 1,
+            head_width: 2,
+            hidden_width: 3,
+            layers: 1,
+            context: 8,
+            epsilon: 1e-5,
+            rope: RopeConfig::new(2, 10000., 1., 8, RopeLayout::SplitHalf).unwrap(),
+        };
+        let shapes: &[&[usize]] = &[
+            &[7, 2],
+            &[2],
+            &[2, 2],
+            &[2, 2],
+            &[2, 2],
+            &[2, 2],
+            &[2],
+            &[2, 3],
+            &[2, 3],
+            &[3, 2],
+            &[2],
+            &[2, 7],
+        ];
+        let tensors = shapes
+            .iter()
+            .map(|dims| OwnedTensor::filled(TensorShape::new(dims).unwrap(), 0.01, 1024).unwrap())
+            .collect();
+        let weights = DecoderWeights::new(config, tensors, 1024).unwrap();
+        DecoderRequest::new(
+            IncrementalDecoder::new(weights, 1024 * 1024).unwrap(),
+            vec![1],
+        )
+    }
+    #[test]
+    fn decoder_queue_rejection_returns_ownership_and_queued_cancellation_releases_admission() {
+        let pool = WorkerPool::new(PoolConfig {
+            workers: 1,
+            queue_capacity: 1,
+            max_payload_bytes: 4 * 1024 * 1024,
+        })
+        .unwrap();
+        let (started, active) = mpsc::channel();
+        let (release, wait) = mpsc::channel();
+        pool.enqueue(Box::new(move || {
+            started.send(()).unwrap();
+            wait.recv().unwrap();
+        }))
+        .unwrap();
+        active.recv_timeout(Duration::from_secs(5)).unwrap();
+        let job = pool.try_submit_decoder(decoder_request()).unwrap();
+        let reserved = pool.reserved_payload_bytes();
+        assert_eq!(reserved, 1024 * 1024 + 4);
+        job.cancellation_token().cancel();
+        let request = decoder_request();
+        let original = request.tokens.as_ptr();
+        let rejected = pool.try_submit_decoder(request).err().unwrap();
+        assert!(matches!(rejected.error, PoolError::QueueFull));
+        assert_eq!(rejected.request.tokens.as_ptr(), original);
+        assert_eq!(rejected.request.tokens, [1]);
+        assert_eq!(rejected.request.decoder.len(), 0);
+        assert_eq!(pool.reserved_payload_bytes(), reserved);
+        release.send(()).unwrap();
+        let cancelled = job.wait().unwrap();
+        assert!(matches!(cancelled.output(), Err(DecoderError::Cancelled)));
+        assert_eq!(cancelled.request().decoder.len(), 0);
+        assert_eq!(
+            pool.reserved_payload_bytes(),
+            cancelled.retained_payload_bytes()
+        );
+        drop(cancelled);
+        assert_eq!(pool.reserved_payload_bytes(), 0);
+        let success = pool
+            .try_submit_decoder(rejected.request)
+            .unwrap()
+            .wait()
+            .unwrap();
+        assert_eq!(success.request().decoder.len(), 1);
+        drop(success);
+        assert_eq!(pool.reserved_payload_bytes(), 0);
+    }
+    #[test]
+    fn decoder_disconnect_returns_request_and_abandoned_job_drops_weights_and_leases() {
+        let mut disconnected = WorkerPool::new(PoolConfig {
+            workers: 1,
+            queue_capacity: 1,
+            max_payload_bytes: 2 * 1024 * 1024,
+        })
+        .unwrap();
+        disconnected.sender.take();
+        let rejected = disconnected
+            .try_submit_decoder(decoder_request())
+            .err()
+            .unwrap();
+        assert!(matches!(rejected.error, PoolError::Disconnected));
+        assert!(rejected.request.decoder.is_empty());
+        assert_eq!(disconnected.reserved_payload_bytes(), 0);
+        let pool = WorkerPool::new(PoolConfig {
+            workers: 1,
+            queue_capacity: 1,
+            max_payload_bytes: 2 * 1024 * 1024,
+        })
+        .unwrap();
+        let budget = pool.budget.clone();
+        let (started, active) = mpsc::channel();
+        let (release, wait) = mpsc::channel();
+        pool.enqueue(Box::new(move || {
+            started.send(()).unwrap();
+            wait.recv().unwrap();
+        }))
+        .unwrap();
+        active.recv_timeout(Duration::from_secs(5)).unwrap();
+        let request = decoder_request();
+        let weights = request.decoder.shared_weights();
+        let job = pool.try_submit_decoder(request).unwrap();
+        assert_eq!(Arc::strong_count(&weights), 2);
+        drop(job);
+        release.send(()).unwrap();
+        drop(pool);
+        assert_eq!(Arc::strong_count(&weights), 1);
+        assert_eq!(budget.reserved.load(Ordering::Acquire), 0);
+    }
+    #[test]
+    fn graph_and_decoder_jobs_share_one_payload_budget() {
+        let limit = 1024 * 1024 + 4;
+        let pool = WorkerPool::new(PoolConfig {
+            workers: 1,
+            queue_capacity: 2,
+            max_payload_bytes: limit,
+        })
+        .unwrap();
+        let result = pool
+            .try_submit_decoder(decoder_request())
+            .unwrap()
+            .wait()
+            .unwrap();
+        let shape = rci_tensor::TensorShape::new(&[2]).unwrap();
+        let plan = Arc::new(
+            ExecutionPlan::new(
+                &[shape.clone()],
+                vec![],
+                vec![crate::TensorId(0)],
+                crate::PlanLimits {
+                    max_payload_bytes: limit,
+                    ..Default::default()
+                },
+            )
+            .unwrap(),
+        );
+        let registry = Arc::new(KernelRegistry::new());
+        let inputs = || vec![OwnedTensor::filled(shape.clone(), 1f32, 8).unwrap()];
+        assert!(matches!(
+            pool.try_submit(plan.clone(), registry.clone(), inputs()),
+            Err(PoolError::PayloadBudgetExceeded)
+        ));
+        drop(result);
+        let result = pool
+            .try_submit(plan, registry, inputs())
+            .unwrap()
+            .wait()
+            .unwrap();
+        let rejected = pool.try_submit_decoder(decoder_request()).err().unwrap();
+        assert!(matches!(rejected.error, PoolError::PayloadBudgetExceeded));
+        drop(result);
+        let result = pool
+            .try_submit_decoder(rejected.request)
+            .unwrap()
+            .wait()
+            .unwrap();
+        assert_eq!(
+            pool.reserved_payload_bytes(),
+            result.retained_payload_bytes()
+        );
+        drop(result);
+        assert_eq!(pool.reserved_payload_bytes(), 0);
+    }
     #[test]
     fn queued_cancellation_retains_admission_until_dequeued_then_releases_all_payload() {
         let pool = WorkerPool::new(PoolConfig {

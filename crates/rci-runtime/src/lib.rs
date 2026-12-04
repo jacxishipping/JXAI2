@@ -41,7 +41,10 @@ mod session;
 mod tokens;
 pub use config::WorkerConfig;
 pub use memory_plan::{MemoryPlan, TensorLifetime};
-pub use pool::{JobHandle, OwnedExecution, PoolConfig, PoolError, WorkerPool};
+pub use pool::{
+    DecoderExecution, DecoderJobHandle, DecoderRejection, DecoderRequest, DecoderTiming, JobHandle,
+    OwnedExecution, PoolConfig, PoolError, WorkerPool,
+};
 pub use rci_kernels::CausalConfig;
 use rci_kernels::rope::RopePositions;
 pub use rci_kernels::rope::{RopeConfig, RopeLayout};

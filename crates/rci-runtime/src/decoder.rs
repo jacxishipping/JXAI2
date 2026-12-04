@@ -238,7 +238,7 @@ impl DecoderWeights {
 /// stages every layer's K/V and commits only after finite final logits and all
 /// append checks succeed. Any returned error preserves previous length/cache.
 /// Optional shared block storage uses all-layer leases and direct staged online
-/// attention. No worker-pool hosting or stochastic sampling.
+/// attention. WorkerPool can host owned steps; no stochastic sampling.
 pub struct IncrementalDecoder {
     weights: Arc<DecoderWeights>,
     caches: Vec<KvCache>,
@@ -451,6 +451,10 @@ impl IncrementalDecoder {
     }
     pub fn retained_payload_bytes(&self) -> u64 {
         self.persistent_bytes
+    }
+    /// Conservative per-step weight/cache/activation payload admission limit.
+    pub fn payload_limit_bytes(&self) -> u64 {
+        self.max_bytes
     }
     pub fn layer_cache_len(&self, layer: usize) -> Option<usize> {
         match &self.blocks {

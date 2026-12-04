@@ -212,3 +212,7 @@ stack packing and shape-aware selection, with kernel and local-model measurement
 [Shared decoder weights](docs/SHARED_WEIGHTS.md) adds explicit Arc-backed model
 ownership across independent sequences, with conservative admission and real
 FP32/Q4_0/Q8_0 retained-payload reports.
+
+[Incremental worker hosting](docs/DECODER_POOL.md) runs owned decoder chunks on
+the bounded pool with ownership-preserving rejection, cancellation and shared
+payload admission. Raw FP32/Q4/Q8 reports cover 1/2/4-worker request scaling.

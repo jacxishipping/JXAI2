@@ -84,3 +84,6 @@ see [CANCELLATION.md](CANCELLATION.md).
 Explicit shared-weight constructors and ownership/accounting examples are in
 [SHARED_WEIGHTS.md](SHARED_WEIGHTS.md). Existing owning constructor signatures
 remain available; admission still charges the full weight payload per decoder.
+
+[DECODER_POOL.md](DECODER_POOL.md) documents bounded owned-step execution on
+worker threads, sequence ownership on rejection/error and reservation transfer.
