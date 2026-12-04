@@ -62,6 +62,12 @@ Mandatory AVX2/NEON implementations and their workload evidence exist. Release
 qualification on a physically baseline-only x86 CPU remains unverified; running
 forced scalar paths on an AVX-capable host is narrower evidence.
 
+A new [KVM baseline CPU/OS check](BASELINE_X86.md) will exercise native CPU
+execution under a configured no-AVX profile, require actual SIGILL on an isolated
+AVX instruction and run the static default workspace plus trained FP32 regression.
+No result is claimed yet: KVM availability, guest execution and every requested
+test must be observed. A software-emulated fallback cannot close this gate.
+
 | Original exit | Evidence and remaining qualification |
 |---|---|
 | Every optimized kernel matches scalar | `tests/simd.rs` and `tests/packed_gemm.rs`: native AVX2/NEON differential, tails, offset/guard and numerical-bound checks |

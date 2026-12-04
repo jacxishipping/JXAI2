@@ -1395,3 +1395,16 @@ additional ignored library test; their first execution remains to be observed.
 The default library suite passes 28 tests with this large-file test ignored;
 strict all-target runtime Clippy, formatting and all 22 Python integrity/policy
 tests pass. See [selected intermediate protocol](CHECKPOINT_INTERMEDIATES.md).
+
+## M3/M8 — Baseline x86 guest qualification harness
+
+A new isolated Linux/initramfs check requires actual KVM acceleration (confirmed
+through QMP), a no-AVX Westmere CPU profile, an independent CPUID/SIGILL child
+probe, scalar automatic dispatch and every compiled default workspace test
+executable, followed by the exact trained stories FP32 regression. It records
+kernel/initrd/executable/source/driver hashes and complete guest evidence. There
+is no TCG fallback or performance claim. The three local harness/format rejection
+tests pass; the C probe statically compiles and correctly rejects this AVX-capable
+host before child execution. All 25 Python tests pass. Actual KVM/guest execution
+is still pending new native CI and is not inferred from those local checks.
+See [baseline qualification](BASELINE_X86.md).
