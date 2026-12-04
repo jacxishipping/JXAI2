@@ -460,6 +460,7 @@ dependencies = [
 name = "rci-kernels"
 version = "0.1.0"
 dependencies = [
+ "rci-attention",
  "rci-hardware",
  "rci-tensor",
  "serde",

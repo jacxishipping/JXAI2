@@ -163,7 +163,7 @@ pub fn embedding(
     Ok(())
 }
 
-fn silu_value(x: f32) -> f32 {
+pub(crate) fn silu_value(x: f32) -> f32 {
     if x == f32::NEG_INFINITY {
         return -0.0;
     }

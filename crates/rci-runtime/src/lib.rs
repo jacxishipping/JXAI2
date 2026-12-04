@@ -36,6 +36,7 @@ mod tokens;
 pub use config::WorkerConfig;
 pub use memory_plan::{MemoryPlan, TensorLifetime};
 pub use pool::{JobHandle, OwnedExecution, PoolConfig, PoolError, WorkerPool};
+pub use rci_kernels::CausalConfig;
 use rci_kernels::rope::RopePositions;
 pub use rci_kernels::rope::{RopeConfig, RopeLayout};
 pub use session::{Session, SessionState};
@@ -65,6 +66,21 @@ pub enum Operator {
     Silu,
     SwiGlu,
     Softmax,
+    AddRows,
+    RmsNormRows {
+        epsilon: f32,
+    },
+    SwiGluRows,
+    /// Copy `[T,H*D]` to `[T,H,D]`. Dimensions are checked; no aliasing view is returned.
+    SplitHeads {
+        heads: usize,
+        head_width: usize,
+    },
+    /// Copy `[T,H,D]` to `[T,H*D]`.
+    MergeHeads,
+    CausalAttention {
+        config: CausalConfig,
+    },
     Rope {
         config: RopeConfig,
         start_position: u32,
@@ -206,10 +222,14 @@ impl ExecutionPlan {
         }
         let mut shapes = inputs.to_vec();
         for (index, node) in nodes.iter().enumerate() {
-            let arity = if matches!(
+            let arity = if matches!(node.operator, Operator::CausalAttention { .. }) {
+                3
+            } else if matches!(
                 node.operator,
                 Operator::Scale { .. }
                     | Operator::Silu
+                    | Operator::SplitHeads { .. }
+                    | Operator::MergeHeads
                     | Operator::Softmax
                     | Operator::Rope { .. }
                     | Operator::Embedding { .. }
@@ -259,7 +279,7 @@ impl ExecutionPlan {
                 });
             }
         }
-        let memory = MemoryPlan::build(
+        let mut memory = MemoryPlan::build(
             inputs.len(),
             &shapes,
             &nodes,
@@ -267,6 +287,24 @@ impl ExecutionPlan {
             limits.max_payload_bytes,
             token_bytes,
         )?;
+        let mut workspace_elements = 0;
+        for (index, node) in nodes.iter().enumerate() {
+            if let Operator::CausalAttention { config } = node.operator {
+                let required = config
+                    .workspace_elements(
+                        &shapes[node.inputs[0].0],
+                        &shapes[node.inputs[1].0],
+                        &shapes[node.inputs[2].0],
+                        &shapes[inputs.len() + index],
+                    )
+                    .map_err(|_| RuntimeError::InvalidNode {
+                        node: index,
+                        reason: "invalid attention workspace",
+                    })?;
+                workspace_elements = workspace_elements.max(required);
+            }
+        }
+        memory.reserve_workspace(workspace_elements, limits.max_payload_bytes)?;
         Ok(Self {
             input_count: inputs.len(),
             token_lengths: token_lengths.to_vec(),
@@ -397,7 +435,11 @@ impl ExecutionPlan {
         }
         add_payload(
             retained,
-            self.memory.slot_bytes,
+            add_payload(
+                self.memory.slot_bytes,
+                self.memory.workspace_bytes(),
+                self.limits.max_payload_bytes,
+            )?,
             self.limits.max_payload_bytes,
         )?;
         Ok(retained)
@@ -409,6 +451,22 @@ impl ExecutionPlan {
         registry: &KernelRegistry,
     ) -> Result<ExecutionStorage, RuntimeError> {
         let mut retained = self.validate_inputs(inputs, tokens)?;
+        let mut workspace = OwnedTensor::filled(
+            TensorShape::new(&[self.memory.workspace_elements])?,
+            0f64,
+            self.limits.max_payload_bytes - retained,
+        )?;
+        retained = add_payload(
+            retained,
+            workspace.allocation_bytes(),
+            self.limits.max_payload_bytes,
+        )?;
+        // Preflight again using actual workspace capacity before allocating slots.
+        add_payload(
+            retained,
+            self.memory.slot_bytes,
+            self.limits.max_payload_bytes,
+        )?;
         let mut slots: Vec<Option<OwnedTensor<f32>>> =
             (0..self.memory.slot_count()).map(|_| None).collect();
         let mut reports = Vec::new();
@@ -440,8 +498,37 @@ impl ExecutionPlan {
             };
             let a = resolve(node.inputs[0]).view();
             let b = node.inputs.get(1).map(|&id| resolve(id).view());
+            let c = node.inputs.get(2).map(|&id| resolve(id).view());
             let mut view = out.view_mut();
             let request = match node.operator {
+                Operator::AddRows => Request::AddRows {
+                    a: &a,
+                    b: b.as_ref().unwrap(),
+                    out: &mut view,
+                },
+                Operator::SwiGluRows => Request::SwiGluRows {
+                    gate: &a,
+                    up: b.as_ref().unwrap(),
+                    out: &mut view,
+                },
+                Operator::RmsNormRows { epsilon } => Request::RmsNormRows {
+                    input: &a,
+                    weight: b.as_ref().unwrap(),
+                    epsilon,
+                    out: &mut view,
+                },
+                Operator::SplitHeads { .. } | Operator::MergeHeads => Request::Reshape {
+                    input: &a,
+                    out: &mut view,
+                },
+                Operator::CausalAttention { config } => Request::CausalAttention {
+                    q: &a,
+                    k: b.as_ref().unwrap(),
+                    v: c.as_ref().unwrap(),
+                    config,
+                    workspace: workspace.as_mut_slice(),
+                    out: &mut view,
+                },
                 Operator::Rope {
                     config,
                     start_position,
@@ -520,6 +607,7 @@ impl ExecutionPlan {
             reports.push(result.report);
         }
         Ok(ExecutionStorage {
+            _workspace: workspace,
             slots,
             output_locations: self
                 .outputs
@@ -562,6 +650,7 @@ pub struct Execution<'a> {
 }
 #[derive(Debug)]
 struct ExecutionStorage {
+    _workspace: OwnedTensor<f64>,
     slots: Vec<Option<OwnedTensor<f32>>>,
     output_locations: Vec<OutputLocation>,
     reports: Vec<SelectionReport>,
@@ -617,6 +706,36 @@ fn infer(
     let a = inputs[0].dimensions();
     let b = inputs.get(1).map(|s| s.dimensions()).unwrap_or(&[]);
     let dims = match op {
+        Operator::AddRows | Operator::SwiGluRows if a.len() == 2 && a == b => a.to_vec(),
+        Operator::RmsNormRows { epsilon }
+            if a.len() == 2 && b == [a[1]] && epsilon.is_finite() && epsilon > 0. =>
+        {
+            a.to_vec()
+        }
+        Operator::SplitHeads { heads, head_width }
+            if a.len() == 2
+                && heads > 0
+                && head_width > 0
+                && heads.checked_mul(head_width) == Some(a[1]) =>
+        {
+            vec![a[0], heads, head_width]
+        }
+        Operator::MergeHeads if a.len() == 3 && a[1] > 0 && a[2] > 0 => vec![
+            a[0],
+            a[1].checked_mul(a[2]).ok_or("merged head width overflow")?,
+        ],
+        Operator::CausalAttention { config } => {
+            let v = inputs[2].dimensions();
+            if a.len() != 3 || b.len() != 3 || v.len() != 3 {
+                return Err("attention requires rank-three Q/K/V");
+            }
+            let output = TensorShape::new(&[a[0], a[1], v[2]])
+                .map_err(|_| "attention result shape overflow")?;
+            config
+                .workspace_elements(inputs[0], inputs[1], inputs[2], &output)
+                .map_err(|_| "invalid attention shapes, heads or positions")?;
+            output.dimensions().to_vec()
+        }
         Operator::Rope {
             config,
             start_position,

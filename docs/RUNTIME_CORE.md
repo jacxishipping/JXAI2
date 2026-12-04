@@ -25,7 +25,8 @@ cycles without a scheduler. Inputs can be shared by multiple operations.
 Output IDs may repeat or refer to original inputs without copying payloads.
 Empty plans and empty output lists are valid.
 
-Available operators match all twelve built-in scalar operations:
+Available operators cover seventeen built-in scalar implementations (the two
+head-shape operators share one copying reshape implementation):
 
 | Operator | Input shapes | Inferred output |
 | --- | --- | --- |
@@ -39,6 +40,11 @@ Available operators match all twelve built-in scalar operations:
 | SiLU | `[N]` | `[N]` |
 | SwiGLU | Equal gate/up `[N]` vectors | `[N]` |
 | Softmax | `[N]`, finite logits and negative-infinity masks | `[N]` |
+| CausalAttention | Q `[T,H,D]`, K `[S,G,D]`, V `[S,G,E]`, config | `[T,H,E]` |
+| AddRows / SwiGluRows | Equal `[T,D]` matrices | `[T,D]` |
+| RmsNormRows | `[T,D]`, shared weights `[D]`, finite positive epsilon | `[T,D]` |
+| SplitHeads | `[T,H*D]`, explicit positive H and D | `[T,H,D]` |
+| MergeHeads | `[T,H,D]`, positive H and D | `[T,H*D]` |
 | RoPE | `[T,H,D]`, validated config and contiguous start position | `[T,H,D]` |
 
 Compilation validates operand counts/references, infers shapes, checks storage
@@ -67,7 +73,7 @@ previous execution state. The execution does not borrow the plan or registry.
 
 Defaults allow at most 4,096 total FP32 tensors/token inputs, 4,096 nodes and 128 MiB of
 retained FP32/u32 payload. The output-ID count is also bounded by the tensor limit. Compilation
-budgets logical input bytes plus planned slot bytes after reuse. The diagnostic
+budgets logical input bytes plus planned slot bytes and shared attention scratch. The diagnostic
 `logical_payload_bytes()` still sums every logical result before reuse and may
 exceed that budget. At execution, actual input and slot capacities count; a plan
 that fits logically can fail with oversized input Vec capacity or allocation
@@ -111,10 +117,10 @@ and any other live executions. Metadata counts are bounded; this is not a proces
 RSS or concurrency admission guarantee. Payload allocation is fallible; ordinary
 metadata/report allocations follow Rust allocation behavior.
 
-The runtime has no cancellation, tokenizer,
-architecture registry, attention, KV cache or model-loading path. M1 is partially
-implemented; a complete synthetic transformer graph remains a later acceptance
-criterion. This projection/residual graph exercises the initial execution slice:
+The runtime has no cancellation, tokenizer, architecture registry, KV cache or
+model-loading path. Causal attention nodes are available as described below. M1 is partially
+implemented; the complete synthetic forward-pass fixture is now described in
+SYNTHETIC_TRANSFORMER.md. This projection/residual graph exercises the initial execution slice:
 
 ```sh
 cargo run -p rci-runtime --example synthetic-plan --locked
@@ -140,8 +146,8 @@ Executable docs demonstrate
 plan construction, while compile-fail docs cover owner-view and execution-output
 lifetimes. Native x86-64 and ARM CI passed for the earlier runtime slices.
 
-Next: explicit RoPE and causal MHA/GQA attention, followed by the
-remaining integration for a complete synthetic transformer graph.
+The newer typed-token, RoPE, attention and synthetic decoder slices are
+documented below and in SYNTHETIC_TRANSFORMER.md.
 
 ## Session lifecycle
 
@@ -379,3 +385,40 @@ Nodes dispatch through scalar.f32.rope and participate in the same exact-shape
 buffer reuse, reports, direct/session/pool ownership and budget accounting as
 other FP32 nodes. RoPE does not create KV state or implement attention. The token
 scoring fixture still has no attention/rotary transformer block.
+
+## Causal attention nodes and scratch
+
+`Operator::CausalAttention { config: CausalConfig }` has three FP32 operands in
+Q,K,V order. Runtime re-exports CausalConfig. Compilation enforces the reference
+shape/head/context contracts and infers `[query_tokens,query_heads,value_width]`.
+Request-level numeric validation occurs through kernel dispatch, with errors
+retaining the node index and typed attention source. No partial result escapes.
+
+Compilation sizes one reusable f64 scratch buffer to the maximum key count of
+any nonempty-query attention node. `memory_plan().workspace_bytes()` reports this
+planned amount. `planned_payload_bytes()` includes it; `logical_payload_bytes()`
+continues to sum only logical tensors/token inputs. Both compilation and preflight
+include scratch alongside inputs and reusable slots in the payload limit.
+
+Each execution allocates scratch through the checked/fallible owning tensor path,
+then checks its actual capacity and available slot capacity before running nodes.
+It remains owned in ExecutionStorage through result drop, session reset or error.
+Pool admission reserves the full plan allowance, and result shrink retains the
+actual scratch capacity charge. Scratch is separate from FP32 slots and never
+exposed as an output. Reports distinguish FP32 storage from F64 accumulation and
+show per-request workspace bytes. No persistent KV cache or scratch across runs
+is introduced. Existing metadata/RSS exclusions apply.
+
+The `causal-attention` example runs GQA through a session, reporting 24 scratch
+bytes and 168 retained payload bytes, then resets. See CAUSAL_ATTENTION.md for
+numeric validation, causal positions, typed scratch and integration tests.
+
+## Matrix decoder operations and complete synthetic graph
+
+AddRows, RmsNormRows and SwiGluRows explicitly operate on rank-two matrices;
+normalization shares a rank-one weight vector across rows. SplitHeads and
+MergeHeads copy contiguous storage into new output slots with checked head
+products; both report scalar.f32.reshape. Existing rank-one operators keep their
+original contracts. The complete synthetic decoder example connects these with
+embeddings, GEMM, RoPE, attention and final logits. See SYNTHETIC_TRANSFORMER.md
+for numerical validation, output/memory diagnostics and remaining limitations.

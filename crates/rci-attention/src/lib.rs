@@ -11,6 +11,7 @@ pub enum AttentionError {
     InvalidShape,
     InvalidHeads,
     PositionOverflow,
+    WorkspaceOverflow,
     NoVisibleKey {
         query: usize,
     },
@@ -38,6 +39,7 @@ impl std::fmt::Display for AttentionError {
                 f,
                 "positive query heads must be divisible by positive KV heads"
             ),
+            Self::WorkspaceOverflow => write!(f, "attention workspace byte count overflows"),
             Self::PositionOverflow => write!(f, "attention position range exceeds context"),
             Self::NoVisibleKey { query } => write!(f, "query {query} has no causally visible key"),
             Self::WorkspaceTooSmall { required, actual } => write!(
@@ -180,21 +182,7 @@ pub fn causal(
     workspace: &mut [f64],
     out: &mut TensorViewMut<'_, f32>,
 ) -> Result<(), AttentionError> {
-    let required = config.workspace_elements(
-        q.metadata().shape(),
-        k.metadata().shape(),
-        v.metadata().shape(),
-        out.metadata().shape(),
-    )?;
-    if workspace.len() < required {
-        return Err(AttentionError::WorkspaceTooSmall {
-            required,
-            actual: workspace.len(),
-        });
-    }
-    finite(q, "q")?;
-    finite(k, "k")?;
-    finite(v, "v")?;
+    validate(q, k, v, config, workspace.len(), out.metadata().shape())?;
     let qd = q.metadata().shape().dimensions();
     let kd = k.metadata().shape().dimensions();
     let vd = v.metadata().shape().dimensions();
@@ -231,4 +219,32 @@ pub fn causal(
         }
     }
     Ok(())
+}
+
+/// Check a request without modifying output or scratch. Returns required f64
+/// scratch elements; shared by direct execution and kernel selection previews.
+pub fn validate(
+    q: &TensorView<'_, f32>,
+    k: &TensorView<'_, f32>,
+    v: &TensorView<'_, f32>,
+    config: CausalConfig,
+    workspace_len: usize,
+    output_shape: &TensorShape,
+) -> Result<usize, AttentionError> {
+    let required = config.workspace_elements(
+        q.metadata().shape(),
+        k.metadata().shape(),
+        v.metadata().shape(),
+        output_shape,
+    )?;
+    if workspace_len < required {
+        return Err(AttentionError::WorkspaceTooSmall {
+            required,
+            actual: workspace_len,
+        });
+    }
+    finite(q, "q")?;
+    finite(k, "k")?;
+    finite(v, "v")?;
+    Ok(required)
 }

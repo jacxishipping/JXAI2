@@ -23,6 +23,8 @@ pub struct MemoryPlan {
     pub(crate) input_bytes: u64,
     pub(crate) slot_bytes: u64,
     pub(crate) logical_bytes: u64,
+    pub(crate) workspace_elements: usize,
+    workspace_bytes: u64,
 }
 impl MemoryPlan {
     pub fn lifetimes(&self) -> &[TensorLifetime] {
@@ -34,14 +36,33 @@ impl MemoryPlan {
     pub fn slot_shape(&self, slot: usize) -> Option<&TensorShape> {
         self.slots.get(slot)
     }
-    /// All logical inputs and computed values, before reuse.
+    /// All logical inputs and computed values, before reuse, excluding scratch.
     pub fn logical_payload_bytes(&self) -> u64 {
         self.logical_bytes
     }
-    /// Logical inputs plus retained slots, after reuse. Actual Vec capacities
+    /// Logical inputs plus retained slots and shared workspace, after reuse. Actual Vec capacities
     /// are checked separately by execution and may exceed these logical sizes.
     pub fn planned_payload_bytes(&self) -> u64 {
-        self.input_bytes + self.slot_bytes
+        self.input_bytes + self.slot_bytes + self.workspace_bytes
+    }
+    pub fn workspace_bytes(&self) -> u64 {
+        self.workspace_bytes
+    }
+    pub(crate) fn reserve_workspace(
+        &mut self,
+        elements: usize,
+        limit: u64,
+    ) -> Result<(), RuntimeError> {
+        let metadata = rci_tensor::TensorMetadata::contiguous(
+            rci_tensor::DType::F64,
+            TensorShape::new(&[elements])?,
+        )?;
+        let bytes = u64::try_from(metadata.logical_byte_len())
+            .map_err(|_| RuntimeError::LimitExceeded("workspace bytes"))?;
+        add_payload(self.planned_payload_bytes(), bytes, limit)?;
+        self.workspace_elements = elements;
+        self.workspace_bytes = bytes;
+        Ok(())
     }
     pub fn intermediate_slot_bytes(&self) -> u64 {
         self.slot_bytes
@@ -113,6 +134,8 @@ impl MemoryPlan {
             input_bytes,
             slot_bytes,
             logical_bytes,
+            workspace_elements: 0,
+            workspace_bytes: 0,
         })
     }
 }

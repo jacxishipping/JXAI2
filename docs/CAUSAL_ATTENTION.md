@@ -65,7 +65,35 @@ full-prefill/incremental-prefix parity, extreme finite values, strided/broadcast
 inputs, padding, malformed shapes/heads/configuration/ranges, empty sequences,
 nonfinite values and failure preservation of output/scratch.
 
-The crate is currently invoked directly. Kernel-registry and execution-plan
-integration, bounded runtime scratch accounting, batched decoder wiring, KV cache
-ownership and a complete synthetic transformer remain pending. The kernel
-registry still lists twelve scalar kernels and does not claim attention dispatch.
+The reference also participates in kernel-registry and execution-plan dispatch.
+`rci_kernels::CausalConfig` and `AttentionError` re-export its configuration and
+errors. `Request::CausalAttention` carries Q/K/V, config, typed mutable f64 scratch
+and FP32 output. Preview and run share the same validation through
+`rci_attention::validate`, and validation never writes output or scratch.
+`KernelError::Attention` retains the typed source error. The registry reports
+scalar.f32.causal_attention with FP32 storage and F64 accumulation; it now has
+seventeen compiled scalar entries.
+
+`Operator::CausalAttention { config }` takes three preceding FP32 TensorIds in
+Q,K,V order. Compilation infers output shape and validates head/position rules.
+Each execution allocates one fallibly reserved f64 scratch buffer for the largest
+attention node and reuses it serially across nodes. MemoryPlan.workspace_bytes()
+reports planned scratch; planned_payload_bytes() includes it, while the logical
+tensor payload sum excludes scratch. Actual retained capacity is checked and
+charged with inputs/slots, including in pool leases and completed results. Reset,
+failure and result drop release scratch. Empty-query nodes require zero scratch.
+See RUNTIME_CORE.md for resource exclusions and lifetime rules.
+
+```sh
+cargo run -p rci-runtime --example causal-attention --locked
+```
+
+This session example produces the same synthetic averages, with 24 planned
+scratch bytes and 168 retained total payload bytes, then resets to zero.
+Two dispatch tests verify preview preservation, actual execution, error handling,
+workspace/precision JSON reports and unused scratch. Seven runtime tests cover
+three-operand compilation, exact budget limits, retained scratch pool charges,
+failure/reset/recovery, serial workspace reuse, excess input capacity, zero-byte
+empty requests and RoPE Q/K nodes feeding attention. Batched decoder wiring,
+KV cache ownership remains pending. Batched decoder wiring and a complete
+synthetic forward-pass fixture are now described in SYNTHETIC_TRANSFORMER.md.

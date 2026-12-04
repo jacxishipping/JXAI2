@@ -8,14 +8,14 @@ values to `run`. The registry module has a runnable dot-product example.
 cargo run -p rci-kernels --example inspect-kernels --locked
 ```
 
-The inspector prints detected hardware, twelve compiled scalar descriptors, and
+The inspector prints detected hardware, seventeen compiled scalar descriptors, and
 the selection report from an executed dot product whose result is 14. It makes
 no SIMD or throughput claim.
 
 ## Contract
 
 Requests cover Add, Multiply, Scale, Dot, Gemm, Gemv, RmsNorm, Embedding, Silu,
-SwiGlu, Softmax and Rope. They hold
+SwiGlu, Softmax, Rope, CausalAttention, AddRows, RmsNormRows, SwiGluRows and Reshape. They hold
 validated FP32 tensor views and exclusively borrow output where applicable.
 The request's operation, shapes, layouts and actual starting alignments come
 from those views, rather than caller-supplied workload summaries. Shared
@@ -39,14 +39,15 @@ Selection checks only candidates compiled for the requested operation:
 1. Validate input/output ranks, dimensions and operation parameters.
 2. Check architecture and required feature usability, including OS enablement.
 3. Check layouts, starting alignment, reduction size and empty-shape constraints.
-4. Reject candidates needing scratch storage: workspace handoff is not implemented.
+4. Reject unsupported fixed candidate scratch; validate attention’s typed request scratch.
 5. Choose the highest-priority eligible implementation, breaking ties by kernel ID.
 6. Execute that exact candidate and return its selection report after success.
 
 Unknown or absent process feature evidence fails eligibility. Raw CPUID flags
 and global compile-time target features do not establish eligibility on their
 own. Scalar candidates require no optional ISA, accept all validated tensor
-layouts and empty shapes, and need no scratch memory. They always provide a
+layouts and valid empty shapes. Attention requires caller-supplied f64 scratch;
+other scalar candidates need none. They always provide a
 fallback for valid FP32 requests in the built-in registry. Malformed requests
 return typed errors, rather than being made valid by fallback.
 
@@ -74,8 +75,8 @@ crate. This avoids implying that hardware capability creates executable code.
 Capabilities are sampled at construction, not pinned to a CPU or continuously
 refreshed. The existing heterogeneous-CPU and compiler target-feature caveats
 in HARDWARE_DISCOVERY.md apply. There is no autotuning, affinity, parallel
-execution, quantized dispatch, external registration, forced backend option or
-workspace handoff. Source scalar loops may be autovectorized by the compiler.
+execution, quantized dispatch, external registration or forced backend option.
+Only attention has a typed scratch handoff; generic fixed candidate scratch remains unsupported. Source scalar loops may be autovectorized by the compiler.
 Reports and metadata are allocated during dispatch; overhead has not been tuned.
 
 The initial ten dispatch tests check the original seven executable paths, preview serialization, invalid
@@ -90,9 +91,21 @@ cargo test -p rci-kernels --locked
 
 Eight decoder-operator tests additionally execute embedding, SiLU, SwiGLU and
 softmax, check their selected IDs, and verify invalid embedding/softmax previews
-fail without writing. The built-in registry now has twelve scalar descriptors.
+fail without writing. The built-in registry now has seventeen scalar descriptors.
 
 RoPE requests carry validated RopeConfig and explicit or contiguous integer
 positions. Selection checks rank-three equal shapes, rotary width and the full
 position range before any writes. Its workload dimensions are tokens,heads,width;
 reduction size is one. The selected implementation is scalar.f32.rope.
+
+Causal attention carries Q/K/V and mutable f64 scratch, and reports FP32 dtype
+with F64 accumulation. The candidate workspace_bytes is its fixed minimum (zero);
+SelectionReport.workspace_bytes records the actual request-dependent requirement,
+validated against supplied scratch. Other reports carry zero. Attention workload
+dimensions are query_tokens,key_tokens,query_heads,kv_heads,key_width,value_width.
+Preview validates all finite inputs and scratch without writes. See CAUSAL_ATTENTION.md.
+
+The row helper workloads report rows,width (normalization reduction width, other
+row helpers one). Reshape reports element count and requires contiguous layouts;
+it copies equal-element-count storage and never exposes aliasing views. Runtime
+SplitHeads/MergeHeads share that implementation. See SYNTHETIC_TRANSFORMER.md.

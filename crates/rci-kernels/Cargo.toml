@@ -10,6 +10,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+rci-attention = { path = "../rci-attention" }
 rci-tensor = { path = "../rci-tensor" }
 rci-hardware = { path = "../rci-hardware" }
 serde = { version = "1", features = ["derive"] }

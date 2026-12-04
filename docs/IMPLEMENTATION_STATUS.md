@@ -467,8 +467,68 @@ all-target AArch64 cross-compilation and six Criterion smoke workloads passed.
 The attention reference remains local/uncommitted and awaits native ARM CI after push.
 See [CAUSAL_ATTENTION.md](CAUSAL_ATTENTION.md) for its numerical and resource scope.
 
+## M1 — Attention dispatch and bounded runtime scratch
+
+Integrated the causal reference as the thirteenth actual registry implementation,
+scalar.f32.causal_attention. Requests carry typed f64 scratch; selection shares
+nonmutating shape/position/value/workspace validation with execution. Reports
+record FP32 storage, F64 accumulation and request-dependent scratch bytes,
+separately from fixed candidate minima. Errors retain the typed attention source.
+
+Added three-input attention plan nodes with inferred/validated output shapes.
+Plans reserve one scratch buffer sized to their largest nonempty attention node.
+Planned budgets include scratch; logical tensor totals exclude it. Execution
+allocates through the fallible owning-tensor path, checks actual scratch capacity,
+reuses it serially and retains/charges it through result lifetime. Session failure,
+reset and pool lease/drop accounting release it with other request payloads.
+
+Two dispatch tests and seven runtime tests cover preview/report correctness,
+output/scratch preservation on errors, three-operand validation, exact budget
+boundaries, capacity preflight, serial reuse, zero-byte empty queries, session/pool
+cleanup/recovery/result charges and RoPE Q/K nodes feeding attention. A session
+example prints known GQA averages with 24 scratch and 168 total retained bytes,
+then resets to zero. No unsafe code or external dependency was added.
+
+The direct-reference commit 7e5a7e2 passed native x86-64/ARM CI:
+[run 47238146511](https://github.com/jacxishipping/JXAI2/actions/runs/47238146511).
+On 2026-12-04, pinned Rust 1.85.0 Linux x86-64 formatting, strict all-target
+Clippy, 176 tests and twelve doctests, release build, warning-free docs,
+all-target AArch64 cross-compilation and six Criterion smoke workloads passed.
+Integration changes remain local/uncommitted; native ARM execution awaits push/CI.
+
+## M1 — Complete synthetic transformer forward pass
+
+Added explicit rank-two AddRows, RmsNormRows and SwiGluRows plus contiguous
+copying reshape, with seventeen actual registry implementations. Runtime
+SplitHeads/MergeHeads check positive head dimensions/products and copy between
+matrix/head layouts into separately budgeted slots. Existing vector contracts
+remain rank one. Four new kernel tests validate independent numerical sweeps,
+striding/broadcast/padding, actual dispatch, shape/epsilon/layout rejection,
+bit-preserving copies and huge unused empty axes.
+
+Built a bounded deterministic synthetic decoder with per-layer weights,
+embeddings, pre-norm Q/K/V projections, split-half RoPE, causal MHA/GQA/MQA,
+attention output/residual, pre-norm SwiGLU feed-forward/residual, final RMSNorm
+and untied logits. Five runtime tests compare 48 configurations against a
+separate token-oriented f64 interpreter, plus causal future-token isolation,
+exact prefix-only parity, session/pool ownership and failure/recovery, empty
+sequences and invalid shape/arity/product rejection. The two-layer example
+executes 41 nodes and produces [3,7] logits with 3,184 logical tensor/token bytes,
+2,008 retained bytes including 24 scratch bytes, then resets to zero.
+
+This completes the synthetic decoder forward-pass slice; it does not enable
+trained/checkpoint inference, generation or persistent KV state. The earlier
+raw-product benchmarks retain their original semantics. Attention integration
+and this decoder work remain local/uncommitted; native ARM execution awaits
+push/CI. No unsafe code or new external dependency was added.
+On 2026-12-04, pinned Rust 1.85.0 Linux x86-64 formatting, strict all-target
+Clippy, 185 tests and twelve doctests, release build, warning-free docs,
+all-target AArch64 cross-compilation and six Criterion smoke workloads passed.
+See [SYNTHETIC_TRANSFORMER.md](SYNTHETIC_TRANSFORMER.md).
+
 ## Next work
 
-Integrate causal attention into registry/runtime dispatch with bounded scratch,
-then add batched decoder integration for a complete synthetic transformer graph. Actual checkpoint/tokenizer provenance and inference qualification remain
+Add bounded persistent KV cache ownership and incremental decoder state, then
+qualify a specific checkpoint/tokenizer mapping separately. Quantized execution,
+generation and performance qualification remain pending. Actual checkpoint/tokenizer provenance and inference qualification remain
 separate. Broader isolated pool scaling remains qualification work.

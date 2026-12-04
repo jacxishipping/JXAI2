@@ -82,7 +82,7 @@ types. Quantized files are explicitly unsupported at this stage.
 memory admission; see [memory foundations](docs/MEMORY_FOUNDATIONS.md) for
 mapping safety requirements and current limits.
 
-The built-in kernel registry dispatches twelve FP32 operations to their
+The built-in kernel registry dispatches seventeen FP32 operations to their
 scalar references with eligibility diagnostics. Inspect its compiled kernels
 and an executed dot product:
 
@@ -155,8 +155,18 @@ cargo run -p rci-runtime --example token-scores --locked
 ```
 
 See [runtime contracts](docs/RUNTIME_CORE.md) for token namespaces, ownership and
-payload accounting. A complete transformer and checkpoint inference are pending.
+payload accounting. A complete synthetic decoder is available below; checkpoint inference is pending.
 
 A direct scalar causal MHA/GQA/MQA reference is available with explicit position
 ranges and caller-owned scratch; see [causal attention](docs/CAUSAL_ATTENTION.md).
-Runtime attention dispatch and a complete transformer remain pending.
+Attention dispatch is available in runtime plans with bounded scratch accounting.
+A complete synthetic decoder forward pass is available:
+
+
+```sh
+cargo run -p rci-runtime --example synthetic-transformer --locked
+```
+
+It connects embeddings, RoPE, causal MHA/GQA/MQA attention, SwiGLU blocks and
+final logits, validated against independent f64 mathematics. See
+[synthetic transformer](docs/SYNTHETIC_TRANSFORMER.md) for scope and limits.

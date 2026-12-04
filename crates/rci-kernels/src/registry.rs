@@ -35,11 +35,44 @@ pub enum Operation {
     SwiGlu,
     Softmax,
     Rope,
+    CausalAttention,
+    AddRows,
+    RmsNormRows,
+    SwiGluRows,
+    Reshape,
 }
 
 /// Typed requests prevent scalar/quantized storage reinterpretation. Construction
 /// borrows output exclusively; selection alone never writes it.
 pub enum Request<'a, 'data> {
+    AddRows {
+        a: &'a TensorView<'data, f32>,
+        b: &'a TensorView<'data, f32>,
+        out: &'a mut TensorViewMut<'data, f32>,
+    },
+    RmsNormRows {
+        input: &'a TensorView<'data, f32>,
+        weight: &'a TensorView<'data, f32>,
+        epsilon: f32,
+        out: &'a mut TensorViewMut<'data, f32>,
+    },
+    SwiGluRows {
+        gate: &'a TensorView<'data, f32>,
+        up: &'a TensorView<'data, f32>,
+        out: &'a mut TensorViewMut<'data, f32>,
+    },
+    Reshape {
+        input: &'a TensorView<'data, f32>,
+        out: &'a mut TensorViewMut<'data, f32>,
+    },
+    CausalAttention {
+        q: &'a TensorView<'data, f32>,
+        k: &'a TensorView<'data, f32>,
+        v: &'a TensorView<'data, f32>,
+        config: crate::CausalConfig,
+        workspace: &'a mut [f64],
+        out: &'a mut TensorViewMut<'data, f32>,
+    },
     Rope {
         input: &'a TensorView<'data, f32>,
         positions: crate::rope::RopePositions<'a>,
@@ -103,6 +136,11 @@ pub enum Request<'a, 'data> {
 impl Request<'_, '_> {
     pub fn operation(&self) -> Operation {
         match self {
+            Self::AddRows { .. } => Operation::AddRows,
+            Self::RmsNormRows { .. } => Operation::RmsNormRows,
+            Self::SwiGluRows { .. } => Operation::SwiGluRows,
+            Self::Reshape { .. } => Operation::Reshape,
+            Self::CausalAttention { .. } => Operation::CausalAttention,
             Self::Rope { .. } => Operation::Rope,
             Self::Embedding { .. } => Operation::Embedding,
             Self::Silu { .. } => Operation::Silu,
@@ -117,9 +155,41 @@ impl Request<'_, '_> {
             Self::RmsNorm { .. } => Operation::RmsNorm,
         }
     }
+    fn workspace_bytes(&self) -> Result<usize, KernelError> {
+        if let Self::CausalAttention {
+            q,
+            k,
+            v,
+            config,
+            out,
+            ..
+        } = self
+        {
+            let elements = config.workspace_elements(
+                q.metadata().shape(),
+                k.metadata().shape(),
+                v.metadata().shape(),
+                out.metadata().shape(),
+            )?;
+            elements
+                .checked_mul(std::mem::size_of::<f64>())
+                .ok_or_else(|| crate::AttentionError::WorkspaceOverflow.into())
+        } else {
+            Ok(0)
+        }
+    }
     fn operands(&self) -> Vec<(&TensorMetadata, usize)> {
         match self {
-            Self::Add { a, b, out } | Self::Multiply { a, b, out } | Self::Gemm { a, b, out } => {
+            Self::CausalAttention { q, k, v, out, .. } => vec![
+                (q.metadata(), q.alignment().bytes()),
+                (k.metadata(), k.alignment().bytes()),
+                (v.metadata(), v.alignment().bytes()),
+                (out.metadata(), out.alignment().bytes()),
+            ],
+            Self::AddRows { a, b, out }
+            | Self::Add { a, b, out }
+            | Self::Multiply { a, b, out }
+            | Self::Gemm { a, b, out } => {
                 vec![
                     (a.metadata(), a.alignment().bytes()),
                     (b.metadata(), b.alignment().bytes()),
@@ -130,12 +200,13 @@ impl Request<'_, '_> {
                 (table.metadata(), table.alignment().bytes()),
                 (out.metadata(), out.alignment().bytes()),
             ],
-            Self::SwiGlu { gate, up, out } => vec![
+            Self::SwiGluRows { gate, up, out } | Self::SwiGlu { gate, up, out } => vec![
                 (gate.metadata(), gate.alignment().bytes()),
                 (up.metadata(), up.alignment().bytes()),
                 (out.metadata(), out.alignment().bytes()),
             ],
-            Self::Rope { input, out, .. }
+            Self::Reshape { input, out }
+            | Self::Rope { input, out, .. }
             | Self::Silu { input, out }
             | Self::Softmax { input, out }
             | Self::Scale { input, out, .. } => vec![
@@ -151,7 +222,10 @@ impl Request<'_, '_> {
                 (x.metadata(), x.alignment().bytes()),
                 (out.metadata(), out.alignment().bytes()),
             ],
-            Self::RmsNorm {
+            Self::RmsNormRows {
+                input, weight, out, ..
+            }
+            | Self::RmsNorm {
                 input, weight, out, ..
             } => vec![
                 (input.metadata(), input.alignment().bytes()),
@@ -168,6 +242,75 @@ impl Request<'_, '_> {
             })
         };
         match self {
+            Self::AddRows { a, b, out } => {
+                let (r, w) = validation::matrices(
+                    "add_rows",
+                    &[
+                        (a.metadata(), "a"),
+                        (b.metadata(), "b"),
+                        (out.metadata(), "out"),
+                    ],
+                )?;
+                Ok(Workload {
+                    dimensions: vec![r, w],
+                    reduction_size: 1,
+                })
+            }
+            Self::SwiGluRows { gate, up, out } => {
+                let (r, w) = validation::matrices(
+                    "swiglu_rows",
+                    &[
+                        (gate.metadata(), "gate"),
+                        (up.metadata(), "up"),
+                        (out.metadata(), "out"),
+                    ],
+                )?;
+                Ok(Workload {
+                    dimensions: vec![r, w],
+                    reduction_size: 1,
+                })
+            }
+            Self::RmsNormRows {
+                input,
+                weight,
+                epsilon,
+                out,
+            } => {
+                let (r, w) = validation::rms_rows(
+                    input.metadata(),
+                    weight.metadata(),
+                    *epsilon,
+                    out.metadata(),
+                )?;
+                Ok(Workload {
+                    dimensions: vec![r, w],
+                    reduction_size: w,
+                })
+            }
+            Self::Reshape { input, out } => {
+                let n = validation::reshape(input.metadata(), out.metadata())?;
+                Ok(Workload {
+                    dimensions: vec![n],
+                    reduction_size: 1,
+                })
+            }
+            Self::CausalAttention {
+                q,
+                k,
+                v,
+                config,
+                workspace,
+                out,
+            } => {
+                rci_attention::validate(q, k, v, *config, workspace.len(), out.metadata().shape())?;
+                let qd = q.metadata().shape().dimensions();
+                let kd = k.metadata().shape().dimensions();
+                let vd = v.metadata().shape().dimensions();
+                Ok(Workload {
+                    dimensions: vec![qd[0], kd[0], qd[1], kd[1], qd[2], vd[2]],
+                    reduction_size: qd[2],
+                })
+            }
             Self::Rope {
                 input,
                 positions,
@@ -268,6 +411,7 @@ pub enum LayoutSupport {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum Precision {
     F32,
+    F64,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -276,7 +420,7 @@ pub enum Threading {
 }
 
 /// Descriptor attached to an internal executable candidate. No quantized or
-/// non-FP32 entry points exist yet. Required features mean process usability,
+/// non-FP32 storage entry points exist yet. Attention accumulates in f64. Required features mean process usability,
 /// including OS state; raw hardware advertisement never establishes eligibility.
 #[derive(Debug, Clone, Serialize)]
 pub struct KernelDescriptor {
@@ -293,6 +437,7 @@ pub struct KernelDescriptor {
     /// One means unrestricted; zero is invalid and ineligible.
     pub reduction_multiple: usize,
     pub accepts_empty: bool,
+    /// Fixed candidate scratch minimum; request-dependent scratch is reported separately.
     pub workspace_bytes: usize,
     pub threading: Threading,
     /// Highest priority wins, followed by lexicographically smallest ID.
@@ -302,6 +447,7 @@ pub struct KernelDescriptor {
 #[derive(Debug, Clone, Serialize)]
 pub struct Workload {
     /// GEMM: M,K,N; GEMV: M,K; embedding: vocabulary,tokens,width; vectors: length.
+    /// Attention: query_tokens,key_tokens,query_heads,kv_heads,key_width,value_width.
     pub dimensions: Vec<usize>,
     pub reduction_size: usize,
 }
@@ -325,6 +471,8 @@ pub struct CandidateReport {
 }
 #[derive(Debug, Clone, Serialize)]
 pub struct SelectionReport {
+    /// Actual scratch bytes required by this validated request, excluding excess capacity.
+    pub workspace_bytes: usize,
     pub operation: Operation,
     pub workload: Workload,
     pub selected: KernelDescriptor,
@@ -371,6 +519,11 @@ impl KernelRegistry {
             (Operation::SwiGlu, "scalar.f32.swiglu"),
             (Operation::Softmax, "scalar.f32.softmax"),
             (Operation::Rope, "scalar.f32.rope"),
+            (Operation::AddRows, "scalar.f32.add_rows"),
+            (Operation::RmsNormRows, "scalar.f32.rms_norm_rows"),
+            (Operation::SwiGluRows, "scalar.f32.swiglu_rows"),
+            (Operation::Reshape, "scalar.f32.reshape"),
+            (Operation::CausalAttention, "scalar.f32.causal_attention"),
         ];
         let candidates: Vec<_> = operations
             .into_iter()
@@ -380,10 +533,18 @@ impl KernelRegistry {
                     operation,
                     backend: Backend::Scalar,
                     dtype: Precision::F32,
-                    accumulation: Precision::F32,
+                    accumulation: if operation == Operation::CausalAttention {
+                        Precision::F64
+                    } else {
+                        Precision::F32
+                    },
                     architecture: None,
                     required_features: &[],
-                    layouts: LayoutSupport::AnyValidated,
+                    layouts: if operation == Operation::Reshape {
+                        LayoutSupport::Contiguous
+                    } else {
+                        LayoutSupport::AnyValidated
+                    },
                     alignment: 4,
                     reduction_multiple: 1,
                     accepts_empty: true,
@@ -457,6 +618,7 @@ impl KernelRegistry {
         Ok((
             index,
             SelectionReport {
+                workspace_bytes: request.workspace_bytes()?,
                 operation,
                 workload,
                 selected: self.candidates[index].descriptor.clone(),
@@ -501,7 +663,8 @@ fn eligibility(
     {
         failures.push(Rejection::Shape);
     }
-    // This foundation dispatcher has no workspace handoff yet.
+    // Fixed candidate scratch remains unsupported. Attention carries typed
+    // request-dependent f64 scratch, validated separately before eligibility.
     if d.workspace_bytes != 0 {
         failures.push(Rejection::WorkspaceUnavailable);
     }
@@ -510,6 +673,23 @@ fn eligibility(
 
 fn execute_scalar(request: Request<'_, '_>) -> Result<Option<f32>, KernelError> {
     match request {
+        Request::AddRows { a, b, out } => crate::rows::add(a, b, out)?,
+        Request::RmsNormRows {
+            input,
+            weight,
+            epsilon,
+            out,
+        } => crate::rows::rms_norm(input, weight, epsilon, out)?,
+        Request::SwiGluRows { gate, up, out } => crate::rows::swiglu(gate, up, out)?,
+        Request::Reshape { input, out } => crate::rows::reshape(input, out)?,
+        Request::CausalAttention {
+            q,
+            k,
+            v,
+            config,
+            workspace,
+            out,
+        } => rci_attention::causal(q, k, v, config, workspace, out)?,
         Request::Rope {
             input,
             positions,

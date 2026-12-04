@@ -84,14 +84,16 @@ tokenizer doctest verifies Unicode round trips.
 The current synthetic graph has RMSNorm, linear projections, a raw multiplicative
 gate and residual additions. To approach the planned transformer fixture, add:
 
-1. Integrate the causal attention reference with runtime dispatch and bounded scratch.
-2. Batched decoder integration, final normalization/logits and a complete synthetic fixture.
+The complete synthetic decoder now includes matrix operations and final logits;
+see SYNTHETIC_TRANSFORMER.md. Checkpoint mapping, tokenizer provenance, persistent
+KV state and generation remain separate work.
 
 Embedding, SiLU/SwiGLU and softmax now have scalar numerical/boundary tests
 and built-in kernel dispatch entries; see SCALAR_KERNELS.md. Execution plans now
 expose these operators with separate bounded u32 token inputs, including direct,
 session and pool execution; see RUNTIME_CORE.md. The token-scoring example is
-synthetic and does not establish checkpoint or tokenizer compatibility. RoPE now has explicit validated scalar/runtime settings; a direct causal MHA/GQA/MQA reference now exists in rci-attention; runtime
-attention integration is pending. See CAUSAL_ATTENTION.md. No metadata/checkpoint adapter selects those settings automatically. The full transformer acceptance criterion remains pending. A real
+synthetic and does not establish checkpoint or tokenizer compatibility. RoPE now has explicit validated scalar/runtime settings; a causal MHA/GQA/MQA reference now participates in kernel and runtime dispatch
+with bounded scratch accounting. See CAUSAL_ATTENTION.md. No metadata/checkpoint adapter selects those settings automatically. A complete synthetic decoder forward pass is validated independently; this does
+not qualify any real checkpoint. A real
 checkpoint, tokenizer provenance, supported dtype and reference comparison must
 be chosen and validated separately before claiming model inference support.

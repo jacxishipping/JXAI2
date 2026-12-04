@@ -21,8 +21,10 @@
 
 #![deny(unsafe_code)]
 
+pub use rci_attention::{AttentionError, CausalConfig};
 pub mod registry;
 pub mod rope;
+pub mod rows;
 pub mod scalar;
 mod validation;
 
@@ -37,6 +39,10 @@ pub enum KernelError {
         operation: &'static str,
     },
     InvalidEpsilon,
+    InvalidLayout {
+        operation: &'static str,
+    },
+    Attention(AttentionError),
     InvalidRopeConfig(&'static str),
     InvalidRopePosition {
         index: usize,
@@ -93,8 +99,24 @@ impl std::fmt::Display for KernelError {
                 "RoPE position {position} at index {index} exceeds context length {context}"
             ),
             Self::RopePositionOverflow => write!(f, "RoPE position range overflows u32"),
+            Self::Attention(source) => write!(f, "causal attention: {source}"),
+            Self::InvalidLayout { operation } => {
+                write!(f, "{operation} requires contiguous operands")
+            }
             Self::InvalidEpsilon => write!(f, "RMSNorm epsilon must be finite and positive"),
         }
     }
 }
-impl std::error::Error for KernelError {}
+impl std::error::Error for KernelError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Attention(source) => Some(source),
+            _ => None,
+        }
+    }
+}
+impl From<AttentionError> for KernelError {
+    fn from(source: AttentionError) -> Self {
+        Self::Attention(source)
+    }
+}

@@ -90,9 +90,11 @@ Eight decoder-operator tests add f64 activation/softmax comparisons, shifted and
 extreme logits, masks, invalid late IDs, zero-width tables, repeated rows,
 nonfinite activation limits, broadcast/strided views, padding, empty vectors and
 validation failures preserving output. All four new registry paths are executed
-and their reported IDs checked. Execution plans now expose all twelve operators,
+and their reported IDs checked. Execution plans now expose seventeen kernel implementations,
 with separate bounded u32 token inputs; see RUNTIME_CORE.md. The current vector
-operators require rank one; full transformer/model execution remains pending.
+operators retain rank-one contracts. Explicit matrix helpers and a complete
+synthetic decoder are described in SYNTHETIC_TRANSFORMER.md; model qualification
+remains pending.
 
 ## Rotary position embedding
 
@@ -131,3 +133,12 @@ strided broadcast inputs, output padding, invalid settings/ranges/shapes, overfl
 and empty axes. Two runtime tests cover ten repeated rotations against an
 independent combined-angle oracle, exact-shape slot reuse, session/pool parity
 and compile-time rejection of invalid shape/range/arity.
+
+Causal attention dispatch uses the separate rci-attention reference and caller
+f64 scratch, with F64 accumulation; see CAUSAL_ATTENTION.md. The scalar module
+functions documented above continue to allocate no workspace.
+
+`rci_kernels::rows` adds explicit rank-two add, weighted RMSNorm and SwiGLU,
+plus contiguous copying reshape. Each has a real registry entry and shared
+pre-write validation. See SYNTHETIC_TRANSFORMER.md for shape/stride, empty-axis,
+copying, arithmetic and runtime head-shape contracts.

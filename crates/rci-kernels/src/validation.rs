@@ -1,7 +1,7 @@
 use crate::KernelError;
 use rci_tensor::TensorMetadata;
 
-fn dimensions<'a>(
+pub(crate) fn dimensions<'a>(
     metadata: &'a TensorMetadata,
     rank: usize,
     operand: &'static str,
@@ -118,4 +118,47 @@ pub(crate) fn rope(
         return Err(KernelError::ShapeMismatch { operation: "rope" });
     }
     Ok(dims)
+}
+
+pub(crate) fn matrices(
+    operation: &'static str,
+    operands: &[(&TensorMetadata, &'static str)],
+) -> Result<(usize, usize), KernelError> {
+    let dims = dimensions(operands[0].0, 2, operands[0].1)?;
+    for &(metadata, name) in &operands[1..] {
+        if dimensions(metadata, 2, name)? != dims {
+            return Err(KernelError::ShapeMismatch { operation });
+        }
+    }
+    Ok((dims[0], dims[1]))
+}
+pub(crate) fn rms_rows(
+    input: &TensorMetadata,
+    weight: &TensorMetadata,
+    epsilon_value: f32,
+    out: &TensorMetadata,
+) -> Result<(usize, usize), KernelError> {
+    epsilon(epsilon_value)?;
+    let (rows, width) = matrices("rms_norm_rows", &[(input, "input"), (out, "out")])?;
+    if dimensions(weight, 1, "weight")? != [width] {
+        return Err(KernelError::ShapeMismatch {
+            operation: "rms_norm_rows",
+        });
+    }
+    Ok((rows, width))
+}
+pub(crate) fn reshape(input: &TensorMetadata, out: &TensorMetadata) -> Result<usize, KernelError> {
+    if input.shape().elements() != out.shape().elements() {
+        return Err(KernelError::ShapeMismatch {
+            operation: "reshape",
+        });
+    }
+    if input.layout() != rci_tensor::Layout::Contiguous
+        || out.layout() != rci_tensor::Layout::Contiguous
+    {
+        return Err(KernelError::InvalidLayout {
+            operation: "reshape",
+        });
+    }
+    Ok(input.shape().elements())
 }
