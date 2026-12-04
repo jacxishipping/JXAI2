@@ -70,7 +70,9 @@ python3 scripts/qualify_memory_safety.py --mode tsan \
 ```
 
 The memory-safety workflow now adds the same native x86-64 phase, rebuilding std
-and retaining reports/logs. Its first CI result must be observed after push.
+and retaining reports/logs. Run `47419574806` at `3bdd6b3` passed all four jobs:
+both native ASan jobs, Miri and TSan. The complete 37-test TSan report and
+compressed logs are retained in the [native evidence index](qualification/thread-safety-native-ci.json).
 The recorder rejects TSan warnings/fatal diagnostics even if successful test
 summaries appear in the log.
 

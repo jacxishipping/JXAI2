@@ -107,7 +107,7 @@ targets and safety qualification remain open. The [locked dependency advisory
 baseline](DEPENDENCY_AUDIT.md) reports no known vulnerabilities or warnings for
 the recorded database and both lockfile hashes; source/unsafe review remains
 separate. The implemented registry
-still requires ongoing qualification when entries or dispatch policies change. License, stable API, versioned
-support policy, publishing and release artifacts require their own completed
-qualification and governance. See [implementation status](IMPLEMENTATION_STATUS.md)
+still requires ongoing qualification when entries or dispatch policies change. The owner approved Apache-2.0 for the repository on 2026-12-04; external assets
+retain their own licenses. Stable API, versioned support policy, publishing and
+release artifacts still require completed qualification and governance. See [implementation status](IMPLEMENTATION_STATUS.md)
 and [the original roadmap](../ROADMAP.md); this matrix does not close those gates.

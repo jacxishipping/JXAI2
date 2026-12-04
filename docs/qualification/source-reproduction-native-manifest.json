@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "source snapshot; not stable release approval",
+  "commit": "5d5a5a45587b9dbe4d6a98d2e5f7a5188c353db8",
+  "commit_unix_timestamp": 1796416703,
+  "workspace_version": "0.1.0",
+  "publishing_enabled": false,
+  "repository_license": "Apache-2.0",
+  "rust_toolchain": {
+    "toolchain": {
+      "channel": "1.85.0",
+      "profile": "minimal",
+      "components": [
+        "rustfmt",
+        "clippy"
+      ]
+    }
+  },
+  "rust_source_sha256": "7fdc66c28be0dc0e280499ddd57ee0ecc31723411971d22326b201c846c9f4d9",
+  "git_version": "git version 2.56.1",
+  "packager_sha256": "9ebb21dc57c82fb6b6b2a3c11e9b1320d4883ab7d91cd7e8f6f35db8b69dd677",
+  "archive": "JXAI2-5d5a5a45587b9dbe4d6a98d2e5f7a5188c353db8-source.tar.gz",
+  "archive_bytes": 4196245,
+  "archive_sha256": "6aa3f59efcb09f8cf149f74e5961a40ee3f585ad32eee9b61df0bffda9b3f3a5",
+  "tar_sha256": "0bdf6cee57857211b5149176b6e11bb99f77717bec4dfb8f7d8768aed9fb80b4",
+  "tracked_files": 421,
+  "verification": "Exact tracked membership, Git blob identities, regular/symlink kinds and executable bits verified without extracting files.",
+  "scope": "Create a deterministic, verified source snapshot of an exact Git commit.\n\nThis tool does not approve a license, tag a stable release, publish an artifact,\nbundle model files from target directories, or claim binary reproducibility."
+}

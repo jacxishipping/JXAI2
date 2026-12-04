@@ -2,7 +2,9 @@
 
 This is the policy for preparing the stable library, **not a declaration that
 the current 0.1.0 workspace is v1.0 stable**. Publishing remains disabled until
-licensing and release qualification are resolved. The supported platform/model
+release qualification is complete. The owner approved Apache-2.0 on 2026-12-04;
+the repository license is in `LICENSE`, separately from external asset licenses.
+The supported platform/model
 scope is the [support matrix](SUPPORT_MATRIX.md), and the consumable integration
 path is the [SDK guide](INTEGRATION_GUIDE.md).
 

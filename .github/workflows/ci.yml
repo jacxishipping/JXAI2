@@ -105,6 +105,24 @@ jobs:
           python3 scripts/qualify_registry.py --files target/checkpoint-corpus/files.json \
             --rust-example target/release/examples/registered-generate \
             --output "$RUNNER_TEMP/checkpoint-evidence/registry.json"
+      - name: Generate independent selected intermediate references
+        run: |
+          python3 -m venv target/intermediate-reference-env
+          target/intermediate-reference-env/bin/pip install --disable-pip-version-check 'numpy==2.5.5'
+          target/intermediate-reference-env/bin/python scripts/checkpoint_intermediate_reference.py \
+            --files target/checkpoint-corpus/files.json \
+            --reference-source target/checkpoint-reference \
+            --output "$RUNNER_TEMP/checkpoint-evidence/intermediate-reference.json"
+      - name: Compare real decoder intermediate tensors for all seven artifacts
+        shell: bash
+        run: |
+          set -o pipefail
+          export RCI_CHECKPOINT_FILES="$PWD/target/checkpoint-corpus/files.json"
+          export RCI_INTERMEDIATE_REFERENCE="$RUNNER_TEMP/checkpoint-evidence/intermediate-reference.json"
+          cargo test --release -p rci-runtime --lib --locked \
+            registered_checkpoint_intermediates_match_pinned_reference \
+            -- --ignored --test-threads=1 --nocapture 2>&1 \
+            | tee "$RUNNER_TEMP/checkpoint-evidence/intermediates.log"
       - name: Run every trained-checkpoint regression
         shell: bash
         run: |

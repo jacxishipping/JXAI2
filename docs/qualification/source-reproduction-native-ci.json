@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "run_id": 47420633981,
+  "commit": "5d5a5a45587b9dbe4d6a98d2e5f7a5188c353db8",
+  "event": "push",
+  "workflow_conclusion": "success",
+  "manifest": "source-reproduction-native-manifest.json",
+  "manifest_sha256": "d7a3faa23841d4f90abaf810fb5e185814e4754a4a9876d2fddf0ec9e094c579",
+  "archive_sha256_verified": true,
+  "archive_git_blobs_and_modes_verified": true,
+  "tracked_files": 421,
+  "source_fingerprint_verified": true,
+  "jobs": [
+    {
+      "name": "Verify source archive and rebuild without Git metadata",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test archive verifier and create two independent packages",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify checksums and extract outside repository",
+          "conclusion": "success"
+        },
+        {
+          "name": "Rebuild source SDK and API documentation",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15886895954,
+      "name": "api-html-5d5a5a45587b9dbe4d6a98d2e5f7a5188c353db8",
+      "size_bytes": 2769830,
+      "expired_when_observed": false
+    },
+    {
+      "id": 15886248367,
+      "name": "source-snapshot-5d5a5a45587b9dbe4d6a98d2e5f7a5188c353db8",
+      "size_bytes": 3766008,
+      "expired_when_observed": false
+    }
+  ],
+  "scope": "Successful duplicate source-package comparison, extracted source check/release build/runtime doctests/warning-denying API HTML on native Linux x86-64. Downloaded licensed source archive independently verified against every Git blob/mode and the manifest. CI artifacts are candidate evidence, not stable release publication or a binary reproducibility claim."
+}

@@ -81,6 +81,20 @@ commits are in the result. Each platform is compared only against its own baseli
 processes on that runner; no cross-CPU ratio or historical hosted-runner timing
 comparison is treated as a regression decision.
 
+The current PR's base `7f18843` predates the packed benchmark entirely. PR run
+`47420117317` consequently failed at baseline build with “no example target”; it
+produced no timing observations or regression decision. The workflow now handles
+this introduction explicitly: **only for a PR base missing that example**, it uses
+the reviewed bootstrap SHA in `.github/performance-baseline.txt` (`f9d034a`).
+That snapshot has the current 15-shape harness and both native correctness/model
+qualification. The job emits a warning and retains `baseline-selection.json` with
+the requested PR base, actual selected baseline and reason, alongside the actual
+build identities. This does **not** compare the new implementation to the old PR
+base, replace the named M5 initial-baseline/llama.cpp reports, select a baseline
+by favorable timings or silently accept an incompatible report. Existing but
+incompatible harnesses and explicitly requested manual baselines still fail
+closed. Updating the bootstrap requires a reviewed change with native evidence.
+
 ## Initial validation and limits
 
 The local [A/A control report](qualification/performance-tracking-control.json)
