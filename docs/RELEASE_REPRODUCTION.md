@@ -76,10 +76,10 @@ native binaries across environments.
 
 ## Publication gate
 
-Keep `publish = false` until the repository owner chooses a license and release
-qualification approves the exact candidate. The proposed Apache-2.0 text in the
-implementation specification is not an adopted license. Model/dataset/reference
-licenses remain separate; source packaging grants no extra redistribution rights.
+Keep `publish = false` until release qualification approves the exact candidate.
+The owner approved Apache-2.0 on 2026-12-04; the root `LICENSE` and all package
+metadata now record that decision. Model/dataset/reference licenses remain
+separate; source packaging grants no extra rights in those assets.
 
 Before publication, attach the qualified source archive/checksums, versioned API
 HTML/support/known-limit documents and native build/qualification evidence to the

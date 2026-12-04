@@ -2,7 +2,8 @@
 
 The SDK is currently consumed from a pinned repository revision, with Rust 1.85
 and edition 2024 on Linux x86-64 or AArch64. Crates are not published and the
-repository license is awaiting the owner's decision. Consult the
+repository license is Apache-2.0, approved by the owner on 2026-12-04. External
+models/reference assets retain their own licenses. Consult the
 [support matrix](https://github.com/jacxishipping/JXAI2/blob/3bdd6b3c3c7e647252c7d8439eab51dfd3091533/docs/SUPPORT_MATRIX.md) before selecting a file, architecture or
 tokenizer; a recognized family name alone is insufficient.
 

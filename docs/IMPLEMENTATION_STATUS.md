@@ -1362,7 +1362,16 @@ test-plan gaps instead of substituting narrower evidence for full acceptance.
 
 Complete the finite M8/M9 gates in the acceptance review: remaining test-plan
 evidence/dispositions, final public API review, exact candidate qualification,
-release packaging/reproduction, versioned support/docs and the owner's license
-decision. Broader model/tokenizer/kernel tuning, steady-state serving and
+release packaging/reproduction and versioned support/docs. Broader model/tokenizer/kernel tuning, steady-state serving and
 multi-node locality remain explicitly unqualified expansion areas; they must not
 be silently claimed or substituted for the original release acceptance criteria.
+
+## Repository licensing decision — 2026-12-04
+
+The owner explicitly selected Apache-2.0 as proposed by the specification. The
+root LICENSE contains the official unmodified Apache-2.0 text (SHA-256
+`cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`).
+All thirteen workspace packages inherit `license = "Apache-2.0"`; ADR-012 records
+the decision. This supersedes the historical unresolved-license notes above.
+External model, dataset, dependency and reference licenses remain separate.
+Publishing is still disabled until the final release gates pass.

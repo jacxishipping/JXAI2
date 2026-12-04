@@ -14,6 +14,8 @@
 | ADR-008 | Prefill primary | Stated performance objective | Workload objective changes |
 | ADR-009 | llama.cpp benchmark reference | Practical CPU inference comparator | Add further references as needed |
 | ADR-010 | GPU out of scope | CPU-only project | Separate project scope approval |
+| ADR-011 | Rust source API compatibility; no stable foreign ABI | Library/SDK release policy | An explicit foreign ABI requirement |
+| ADR-012 | Apache-2.0 repository license, owner-approved 2026-12-04 | Owner selected the license proposed in the specification; root LICENSE and workspace metadata record it | Owner-approved licensing change; external assets keep their own licenses |
 
 ## 2. Assumptions
 
@@ -128,7 +130,8 @@ These do not block the architecture baseline:
 - Which Q4/Q8 variants are required beyond Q4_0 and Q8_0?
 - What minimum Linux kernel/distribution will be supported?
 - Is a stable public ABI needed, or Rust API compatibility only?
-- What license will apply to the repository and model test assets?
+- External model/test-asset redistribution remains subject to each asset's own
+  license; the repository's Apache-2.0 decision does not relicense those assets.
 
 ## 5. Change control
 

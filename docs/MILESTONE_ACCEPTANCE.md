@@ -183,9 +183,10 @@ check, not passing undefined-behavior coverage.
 | Semantic versioning policy | [API policy](API_POLICY.md), including source API versus ABI, exhaustive enums/struct fields, MSRV and independent JSON schema |
 | Examples/integration guide | Working native examples and compile-checked [SDK guide](INTEGRATION_GUIDE.md) |
 | Artifacts/reproducible instructions | [Verified source packaging/rebuild procedure](RELEASE_REPRODUCTION.md) and CI are implemented; actual candidate execution, final artifacts/checksums and publication remain required |
-| Release qualification complete | M8 disposition, exact release commit, licensing, freeze and publication not yet complete |
+| Release qualification complete | M8 disposition, exact release commit, freeze and publication not yet complete; repository license approved separately |
 
-The owner has not chosen the repository license; `publish = false` is intentional.
-The implementation specification's proposed Apache-2.0 license is not an adopted
-license. Do not invent that decision, add model data to a release, claim published
-crates/docs/artifacts, or mark the overall roadmap complete from this review.
+The owner approved Apache-2.0 on 2026-12-04. The root license text and all package
+metadata record that decision. `publish = false` remains intentional pending
+release qualification. Do not add external model data to a release under the
+repository license, claim published stable crates/docs/artifacts, or mark the
+overall roadmap complete from this review.

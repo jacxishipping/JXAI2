@@ -39,6 +39,7 @@ must pass differential tests against scalar references on native hardware.
 
 The project is in its provisional SDK stage. Do not claim model or architecture
 support until its full path passes integration tests. Public interfaces remain
-provisional. The implementation spec proposes Apache-2.0, but the decision
-register leaves the repository license open; publishing is disabled until the
-project owner resolves licensing and release qualification.
+provisional. On 2026-12-04 the project owner approved Apache-2.0 for the repository;
+the complete text is in [LICENSE](LICENSE), and all workspace packages inherit
+that license metadata. Dependencies, model files, datasets and reference assets
+retain their own licenses. Publishing stays disabled pending release qualification.
