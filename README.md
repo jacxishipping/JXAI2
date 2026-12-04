@@ -220,3 +220,7 @@ payload admission. Raw FP32/Q4/Q8 reports cover 1/2/4-worker request scaling.
 [Verified worker placement](docs/WORKER_PLACEMENT.md) adds optional Linux CPU
 affinity and NUMA-aware CPU selection, verified worker startup and explicit
 placement/error reports. CPU binding does not migrate or bind model memory.
+
+[NUMA memory policy](docs/NUMA_MEMORY.md) adds optional verified worker memory
+policies and bounded first-touch page-location probes. Existing model buffers
+are not migrated; single-node and unavailable observations are reported explicitly.

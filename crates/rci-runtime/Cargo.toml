@@ -10,6 +10,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+rci-memory = { path = "../rci-memory" }
 rci-hardware = { path = "../rci-hardware" }
 rci-tensor = { path = "../rci-tensor" }
 rci-kernels = { path = "../rci-kernels" }

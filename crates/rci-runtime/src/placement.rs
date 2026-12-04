@@ -3,7 +3,14 @@ use rci_hardware::{
     HardwareInfo, NumaNode,
     affinity::{self, AffinityError},
 };
+use rci_memory::numa::NumaError;
+pub use rci_memory::numa::{NumaObservation, NumaPolicy};
 use std::{collections::BTreeSet, fmt};
+#[derive(Debug, Clone, Default)]
+pub struct WorkerOptions {
+    pub placement: WorkerPlacement,
+    pub memory_policy: NumaPolicy,
+}
 #[derive(Debug, Clone, Default)]
 pub enum WorkerPlacement {
     /// Preserve each worker's inherited affinity; observations are best effort.
@@ -27,6 +34,7 @@ pub enum PlacementError {
     TopologyUnavailable,
     UnknownNumaNode { node: u32 },
     Affinity(AffinityError),
+    MemoryPolicy(NumaError),
 }
 impl fmt::Display for PlacementError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -47,15 +55,16 @@ impl fmt::Display for PlacementError {
             }
             Self::UnknownNumaNode { node } => write!(f, "NUMA CPU node {node} is unavailable"),
             Self::Affinity(e) => e.fmt(f),
+            Self::MemoryPolicy(e) => e.fmt(f),
         }
     }
 }
 impl std::error::Error for PlacementError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        if let Self::Affinity(e) = self {
-            Some(e)
-        } else {
-            None
+        match self {
+            Self::Affinity(e) => Some(e),
+            Self::MemoryPolicy(e) => Some(e),
+            _ => None,
         }
     }
 }

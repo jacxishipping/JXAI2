@@ -472,7 +472,9 @@ dependencies = [
 name = "rci-memory"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "memmap2",
+ "rustix",
  "tempfile",
 ]
 
@@ -495,6 +497,7 @@ dependencies = [
  "rci-gguf",
  "rci-hardware",
  "rci-kernels",
+ "rci-memory",
  "rci-quant",
  "rci-tensor",
 ]

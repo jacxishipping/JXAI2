@@ -1,7 +1,10 @@
 //! Bounded request-level parallelism. Operators within each request stay serial.
 use crate::cancellation::CancellationToken;
 use crate::decoder::{DecodeOutput, DecoderError, IncrementalDecoder};
-use crate::placement::{self, PlacementError, PlacementPlan, WorkerBinding, WorkerPlacement};
+use crate::placement::{
+    self, NumaObservation, NumaPolicy, PlacementError, PlacementPlan, WorkerBinding, WorkerOptions,
+    WorkerPlacement,
+};
 use crate::{ExecutionPlan, ExecutionStorage, RuntimeError, TokenInput};
 use rci_kernels::registry::{KernelRegistry, SelectionReport};
 use rci_tensor::OwnedTensor;
@@ -72,6 +75,7 @@ pub struct WorkerPool {
     budget: Arc<Budget>,
     placement: PlacementPlan,
     bindings: Vec<WorkerBinding>,
+    memory_policies: Vec<NumaObservation>,
 }
 impl WorkerPool {
     pub fn new(config: PoolConfig) -> Result<Self, PoolError> {
@@ -84,17 +88,34 @@ impl WorkerPool {
         config: PoolConfig,
         placement: WorkerPlacement,
     ) -> Result<Self, PoolError> {
+        Self::new_with_options(
+            config,
+            WorkerOptions {
+                placement,
+                memory_policy: NumaPolicy::Inherit,
+            },
+        )
+    }
+    /// Configure CPU affinity and an independently verified current-thread NUMA
+    /// memory policy. Policy applies to future page faults, not existing buffers.
+    pub fn new_with_options(config: PoolConfig, options: WorkerOptions) -> Result<Self, PoolError> {
         if !(1..=64).contains(&config.workers) || !(1..=1024).contains(&config.queue_capacity) {
             return Err(PoolError::InvalidConfig);
         }
-        let plan = placement
+        options
+            .memory_policy
+            .validate()
+            .map_err(|e| PoolError::Placement(PlacementError::MemoryPolicy(e)))?;
+        let plan = options
+            .placement
             .plan(config.workers)
             .map_err(PoolError::Placement)?;
-        Self::build(config, plan, placement::initialize)
+        Self::build(config, plan, options.memory_policy, placement::initialize)
     }
     fn build<F>(
         config: PoolConfig,
         placement: PlacementPlan,
+        memory_policy: NumaPolicy,
         initialize: F,
     ) -> Result<Self, PoolError>
     where
@@ -119,16 +140,23 @@ impl WorkerPool {
             }),
             placement,
             bindings: Vec::new(),
+            memory_policies: Vec::new(),
         };
         for index in 0..config.workers {
             let receiver = Arc::clone(&receiver);
             let initialize = initialize.clone();
             let cpu = pool.placement.worker_cpu_ids[index];
+            let memory_policy = memory_policy.clone();
             let (ready, readiness) = mpsc::sync_channel(1);
             let worker = thread::Builder::new()
                 .name(format!("rci-worker-{index}"))
                 .spawn(move || {
-                    let result = initialize(index, cpu);
+                    let result = initialize(index, cpu).and_then(|binding| {
+                        let observation = memory_policy
+                            .apply_current_thread()
+                            .map_err(PlacementError::MemoryPolicy)?;
+                        Ok((binding, observation))
+                    });
                     let failed = result.is_err();
                     if ready.send(result).is_err() || failed {
                         return;
@@ -145,11 +173,12 @@ impl WorkerPool {
                 })
                 .map_err(PoolError::Spawn)?;
             pool.workers.push(worker);
-            let binding = readiness
+            let (binding, memory_observation) = readiness
                 .recv()
                 .map_err(|_| PoolError::WorkerPanicked)?
                 .map_err(PoolError::Placement)?;
             pool.bindings.push(binding);
+            pool.memory_policies.push(memory_observation);
         }
         Ok(pool)
     }
@@ -162,6 +191,11 @@ impl WorkerPool {
     /// Startup snapshots, not a guarantee against later OS cpuset/hotplug changes.
     pub fn worker_bindings(&self) -> &[WorkerBinding] {
         &self.bindings
+    }
+    /// One observation per worker in worker-index order. Inherit records query
+    /// failures without failing startup; explicit policies require verification.
+    pub fn worker_memory_policies(&self) -> &[NumaObservation] {
+        &self.memory_policies
     }
     /// Current payload reservations, including completed results not yet dropped.
     pub fn reserved_payload_bytes(&self) -> u64 {
@@ -574,7 +608,8 @@ mod tests {
     #[test]
     fn initialization_failure_joins_started_workers_and_preserves_error() {
         use std::sync::atomic::AtomicUsize;
-        for panic in [false, true] {
+        for failure in [0, 1, 2] {
+            let panic = failure == 1;
             let lifetime = Arc::new(());
             let owned = lifetime.clone();
             let calls = Arc::new(AtomicUsize::new(0));
@@ -590,10 +625,19 @@ mod tests {
                     max_payload_bytes: 0,
                 },
                 plan,
+                NumaPolicy::Inherit,
                 move |index, _| {
                     let _keep = &owned;
                     observed.fetch_add(1, Ordering::SeqCst);
                     if index == 1 {
+                        if failure == 2 {
+                            return Err(PlacementError::MemoryPolicy(
+                                rci_memory::numa::NumaError::Os {
+                                    operation: "injected memory policy failure",
+                                    source: std::io::Error::from_raw_os_error(1),
+                                },
+                            ));
+                        }
                         assert!(!panic, "injected startup panic");
                         return Err(PlacementError::TopologyUnavailable);
                     }
@@ -607,6 +651,11 @@ mod tests {
             );
             if panic {
                 assert!(matches!(result, Err(PoolError::WorkerPanicked)));
+            } else if failure == 2 {
+                assert!(matches!(
+                    result,
+                    Err(PoolError::Placement(PlacementError::MemoryPolicy(_)))
+                ));
             } else {
                 assert!(matches!(
                     result,
@@ -615,6 +664,52 @@ mod tests {
             }
             assert_eq!(calls.load(Ordering::SeqCst), 2);
             assert_eq!(Arc::strong_count(&lifetime), 1);
+        }
+    }
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn hosted_worker_first_touches_pages_under_its_verified_memory_policy() {
+        use rci_memory::numa::{self, NumaError};
+        let unavailable = |e: &NumaError| matches!(e,NumaError::Os{source,..} if matches!(source.kind(),std::io::ErrorKind::PermissionDenied|std::io::ErrorKind::Unsupported));
+        let nodes = match numa::allowed_nodes() {
+            Ok(nodes) => nodes,
+            Err(e) => {
+                assert!(unavailable(&e), "{e}");
+                return;
+            }
+        };
+        let node = nodes[0];
+        let pool = match WorkerPool::new_with_options(
+            PoolConfig {
+                workers: 1,
+                queue_capacity: 1,
+                max_payload_bytes: 0,
+            },
+            WorkerOptions {
+                placement: WorkerPlacement::Inherit,
+                memory_policy: NumaPolicy::Bind(vec![node]),
+            },
+        ) {
+            Ok(pool) => pool,
+            Err(PoolError::Placement(PlacementError::MemoryPolicy(e))) => {
+                assert!(unavailable(&e), "{e}");
+                return;
+            }
+            Err(e) => panic!("{e}"),
+        };
+        let (send, recv) = mpsc::channel();
+        pool.enqueue(Box::new(move || {
+            send.send(numa::probe_current_thread(4, 1024 * 1024))
+                .unwrap();
+        }))
+        .unwrap();
+        match recv.recv_timeout(Duration::from_secs(5)).unwrap() {
+            Ok(probe) => {
+                assert_eq!(probe.policy.raw_mode, 2);
+                assert_eq!(probe.policy.nodes, [node]);
+                assert_eq!(probe.node_ids, [node; 4]);
+            }
+            Err(e) => assert!(unavailable(&e), "{e}"),
         }
     }
     fn decoder_request() -> DecoderRequest {

@@ -127,3 +127,7 @@ not a resident sequence scheduler or automatic batch-execution engine.
 Optional verified CPU-affinity policies and their separate model comparison are
 in [WORKER_PLACEMENT.md](WORKER_PLACEMENT.md). Existing scaling reports above
 retain their original inherited-affinity scope and build hashes.
+
+[NUMA_MEMORY.md](NUMA_MEMORY.md) adds independent optional worker task-memory
+policy. It applies to new page allocations and does not relocate preexisting
+weights/KV or establish NUMA-resident sequence scheduling.

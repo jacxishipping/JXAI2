@@ -833,6 +833,29 @@ FP32/Q4_0/Q8_0 reports, timing limits and remaining NUMA memory work.
 The previous hosted-decoder commit `5463889` passed native x86-64/ARM64 CI in run
 `47303710161`; the new workflow also retains native placement snapshots.
 
+## M6 — Optional task memory policy and first-touch probes
+
+Added Inherit/Default/Bind/Preferred/Interleave NUMA task-memory policies with
+bounded distinct node masks, allowed-memory-node validation and exact read-back.
+WorkerOptions configures CPU and memory policy independently; startup failures
+join all started workers. Existing pools inherit memory policy and record
+optional observation failures rather than requiring NUMA support. Direct policy
+changes affect only the calling thread and future child threads/page allocations;
+existing model/KV/allocator pages are not migrated. Bounded fresh anonymous probes
+write-fault each base page and query actual nodes before unmapping.
+
+Ten new tests plus extended failure injection cover mask boundaries, rejected
+nodes, policy isolation, probe limits, optional observations and hosted-worker
+first touch. Local validation passed 314 workspace tests/doctests, both optional
+pinned checkpoint regressions, strict Clippy, AArch64 checks, warning-free docs
+and formatting. Local real probes verified five policy modes and 16 pages per
+mode on allowed node 0 with unchanged parent policy. The preceding CPU-placement
+commit `9a691fe` passed native x86-64/ARM64 CI (run `47308400373`); native memory
+reports are retained by the new workflow. See [NUMA_MEMORY.md](NUMA_MEMORY.md)
+for raw evidence, syscall safety author review and limitations. This adds four
+scoped unsafe syscall blocks in rci-memory; no local unsafe code is added to
+runtime/hardware. Independent M8 unsafe audit and multi-node qualification remain.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
@@ -847,7 +870,7 @@ criteria require actual evidence and cannot be inferred from implemented code.
 
 ## Next work
 
-Continue optional NUMA memory placement/first-touch verification, deduplicated global
+Continue multi-node NUMA qualification and model-storage locality, deduplicated global
 shared-session admission, per-CPU kernel tuning and broader steady-state
 thread-scaling/tail-latency qualification. Representative quantization quality, broader native hardware performance,
 additional architecture/checkpoint mappings and tokenizer compatibility remain

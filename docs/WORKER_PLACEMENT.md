@@ -148,3 +148,11 @@ sequence residency, global deduplicated admission or memory-locality guarantee
 follows from these CPU assignments. Explicit NUMA memory policy, page-location
 verification and multi-node hardware experiments remain open. The local host
 has one observed NUMA node, so no multi-node qualification is claimed.
+
+CPU placement commit `9a691fe` passed both native jobs in run `47308400373`.
+Matching [x86-64](qualification/worker-placement-x86_64-ci.json) and
+[ARM64](qualification/worker-placement-aarch64-ci.json) reports verify inherited,
+Compact, SpreadNuma and NumaNode(0) startup observations without changing caller
+masks. All explicit worker masks and executing-CPU snapshots match requests.
+Separate optional task memory policy and first-touch evidence are now documented
+in [NUMA_MEMORY.md](NUMA_MEMORY.md); CPU policies retain their CPU-only scope.
