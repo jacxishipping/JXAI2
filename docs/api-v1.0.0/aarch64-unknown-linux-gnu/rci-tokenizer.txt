@@ -1,0 +1,487 @@
+pub mod rci_tokenizer
+pub mod rci_tokenizer::qwen
+pub enum rci_tokenizer::qwen::BpeTokenKind
+pub rci_tokenizer::qwen::BpeTokenKind::Control
+pub rci_tokenizer::qwen::BpeTokenKind::Normal
+pub rci_tokenizer::qwen::BpeTokenKind::NormalControl
+pub rci_tokenizer::qwen::BpeTokenKind::Unknown
+pub rci_tokenizer::qwen::BpeTokenKind::Unused
+pub rci_tokenizer::qwen::BpeTokenKind::UserDefined
+impl core::clone::Clone for rci_tokenizer::qwen::BpeTokenKind
+pub fn rci_tokenizer::qwen::BpeTokenKind::clone(&self) -> rci_tokenizer::qwen::BpeTokenKind
+impl core::cmp::Eq for rci_tokenizer::qwen::BpeTokenKind
+impl core::cmp::PartialEq for rci_tokenizer::qwen::BpeTokenKind
+pub fn rci_tokenizer::qwen::BpeTokenKind::eq(&self, other: &rci_tokenizer::qwen::BpeTokenKind) -> bool
+impl core::fmt::Debug for rci_tokenizer::qwen::BpeTokenKind
+pub fn rci_tokenizer::qwen::BpeTokenKind::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::qwen::BpeTokenKind
+impl core::marker::StructuralPartialEq for rci_tokenizer::qwen::BpeTokenKind
+impl core::marker::Freeze for rci_tokenizer::qwen::BpeTokenKind
+impl core::marker::Send for rci_tokenizer::qwen::BpeTokenKind
+impl core::marker::Sync for rci_tokenizer::qwen::BpeTokenKind
+impl core::marker::Unpin for rci_tokenizer::qwen::BpeTokenKind
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::qwen::BpeTokenKind
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::qwen::BpeTokenKind
+pub struct rci_tokenizer::qwen::BpeLimits
+pub rci_tokenizer::qwen::BpeLimits::max_input_bytes: usize
+pub rci_tokenizer::qwen::BpeLimits::max_merges: usize
+pub rci_tokenizer::qwen::BpeLimits::max_piece_bytes: usize
+pub rci_tokenizer::qwen::BpeLimits::max_special_tokens: usize
+pub rci_tokenizer::qwen::BpeLimits::max_vocabulary: usize
+pub rci_tokenizer::qwen::BpeLimits::max_vocabulary_bytes: usize
+impl core::clone::Clone for rci_tokenizer::qwen::BpeLimits
+pub fn rci_tokenizer::qwen::BpeLimits::clone(&self) -> rci_tokenizer::qwen::BpeLimits
+impl core::default::Default for rci_tokenizer::qwen::BpeLimits
+pub fn rci_tokenizer::qwen::BpeLimits::default() -> Self
+impl core::fmt::Debug for rci_tokenizer::qwen::BpeLimits
+pub fn rci_tokenizer::qwen::BpeLimits::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::qwen::BpeLimits
+impl core::marker::Freeze for rci_tokenizer::qwen::BpeLimits
+impl core::marker::Send for rci_tokenizer::qwen::BpeLimits
+impl core::marker::Sync for rci_tokenizer::qwen::BpeLimits
+impl core::marker::Unpin for rci_tokenizer::qwen::BpeLimits
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::qwen::BpeLimits
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::qwen::BpeLimits
+pub struct rci_tokenizer::qwen::BpeMerge
+pub rci_tokenizer::qwen::BpeMerge::left: rci_tokenizer::TokenId
+pub rci_tokenizer::qwen::BpeMerge::right: rci_tokenizer::TokenId
+impl core::clone::Clone for rci_tokenizer::qwen::BpeMerge
+pub fn rci_tokenizer::qwen::BpeMerge::clone(&self) -> rci_tokenizer::qwen::BpeMerge
+impl core::fmt::Debug for rci_tokenizer::qwen::BpeMerge
+pub fn rci_tokenizer::qwen::BpeMerge::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::qwen::BpeMerge
+impl core::marker::Freeze for rci_tokenizer::qwen::BpeMerge
+impl core::marker::Send for rci_tokenizer::qwen::BpeMerge
+impl core::marker::Sync for rci_tokenizer::qwen::BpeMerge
+impl core::marker::Unpin for rci_tokenizer::qwen::BpeMerge
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::qwen::BpeMerge
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::qwen::BpeMerge
+pub struct rci_tokenizer::qwen::BpeToken
+pub rci_tokenizer::qwen::BpeToken::kind: rci_tokenizer::qwen::BpeTokenKind
+pub rci_tokenizer::qwen::BpeToken::piece: alloc::string::String
+impl core::clone::Clone for rci_tokenizer::qwen::BpeToken
+pub fn rci_tokenizer::qwen::BpeToken::clone(&self) -> rci_tokenizer::qwen::BpeToken
+impl core::fmt::Debug for rci_tokenizer::qwen::BpeToken
+pub fn rci_tokenizer::qwen::BpeToken::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_tokenizer::qwen::BpeToken
+impl core::marker::Send for rci_tokenizer::qwen::BpeToken
+impl core::marker::Sync for rci_tokenizer::qwen::BpeToken
+impl core::marker::Unpin for rci_tokenizer::qwen::BpeToken
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::qwen::BpeToken
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::qwen::BpeToken
+pub struct rci_tokenizer::qwen::Qwen2Bpe
+impl rci_tokenizer::qwen::Qwen2Bpe
+pub fn rci_tokenizer::qwen::Qwen2Bpe::decode_bytes(&self, ids: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions) -> core::result::Result<alloc::vec::Vec<u8>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::encode_with_specials(&self, text: &str, options: rci_tokenizer::EncodeOptions, parse_special: bool) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::find_token(&self, piece: &str) -> core::option::Option<rci_tokenizer::TokenId>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::new(tokens: alloc::vec::Vec<rci_tokenizer::qwen::BpeToken>, merges: alloc::vec::Vec<rci_tokenizer::qwen::BpeMerge>, specials: rci_tokenizer::SpecialTokens, limits: rci_tokenizer::qwen::BpeLimits) -> core::result::Result<Self, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::retained_payload_bytes(&self) -> usize
+pub fn rci_tokenizer::qwen::Qwen2Bpe::token(&self, id: rci_tokenizer::TokenId) -> core::result::Result<&rci_tokenizer::qwen::BpeToken, rci_tokenizer::TokenizerError>
+impl core::fmt::Debug for rci_tokenizer::qwen::Qwen2Bpe
+pub fn rci_tokenizer::qwen::Qwen2Bpe::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl rci_tokenizer::Tokenizer for rci_tokenizer::qwen::Qwen2Bpe
+pub fn rci_tokenizer::qwen::Qwen2Bpe::decode(&self, ids: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions) -> core::result::Result<alloc::string::String, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::encode(&self, text: &str, options: rci_tokenizer::EncodeOptions) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::vocabulary(&self) -> &rci_tokenizer::Vocabulary
+impl core::marker::Freeze for rci_tokenizer::qwen::Qwen2Bpe
+impl core::marker::Send for rci_tokenizer::qwen::Qwen2Bpe
+impl core::marker::Sync for rci_tokenizer::qwen::Qwen2Bpe
+impl core::marker::Unpin for rci_tokenizer::qwen::Qwen2Bpe
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::qwen::Qwen2Bpe
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::qwen::Qwen2Bpe
+pub mod rci_tokenizer::spm
+pub enum rci_tokenizer::spm::SpmTokenKind
+pub rci_tokenizer::spm::SpmTokenKind::Byte
+pub rci_tokenizer::spm::SpmTokenKind::Control
+pub rci_tokenizer::spm::SpmTokenKind::Normal
+pub rci_tokenizer::spm::SpmTokenKind::Unknown
+impl core::clone::Clone for rci_tokenizer::spm::SpmTokenKind
+pub fn rci_tokenizer::spm::SpmTokenKind::clone(&self) -> rci_tokenizer::spm::SpmTokenKind
+impl core::cmp::Eq for rci_tokenizer::spm::SpmTokenKind
+impl core::cmp::PartialEq for rci_tokenizer::spm::SpmTokenKind
+pub fn rci_tokenizer::spm::SpmTokenKind::eq(&self, other: &rci_tokenizer::spm::SpmTokenKind) -> bool
+impl core::fmt::Debug for rci_tokenizer::spm::SpmTokenKind
+pub fn rci_tokenizer::spm::SpmTokenKind::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::spm::SpmTokenKind
+impl core::marker::StructuralPartialEq for rci_tokenizer::spm::SpmTokenKind
+impl core::marker::Freeze for rci_tokenizer::spm::SpmTokenKind
+impl core::marker::Send for rci_tokenizer::spm::SpmTokenKind
+impl core::marker::Sync for rci_tokenizer::spm::SpmTokenKind
+impl core::marker::Unpin for rci_tokenizer::spm::SpmTokenKind
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::spm::SpmTokenKind
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::spm::SpmTokenKind
+pub struct rci_tokenizer::spm::SentencePieceBpe
+impl rci_tokenizer::spm::SentencePieceBpe
+pub fn rci_tokenizer::spm::SentencePieceBpe::add_space_prefix(&self) -> bool
+pub fn rci_tokenizer::spm::SentencePieceBpe::decode_bytes(&self, ids: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions, remove_leading_space: bool) -> core::result::Result<alloc::vec::Vec<u8>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::spm::SentencePieceBpe::new(tokens: alloc::vec::Vec<rci_tokenizer::spm::SpmToken>, specials: rci_tokenizer::SpecialTokens, add_space_prefix: bool, limits: rci_tokenizer::spm::SpmLimits) -> core::result::Result<Self, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::spm::SentencePieceBpe::retained_payload_bytes(&self) -> usize
+pub fn rci_tokenizer::spm::SentencePieceBpe::token(&self, id: rci_tokenizer::TokenId) -> core::result::Result<&rci_tokenizer::spm::SpmToken, rci_tokenizer::TokenizerError>
+impl core::fmt::Debug for rci_tokenizer::spm::SentencePieceBpe
+pub fn rci_tokenizer::spm::SentencePieceBpe::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl rci_tokenizer::Tokenizer for rci_tokenizer::spm::SentencePieceBpe
+pub fn rci_tokenizer::spm::SentencePieceBpe::decode(&self, ids: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions) -> core::result::Result<alloc::string::String, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::spm::SentencePieceBpe::encode(&self, input: &str, options: rci_tokenizer::EncodeOptions) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::spm::SentencePieceBpe::vocabulary(&self) -> &rci_tokenizer::Vocabulary
+impl core::marker::Freeze for rci_tokenizer::spm::SentencePieceBpe
+impl core::marker::Send for rci_tokenizer::spm::SentencePieceBpe
+impl core::marker::Sync for rci_tokenizer::spm::SentencePieceBpe
+impl core::marker::Unpin for rci_tokenizer::spm::SentencePieceBpe
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::spm::SentencePieceBpe
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::spm::SentencePieceBpe
+pub struct rci_tokenizer::spm::SpmLimits
+pub rci_tokenizer::spm::SpmLimits::max_input_bytes: usize
+pub rci_tokenizer::spm::SpmLimits::max_piece_bytes: usize
+pub rci_tokenizer::spm::SpmLimits::max_vocabulary: usize
+pub rci_tokenizer::spm::SpmLimits::max_vocabulary_bytes: usize
+impl core::clone::Clone for rci_tokenizer::spm::SpmLimits
+pub fn rci_tokenizer::spm::SpmLimits::clone(&self) -> rci_tokenizer::spm::SpmLimits
+impl core::default::Default for rci_tokenizer::spm::SpmLimits
+pub fn rci_tokenizer::spm::SpmLimits::default() -> Self
+impl core::fmt::Debug for rci_tokenizer::spm::SpmLimits
+pub fn rci_tokenizer::spm::SpmLimits::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::spm::SpmLimits
+impl core::marker::Freeze for rci_tokenizer::spm::SpmLimits
+impl core::marker::Send for rci_tokenizer::spm::SpmLimits
+impl core::marker::Sync for rci_tokenizer::spm::SpmLimits
+impl core::marker::Unpin for rci_tokenizer::spm::SpmLimits
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::spm::SpmLimits
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::spm::SpmLimits
+pub struct rci_tokenizer::spm::SpmToken
+pub rci_tokenizer::spm::SpmToken::kind: rci_tokenizer::spm::SpmTokenKind
+pub rci_tokenizer::spm::SpmToken::piece: alloc::string::String
+pub rci_tokenizer::spm::SpmToken::score: f32
+impl core::clone::Clone for rci_tokenizer::spm::SpmToken
+pub fn rci_tokenizer::spm::SpmToken::clone(&self) -> rci_tokenizer::spm::SpmToken
+impl core::fmt::Debug for rci_tokenizer::spm::SpmToken
+pub fn rci_tokenizer::spm::SpmToken::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_tokenizer::spm::SpmToken
+impl core::marker::Send for rci_tokenizer::spm::SpmToken
+impl core::marker::Sync for rci_tokenizer::spm::SpmToken
+impl core::marker::Unpin for rci_tokenizer::spm::SpmToken
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::spm::SpmToken
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::spm::SpmToken
+pub enum rci_tokenizer::BpeTokenKind
+pub rci_tokenizer::BpeTokenKind::Control
+pub rci_tokenizer::BpeTokenKind::Normal
+pub rci_tokenizer::BpeTokenKind::NormalControl
+pub rci_tokenizer::BpeTokenKind::Unknown
+pub rci_tokenizer::BpeTokenKind::Unused
+pub rci_tokenizer::BpeTokenKind::UserDefined
+impl core::clone::Clone for rci_tokenizer::qwen::BpeTokenKind
+pub fn rci_tokenizer::qwen::BpeTokenKind::clone(&self) -> rci_tokenizer::qwen::BpeTokenKind
+impl core::cmp::Eq for rci_tokenizer::qwen::BpeTokenKind
+impl core::cmp::PartialEq for rci_tokenizer::qwen::BpeTokenKind
+pub fn rci_tokenizer::qwen::BpeTokenKind::eq(&self, other: &rci_tokenizer::qwen::BpeTokenKind) -> bool
+impl core::fmt::Debug for rci_tokenizer::qwen::BpeTokenKind
+pub fn rci_tokenizer::qwen::BpeTokenKind::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::qwen::BpeTokenKind
+impl core::marker::StructuralPartialEq for rci_tokenizer::qwen::BpeTokenKind
+impl core::marker::Freeze for rci_tokenizer::qwen::BpeTokenKind
+impl core::marker::Send for rci_tokenizer::qwen::BpeTokenKind
+impl core::marker::Sync for rci_tokenizer::qwen::BpeTokenKind
+impl core::marker::Unpin for rci_tokenizer::qwen::BpeTokenKind
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::qwen::BpeTokenKind
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::qwen::BpeTokenKind
+pub enum rci_tokenizer::SpmTokenKind
+pub rci_tokenizer::SpmTokenKind::Byte
+pub rci_tokenizer::SpmTokenKind::Control
+pub rci_tokenizer::SpmTokenKind::Normal
+pub rci_tokenizer::SpmTokenKind::Unknown
+impl core::clone::Clone for rci_tokenizer::spm::SpmTokenKind
+pub fn rci_tokenizer::spm::SpmTokenKind::clone(&self) -> rci_tokenizer::spm::SpmTokenKind
+impl core::cmp::Eq for rci_tokenizer::spm::SpmTokenKind
+impl core::cmp::PartialEq for rci_tokenizer::spm::SpmTokenKind
+pub fn rci_tokenizer::spm::SpmTokenKind::eq(&self, other: &rci_tokenizer::spm::SpmTokenKind) -> bool
+impl core::fmt::Debug for rci_tokenizer::spm::SpmTokenKind
+pub fn rci_tokenizer::spm::SpmTokenKind::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::spm::SpmTokenKind
+impl core::marker::StructuralPartialEq for rci_tokenizer::spm::SpmTokenKind
+impl core::marker::Freeze for rci_tokenizer::spm::SpmTokenKind
+impl core::marker::Send for rci_tokenizer::spm::SpmTokenKind
+impl core::marker::Sync for rci_tokenizer::spm::SpmTokenKind
+impl core::marker::Unpin for rci_tokenizer::spm::SpmTokenKind
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::spm::SpmTokenKind
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::spm::SpmTokenKind
+pub enum rci_tokenizer::TokenizerError
+pub rci_tokenizer::TokenizerError::AllocationFailed
+pub rci_tokenizer::TokenizerError::ArithmeticOverflow
+pub rci_tokenizer::TokenizerError::ByteLimit
+pub rci_tokenizer::TokenizerError::ByteLimit::limit: usize
+pub rci_tokenizer::TokenizerError::ByteLimit::required: usize
+pub rci_tokenizer::TokenizerError::EmptyVocabulary
+pub rci_tokenizer::TokenizerError::InvalidToken
+pub rci_tokenizer::TokenizerError::InvalidToken::id: rci_tokenizer::TokenId
+pub rci_tokenizer::TokenizerError::InvalidToken::index: core::option::Option<usize>
+pub rci_tokenizer::TokenizerError::InvalidUtf8
+pub rci_tokenizer::TokenizerError::InvalidVocabulary(&'static str)
+pub rci_tokenizer::TokenizerError::MissingSpecial(&'static str)
+pub rci_tokenizer::TokenizerError::ResourceLimit
+pub rci_tokenizer::TokenizerError::ResourceLimit::limit: usize
+pub rci_tokenizer::TokenizerError::ResourceLimit::required: usize
+pub rci_tokenizer::TokenizerError::ResourceLimit::resource: &'static str
+pub rci_tokenizer::TokenizerError::SpecialNotDecodable(rci_tokenizer::TokenId)
+pub rci_tokenizer::TokenizerError::TokenLimit
+pub rci_tokenizer::TokenizerError::TokenLimit::limit: usize
+pub rci_tokenizer::TokenizerError::TokenLimit::required: usize
+impl core::clone::Clone for rci_tokenizer::TokenizerError
+pub fn rci_tokenizer::TokenizerError::clone(&self) -> rci_tokenizer::TokenizerError
+impl core::cmp::Eq for rci_tokenizer::TokenizerError
+impl core::cmp::PartialEq for rci_tokenizer::TokenizerError
+pub fn rci_tokenizer::TokenizerError::eq(&self, other: &rci_tokenizer::TokenizerError) -> bool
+impl core::error::Error for rci_tokenizer::TokenizerError
+impl core::fmt::Debug for rci_tokenizer::TokenizerError
+pub fn rci_tokenizer::TokenizerError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_tokenizer::TokenizerError
+pub fn rci_tokenizer::TokenizerError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_tokenizer::TokenizerError
+impl core::marker::Freeze for rci_tokenizer::TokenizerError
+impl core::marker::Send for rci_tokenizer::TokenizerError
+impl core::marker::Sync for rci_tokenizer::TokenizerError
+impl core::marker::Unpin for rci_tokenizer::TokenizerError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::TokenizerError
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::TokenizerError
+pub struct rci_tokenizer::BpeLimits
+pub rci_tokenizer::BpeLimits::max_input_bytes: usize
+pub rci_tokenizer::BpeLimits::max_merges: usize
+pub rci_tokenizer::BpeLimits::max_piece_bytes: usize
+pub rci_tokenizer::BpeLimits::max_special_tokens: usize
+pub rci_tokenizer::BpeLimits::max_vocabulary: usize
+pub rci_tokenizer::BpeLimits::max_vocabulary_bytes: usize
+impl core::clone::Clone for rci_tokenizer::qwen::BpeLimits
+pub fn rci_tokenizer::qwen::BpeLimits::clone(&self) -> rci_tokenizer::qwen::BpeLimits
+impl core::default::Default for rci_tokenizer::qwen::BpeLimits
+pub fn rci_tokenizer::qwen::BpeLimits::default() -> Self
+impl core::fmt::Debug for rci_tokenizer::qwen::BpeLimits
+pub fn rci_tokenizer::qwen::BpeLimits::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::qwen::BpeLimits
+impl core::marker::Freeze for rci_tokenizer::qwen::BpeLimits
+impl core::marker::Send for rci_tokenizer::qwen::BpeLimits
+impl core::marker::Sync for rci_tokenizer::qwen::BpeLimits
+impl core::marker::Unpin for rci_tokenizer::qwen::BpeLimits
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::qwen::BpeLimits
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::qwen::BpeLimits
+pub struct rci_tokenizer::BpeMerge
+pub rci_tokenizer::BpeMerge::left: rci_tokenizer::TokenId
+pub rci_tokenizer::BpeMerge::right: rci_tokenizer::TokenId
+impl core::clone::Clone for rci_tokenizer::qwen::BpeMerge
+pub fn rci_tokenizer::qwen::BpeMerge::clone(&self) -> rci_tokenizer::qwen::BpeMerge
+impl core::fmt::Debug for rci_tokenizer::qwen::BpeMerge
+pub fn rci_tokenizer::qwen::BpeMerge::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::qwen::BpeMerge
+impl core::marker::Freeze for rci_tokenizer::qwen::BpeMerge
+impl core::marker::Send for rci_tokenizer::qwen::BpeMerge
+impl core::marker::Sync for rci_tokenizer::qwen::BpeMerge
+impl core::marker::Unpin for rci_tokenizer::qwen::BpeMerge
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::qwen::BpeMerge
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::qwen::BpeMerge
+pub struct rci_tokenizer::BpeToken
+pub rci_tokenizer::BpeToken::kind: rci_tokenizer::qwen::BpeTokenKind
+pub rci_tokenizer::BpeToken::piece: alloc::string::String
+impl core::clone::Clone for rci_tokenizer::qwen::BpeToken
+pub fn rci_tokenizer::qwen::BpeToken::clone(&self) -> rci_tokenizer::qwen::BpeToken
+impl core::fmt::Debug for rci_tokenizer::qwen::BpeToken
+pub fn rci_tokenizer::qwen::BpeToken::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_tokenizer::qwen::BpeToken
+impl core::marker::Send for rci_tokenizer::qwen::BpeToken
+impl core::marker::Sync for rci_tokenizer::qwen::BpeToken
+impl core::marker::Unpin for rci_tokenizer::qwen::BpeToken
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::qwen::BpeToken
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::qwen::BpeToken
+pub struct rci_tokenizer::ByteTokenizer
+impl core::clone::Clone for rci_tokenizer::ByteTokenizer
+pub fn rci_tokenizer::ByteTokenizer::clone(&self) -> rci_tokenizer::ByteTokenizer
+impl core::default::Default for rci_tokenizer::ByteTokenizer
+pub fn rci_tokenizer::ByteTokenizer::default() -> Self
+impl core::fmt::Debug for rci_tokenizer::ByteTokenizer
+pub fn rci_tokenizer::ByteTokenizer::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl rci_tokenizer::Tokenizer for rci_tokenizer::ByteTokenizer
+pub fn rci_tokenizer::ByteTokenizer::decode(&self, tokens: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions) -> core::result::Result<alloc::string::String, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::ByteTokenizer::encode(&self, text: &str, options: rci_tokenizer::EncodeOptions) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::ByteTokenizer::vocabulary(&self) -> &rci_tokenizer::Vocabulary
+impl core::marker::Freeze for rci_tokenizer::ByteTokenizer
+impl core::marker::Send for rci_tokenizer::ByteTokenizer
+impl core::marker::Sync for rci_tokenizer::ByteTokenizer
+impl core::marker::Unpin for rci_tokenizer::ByteTokenizer
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::ByteTokenizer
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::ByteTokenizer
+pub struct rci_tokenizer::DecodeOptions
+pub rci_tokenizer::DecodeOptions::max_bytes: usize
+pub rci_tokenizer::DecodeOptions::max_tokens: usize
+pub rci_tokenizer::DecodeOptions::skip_special_tokens: bool
+impl core::clone::Clone for rci_tokenizer::DecodeOptions
+pub fn rci_tokenizer::DecodeOptions::clone(&self) -> rci_tokenizer::DecodeOptions
+impl core::default::Default for rci_tokenizer::DecodeOptions
+pub fn rci_tokenizer::DecodeOptions::default() -> Self
+impl core::fmt::Debug for rci_tokenizer::DecodeOptions
+pub fn rci_tokenizer::DecodeOptions::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::DecodeOptions
+impl core::marker::Freeze for rci_tokenizer::DecodeOptions
+impl core::marker::Send for rci_tokenizer::DecodeOptions
+impl core::marker::Sync for rci_tokenizer::DecodeOptions
+impl core::marker::Unpin for rci_tokenizer::DecodeOptions
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::DecodeOptions
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::DecodeOptions
+pub struct rci_tokenizer::EncodeOptions
+pub rci_tokenizer::EncodeOptions::add_bos: bool
+pub rci_tokenizer::EncodeOptions::add_eos: bool
+pub rci_tokenizer::EncodeOptions::max_tokens: usize
+impl core::clone::Clone for rci_tokenizer::EncodeOptions
+pub fn rci_tokenizer::EncodeOptions::clone(&self) -> rci_tokenizer::EncodeOptions
+impl core::default::Default for rci_tokenizer::EncodeOptions
+pub fn rci_tokenizer::EncodeOptions::default() -> Self
+impl core::fmt::Debug for rci_tokenizer::EncodeOptions
+pub fn rci_tokenizer::EncodeOptions::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::EncodeOptions
+impl core::marker::Freeze for rci_tokenizer::EncodeOptions
+impl core::marker::Send for rci_tokenizer::EncodeOptions
+impl core::marker::Sync for rci_tokenizer::EncodeOptions
+impl core::marker::Unpin for rci_tokenizer::EncodeOptions
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::EncodeOptions
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::EncodeOptions
+pub struct rci_tokenizer::Qwen2Bpe
+impl rci_tokenizer::qwen::Qwen2Bpe
+pub fn rci_tokenizer::qwen::Qwen2Bpe::decode_bytes(&self, ids: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions) -> core::result::Result<alloc::vec::Vec<u8>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::encode_with_specials(&self, text: &str, options: rci_tokenizer::EncodeOptions, parse_special: bool) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::find_token(&self, piece: &str) -> core::option::Option<rci_tokenizer::TokenId>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::new(tokens: alloc::vec::Vec<rci_tokenizer::qwen::BpeToken>, merges: alloc::vec::Vec<rci_tokenizer::qwen::BpeMerge>, specials: rci_tokenizer::SpecialTokens, limits: rci_tokenizer::qwen::BpeLimits) -> core::result::Result<Self, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::retained_payload_bytes(&self) -> usize
+pub fn rci_tokenizer::qwen::Qwen2Bpe::token(&self, id: rci_tokenizer::TokenId) -> core::result::Result<&rci_tokenizer::qwen::BpeToken, rci_tokenizer::TokenizerError>
+impl core::fmt::Debug for rci_tokenizer::qwen::Qwen2Bpe
+pub fn rci_tokenizer::qwen::Qwen2Bpe::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl rci_tokenizer::Tokenizer for rci_tokenizer::qwen::Qwen2Bpe
+pub fn rci_tokenizer::qwen::Qwen2Bpe::decode(&self, ids: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions) -> core::result::Result<alloc::string::String, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::encode(&self, text: &str, options: rci_tokenizer::EncodeOptions) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::vocabulary(&self) -> &rci_tokenizer::Vocabulary
+impl core::marker::Freeze for rci_tokenizer::qwen::Qwen2Bpe
+impl core::marker::Send for rci_tokenizer::qwen::Qwen2Bpe
+impl core::marker::Sync for rci_tokenizer::qwen::Qwen2Bpe
+impl core::marker::Unpin for rci_tokenizer::qwen::Qwen2Bpe
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::qwen::Qwen2Bpe
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::qwen::Qwen2Bpe
+pub struct rci_tokenizer::SentencePieceBpe
+impl rci_tokenizer::spm::SentencePieceBpe
+pub fn rci_tokenizer::spm::SentencePieceBpe::add_space_prefix(&self) -> bool
+pub fn rci_tokenizer::spm::SentencePieceBpe::decode_bytes(&self, ids: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions, remove_leading_space: bool) -> core::result::Result<alloc::vec::Vec<u8>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::spm::SentencePieceBpe::new(tokens: alloc::vec::Vec<rci_tokenizer::spm::SpmToken>, specials: rci_tokenizer::SpecialTokens, add_space_prefix: bool, limits: rci_tokenizer::spm::SpmLimits) -> core::result::Result<Self, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::spm::SentencePieceBpe::retained_payload_bytes(&self) -> usize
+pub fn rci_tokenizer::spm::SentencePieceBpe::token(&self, id: rci_tokenizer::TokenId) -> core::result::Result<&rci_tokenizer::spm::SpmToken, rci_tokenizer::TokenizerError>
+impl core::fmt::Debug for rci_tokenizer::spm::SentencePieceBpe
+pub fn rci_tokenizer::spm::SentencePieceBpe::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl rci_tokenizer::Tokenizer for rci_tokenizer::spm::SentencePieceBpe
+pub fn rci_tokenizer::spm::SentencePieceBpe::decode(&self, ids: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions) -> core::result::Result<alloc::string::String, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::spm::SentencePieceBpe::encode(&self, input: &str, options: rci_tokenizer::EncodeOptions) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::spm::SentencePieceBpe::vocabulary(&self) -> &rci_tokenizer::Vocabulary
+impl core::marker::Freeze for rci_tokenizer::spm::SentencePieceBpe
+impl core::marker::Send for rci_tokenizer::spm::SentencePieceBpe
+impl core::marker::Sync for rci_tokenizer::spm::SentencePieceBpe
+impl core::marker::Unpin for rci_tokenizer::spm::SentencePieceBpe
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::spm::SentencePieceBpe
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::spm::SentencePieceBpe
+pub struct rci_tokenizer::SpecialTokens
+pub rci_tokenizer::SpecialTokens::bos: core::option::Option<rci_tokenizer::TokenId>
+pub rci_tokenizer::SpecialTokens::eos: core::option::Option<rci_tokenizer::TokenId>
+pub rci_tokenizer::SpecialTokens::unknown: core::option::Option<rci_tokenizer::TokenId>
+impl core::clone::Clone for rci_tokenizer::SpecialTokens
+pub fn rci_tokenizer::SpecialTokens::clone(&self) -> rci_tokenizer::SpecialTokens
+impl core::cmp::Eq for rci_tokenizer::SpecialTokens
+impl core::cmp::PartialEq for rci_tokenizer::SpecialTokens
+pub fn rci_tokenizer::SpecialTokens::eq(&self, other: &rci_tokenizer::SpecialTokens) -> bool
+impl core::default::Default for rci_tokenizer::SpecialTokens
+pub fn rci_tokenizer::SpecialTokens::default() -> rci_tokenizer::SpecialTokens
+impl core::fmt::Debug for rci_tokenizer::SpecialTokens
+pub fn rci_tokenizer::SpecialTokens::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::SpecialTokens
+impl core::marker::StructuralPartialEq for rci_tokenizer::SpecialTokens
+impl core::marker::Freeze for rci_tokenizer::SpecialTokens
+impl core::marker::Send for rci_tokenizer::SpecialTokens
+impl core::marker::Sync for rci_tokenizer::SpecialTokens
+impl core::marker::Unpin for rci_tokenizer::SpecialTokens
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::SpecialTokens
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::SpecialTokens
+pub struct rci_tokenizer::SpmLimits
+pub rci_tokenizer::SpmLimits::max_input_bytes: usize
+pub rci_tokenizer::SpmLimits::max_piece_bytes: usize
+pub rci_tokenizer::SpmLimits::max_vocabulary: usize
+pub rci_tokenizer::SpmLimits::max_vocabulary_bytes: usize
+impl core::clone::Clone for rci_tokenizer::spm::SpmLimits
+pub fn rci_tokenizer::spm::SpmLimits::clone(&self) -> rci_tokenizer::spm::SpmLimits
+impl core::default::Default for rci_tokenizer::spm::SpmLimits
+pub fn rci_tokenizer::spm::SpmLimits::default() -> Self
+impl core::fmt::Debug for rci_tokenizer::spm::SpmLimits
+pub fn rci_tokenizer::spm::SpmLimits::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tokenizer::spm::SpmLimits
+impl core::marker::Freeze for rci_tokenizer::spm::SpmLimits
+impl core::marker::Send for rci_tokenizer::spm::SpmLimits
+impl core::marker::Sync for rci_tokenizer::spm::SpmLimits
+impl core::marker::Unpin for rci_tokenizer::spm::SpmLimits
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::spm::SpmLimits
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::spm::SpmLimits
+pub struct rci_tokenizer::SpmToken
+pub rci_tokenizer::SpmToken::kind: rci_tokenizer::spm::SpmTokenKind
+pub rci_tokenizer::SpmToken::piece: alloc::string::String
+pub rci_tokenizer::SpmToken::score: f32
+impl core::clone::Clone for rci_tokenizer::spm::SpmToken
+pub fn rci_tokenizer::spm::SpmToken::clone(&self) -> rci_tokenizer::spm::SpmToken
+impl core::fmt::Debug for rci_tokenizer::spm::SpmToken
+pub fn rci_tokenizer::spm::SpmToken::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_tokenizer::spm::SpmToken
+impl core::marker::Send for rci_tokenizer::spm::SpmToken
+impl core::marker::Sync for rci_tokenizer::spm::SpmToken
+impl core::marker::Unpin for rci_tokenizer::spm::SpmToken
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::spm::SpmToken
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::spm::SpmToken
+pub struct rci_tokenizer::TokenId(pub u32)
+impl core::clone::Clone for rci_tokenizer::TokenId
+pub fn rci_tokenizer::TokenId::clone(&self) -> rci_tokenizer::TokenId
+impl core::cmp::Eq for rci_tokenizer::TokenId
+impl core::cmp::PartialEq for rci_tokenizer::TokenId
+pub fn rci_tokenizer::TokenId::eq(&self, other: &rci_tokenizer::TokenId) -> bool
+impl core::fmt::Debug for rci_tokenizer::TokenId
+pub fn rci_tokenizer::TokenId::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for rci_tokenizer::TokenId
+pub fn rci_tokenizer::TokenId::hash<__H: core::hash::Hasher>(&self, state: &mut __H)
+impl core::marker::Copy for rci_tokenizer::TokenId
+impl core::marker::StructuralPartialEq for rci_tokenizer::TokenId
+impl core::marker::Freeze for rci_tokenizer::TokenId
+impl core::marker::Send for rci_tokenizer::TokenId
+impl core::marker::Sync for rci_tokenizer::TokenId
+impl core::marker::Unpin for rci_tokenizer::TokenId
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::TokenId
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::TokenId
+pub struct rci_tokenizer::Vocabulary
+impl rci_tokenizer::Vocabulary
+pub fn rci_tokenizer::Vocabulary::new(size: u32, specials: rci_tokenizer::SpecialTokens) -> core::result::Result<Self, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::Vocabulary::size(&self) -> u32
+pub fn rci_tokenizer::Vocabulary::specials(&self) -> rci_tokenizer::SpecialTokens
+pub fn rci_tokenizer::Vocabulary::validate(&self, tokens: &[rci_tokenizer::TokenId], max_tokens: usize) -> core::result::Result<(), rci_tokenizer::TokenizerError>
+impl core::clone::Clone for rci_tokenizer::Vocabulary
+pub fn rci_tokenizer::Vocabulary::clone(&self) -> rci_tokenizer::Vocabulary
+impl core::cmp::Eq for rci_tokenizer::Vocabulary
+impl core::cmp::PartialEq for rci_tokenizer::Vocabulary
+pub fn rci_tokenizer::Vocabulary::eq(&self, other: &rci_tokenizer::Vocabulary) -> bool
+impl core::fmt::Debug for rci_tokenizer::Vocabulary
+pub fn rci_tokenizer::Vocabulary::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_tokenizer::Vocabulary
+impl core::marker::Freeze for rci_tokenizer::Vocabulary
+impl core::marker::Send for rci_tokenizer::Vocabulary
+impl core::marker::Sync for rci_tokenizer::Vocabulary
+impl core::marker::Unpin for rci_tokenizer::Vocabulary
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tokenizer::Vocabulary
+impl core::panic::unwind_safe::UnwindSafe for rci_tokenizer::Vocabulary
+pub trait rci_tokenizer::Tokenizer: core::marker::Send + core::marker::Sync
+pub fn rci_tokenizer::Tokenizer::decode(&self, tokens: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions) -> core::result::Result<alloc::string::String, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::Tokenizer::encode(&self, text: &str, options: rci_tokenizer::EncodeOptions) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::Tokenizer::vocabulary(&self) -> &rci_tokenizer::Vocabulary
+impl rci_tokenizer::Tokenizer for rci_tokenizer::ByteTokenizer
+pub fn rci_tokenizer::ByteTokenizer::decode(&self, tokens: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions) -> core::result::Result<alloc::string::String, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::ByteTokenizer::encode(&self, text: &str, options: rci_tokenizer::EncodeOptions) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::ByteTokenizer::vocabulary(&self) -> &rci_tokenizer::Vocabulary
+impl rci_tokenizer::Tokenizer for rci_tokenizer::qwen::Qwen2Bpe
+pub fn rci_tokenizer::qwen::Qwen2Bpe::decode(&self, ids: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions) -> core::result::Result<alloc::string::String, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::encode(&self, text: &str, options: rci_tokenizer::EncodeOptions) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::qwen::Qwen2Bpe::vocabulary(&self) -> &rci_tokenizer::Vocabulary
+impl rci_tokenizer::Tokenizer for rci_tokenizer::spm::SentencePieceBpe
+pub fn rci_tokenizer::spm::SentencePieceBpe::decode(&self, ids: &[rci_tokenizer::TokenId], options: rci_tokenizer::DecodeOptions) -> core::result::Result<alloc::string::String, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::spm::SentencePieceBpe::encode(&self, input: &str, options: rci_tokenizer::EncodeOptions) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_tokenizer::TokenizerError>
+pub fn rci_tokenizer::spm::SentencePieceBpe::vocabulary(&self) -> &rci_tokenizer::Vocabulary

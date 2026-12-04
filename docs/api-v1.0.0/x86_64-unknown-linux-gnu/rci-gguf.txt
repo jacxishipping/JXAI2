@@ -1,0 +1,152 @@
+pub mod rci_gguf
+pub enum rci_gguf::GgufError
+pub rci_gguf::GgufError::AllocationFailed
+pub rci_gguf::GgufError::Invalid
+pub rci_gguf::GgufError::Invalid::offset: u64
+pub rci_gguf::GgufError::Invalid::reason: &'static str
+pub rci_gguf::GgufError::Io(std::io::error::Error)
+pub rci_gguf::GgufError::LimitExceeded
+pub rci_gguf::GgufError::LimitExceeded::offset: u64
+pub rci_gguf::GgufError::LimitExceeded::resource: &'static str
+pub rci_gguf::GgufError::UnsupportedTensorType
+pub rci_gguf::GgufError::UnsupportedTensorType::name: alloc::string::String
+pub rci_gguf::GgufError::UnsupportedTensorType::type_id: u32
+pub rci_gguf::GgufError::UnsupportedVersion(u32)
+impl core::convert::From<std::io::error::Error> for rci_gguf::GgufError
+pub fn rci_gguf::GgufError::from(e: std::io::error::Error) -> Self
+impl core::error::Error for rci_gguf::GgufError
+pub fn rci_gguf::GgufError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_gguf::GgufError
+pub fn rci_gguf::GgufError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_gguf::GgufError
+pub fn rci_gguf::GgufError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_gguf::GgufError
+impl core::marker::Send for rci_gguf::GgufError
+impl core::marker::Sync for rci_gguf::GgufError
+impl core::marker::Unpin for rci_gguf::GgufError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_gguf::GgufError
+impl !core::panic::unwind_safe::UnwindSafe for rci_gguf::GgufError
+pub enum rci_gguf::MetadataValue
+pub rci_gguf::MetadataValue::Array
+pub rci_gguf::MetadataValue::Array::element_type: u32
+pub rci_gguf::MetadataValue::Array::values: alloc::vec::Vec<rci_gguf::MetadataValue>
+pub rci_gguf::MetadataValue::Bool(bool)
+pub rci_gguf::MetadataValue::F32Bits(u32)
+pub rci_gguf::MetadataValue::F64Bits(u64)
+pub rci_gguf::MetadataValue::I16(i16)
+pub rci_gguf::MetadataValue::I32(i32)
+pub rci_gguf::MetadataValue::I64(i64)
+pub rci_gguf::MetadataValue::I8(i8)
+pub rci_gguf::MetadataValue::String(alloc::string::String)
+pub rci_gguf::MetadataValue::U16(u16)
+pub rci_gguf::MetadataValue::U32(u32)
+pub rci_gguf::MetadataValue::U64(u64)
+pub rci_gguf::MetadataValue::U8(u8)
+impl core::clone::Clone for rci_gguf::MetadataValue
+pub fn rci_gguf::MetadataValue::clone(&self) -> rci_gguf::MetadataValue
+impl core::cmp::PartialEq for rci_gguf::MetadataValue
+pub fn rci_gguf::MetadataValue::eq(&self, other: &rci_gguf::MetadataValue) -> bool
+impl core::fmt::Debug for rci_gguf::MetadataValue
+pub fn rci_gguf::MetadataValue::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_gguf::MetadataValue
+impl serde_core::ser::Serialize for rci_gguf::MetadataValue
+pub fn rci_gguf::MetadataValue::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_gguf::MetadataValue
+impl core::marker::Send for rci_gguf::MetadataValue
+impl core::marker::Sync for rci_gguf::MetadataValue
+impl core::marker::Unpin for rci_gguf::MetadataValue
+impl core::panic::unwind_safe::RefUnwindSafe for rci_gguf::MetadataValue
+impl core::panic::unwind_safe::UnwindSafe for rci_gguf::MetadataValue
+pub enum rci_gguf::TensorType
+pub rci_gguf::TensorType::BF16
+pub rci_gguf::TensorType::F16
+pub rci_gguf::TensorType::F32
+pub rci_gguf::TensorType::F64
+pub rci_gguf::TensorType::I16
+pub rci_gguf::TensorType::I32
+pub rci_gguf::TensorType::I64
+pub rci_gguf::TensorType::I8
+pub rci_gguf::TensorType::Q4_0
+pub rci_gguf::TensorType::Q8_0
+impl rci_gguf::TensorType
+pub fn rci_gguf::TensorType::block_bytes(self) -> u64
+pub fn rci_gguf::TensorType::block_elements(self) -> u64
+pub fn rci_gguf::TensorType::element_bytes(self) -> core::option::Option<u64>
+impl core::clone::Clone for rci_gguf::TensorType
+pub fn rci_gguf::TensorType::clone(&self) -> rci_gguf::TensorType
+impl core::cmp::Eq for rci_gguf::TensorType
+impl core::cmp::PartialEq for rci_gguf::TensorType
+pub fn rci_gguf::TensorType::eq(&self, other: &rci_gguf::TensorType) -> bool
+impl core::fmt::Debug for rci_gguf::TensorType
+pub fn rci_gguf::TensorType::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_gguf::TensorType
+impl core::marker::StructuralPartialEq for rci_gguf::TensorType
+impl serde_core::ser::Serialize for rci_gguf::TensorType
+pub fn rci_gguf::TensorType::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_gguf::TensorType
+impl core::marker::Send for rci_gguf::TensorType
+impl core::marker::Sync for rci_gguf::TensorType
+impl core::marker::Unpin for rci_gguf::TensorType
+impl core::panic::unwind_safe::RefUnwindSafe for rci_gguf::TensorType
+impl core::panic::unwind_safe::UnwindSafe for rci_gguf::TensorType
+pub struct rci_gguf::GgufInfo
+pub rci_gguf::GgufInfo::alignment: u32
+pub rci_gguf::GgufInfo::data_offset: u64
+pub rci_gguf::GgufInfo::file_len: u64
+pub rci_gguf::GgufInfo::metadata: alloc::collections::btree::map::BTreeMap<alloc::string::String, rci_gguf::MetadataValue>
+pub rci_gguf::GgufInfo::tensors: alloc::vec::Vec<rci_gguf::TensorInfo>
+pub rci_gguf::GgufInfo::version: u32
+impl rci_gguf::GgufInfo
+pub fn rci_gguf::GgufInfo::read<R: std::io::Read + std::io::Seek>(reader: &mut R, limits: &rci_gguf::ParseLimits) -> core::result::Result<Self, rci_gguf::GgufError>
+impl core::clone::Clone for rci_gguf::GgufInfo
+pub fn rci_gguf::GgufInfo::clone(&self) -> rci_gguf::GgufInfo
+impl core::fmt::Debug for rci_gguf::GgufInfo
+pub fn rci_gguf::GgufInfo::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_gguf::GgufInfo
+pub fn rci_gguf::GgufInfo::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_gguf::GgufInfo
+impl core::marker::Send for rci_gguf::GgufInfo
+impl core::marker::Sync for rci_gguf::GgufInfo
+impl core::marker::Unpin for rci_gguf::GgufInfo
+impl core::panic::unwind_safe::RefUnwindSafe for rci_gguf::GgufInfo
+impl core::panic::unwind_safe::UnwindSafe for rci_gguf::GgufInfo
+pub struct rci_gguf::ParseLimits
+pub rci_gguf::ParseLimits::max_array_depth: u32
+pub rci_gguf::ParseLimits::max_array_elements: u64
+pub rci_gguf::ParseLimits::max_directory_bytes: u64
+pub rci_gguf::ParseLimits::max_metadata_entries: u64
+pub rci_gguf::ParseLimits::max_string_bytes: u64
+pub rci_gguf::ParseLimits::max_tensors: u64
+pub rci_gguf::ParseLimits::max_total_string_bytes: u64
+pub rci_gguf::ParseLimits::max_values: u64
+impl core::clone::Clone for rci_gguf::ParseLimits
+pub fn rci_gguf::ParseLimits::clone(&self) -> rci_gguf::ParseLimits
+impl core::default::Default for rci_gguf::ParseLimits
+pub fn rci_gguf::ParseLimits::default() -> Self
+impl core::fmt::Debug for rci_gguf::ParseLimits
+pub fn rci_gguf::ParseLimits::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_gguf::ParseLimits
+impl core::marker::Send for rci_gguf::ParseLimits
+impl core::marker::Sync for rci_gguf::ParseLimits
+impl core::marker::Unpin for rci_gguf::ParseLimits
+impl core::panic::unwind_safe::RefUnwindSafe for rci_gguf::ParseLimits
+impl core::panic::unwind_safe::UnwindSafe for rci_gguf::ParseLimits
+pub struct rci_gguf::TensorInfo
+pub rci_gguf::TensorInfo::byte_len: u64
+pub rci_gguf::TensorInfo::dimensions: alloc::vec::Vec<u64>
+pub rci_gguf::TensorInfo::file_offset: u64
+pub rci_gguf::TensorInfo::name: alloc::string::String
+pub rci_gguf::TensorInfo::relative_offset: u64
+pub rci_gguf::TensorInfo::tensor_type: rci_gguf::TensorType
+impl core::clone::Clone for rci_gguf::TensorInfo
+pub fn rci_gguf::TensorInfo::clone(&self) -> rci_gguf::TensorInfo
+impl core::fmt::Debug for rci_gguf::TensorInfo
+pub fn rci_gguf::TensorInfo::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_gguf::TensorInfo
+pub fn rci_gguf::TensorInfo::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_gguf::TensorInfo
+impl core::marker::Send for rci_gguf::TensorInfo
+impl core::marker::Sync for rci_gguf::TensorInfo
+impl core::marker::Unpin for rci_gguf::TensorInfo
+impl core::panic::unwind_safe::RefUnwindSafe for rci_gguf::TensorInfo
+impl core::panic::unwind_safe::UnwindSafe for rci_gguf::TensorInfo

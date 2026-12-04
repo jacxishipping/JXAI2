@@ -113,6 +113,97 @@ impl core::marker::Sync for rci_runtime::cancellation::CancellationToken
 impl core::marker::Unpin for rci_runtime::cancellation::CancellationToken
 impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::cancellation::CancellationToken
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::cancellation::CancellationToken
+pub mod rci_runtime::chat
+#[non_exhaustive] pub enum rci_runtime::chat::ChatError
+pub rci_runtime::chat::ChatError::AllocationFailed
+pub rci_runtime::chat::ChatError::ByteLimit
+pub rci_runtime::chat::ChatError::InvalidRoles
+pub rci_runtime::chat::ChatError::MessageLimit
+pub rci_runtime::chat::ChatError::ReservedMarker
+pub rci_runtime::chat::ChatError::Tokenizer(rci_tokenizer::TokenizerError)
+impl core::error::Error for rci_runtime::chat::ChatError
+pub fn rci_runtime::chat::ChatError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::chat::ChatError
+pub fn rci_runtime::chat::ChatError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::chat::ChatError
+pub fn rci_runtime::chat::ChatError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::chat::ChatError
+impl core::marker::Send for rci_runtime::chat::ChatError
+impl core::marker::Sync for rci_runtime::chat::ChatError
+impl core::marker::Unpin for rci_runtime::chat::ChatError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::chat::ChatError
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::chat::ChatError
+#[non_exhaustive] pub enum rci_runtime::chat::ChatProfile
+pub rci_runtime::chat::ChatProfile::Gemma
+pub rci_runtime::chat::ChatProfile::Mistral
+pub rci_runtime::chat::ChatProfile::Qwen2
+impl core::clone::Clone for rci_runtime::chat::ChatProfile
+pub fn rci_runtime::chat::ChatProfile::clone(&self) -> rci_runtime::chat::ChatProfile
+impl core::cmp::Eq for rci_runtime::chat::ChatProfile
+impl core::cmp::PartialEq for rci_runtime::chat::ChatProfile
+pub fn rci_runtime::chat::ChatProfile::eq(&self, other: &rci_runtime::chat::ChatProfile) -> bool
+impl core::fmt::Debug for rci_runtime::chat::ChatProfile
+pub fn rci_runtime::chat::ChatProfile::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::chat::ChatProfile
+impl core::marker::StructuralPartialEq for rci_runtime::chat::ChatProfile
+impl core::marker::Freeze for rci_runtime::chat::ChatProfile
+impl core::marker::Send for rci_runtime::chat::ChatProfile
+impl core::marker::Sync for rci_runtime::chat::ChatProfile
+impl core::marker::Unpin for rci_runtime::chat::ChatProfile
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::chat::ChatProfile
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::chat::ChatProfile
+#[non_exhaustive] pub enum rci_runtime::chat::Role
+pub rci_runtime::chat::Role::Assistant
+pub rci_runtime::chat::Role::System
+pub rci_runtime::chat::Role::User
+impl core::clone::Clone for rci_runtime::chat::Role
+pub fn rci_runtime::chat::Role::clone(&self) -> rci_runtime::chat::Role
+impl core::cmp::Eq for rci_runtime::chat::Role
+impl core::cmp::PartialEq for rci_runtime::chat::Role
+pub fn rci_runtime::chat::Role::eq(&self, other: &rci_runtime::chat::Role) -> bool
+impl core::fmt::Debug for rci_runtime::chat::Role
+pub fn rci_runtime::chat::Role::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::chat::Role
+impl core::marker::StructuralPartialEq for rci_runtime::chat::Role
+impl core::marker::Freeze for rci_runtime::chat::Role
+impl core::marker::Send for rci_runtime::chat::Role
+impl core::marker::Sync for rci_runtime::chat::Role
+impl core::marker::Unpin for rci_runtime::chat::Role
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::chat::Role
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::chat::Role
+pub struct rci_runtime::chat::ChatLimits
+pub rci_runtime::chat::ChatLimits::max_bytes: usize
+pub rci_runtime::chat::ChatLimits::max_messages: usize
+pub rci_runtime::chat::ChatLimits::max_tokens: usize
+impl core::clone::Clone for rci_runtime::chat::ChatLimits
+pub fn rci_runtime::chat::ChatLimits::clone(&self) -> rci_runtime::chat::ChatLimits
+impl core::default::Default for rci_runtime::chat::ChatLimits
+pub fn rci_runtime::chat::ChatLimits::default() -> Self
+impl core::fmt::Debug for rci_runtime::chat::ChatLimits
+pub fn rci_runtime::chat::ChatLimits::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::chat::ChatLimits
+impl core::marker::Freeze for rci_runtime::chat::ChatLimits
+impl core::marker::Send for rci_runtime::chat::ChatLimits
+impl core::marker::Sync for rci_runtime::chat::ChatLimits
+impl core::marker::Unpin for rci_runtime::chat::ChatLimits
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::chat::ChatLimits
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::chat::ChatLimits
+pub struct rci_runtime::chat::Message<'a>
+pub rci_runtime::chat::Message::content: &'a str
+pub rci_runtime::chat::Message::role: rci_runtime::chat::Role
+impl<'a> core::clone::Clone for rci_runtime::chat::Message<'a>
+pub fn rci_runtime::chat::Message<'a>::clone(&self) -> rci_runtime::chat::Message<'a>
+impl<'a> core::fmt::Debug for rci_runtime::chat::Message<'a>
+pub fn rci_runtime::chat::Message<'a>::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Copy for rci_runtime::chat::Message<'a>
+impl<'a> core::marker::Freeze for rci_runtime::chat::Message<'a>
+impl<'a> core::marker::Send for rci_runtime::chat::Message<'a>
+impl<'a> core::marker::Sync for rci_runtime::chat::Message<'a>
+impl<'a> core::marker::Unpin for rci_runtime::chat::Message<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for rci_runtime::chat::Message<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for rci_runtime::chat::Message<'a>
+pub fn rci_runtime::chat::encode(profile: rci_runtime::chat::ChatProfile, messages: &[rci_runtime::chat::Message<'_>], limits: rci_runtime::chat::ChatLimits, tokenizer: &dyn rci_tokenizer::Tokenizer, options: rci_tokenizer::EncodeOptions) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_runtime::chat::ChatError>
+pub fn rci_runtime::chat::render(profile: rci_runtime::chat::ChatProfile, messages: &[rci_runtime::chat::Message<'_>], limits: rci_runtime::chat::ChatLimits) -> core::result::Result<alloc::string::String, rci_runtime::chat::ChatError>
 pub mod rci_runtime::decoder
 pub enum rci_runtime::decoder::AttentionBackend
 pub rci_runtime::decoder::AttentionBackend::Online
@@ -179,6 +270,8 @@ impl core::convert::From<rci_runtime::decoder::DecoderError> for rci_runtime::ge
 pub fn rci_runtime::generation::GenerationError::from(e: rci_runtime::decoder::DecoderError) -> Self
 impl core::convert::From<rci_runtime::decoder::DecoderError> for rci_runtime::llama::LlamaLoadError
 pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_runtime::decoder::DecoderError) -> Self
+impl core::convert::From<rci_runtime::decoder::DecoderError> for rci_runtime::sampling::SamplingError
+pub fn rci_runtime::sampling::SamplingError::from(e: rci_runtime::decoder::DecoderError) -> Self
 impl core::convert::From<rci_tensor::TensorError> for rci_runtime::decoder::DecoderError
 pub fn rci_runtime::decoder::DecoderError::from(e: rci_tensor::TensorError) -> Self
 impl core::error::Error for rci_runtime::decoder::DecoderError
@@ -819,6 +912,8 @@ pub rci_runtime::prefill::PrefillError::committed_tokens: usize
 pub rci_runtime::prefill::PrefillError::source: rci_runtime::decoder::DecoderError
 impl core::convert::From<rci_runtime::prefill::PrefillError> for rci_runtime::generation::GenerationError
 pub fn rci_runtime::generation::GenerationError::from(e: rci_runtime::prefill::PrefillError) -> Self
+impl core::convert::From<rci_runtime::prefill::PrefillError> for rci_runtime::sampling::SamplingError
+pub fn rci_runtime::sampling::SamplingError::from(e: rci_runtime::prefill::PrefillError) -> Self
 impl core::error::Error for rci_runtime::prefill::PrefillError
 pub fn rci_runtime::prefill::PrefillError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
 impl core::fmt::Debug for rci_runtime::prefill::PrefillError
@@ -1012,6 +1107,80 @@ impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::registry::Registry
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::registry::RegistryLoadOptions
 pub fn rci_runtime::registry::load_architecture<R: std::io::Read + std::io::Seek>(reader: &mut R, architecture: rci_model::compatibility::ArchitectureId, options: &rci_runtime::registry::RegistryLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::registry::RegistryError>
 pub fn rci_runtime::registry::load_checkpoint<R: std::io::Read + std::io::Seek>(reader: &mut R, id: &str, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::registry::LoadedCheckpoint, rci_runtime::registry::RegistryError>
+pub mod rci_runtime::sampling
+pub enum rci_runtime::sampling::SamplingError
+pub rci_runtime::sampling::SamplingError::AllocationFailed
+pub rci_runtime::sampling::SamplingError::Decoder(rci_runtime::decoder::DecoderError)
+pub rci_runtime::sampling::SamplingError::InvalidConfig
+pub rci_runtime::sampling::SamplingError::InvalidLogits
+pub rci_runtime::sampling::SamplingError::InvalidStopToken(u32)
+pub rci_runtime::sampling::SamplingError::Prefill(rci_runtime::prefill::PrefillError)
+pub rci_runtime::sampling::SamplingError::VocabularyLimit
+impl core::convert::From<rci_runtime::decoder::DecoderError> for rci_runtime::sampling::SamplingError
+pub fn rci_runtime::sampling::SamplingError::from(e: rci_runtime::decoder::DecoderError) -> Self
+impl core::convert::From<rci_runtime::prefill::PrefillError> for rci_runtime::sampling::SamplingError
+pub fn rci_runtime::sampling::SamplingError::from(e: rci_runtime::prefill::PrefillError) -> Self
+impl core::error::Error for rci_runtime::sampling::SamplingError
+pub fn rci_runtime::sampling::SamplingError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::sampling::SamplingError
+pub fn rci_runtime::sampling::SamplingError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::sampling::SamplingError
+pub fn rci_runtime::sampling::SamplingError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::sampling::SamplingError
+impl core::marker::Send for rci_runtime::sampling::SamplingError
+impl core::marker::Sync for rci_runtime::sampling::SamplingError
+impl core::marker::Unpin for rci_runtime::sampling::SamplingError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::sampling::SamplingError
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::sampling::SamplingError
+pub struct rci_runtime::sampling::Sampler
+impl rci_runtime::sampling::Sampler
+pub fn rci_runtime::sampling::Sampler::new(config: rci_runtime::sampling::SamplingConfig, seed: u64) -> core::result::Result<Self, rci_runtime::sampling::SamplingError>
+pub fn rci_runtime::sampling::Sampler::sample(&mut self, logits: &[f32]) -> core::result::Result<u32, rci_runtime::sampling::SamplingError>
+impl core::clone::Clone for rci_runtime::sampling::Sampler
+pub fn rci_runtime::sampling::Sampler::clone(&self) -> rci_runtime::sampling::Sampler
+impl core::fmt::Debug for rci_runtime::sampling::Sampler
+pub fn rci_runtime::sampling::Sampler::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::sampling::Sampler
+impl core::marker::Send for rci_runtime::sampling::Sampler
+impl core::marker::Sync for rci_runtime::sampling::Sampler
+impl core::marker::Unpin for rci_runtime::sampling::Sampler
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::sampling::Sampler
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::sampling::Sampler
+pub struct rci_runtime::sampling::SamplingConfig
+pub rci_runtime::sampling::SamplingConfig::max_vocabulary: usize
+pub rci_runtime::sampling::SamplingConfig::temperature: f64
+pub rci_runtime::sampling::SamplingConfig::top_k: usize
+pub rci_runtime::sampling::SamplingConfig::top_p: f64
+impl core::clone::Clone for rci_runtime::sampling::SamplingConfig
+pub fn rci_runtime::sampling::SamplingConfig::clone(&self) -> rci_runtime::sampling::SamplingConfig
+impl core::default::Default for rci_runtime::sampling::SamplingConfig
+pub fn rci_runtime::sampling::SamplingConfig::default() -> Self
+impl core::fmt::Debug for rci_runtime::sampling::SamplingConfig
+pub fn rci_runtime::sampling::SamplingConfig::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::sampling::SamplingConfig
+impl core::marker::Freeze for rci_runtime::sampling::SamplingConfig
+impl core::marker::Send for rci_runtime::sampling::SamplingConfig
+impl core::marker::Sync for rci_runtime::sampling::SamplingConfig
+impl core::marker::Unpin for rci_runtime::sampling::SamplingConfig
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::sampling::SamplingConfig
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::sampling::SamplingConfig
+pub struct rci_runtime::sampling::SamplingGenerator<'a>
+impl<'a> rci_runtime::sampling::SamplingGenerator<'a>
+pub fn rci_runtime::sampling::SamplingGenerator<'a>::cached_tokens(&self) -> usize
+pub fn rci_runtime::sampling::SamplingGenerator<'a>::generated_tokens(&self) -> usize
+pub fn rci_runtime::sampling::SamplingGenerator<'a>::new(decoder: &'a mut rci_runtime::decoder::IncrementalDecoder, prompt: &[u32], config: rci_runtime::generation::GenerationConfig, sampler: rci_runtime::sampling::Sampler) -> core::result::Result<Self, rci_runtime::sampling::SamplingError>
+pub fn rci_runtime::sampling::SamplingGenerator<'a>::new_cancellable(decoder: &'a mut rci_runtime::decoder::IncrementalDecoder, prompt: &[u32], config: rci_runtime::generation::GenerationConfig, sampler: rci_runtime::sampling::Sampler, cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<Self, rci_runtime::sampling::SamplingError>
+pub fn rci_runtime::sampling::SamplingGenerator<'a>::new_chunked(decoder: &'a mut rci_runtime::decoder::IncrementalDecoder, prompt: &[u32], config: rci_runtime::generation::GenerationConfig, sampler: rci_runtime::sampling::Sampler, chunk_tokens: usize) -> core::result::Result<Self, rci_runtime::sampling::SamplingError>
+pub fn rci_runtime::sampling::SamplingGenerator<'a>::new_chunked_cancellable(decoder: &'a mut rci_runtime::decoder::IncrementalDecoder, prompt: &[u32], config: rci_runtime::generation::GenerationConfig, sampler: rci_runtime::sampling::Sampler, chunk_tokens: usize, cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<Self, rci_runtime::sampling::SamplingError>
+pub fn rci_runtime::sampling::SamplingGenerator<'a>::next_token(&mut self) -> core::result::Result<core::option::Option<u32>, rci_runtime::sampling::SamplingError>
+pub fn rci_runtime::sampling::SamplingGenerator<'a>::next_token_cancellable(&mut self, cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<core::option::Option<u32>, rci_runtime::sampling::SamplingError>
+pub fn rci_runtime::sampling::SamplingGenerator<'a>::stop_reason(&self) -> core::option::Option<rci_runtime::generation::StopReason>
+impl<'a> core::marker::Freeze for rci_runtime::sampling::SamplingGenerator<'a>
+impl<'a> core::marker::Send for rci_runtime::sampling::SamplingGenerator<'a>
+impl<'a> core::marker::Sync for rci_runtime::sampling::SamplingGenerator<'a>
+impl<'a> core::marker::Unpin for rci_runtime::sampling::SamplingGenerator<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for rci_runtime::sampling::SamplingGenerator<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for rci_runtime::sampling::SamplingGenerator<'a>
 pub enum rci_runtime::Operator
 pub rci_runtime::Operator::Add
 pub rci_runtime::Operator::AddRows

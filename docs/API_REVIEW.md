@@ -76,3 +76,18 @@ regenerated all 26 target/crate snapshots without a signature change, verified
 the checkpoint identity ledger and published versioned API HTML. The release
 qualification bundle and publication record retain the complete decisions and
 limits. The initial snapshot manifest remains attributed to its original capture.
+
+## Post-1.0 additive sampling and chat review
+
+The next-minor candidate adds the `sampling` and `chat` modules. Existing API
+lines are retained on both target triples; the version-1.0 baseline is archived
+in `api-v1.0.0/`. No existing generation configuration, exhaustive enum, scalar
+kernel, tokenizer defaults or checkpoint identity changed. This is an additive
+source-interface review, not acceptance of the pending expansion milestones.
+
+Sampling has explicit bounded vocabulary scratch, a fixed SplitMix64 stream,
+temperature/top-k/top-p filtering, and transactional random-state advancement
+with decoder commits. Floating-point transcendental rounding may differ across
+hosts. Chat currently supplies explicit syntax profiles, checked role ordering,
+byte/message/token limits and reserved-marker rejection; reference-tokenizer
+qualification remains pending. Profiles make no instruction-tuning claim.

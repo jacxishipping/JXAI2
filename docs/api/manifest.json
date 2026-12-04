@@ -6,10 +6,11 @@
   "omitted": [
     "blanket-impls"
   ],
+  "rust_source_sha256": "baa9a263ed0bfd6a1cb8b2b0522a7be55bc29e436ae41a35aa84e00c808bc00b",
   "records": [
     {
       "package": "rci-attention",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -26,12 +27,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "c2b52cb22eb4ed7832026d5364e2c1e8616fcea0aa1f5886c7f2872eadc8a384",
+      "rustdoc_json_sha256": "e8b5ec1d4dc4e315a1d5263fba38ec43c85fa0e0da136765e430e78d5eda42a6",
       "snapshot_sha256": "dc9ad16d40da1678f6592ec899f74fc54f66ec1bc7c012b7126ef1b286ab118a"
     },
     {
       "package": "rci-bench",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -48,12 +49,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "b7202f53176a0b8233705b75914b190dc68c8eb25d16cff9b1ee7ac8ce7e244e",
+      "rustdoc_json_sha256": "ecf3f6b08091938a2d017fc194cc3dc34315f8525338b9d47fd50c027c61ca11",
       "snapshot_sha256": "e942cce58352b5c550471cbe42a6616768a70f5b82f26341e728d5e323d12d46"
     },
     {
       "package": "rci-core",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -70,12 +71,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "fc0168abc9336604dfd1fd9c3af497f6d67548e59c962be58546c0226972b5e0",
+      "rustdoc_json_sha256": "f90626f95de8f288dec180aeb29a9175aab21f90b4fcb6195cbe38176c5ec083",
       "snapshot_sha256": "16665bcda443e50453359877837e44031f9cd10099ef54e8910a76cb69feb15e"
     },
     {
       "package": "rci-gguf",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -92,12 +93,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "aec3d26ea5a24f1a6169477b865e9c4618bda8df0b3f688ac45280534de5b6ae",
+      "rustdoc_json_sha256": "5f2a202fb065f15d9d530a428b3c63fd225f0a9f726b9af82523310314077605",
       "snapshot_sha256": "2391d8afd626cf78bb721ac5d555e460450658f722af99571f8f0441eec87df1"
     },
     {
       "package": "rci-hardware",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -114,12 +115,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "506feb69f5982c58f00d3ba3fcefcc67cb8838266f6b468987d788d510904313",
+      "rustdoc_json_sha256": "700cd9a9b76dc3d0941faf29fc695f29a4e5c87504fd905e385686c24e203eeb",
       "snapshot_sha256": "58ef00adab7f3eb7a6e1b10597ccda9db0b0a8f7afd469039c97701b13f276ac"
     },
     {
       "package": "rci-kernels",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -136,12 +137,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "17b48f807d6d2621d5788cc9a6564b336c974d8f23ad796be0b9db6f5e526c0f",
+      "rustdoc_json_sha256": "84031d8b71bbc5cdf0e110404a136083e3855bec170bfe81e45f69e2fa9bb4ef",
       "snapshot_sha256": "e17ad2fb9eef13f22ba555483891c60275cff59365d5623a3213888e654f9190"
     },
     {
       "package": "rci-memory",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -158,12 +159,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "df6ad486b76c7e1c288c142a7df87b83d0fd51f17845241e49cd2567e05d8069",
+      "rustdoc_json_sha256": "25c377d2bdc77d27672b9312929d6c8f608f248f41fa75e31eb00d5ce3b9fb4c",
       "snapshot_sha256": "7ea931c478934d2610bb6c72a6b63345ff55471ba46ef5a4e9dabe2bef828ca7"
     },
     {
       "package": "rci-model",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -180,12 +181,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "97fff234d9b4c567f65b852d8fc551408b16fdc118fcde45fcc0736b70592667",
+      "rustdoc_json_sha256": "7d51fc883e64c71cdfd435c2f9fe5ba26f8b88caed4e51d944bd71617dcd306b",
       "snapshot_sha256": "87be8e4e4541e9c9534e909d39ab67fa55fb1d22829d0391ba7f6c6a679b3217"
     },
     {
       "package": "rci-quant",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -202,12 +203,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "1009c7cc773f18d1df08379ec120d7b853baedccfa90d8f5ff38856a58520ae4",
+      "rustdoc_json_sha256": "902fe11b456c401838c6febf60a70bd2f58d244f733806e784c9c58f130bb4fb",
       "snapshot_sha256": "483129fc4d69c89ef3639e452fbb457f4969ef7816be846ab4187cc943a45b69"
     },
     {
       "package": "rci-runtime",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -224,12 +225,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "a38ed8379751628fc5f4fa485febaab596df01cea96fb05ddb8c807937e5ca42",
-      "snapshot_sha256": "b64ca2c50930d53781d579d517c42dff5a2f4fb4383e85ad9f0981fcd0476d20"
+      "rustdoc_json_sha256": "515a4e80f90f0eace2245efec428066025439c633361ffaccda7cc30b9c06803",
+      "snapshot_sha256": "de99939298cc1aff5a5366df2a61f28e673acacd42a0d9c4bdd47e8182c9545f"
     },
     {
       "package": "rci-scheduler",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -246,12 +247,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "14e224ae7c5602cee54897efb743d5dac2a9727ce48939332581b928966dcd60",
+      "rustdoc_json_sha256": "55bf3cfd1d318c9cbe6af1a73ad061414484af97b805ff885bd760ead5e69ebc",
       "snapshot_sha256": "430bda064fb72a446474459c12d4cf7cd22f4bf0b2903f70336738ad61795fd4"
     },
     {
       "package": "rci-tensor",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -268,12 +269,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "9be2218e29c12f02bae417e3065e3494cbc7650efebb6535730650d2a0ce332f",
+      "rustdoc_json_sha256": "e98a3877540170c6e645010ab640e76faef9e981d32e40ef6791712789dee487",
       "snapshot_sha256": "e5a796e0c80b6419daa50cd0855ea59077d02c9d12dd49183884de82521aef5c"
     },
     {
       "package": "rci-tokenizer",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "x86_64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -290,12 +291,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "cb090a4f0295d53b816dfb24c38e11e1f7edc75e70a9056633aaefacd05fd313",
+      "rustdoc_json_sha256": "a38bdca984d1534d1e921de1c4929223fbe828d98de7cd11ddae3bde3f347460",
       "snapshot_sha256": "fa172aebc0aa7ec624fbde3fa2183f111d8d4771f8693cbea58c25ebe9ae5112"
     },
     {
       "package": "rci-attention",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -312,12 +313,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "40efa5df4a34baf4282554f350b3263f1613a8efda4bafe66ed362b385a257a3",
+      "rustdoc_json_sha256": "8cdcc1e5e1d13b930a7bed9fa96b4b42d46cfedbf2858635f6b5bb29520682b4",
       "snapshot_sha256": "dc9ad16d40da1678f6592ec899f74fc54f66ec1bc7c012b7126ef1b286ab118a"
     },
     {
       "package": "rci-bench",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -334,12 +335,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "9926923e110f8bd925d029e2b13786adb1c5b7c952a90f9606fb398296d1e4a6",
+      "rustdoc_json_sha256": "89997c3609954e0d447142e7920bd18547a59cbd346aa36d61bf2b6961f7e57c",
       "snapshot_sha256": "e942cce58352b5c550471cbe42a6616768a70f5b82f26341e728d5e323d12d46"
     },
     {
       "package": "rci-core",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -356,12 +357,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "8140ccdc41a77f6b30ae5350e06550796932229b9990261a4b5698fc07fce395",
+      "rustdoc_json_sha256": "4862c6c1c4f11b5c62725579dfa6dccb9f6b7e49022c48bcf320a1706723cc08",
       "snapshot_sha256": "16665bcda443e50453359877837e44031f9cd10099ef54e8910a76cb69feb15e"
     },
     {
       "package": "rci-gguf",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -378,12 +379,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "572ec93ec1dcd8aab08a2c168e263df33275698c9de7dfd7714915a7441d6181",
+      "rustdoc_json_sha256": "bc437f1a5ab066ebccfbac19f982287a825ed87d8f537578f69e9f3ec1637e04",
       "snapshot_sha256": "2391d8afd626cf78bb721ac5d555e460450658f722af99571f8f0441eec87df1"
     },
     {
       "package": "rci-hardware",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -400,12 +401,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "28e6c97d94c779e289f817417cce1e95ef482ca5e5e00a01c5c010a6e91cd1bf",
+      "rustdoc_json_sha256": "73891520636d287d9cdb3030790c73d6a9402bb718a6159c225383bee2b23cd4",
       "snapshot_sha256": "58ef00adab7f3eb7a6e1b10597ccda9db0b0a8f7afd469039c97701b13f276ac"
     },
     {
       "package": "rci-kernels",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -422,12 +423,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "cd9ea4c18094ab228f8c65d303c24c72bf6e6f1cab8a73867f3eb5d4fd7a58e7",
+      "rustdoc_json_sha256": "08f8fab5037cafddb6e6dd095f6504680f8032f592c7e23be2a88d71e014a7ef",
       "snapshot_sha256": "e17ad2fb9eef13f22ba555483891c60275cff59365d5623a3213888e654f9190"
     },
     {
       "package": "rci-memory",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -444,12 +445,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "3ea0c1f1746e87b902ed6ccc960c83c053e7dafe5000dc544ebaa9c2565f29f9",
+      "rustdoc_json_sha256": "f3c8caa7aacfd885e1785af69b2ff8a4541728e41f707b2499ddbd4793a8e0e6",
       "snapshot_sha256": "7ea931c478934d2610bb6c72a6b63345ff55471ba46ef5a4e9dabe2bef828ca7"
     },
     {
       "package": "rci-model",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -466,12 +467,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "fdfc5f6c98ecf4b80c21d6b757168df3feeacac975918c0dd22dd9f374a5b032",
+      "rustdoc_json_sha256": "0f9b36616555536e72da8ba21ac9e48b4c5d64b4dd64d2c561c05e8e387fde76",
       "snapshot_sha256": "87be8e4e4541e9c9534e909d39ab67fa55fb1d22829d0391ba7f6c6a679b3217"
     },
     {
       "package": "rci-quant",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -488,12 +489,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "92b0300066ad6cc61be4fd2535182423f2c1b0224a50a0b580acfc39a8b089ab",
+      "rustdoc_json_sha256": "b1e625ecf104370a6258e331cc3f0bf4ad92a9fc557fc7651af558e180e2ea1c",
       "snapshot_sha256": "483129fc4d69c89ef3639e452fbb457f4969ef7816be846ab4187cc943a45b69"
     },
     {
       "package": "rci-runtime",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -510,12 +511,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "1e4dcd4645bcb2163b6b51d4c4f18032c74fcc1b868b97849a27ecfe801b5977",
-      "snapshot_sha256": "b64ca2c50930d53781d579d517c42dff5a2f4fb4383e85ad9f0981fcd0476d20"
+      "rustdoc_json_sha256": "4edd50b37de5cd24c4ccaaaa527c51c8e478710465bc5a3e64b9bf059c64b14c",
+      "snapshot_sha256": "de99939298cc1aff5a5366df2a61f28e673acacd42a0d9c4bdd47e8182c9545f"
     },
     {
       "package": "rci-scheduler",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -532,12 +533,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "e30cb3035aa37e308b0c779e09ccbade7e8099dd3a18cd6d38b4bb8be6310f47",
+      "rustdoc_json_sha256": "94d0f1a620ae9e0ddf9ae4fa91ee740aa72e4d3ae0819c7709d1f38fa49e5f86",
       "snapshot_sha256": "430bda064fb72a446474459c12d4cf7cd22f4bf0b2903f70336738ad61795fd4"
     },
     {
       "package": "rci-tensor",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -554,12 +555,12 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "62837e79b1acebd49f02be1fbe3f4f19a74c25617b153029b2e0888190521cea",
+      "rustdoc_json_sha256": "c2ca4698d87ccfa71a01bef3225e702ea519b7418f72ba385ebf59bdda30cae1",
       "snapshot_sha256": "e5a796e0c80b6419daa50cd0855ea59077d02c9d12dd49183884de82521aef5c"
     },
     {
       "package": "rci-tokenizer",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "target": "aarch64-unknown-linux-gnu",
       "command": [
         "cargo",
@@ -576,11 +577,9 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "773196c80cd380d5bf128888596344264f1dbb5f210d220a5c1a8f8cf78e68cc",
+      "rustdoc_json_sha256": "8da705d460e6e8d6b2d8b95c479ebf1a95177d90c0ed04a83136bb974035e4b3",
       "snapshot_sha256": "fa172aebc0aa7ec624fbde3fa2183f111d8d4771f8693cbea58c25ebe9ae5112"
     }
   ],
-  "scope": "Default-feature public Rust source API; auto traits and derived impls retained. Semantic contracts require separate review.",
-  "rust_source_sha256": "2fa86ff3c231422805de2ff11a7c9b517878cc8c9788740c5fc56d7f0bcfc3e8",
-  "provenance_note": "Original completed initial API capture; source fingerprint added during curation after confirming Rust sources unchanged. This is not a second generation run."
+  "scope": "Default-feature public Rust source API; auto traits and derived impls retained. Semantic contracts require separate review."
 }

@@ -31,6 +31,7 @@ use rci_tensor::{OwnedTensor, TensorError, TensorShape};
 
 pub mod batching;
 pub mod cancellation;
+pub mod chat;
 mod config;
 pub mod decoder;
 pub mod gemma3;
@@ -45,6 +46,7 @@ pub mod prefill;
 pub mod qwen2;
 pub mod qwen2_tokenizer;
 pub mod registry;
+pub mod sampling;
 mod session;
 mod tokens;
 pub use config::WorkerConfig;
