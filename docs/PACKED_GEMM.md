@@ -122,8 +122,8 @@ python3 scripts/compare_prefill.py --rust-report prefill.json \
 ```
 
 CI runs the microbenchmark on native x86-64 and ARM64 and uploads raw reports.
-Native performance must be inspected before declaring the NEON dispatch gate
-qualified. Broader CPUs/shapes, stable controlled regression tracking, retained
+First native correctness/performance runs are retained below. Broader
+CPUs/shapes, stable controlled regression tracking, retained
 weight packing and whole-model thread scaling remain open. Correctness and
 cross-compilation alone do not establish performance acceptance.
 
@@ -156,3 +156,12 @@ All outputs passed exact verification on both runners. These are single shared
 CI host runs with 50 samples per mode, not controlled regression thresholds or
 whole-model ARM measurements. Tiny M=1 packing was slower on both machines;
 automatic fallback avoided it. Broader shape/CPU qualification remains open.
+
+A subsequent native run `47302044097` for `16eed35` passed both architectures and
+retained matching [Neoverse-N2 lscpu identification](qualification/packed-gemm-neoverse-n2-cpu.json)
+and [kernel measurements](qualification/packed-gemm-neoverse-n2.json) from the
+same job. This supplies attributed ARM evidence; it does not retrospectively
+identify the earlier runner's processor. Its source hash includes the subsequent
+shared-weight implementation, and the GEMM implementation is unchanged.
+Packed/original comparison on all nine selected shapes gave original/packed
+ratios of 1.18–3.27× on that identified ARM host.
