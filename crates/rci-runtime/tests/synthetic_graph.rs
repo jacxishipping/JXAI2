@@ -51,7 +51,7 @@ fn close(actual: f32, expected: f64) {
 
 #[test]
 fn multilayer_graph_matches_independent_f64_math_across_shapes_and_depths() {
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     for width in [1, 2, 4, 7] {
         for hidden in [1, 3, 6] {
             for layers in [1, 3, 8] {
@@ -119,7 +119,7 @@ fn worker_policy_rejects_zero_and_unimplemented_parallelism() {
     }
     assert_eq!(WorkerConfig::default(), WorkerConfig::new(1).unwrap());
     let fixture = feed_forward::fixture(4, 6, 3).unwrap();
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let implicit = fixture.plan.execute(&fixture.inputs, &registry).unwrap();
     let explicit = fixture
         .plan

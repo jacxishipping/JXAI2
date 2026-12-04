@@ -39,7 +39,7 @@ fn assert_cleared(session: &rci_runtime::Session<'_>, state: SessionState) {
 #[test]
 fn create_run_reset_and_drop_release_observable_request_state() {
     let p = plan();
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let mut s = p.create_session(&registry);
     assert_cleared(&s, SessionState::Idle);
     s.run(input([1., 2.])).unwrap();
@@ -74,7 +74,7 @@ fn create_run_reset_and_drop_release_observable_request_state() {
 #[test]
 fn successive_runs_replace_all_inputs_outputs_and_reports() {
     let p = plan();
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let mut s = p.create_session(&registry);
     for i in 0..200 {
         let value = i as f32;
@@ -93,7 +93,7 @@ fn successive_runs_replace_all_inputs_outputs_and_reports() {
 #[test]
 fn failed_run_clears_previous_success_and_can_recover_directly() {
     let p = plan();
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let mut s = p.create_session(&registry);
     s.run(input([7., 8.])).unwrap();
     assert!(matches!(
@@ -131,7 +131,7 @@ fn failed_capacity_preflight_retains_no_inputs_or_results() {
         },
     )
     .unwrap();
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let mut s = p.create_session(&registry);
     let mut large = Vec::with_capacity(32);
     large.extend([1f32, 2.]);
@@ -150,7 +150,7 @@ fn failed_capacity_preflight_retains_no_inputs_or_results() {
 #[test]
 fn sessions_on_one_plan_are_independent_and_match_direct_execution() {
     let p = plan();
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let mut a = p.create_session(&registry);
     let mut b = p.create_session(&registry);
     a.run(input([1., 2.])).unwrap();
@@ -174,7 +174,7 @@ fn sessions_on_one_plan_are_independent_and_match_direct_execution() {
 #[test]
 fn borrowed_plan_and_registry_support_independent_native_threads() {
     let p = plan();
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     std::thread::scope(|scope| {
         let handles: Vec<_> = (0..4)
             .map(|i| {
@@ -197,7 +197,7 @@ fn borrowed_plan_and_registry_support_independent_native_threads() {
 
 #[test]
 fn empty_output_and_input_passthrough_plans_complete_and_reset() {
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let empty = ExecutionPlan::new(&[], vec![], vec![], PlanLimits::default()).unwrap();
     let mut s = empty.create_session(&registry);
     s.run(vec![]).unwrap();
@@ -233,7 +233,7 @@ fn session_respects_reused_slots_and_pinned_outputs() {
         },
     )
     .unwrap();
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let mut s = p.create_session(&registry);
     for values in [[1., 2.], [20., 30.]] {
         s.run(input(values)).unwrap();

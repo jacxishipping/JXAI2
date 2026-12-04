@@ -1,0 +1,70 @@
+# Experimental Llama FP32 GGUF loading
+
+`rci_runtime::llama::load_llama_f32` reads a little-endian v2/v3 GGUF and
+constructs explicit decoder weights. It supports conventional dense Llama
+pre-norm RMS/SiLU-SwiGLU blocks with MHA/GQA/MQA, equal full rotary key/value
+head widths, no biases and no RoPE scaling. It requires FP32 for every tensor.
+This adapter is separate from the abstract `rci-model::ArchitectureRegistry`,
+which still has no generally qualified architecture entries.
+
+```sh
+cargo run --release -p rci-runtime --example llama-generate --locked -- \
+  /path/to/model.gguf 1 16 128 256
+```
+
+Arguments are the model path, comma-separated prompt token IDs, maximum generated
+tokens, runtime context and total decoder payload budget in MiB. Defaults for the
+last three are 16, 128 and 256. The example prints last-prompt logits and greedy
+IDs, and stops on the GGUF EOS ID if supplied. It intentionally does not encode
+text or interpret vocabulary pieces as decoded text. Token IDs must come from
+an independently compatible checkpoint tokenizer. It runs prefill twice to
+show both logits and the generation API; it is not a throughput benchmark.
+
+The loader accepts positive U32/U64 dimension metadata, validates head
+relationships and bounds layers to 4096. `tokenizer.ggml.tokens` must be a
+nonempty string array; optional `llama.vocab_size` must agree. BOS/EOS IDs are
+validated, but no IDs are added implicitly. Runtime context may be reduced,
+never extended beyond trained context. Frequency base defaults to 10000.
+RMS epsilon is required. Full rotary width is required. Only absent or
+`reference` tensor layout and absent/`none` scaling with unit factors are
+accepted. Unknown `llama.*` metadata fails closed, so new architecture features
+cannot silently change execution. Non-Llama architecture identifiers fail.
+
+Tensor mapping, with GGUF contiguous-first dimensions:
+
+| GGUF tensor | GGUF dimensions | Runtime storage |
+|---|---|---|
+| `token_embd.weight` | `[width,vocab]` | `[vocab,width]`, direct |
+| `blk.N.attn_norm.weight`, `blk.N.ffn_norm.weight`, `output_norm.weight` | `[width]` | direct |
+| `blk.N.attn_q.weight`, `blk.N.attn_output.weight` | `[width,width]` | transpose to input/output |
+| `blk.N.attn_k.weight`, `blk.N.attn_v.weight` | `[width,kv_width]` | transpose to input/output |
+| `blk.N.ffn_gate.weight`, `blk.N.ffn_up.weight` | `[width,hidden]` | transpose to input/output |
+| `blk.N.ffn_down.weight` | `[hidden,width]` | transpose to input/output |
+| `output.weight` | `[width,vocab]` | transpose to input/output |
+
+Missing output weights tie to embeddings with an owned transposed copy counted
+in the weight budget. Every other missing/unexpected tensor, unsupported scalar
+type, bias or frequency-factor tensor fails explicitly. GGUF Q/K are already
+permuted during conversion for adjacent rotary pairs; the adapter uses
+interleaved RoPE directly, not the synthetic fixture's split-half convention.
+
+The loader parses and checks the complete directory, semantics, all required
+shapes/types and aggregate logical decoded weight bytes before any payload
+read. It allocates each output tensor fallibly, counting actual retained
+capacities against one weight budget, and reads through a fixed 4 KiB buffer.
+Transposition writes directly into final storage without a full tensor staging
+copy. Every decoded value must be finite. Parser metadata, mapping metadata and
+read buffers are outside the weight budget. `LoadedLlama` owns weights and token
+pieces, so the input reader can close after successful load. Keep the input an
+immutable file snapshot throughout loading; a shared mutable file is unsupported.
+Decoder creation separately admits caches and temporary execution allocations.
+
+Six loader integration tests check twelve head/width conversion combinations,
+tied output, metadata defaults, context overrides, exact budget boundaries,
+nonfinite payloads, injected payload I/O failure and rejection before payload reads. These fixtures validate
+mapping behavior; [checkpoint/reference evidence](LLAMA_QUALIFICATION.md)
+records successful stories260K FP32 qualification.
+
+The mapping follows the primary [GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md),
+[Llama tensor graph](https://github.com/ggml-org/llama.cpp/blob/59b716523f1ba73be12a9f0f51eb4c072b7fa523/src/models/llama.cpp)
+and [converter Q/K permutation](https://github.com/ggml-org/llama.cpp/blob/59b716523f1ba73be12a9f0f51eb4c072b7fa523/conversion/llama.py).

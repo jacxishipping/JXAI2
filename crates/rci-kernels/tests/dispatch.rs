@@ -17,7 +17,7 @@ fn output<'a>(bytes: &'a mut [f32], shape: &[usize]) -> TensorViewMut<'a, f32> {
 
 #[test]
 fn original_operations_execute_the_reported_scalar_implementation() {
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let a = view(&[1., 2., 3.], &[3]);
     let b = view(&[4., 5., 6.], &[3]);
     let mut data = [99.; 3];
@@ -96,7 +96,7 @@ fn original_operations_execute_the_reported_scalar_implementation() {
 
 #[test]
 fn selection_preview_is_serializable_and_does_not_write_output() {
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let a = view(&[1., 2.], &[2]);
     let mut data = [42.; 2];
     let report = registry
@@ -116,7 +116,7 @@ fn selection_preview_is_serializable_and_does_not_write_output() {
 
 #[test]
 fn invalid_requests_fail_before_selection_or_writes() {
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let a = view(&[1., 2.], &[2]);
     let short = view(&[1.], &[1]);
     let mut data = [42.; 2];
@@ -150,7 +150,7 @@ fn invalid_requests_fail_before_selection_or_writes() {
 
 #[test]
 fn strided_and_empty_requests_use_scalar_fallback() {
-    let registry = KernelRegistry::new();
+    let registry = KernelRegistry::scalar();
     let a = TensorView::new(
         &[1., 99., 2., 99., 3.],
         TensorMetadata::strided(DType::F32, TensorShape::new(&[3]).unwrap(), &[2]).unwrap(),

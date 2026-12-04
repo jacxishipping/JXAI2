@@ -1,0 +1,223 @@
+#[path = "support/gguf.rs"]
+mod gguf;
+#[path = "../examples/support/transformer.rs"]
+mod transformer;
+use rci_kernels::registry::KernelRegistry;
+use rci_runtime::{
+    decoder::IncrementalDecoder,
+    llama::{LlamaLoadError, LlamaLoadOptions, load_llama_f32},
+};
+use std::io::{Cursor, Read, Seek, SeekFrom};
+const BUDGET: u64 = 8 * 1024 * 1024;
+fn fixture() -> gguf::File {
+    let f = transformer::fixture(4, 2, 4, 9, 2, vec![1, 4, 2]).unwrap();
+    gguf::File::from_weights(4, 2, 4, 9, 2, &f.inputs)
+}
+fn load(file: &gguf::File) -> Result<rci_runtime::llama::LoadedLlama, LlamaLoadError> {
+    load_llama_f32(
+        &mut Cursor::new(file.bytes().0),
+        &LlamaLoadOptions::default(),
+    )
+}
+#[test]
+fn gguf_transposition_and_rotary_conversion_preserve_full_and_chunked_logits() {
+    for (heads, kv) in [(1, 1), (2, 2), (4, 2), (4, 1)] {
+        for d in [2, 4, 8] {
+            let ids = [1, 4, 2, 0, 6];
+            let f = transformer::fixture(heads, kv, d, 9, 2, ids.to_vec()).unwrap();
+            let expected = f
+                .plan
+                .execute_with_tokens(&f.inputs, &f.tokens, &KernelRegistry::new())
+                .unwrap()
+                .output(1)
+                .unwrap()
+                .as_slice()
+                .to_vec();
+            let file = gguf::File::from_weights(heads, kv, d, 9, 2, &f.inputs);
+            let loaded = load(&file).unwrap();
+            assert_eq!(loaded.token_pieces.len(), 7);
+            assert_eq!(loaded.bos_token, Some(1));
+            assert_eq!(loaded.eos_token, Some(2));
+            let mut state = IncrementalDecoder::new(loaded.weights, BUDGET).unwrap();
+            let mut actual = state.step(&ids[..2]).unwrap().logits.as_slice().to_vec();
+            actual.extend_from_slice(state.step(&ids[2..]).unwrap().logits.as_slice());
+            for (a, b) in actual.iter().zip(&expected) {
+                assert!((a - b).abs() < 3e-5 * (1. + b.abs()), "{a} != {b}");
+            }
+        }
+    }
+}
+#[test]
+fn tied_output_and_default_head_count_are_supported() {
+    let f = transformer::fixture(2, 2, 4, 9, 1, vec![1, 4, 2]).unwrap();
+    let mut file = gguf::File::from_weights(2, 2, 4, 9, 1, &f.inputs);
+    let embedding = file.tensors[0].clone();
+    let last = file.tensors.last_mut().unwrap();
+    last.values = embedding.values;
+    last.dims = embedding.dims;
+    let explicit = load(&file).unwrap();
+    file.tensors.pop();
+    file.metadata
+        .retain(|(k, _)| k != "llama.attention.head_count_kv");
+    let tied = load(&file).unwrap();
+    let a = IncrementalDecoder::new(explicit.weights, BUDGET)
+        .unwrap()
+        .step(&[1, 4, 2])
+        .unwrap();
+    let b = IncrementalDecoder::new(tied.weights, BUDGET)
+        .unwrap()
+        .step(&[1, 4, 2])
+        .unwrap();
+    assert_eq!(a.logits.as_slice(), b.logits.as_slice());
+}
+struct Observed {
+    input: Cursor<Vec<u8>>,
+    payload: u64,
+    read_payload: bool,
+}
+impl Read for Observed {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        if self.input.position() >= self.payload && !out.is_empty() {
+            self.read_payload = true;
+        }
+        self.input.read(out)
+    }
+}
+impl Seek for Observed {
+    fn seek(&mut self, pos: SeekFrom) -> std::io::Result<u64> {
+        self.input.seek(pos)
+    }
+}
+fn preflight_rejects(file: &gguf::File, options: &LlamaLoadOptions) {
+    let (bytes, payload) = file.bytes();
+    let mut reader = Observed {
+        input: Cursor::new(bytes),
+        payload: payload as u64,
+        read_payload: false,
+    };
+    assert!(load_llama_f32(&mut reader, options).is_err());
+    assert!(!reader.read_payload);
+}
+#[test]
+fn invalid_metadata_rejects_before_any_payload_read() {
+    for (key, value) in [
+        ("general.architecture", gguf::Meta::Text("qwen2".into())),
+        ("llama.rope.scaling.type", gguf::Meta::Text("yarn".into())),
+        ("llama.rope.scale_linear", gguf::Meta::Float(2.)),
+        (
+            "llama.tensor_data_layout",
+            gguf::Meta::Text("Meta AI original pth".into()),
+        ),
+        ("llama.expert_count", gguf::Meta::Number(8)),
+        ("llama.attention.head_count", gguf::Meta::Number(3)),
+        ("llama.rope.dimension_count", gguf::Meta::Number(2)),
+        ("llama.vocab_size", gguf::Meta::Number(8)),
+        ("tokenizer.ggml.bos_token_id", gguf::Meta::Number(7)),
+        (
+            "llama.attention.layer_norm_rms_epsilon",
+            gguf::Meta::Float(f32::NAN),
+        ),
+    ] {
+        let mut file = fixture();
+        file.metadata.retain(|(k, _)| k != key);
+        file.metadata.push((key.into(), value));
+        preflight_rejects(&file, &LlamaLoadOptions::default());
+    }
+    let mut file = fixture();
+    file.metadata.retain(|(k, _)| k != "tokenizer.ggml.tokens");
+    preflight_rejects(&file, &LlamaLoadOptions::default());
+}
+#[test]
+fn all_tensor_mappings_types_and_budgets_are_checked_before_payload() {
+    for variant in 0..5 {
+        let mut file = fixture();
+        match variant {
+            0 => {
+                file.tensors[3].dims.swap(0, 1);
+            }
+            1 => {
+                file.tensors[2].kind = 1;
+            }
+            2 => {
+                file.tensors[2].name = "blk.0.attn_q.bias".into();
+            }
+            3 => {
+                file.tensors.remove(2);
+            }
+            _ => {
+                let mut t = file.tensors[1].clone();
+                t.name = "unexpected.weight".into();
+                file.tensors.push(t);
+            }
+        }
+        preflight_rejects(&file, &LlamaLoadOptions::default());
+    }
+    preflight_rejects(
+        &fixture(),
+        &LlamaLoadOptions {
+            max_weight_bytes: 1,
+            ..Default::default()
+        },
+    );
+    preflight_rejects(
+        &fixture(),
+        &LlamaLoadOptions {
+            context_limit: Some(33),
+            ..Default::default()
+        },
+    );
+}
+#[test]
+fn nonfinite_weights_and_exact_budget_boundary() {
+    let file = fixture();
+    let loaded = load(&file).unwrap();
+    let bytes = loaded.weights.retained_payload_bytes();
+    let options = LlamaLoadOptions {
+        max_weight_bytes: bytes,
+        context_limit: Some(8),
+        ..Default::default()
+    };
+    let loaded = load_llama_f32(&mut Cursor::new(file.bytes().0), &options).unwrap();
+    assert_eq!(loaded.weights.config().context, 8);
+    preflight_rejects(
+        &file,
+        &LlamaLoadOptions {
+            max_weight_bytes: bytes - 1,
+            ..Default::default()
+        },
+    );
+    let mut file = file;
+    file.tensors.last_mut().unwrap().values[0] = f32::INFINITY;
+    assert!(matches!(load(&file), Err(LlamaLoadError::Tensor(_))));
+}
+
+#[test]
+fn weight_read_failure_is_structured_and_exposes_no_partial_model() {
+    struct Failing {
+        input: Cursor<Vec<u8>>,
+        payload: u64,
+    }
+    impl Read for Failing {
+        fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+            if self.input.position() >= self.payload {
+                return Err(std::io::Error::other("injected payload failure"));
+            }
+            self.input.read(out)
+        }
+    }
+    impl Seek for Failing {
+        fn seek(&mut self, from: SeekFrom) -> std::io::Result<u64> {
+            self.input.seek(from)
+        }
+    }
+    let (bytes, payload) = fixture().bytes();
+    let mut input = Failing {
+        input: Cursor::new(bytes),
+        payload: payload as u64,
+    };
+    assert!(matches!(
+        load_llama_f32(&mut input, &LlamaLoadOptions::default()),
+        Err(LlamaLoadError::Io(_))
+    ));
+    assert!(load(&fixture()).is_ok());
+}

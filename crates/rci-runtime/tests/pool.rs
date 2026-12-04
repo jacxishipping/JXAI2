@@ -58,7 +58,7 @@ fn explicit_configuration_is_validated_before_spawn() {
 #[test]
 fn requests_match_direct_results_with_one_two_and_four_workers() {
     let plan = plan();
-    let registry = Arc::new(KernelRegistry::new());
+    let registry = Arc::new(KernelRegistry::scalar());
     for workers in [1, 2, 4] {
         let pool = WorkerPool::new(PoolConfig {
             workers,
@@ -106,7 +106,7 @@ fn requests_match_direct_results_with_one_two_and_four_workers() {
 #[test]
 fn invalid_request_does_not_poison_the_next_request() {
     let plan = plan();
-    let registry = Arc::new(KernelRegistry::new());
+    let registry = Arc::new(KernelRegistry::scalar());
     let pool = WorkerPool::new(PoolConfig {
         workers: 1,
         queue_capacity: 2,
@@ -126,7 +126,7 @@ fn invalid_request_does_not_poison_the_next_request() {
 #[test]
 fn results_outlive_pool_and_shared_execution_resources() {
     let plan = plan();
-    let registry = Arc::new(KernelRegistry::new());
+    let registry = Arc::new(KernelRegistry::scalar());
     let pool = WorkerPool::new(PoolConfig {
         workers: 2,
         queue_capacity: 4,
@@ -150,7 +150,7 @@ fn results_outlive_pool_and_shared_execution_resources() {
 #[test]
 fn creating_and_dropping_pools_releases_shared_resources() {
     let plan = plan();
-    let registry = Arc::new(KernelRegistry::new());
+    let registry = Arc::new(KernelRegistry::scalar());
     for i in 0..20 {
         let pool = WorkerPool::new(PoolConfig {
             workers: 2,
@@ -194,7 +194,7 @@ fn completed_results_hold_budget_until_drop_and_success_shrinks_reservation() {
     })
     .unwrap();
     let plan = tight_plan(24);
-    let registry = Arc::new(KernelRegistry::new());
+    let registry = Arc::new(KernelRegistry::scalar());
     let result = pool
         .try_submit(Arc::clone(&plan), Arc::clone(&registry), inputs(1))
         .unwrap()
@@ -227,7 +227,7 @@ fn oversized_inputs_fail_before_queueing_or_reserving() {
     data.extend([1f32, 2.]);
     let inputs = vec![OwnedTensor::from_vec(TensorShape::new(&[2]).unwrap(), data, 128).unwrap()];
     assert!(matches!(
-        pool.try_submit(tight_plan(16), Arc::new(KernelRegistry::new()), inputs),
+        pool.try_submit(tight_plan(16), Arc::new(KernelRegistry::scalar()), inputs),
         Err(PoolError::Execution(RuntimeError::LimitExceeded(_)))
     ));
     assert_eq!(pool.reserved_payload_bytes(), 0);
@@ -240,7 +240,7 @@ fn zero_budget_supports_empty_requests_only() {
         max_payload_bytes: 0,
     })
     .unwrap();
-    let registry = Arc::new(KernelRegistry::new());
+    let registry = Arc::new(KernelRegistry::scalar());
     assert!(matches!(
         pool.try_submit(tight_plan(16), Arc::clone(&registry), inputs(1)),
         Err(PoolError::PayloadBudgetExceeded)

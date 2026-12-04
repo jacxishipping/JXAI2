@@ -32,7 +32,7 @@
 
 ## Status
 
-The documents define the project plan. Workspace foundations, hardware discovery, checked tensor views, scalar FP32 kernels, bounded GGUF inspection, memory foundations, deterministic dispatch and verified microbenchmarks are implemented; model execution and performance targets have not been achieved. See the implementation status below for verified scope.
+The documents define the project plan. Workspace foundations, hardware discovery, checked tensor views, scalar FP32 kernels, bounded GGUF inspection, memory foundations, deterministic dispatch and verified microbenchmarks are implemented. Explicit incremental FP32 decoding, bounded greedy generation and an experimental Llama FP32 GGUF loader are available; broad model compatibility and performance targets remain open. See the implementation status below for verified scope.
 
 ## Development
 
@@ -50,7 +50,7 @@ cargo test --workspace --locked
 The toolchain is pinned in `rust-toolchain.toml`. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for all checks and the unsafe-code policy, and
 [implementation status](docs/IMPLEMENTATION_STATUS.md) for completed scope and
-next steps. Model inference is not implemented.
+next steps. See the [Llama FP32 GGUF adapter](docs/LLAMA_GGUF.md) for the experimental token-ID inference path.
 
 Inspect this machine as JSON:
 
@@ -82,8 +82,9 @@ types. Quantized files are explicitly unsupported at this stage.
 memory admission; see [memory foundations](docs/MEMORY_FOUNDATIONS.md) for
 mapping safety requirements and current limits.
 
-The built-in kernel registry dispatches seventeen FP32 operations to their
-scalar references with eligibility diagnostics. Inspect its compiled kernels
+The built-in kernel registry retains seventeen scalar FP32 references and
+automatically selects AVX2/NEON for seven contiguous operations when usable.
+See [SIMD kernels](docs/SIMD_KERNELS.md) for tests, measurements and limits. Inspect its compiled kernels
 and an executed dot product:
 
 ```sh
@@ -174,4 +175,10 @@ final logits, validated against independent f64 mathematics. See
 Bounded KV ownership and explicit multi-layer incremental FP32 decoding are
 available; see [KV cache contracts](docs/KV_CACHE.md) and
 [incremental decoder](docs/INCREMENTAL_DECODER.md). [Bounded greedy generation](docs/GENERATION.md) supports token IDs;
-real-checkpoint qualification remains pending.
+the [Llama FP32 GGUF adapter](docs/LLAMA_GGUF.md) loads conventional dense
+Llama weights. [stories260K FP32 reference qualification](docs/LLAMA_QUALIFICATION.md)
+records exact greedy-token agreement with pinned llama.cpp.
+
+Q4_0/Q8_0 block decoding and compressed scalar dot/GEMV/GEMM references are
+available in `rci-quant`; see [quantized kernels](docs/QUANTIZED_KERNELS.md).
+Quantized GGUF model loading and quality qualification remain pending.

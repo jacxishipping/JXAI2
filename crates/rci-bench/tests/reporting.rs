@@ -145,7 +145,7 @@ fn json_report_has_complete_workload_build_selection_samples_and_correctness() {
     assert_eq!(json["preflight_kernel_runs"], 1);
     assert_eq!(report.measured_ns.len(), 3);
     assert!(report.measured_ns.iter().all(|&n| n > 0));
-    assert_eq!(json["selection"]["selected"]["id"], "scalar.f32.gemm");
+    assert_eq!(json["selection"]["selected"]["id"], expected_kernel("gemm"));
     assert_eq!(json["threads"], 1);
     assert!(
         json["model"].is_null() && json["tokens"].is_null() && json["reference_engine"].is_null()
@@ -171,7 +171,7 @@ fn cli_emits_json_for_gemv_and_rejects_invalid_options() {
         String::from_utf8_lossy(&output.stderr)
     );
     let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert_eq!(json["selection"]["selected"]["id"], "scalar.f32.gemv");
+    assert_eq!(json["selection"]["selected"]["id"], expected_kernel("gemv"));
     assert_eq!(json["config"]["n"], 1);
     assert_eq!(json["measured_ns"].as_array().unwrap().len(), 2);
     for args in [
@@ -184,4 +184,17 @@ fn cli_emits_json_for_gemv_and_rejects_invalid_options() {
         assert!(!result.status.success());
         assert!(result.stdout.is_empty());
     }
+}
+
+fn expected_kernel(operation: &str) -> String {
+    let prefix = if rci_kernels::simd::available() {
+        if cfg!(target_arch = "x86_64") {
+            "avx2"
+        } else {
+            "neon"
+        }
+    } else {
+        "scalar"
+    };
+    format!("{prefix}.f32.{operation}")
 }

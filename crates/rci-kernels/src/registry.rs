@@ -6,7 +6,7 @@
 //! use rci_kernels::registry::{KernelRegistry, Request};
 //! use rci_tensor::{DType, TensorMetadata, TensorShape, TensorView};
 //!
-//! let registry = KernelRegistry::new();
+//! let registry = KernelRegistry::scalar();
 //! let metadata = TensorMetadata::contiguous(DType::F32, TensorShape::new(&[3])?)?;
 //! let a = TensorView::new(&[1., 2., 3.], metadata)?;
 //! let result = registry.run(Request::Dot { a: &a, b: &a })?;
@@ -178,7 +178,7 @@ impl Request<'_, '_> {
             Ok(0)
         }
     }
-    fn operands(&self) -> Vec<(&TensorMetadata, usize)> {
+    pub(crate) fn operands(&self) -> Vec<(&TensorMetadata, usize)> {
         match self {
             Self::CausalAttention { q, k, v, out, .. } => vec![
                 (q.metadata(), q.alignment().bytes()),
@@ -234,7 +234,7 @@ impl Request<'_, '_> {
             ],
         }
     }
-    fn validate(&self) -> Result<Workload, KernelError> {
+    pub(crate) fn validate(&self) -> Result<Workload, KernelError> {
         let vector = |name, operands: &[(&TensorMetadata, &'static str)]| {
             validation::vectors(name, operands).map(|n| Workload {
                 dimensions: vec![n],
@@ -493,8 +493,8 @@ struct Candidate {
 }
 
 /// Immutable built-in registry, with capabilities detected at construction.
-/// Only scalar implementations are compiled today. SIMD availability by itself
-/// never creates a candidate. Recreate after changes to process capabilities.
+/// Host-architecture SIMD candidates accompany scalar references; capability
+/// and layout checks gate selection. Recreate after changes to process capabilities.
 pub struct KernelRegistry {
     hardware: HardwareInfo,
     candidates: Vec<Candidate>,
@@ -506,6 +506,13 @@ impl Default for KernelRegistry {
 }
 impl KernelRegistry {
     pub fn new() -> Self {
+        Self::build(true)
+    }
+    /// Register only scalar references, for reproducible oracles and baselines.
+    pub fn scalar() -> Self {
+        Self::build(false)
+    }
+    fn build(optimized: bool) -> Self {
         let operations = [
             (Operation::Add, "scalar.f32.add"),
             (Operation::Multiply, "scalar.f32.multiply"),
@@ -525,7 +532,7 @@ impl KernelRegistry {
             (Operation::Reshape, "scalar.f32.reshape"),
             (Operation::CausalAttention, "scalar.f32.causal_attention"),
         ];
-        let candidates: Vec<_> = operations
+        let mut candidates: Vec<_> = operations
             .into_iter()
             .map(|(operation, id)| Candidate {
                 descriptor: KernelDescriptor {
@@ -555,6 +562,65 @@ impl KernelRegistry {
                 execute: execute_scalar,
             })
             .collect();
+        if optimized {
+            #[cfg(target_arch = "x86_64")]
+            let backend = Some((Architecture::X86_64, "avx2", "avx2.f32"));
+            #[cfg(target_arch = "aarch64")]
+            let backend = Some((Architecture::Aarch64, "neon", "neon.f32"));
+            #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+            let backend: Option<(Architecture, &'static str, &'static str)> = None;
+            if let Some((architecture, feature, prefix)) = backend {
+                for operation in [
+                    Operation::Add,
+                    Operation::Multiply,
+                    Operation::Scale,
+                    Operation::Dot,
+                    Operation::Gemm,
+                    Operation::Gemv,
+                    Operation::AddRows,
+                ] {
+                    let id = match (prefix, operation) {
+                        ("avx2.f32", Operation::Add) => "avx2.f32.add",
+                        ("avx2.f32", Operation::Multiply) => "avx2.f32.multiply",
+                        ("avx2.f32", Operation::Scale) => "avx2.f32.scale",
+                        ("avx2.f32", Operation::Dot) => "avx2.f32.dot",
+                        ("avx2.f32", Operation::Gemm) => "avx2.f32.gemm",
+                        ("avx2.f32", Operation::Gemv) => "avx2.f32.gemv",
+                        ("avx2.f32", Operation::AddRows) => "avx2.f32.add_rows",
+                        (_, Operation::Add) => "neon.f32.add",
+                        (_, Operation::Multiply) => "neon.f32.multiply",
+                        (_, Operation::Scale) => "neon.f32.scale",
+                        (_, Operation::Dot) => "neon.f32.dot",
+                        (_, Operation::Gemm) => "neon.f32.gemm",
+                        (_, Operation::Gemv) => "neon.f32.gemv",
+                        _ => "neon.f32.add_rows",
+                    };
+                    candidates.push(Candidate {
+                        descriptor: KernelDescriptor {
+                            id,
+                            operation,
+                            backend: Backend::Simd,
+                            dtype: Precision::F32,
+                            accumulation: Precision::F32,
+                            architecture: Some(architecture),
+                            required_features: if feature == "avx2" {
+                                &["avx2"]
+                            } else {
+                                &["neon"]
+                            },
+                            layouts: LayoutSupport::Contiguous,
+                            alignment: 4,
+                            reduction_multiple: 1,
+                            accepts_empty: true,
+                            workspace_bytes: 0,
+                            threading: Threading::SingleThreaded,
+                            priority: 10,
+                        },
+                        execute: crate::simd::run,
+                    });
+                }
+            }
+        }
         let mut hardware = HardwareInfo::detect();
         hardware.compiled_kernels = candidates
             .iter()
@@ -770,6 +836,42 @@ mod tests {
                 rejected.rejections,
                 vec![Rejection::FeatureNotUsable("avx2")]
             );
+        }
+    }
+
+    #[test]
+    fn compiled_simd_candidates_fall_back_when_process_features_are_unusable() {
+        for state in [None, Some(false)] {
+            let mut registry = KernelRegistry::new();
+            for feature in &mut registry.hardware.features {
+                feature.process_usable = state;
+            }
+            let values = [1f32; 33];
+            let metadata =
+                TensorMetadata::contiguous(DType::F32, TensorShape::new(&[33]).unwrap()).unwrap();
+            let input = TensorView::new(&values, metadata).unwrap();
+            let result = registry
+                .run(Request::Dot {
+                    a: &input,
+                    b: &input,
+                })
+                .unwrap();
+            assert_eq!(result.report.selected.id, "scalar.f32.dot");
+            assert_eq!(result.scalar_value, Some(33.));
+            for candidate in result
+                .report
+                .candidates
+                .iter()
+                .filter(|c| c.id != "scalar.f32.dot")
+            {
+                assert!(!candidate.eligible);
+                assert!(
+                    candidate
+                        .rejections
+                        .iter()
+                        .any(|r| matches!(r, Rejection::FeatureNotUsable(_)))
+                );
+            }
         }
     }
 

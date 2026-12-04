@@ -577,12 +577,84 @@ On 2026-12-04, pinned Rust 1.85.0 formatting, strict all-target Clippy,
 AArch64 cross-compilation passed. Changes remain local/uncommitted; native ARM
 execution awaits push/CI.
 
+## M2 — Strict FP32 Llama GGUF adapter
+
+Added direct little-endian GGUF weight loading into the incremental decoder,
+with validated Llama metadata, full tensor-name/shape/type mapping, projection
+transposition and interleaved RoPE matching converted Q/K. Optional tied output
+weights are copied/transposed and budgeted. Unknown execution metadata, extra
+tensors, biases, scaled RoPE and non-FP32 types fail explicitly. Complete mapping
+and logical weight admission precede all payload reads; actual allocations are
+budgeted and checked for finite values. A local-GGUF token-ID generation example
+runs without Python or C++ runtime dependencies. Six integration tests cover
+mapping/rotary parity in twelve head/width configurations, tied output, defaults,
+context limits, byte boundaries, injected I/O failure and preflight rejection.
+See [LLAMA_GGUF.md](LLAMA_GGUF.md).
+
+## M2 — First checkpoint/reference demonstration
+
+Loaded pinned ggml-org stories260K FP32 GGUF (SHA-256 recorded) and compared
+against clean llama.cpp revision 59b716523f1ba73be12a9f0f51eb4c072b7fa523.
+Three token-ID prompts each produced sixteen identical greedy IDs. All 512
+first-token probabilities agreed with maximum absolute error below 7e-7
+(tolerance 2e-5), using FP32 K/V cache in both implementations. A reproducible
+comparison script, optional real-checkpoint regression and machine-readable
+report record the evidence. The report identifies the tested dirty worktree
+and exact Rust binary hash. No model weights are committed. This completes the
+narrow first FP32 checkpoint execution/reference slice; broad tokenizer/model
+compatibility, performance qualification and native ARM execution remain open.
+See [LLAMA_QUALIFICATION.md](LLAMA_QUALIFICATION.md).
+On 2026-12-04, pinned Rust 1.85.0 formatting, strict all-target Clippy,
+205 workspace tests and twelve doctests, release build, warning-free docs and
+all-target AArch64 cross-compilation passed. The optional pinned-checkpoint
+regression passed separately. New adapter/qualification work remains local;
+native ARM execution awaits push/CI.
+
+## M3 — Contiguous AVX2/NEON core and dispatch
+
+Added private target-feature kernels and a checked safe wrapper for FP32 Add,
+Multiply, Scale, Dot, GEMM, GEMV and AddRows. Default registry selection checks
+CPU/OS usability, architecture and contiguous layout; explicit scalar-only
+registries preserve reference tests and baseline measurements. Reductions use
+lane-wise FP32 accumulation with documented forward-error bounds; GEMM preserves
+increasing K order without FMA. Seven tests cover differential tails/offsets,
+guards, empty/odd matrices, IEEE values, malformed requests and real-candidate
+fallback with missing feature usability. Full synthetic transformers use default
+dispatch, and the optional real-checkpoint greedy regression passes with AVX2.
+A named-host eight-workload comparison records identical input hashes, verified
+outputs, 100 raw samples each and actual selection reports. Local medians improve
+11.9–32.5× over the checked scalar baseline; this is not llama.cpp or whole-model
+performance qualification. Native ARM/NEON execution remains pending.
+See [SIMD_KERNELS.md](SIMD_KERNELS.md).
+On 2026-12-04, Rust 1.85.0 formatting, strict all-target Clippy, 212 tests and
+12 doctests, release build, warning-free docs and all-target AArch64 checks passed.
+The optional pinned stories260K checkpoint regression also passed with SIMD.
+All new loader/SIMD changes remain local/uncommitted.
+
+## M4 — Q4_0/Q8_0 reference decoding and compressed compute
+
+Replaced the quantization scaffold with explicit little-endian block formats,
+validated borrowed compressed matrices, row decode and FP32-activation dot,
+GEMV and GEMM. All size/index/scale validation precedes output writes; compute
+decodes only 32 FP32 values at a time without full-matrix expansion. No unsafe
+code, dependency or payload allocation is introduced. Pinned ggml C dequantizers
+produce checked-in binary fixtures with source/library/hash provenance. Six tests
+cover bit-exact signed/subnormal scale decoding, packed/signed value order,
+compressed-versus-expanded compute, empty dimensions and malformed/budgetless
+slice errors. Quantized GGUF loading, model ownership, end-to-end quality and
+optimized quantized dispatch remain open. See [QUANTIZED_KERNELS.md](QUANTIZED_KERNELS.md).
+On 2026-12-04, strict all-target Clippy, 218 workspace tests and twelve doctests,
+release build, warning-free documentation, formatting and all-target AArch64
+cross-compilation passed. Original scalar Criterion smoke workloads also passed.
+The optional real-checkpoint regression passed with automatic AVX2 selection.
+New SIMD/quantization changes remain local/uncommitted.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
-formal milestone review/release qualification remains. M2 still requires
-real checkpoint/tokenizer mapping and trained-model generation/reference
-acceptance. M3 SIMD, M4 quantization, M5 prefill optimization, remaining
+formal milestone review/release qualification remains. M2 has a verified
+stories260K FP32 token-ID checkpoint path and reference demonstration; formal
+release acceptance and broader tokenizer compatibility remain open. M3 SIMD, M4 quantization, M5 prefill optimization, remaining
 M6 concurrency/NUMA/batching, M7 compatibility, M8 qualification and M9 stable
 release remain open per ROADMAP.md. Existing request-pool/admission foundations
 do not complete the later concurrency milestone. Performance/quality/release
@@ -590,7 +662,7 @@ criteria require actual evidence and cannot be inferred from implemented code.
 
 ## Next work
 
-Qualify a specific checkpoint/tokenizer mapping and reference greedy output
-using the explicit incremental decoder. The user has been asked for a local GGUF
-path or authorization to obtain a small public checkpoint and reference fixtures.
+Continue remaining M3 native ARM qualification and vector operations, and
+M4 quantized decoding/execution without full-model FP32 expansion. The first local FP32 checkpoint/reference slice is
+now demonstrated; additional tokenizer and checkpoint mappings remain tracked.
 License, support policy and hardware qualification remain explicit release inputs.

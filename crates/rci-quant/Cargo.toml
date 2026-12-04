@@ -1,6 +1,6 @@
 [package]
 name = "rci-quant"
-description = "Explicit quantization block formats and decoders (planned)."
+description = "Checked Q4_0/Q8_0 compressed weights and scalar reference compute."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -385,21 +385,27 @@ pub struct BenchmarkReport {
 }
 
 pub fn run(config: BenchmarkConfig) -> Result<BenchmarkReport, BenchError> {
+    run_with_registry(config, &KernelRegistry::new())
+}
+/// Same benchmark scope and verification with explicit scalar/automatic registry.
+pub fn run_with_registry(
+    config: BenchmarkConfig,
+    registry: &KernelRegistry,
+) -> Result<BenchmarkReport, BenchError> {
     let mut workload = BenchmarkWorkload::new(config.clone())?;
-    let registry = KernelRegistry::new();
-    workload.run(&registry)?;
+    workload.run(registry)?;
     workload.verify()?;
     let input_sha256 = workload.input_sha256();
     let environment = Environment::capture();
     for _ in 0..config.warmup_runs {
-        workload.run(&registry)?;
+        workload.run(registry)?;
     }
     let metrics_before = MemoryMetrics::capture().into();
     let mut measured_ns = Vec::with_capacity(config.measured_runs as usize);
     let mut selection = None;
     for _ in 0..config.measured_runs {
         let start = Instant::now();
-        let report = workload.run(&registry)?;
+        let report = workload.run(registry)?;
         let ns = u64::try_from(start.elapsed().as_nanos())
             .map_err(|_| BenchError::InvalidConfig("duration overflow"))?;
         measured_ns.push(ns);

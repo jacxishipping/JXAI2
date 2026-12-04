@@ -8,9 +8,10 @@ values to `run`. The registry module has a runnable dot-product example.
 cargo run -p rci-kernels --example inspect-kernels --locked
 ```
 
-The inspector prints detected hardware, seventeen compiled scalar descriptors, and
-the selection report from an executed dot product whose result is 14. It makes
-no SIMD or throughput claim.
+The inspector prints detected hardware, compiled scalar and native SIMD descriptors,
+and the selection report from an executed dot product whose result is 14.
+Successful reports identify the actual selected implementation; throughput
+requires separate measurement.
 
 ## Contract
 
@@ -51,12 +52,12 @@ other scalar candidates need none. They always provide a
 fallback for valid FP32 requests in the built-in registry. Malformed requests
 return typed errors, rather than being made valid by fallback.
 
-Only scalar candidates exist in production today. Tests inject private mock
-candidates to check rejection and deterministic ordering; those mocks are not
-optimized implementations and never establish SIMD execution support. Adding
-future optimized candidates requires actual compiled entry points plus tests and
-operation-specific stride/alignment constraints. The current descriptor schema
-is a foundation and does not express every future SIMD packing requirement.
+The default registry adds AVX2 candidates on x86-64 and NEON candidates on
+AArch64 for seven contiguous FP32 operations. These implementations have actual
+compiled entry points, separate checked wrappers and differential tests.
+`KernelRegistry::scalar()` forces the scalar references for oracles/baselines.
+See [SIMD_KERNELS.md](SIMD_KERNELS.md) for exact operations, numerical reduction
+contracts, unsafe review and available measurement/native hardware evidence.
 
 ## Diagnostics and limits
 
@@ -75,7 +76,7 @@ crate. This avoids implying that hardware capability creates executable code.
 Capabilities are sampled at construction, not pinned to a CPU or continuously
 refreshed. The existing heterogeneous-CPU and compiler target-feature caveats
 in HARDWARE_DISCOVERY.md apply. There is no autotuning, affinity, parallel
-execution, quantized dispatch, external registration or forced backend option.
+execution, quantized dispatch, external registration or arbitrary forced-ISA option.
 Only attention has a typed scratch handoff; generic fixed candidate scratch remains unsupported. Source scalar loops may be autovectorized by the compiler.
 Reports and metadata are allocated during dispatch; overhead has not been tuned.
 

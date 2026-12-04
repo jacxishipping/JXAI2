@@ -491,6 +491,7 @@ name = "rci-runtime"
 version = "0.1.0"
 dependencies = [
  "rci-attention",
+ "rci-gguf",
  "rci-kernels",
  "rci-tensor",
 ]
