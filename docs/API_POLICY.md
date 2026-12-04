@@ -1,8 +1,10 @@
 # Rust API and versioning policy
 
-This is the policy for preparing the stable library, **not a declaration that
-the current 0.1.0 workspace is v1.0 stable**. Publishing remains disabled until
-release qualification is complete. The owner approved Apache-2.0 on 2026-12-04;
+The workspace version is **1.0.0, prepared for release qualification**. The stable
+contract takes effect only when tag `v1.0.0` is published with acceptance evidence
+for its exact commit; a version string alone is not acceptance. Registry crate
+publishing remains disabled because distribution is the complete source SDK.
+The owner approved Apache-2.0 on 2026-12-04;
 the repository license is in `LICENSE`, separately from external asset licenses.
 The supported platform/model
 scope is the [support matrix](SUPPORT_MATRIX.md), and the consumable integration
@@ -20,9 +22,9 @@ qualified merely because compilation succeeds.
 All thirteen packages currently share one workspace version and release together.
 `rci-runtime` is the main application library. `rci-core` and `rci-scheduler` are
 reserved empty crate boundaries, not implemented facade/scheduler APIs. Public
-items in the other crates are usable Rust interfaces; their provisional status
-does not make breaking changes invisible. Do not advertise an API freeze until
-the release acceptance record approves it.
+items in the other crates are usable Rust interfaces. The [candidate API review](API_REVIEW.md)
+defines the proposed stable boundary; the release acceptance record activates
+its freeze at the published version. Reserved crates do not promise future APIs.
 
 ## Version changes
 

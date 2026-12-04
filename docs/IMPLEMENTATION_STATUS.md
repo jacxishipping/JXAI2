@@ -1432,3 +1432,22 @@ unreviewed signature/inventory change. A separate identity ledger prevents silen
 checkpoint-ID retargeting. All 27 Python policy/integrity tests and strict runtime
 Clippy pass locally. This is candidate interface review, not the final stable
 freeze/publication; M8/M9 still require exact release acceptance and artifacts.
+
+## M9 — Versioned source SDK candidate
+
+All thirteen workspace crates are prepared at 1.0.0. Only local SDK versions
+change in the root/fuzz lockfiles; every external dependency record is unchanged.
+The locked workspace check and all five runtime doctests pass locally. The
+[version 1 support contract](SUPPORT_POLICY.md) defines the tested targets/MSRV,
+source-only distribution, maintenance/compatibility policy and explicit known
+limits. The SDK guide's external document links now select the intended `v1.0.0`
+tag, which must be published and verified before claiming those URLs are live.
+
+The stable API freeze takes effect only upon accepted publication of the exact
+qualified tag. Neither a workspace version change nor the changelog is acceptance.
+Registry publishing remains disabled intentionally: this deliverable is the
+complete source workspace plus versioned API HTML and qualification artifacts,
+not independently packaged crates.io crates. Exact candidate native/safety/fuzz/
+advisory/performance/API/baseline/source-reproduction outcomes and publication
+still need to be observed. The previous API-snapshot and baseline workflows at
+`cbd00ad` passed, but do not stand in for the final versioned source checks.

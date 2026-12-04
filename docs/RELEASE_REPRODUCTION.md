@@ -1,7 +1,9 @@
 # Source packaging and release reproduction
 
-No stable SDK release is approved or published. This procedure prepares a
-verifiable **source snapshot**, which is a prerequisite for release artifacts,
+The 1.0.0 workspace is prepared for exact-source release qualification. Stable
+acceptance is established by the published tag and its qualification record, not
+this version string. This procedure prepares a verifiable **source snapshot**,
+which is a prerequisite for release artifacts,
 not a substitute for [milestone acceptance](MILESTONE_ACCEPTANCE.md), licensing,
 an API freeze or a qualified release candidate.
 
@@ -77,7 +79,9 @@ native binaries across environments.
 
 ## Publication gate
 
-Keep `publish = false` until release qualification approves the exact candidate.
+Keep `publish = false` for the source SDK: individual registry packages are not
+part of this distribution. Release qualification must approve the exact candidate
+before publishing its versioned source and documentation assets.
 The owner approved Apache-2.0 on 2026-12-04; the root `LICENSE` and all package
 metadata now record that decision. Model/dataset/reference licenses remain
 separate; source packaging grants no extra rights in those assets.

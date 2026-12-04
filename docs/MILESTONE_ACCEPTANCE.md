@@ -188,9 +188,9 @@ check, not passing undefined-behavior coverage.
 
 | Original work/exit | Current evidence or action |
 |---|---|
-| Stable public API/freeze | Provisional 0.1.0; all public modules/types/defaults/error/lifetime/ownership semantics need a final recorded freeze decision |
+| Stable public API/freeze | Workspace prepared as 1.0.0 candidate; [API review](API_REVIEW.md) records the proposed boundary. Acceptance/freeze requires exact-source release qualification and publication |
 | API documentation | Warning-denying generated Rustdoc, SDK guide compiled as a doctest; published versioned API HTML still required |
-| Support configurations and limitations | Matrix/catalogue plus adapter/quality/memory/concurrency documents; final versioned release contract still required |
+| Support configurations and limitations | Matrix/catalogue plus adapter/quality/memory/concurrency documents; [version 1 support contract](SUPPORT_POLICY.md) defines distribution, maintenance and limitations, effective upon accepted publication |
 | Semantic versioning policy | [API policy](API_POLICY.md), including source API versus ABI, exhaustive enums/struct fields, MSRV and independent JSON schema |
 | Examples/integration guide | Working native examples and compile-checked [SDK guide](INTEGRATION_GUIDE.md) |
 | Artifacts/reproducible instructions | [Verified source packaging/rebuild procedure](RELEASE_REPRODUCTION.md) and CI are implemented; actual candidate execution, final artifacts/checksums and publication remain required |

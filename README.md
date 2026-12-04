@@ -37,8 +37,10 @@ FP32 kernels, incremental decoding, chunked prefill, greedy generation and bound
 concurrent request hosting. Four strict architecture profiles cover seven exact
 qualified GGUF artifacts; retained Q4_0/Q8_0/BF16 weights use FP32 activations.
 Text support is limited to the explicitly qualified Llama/Qwen2 tokenizer profiles.
-The SDK remains provisional and unpublished, with final release qualification
-open. The repository is licensed under [Apache-2.0](LICENSE), approved by its
+The workspace is prepared as the 1.0.0 candidate, with exact-source release
+qualification and publication still required. The stable contract takes effect
+with the accepted published tag, as described in the [support policy](docs/SUPPORT_POLICY.md).
+The repository is licensed under [Apache-2.0](LICENSE), approved by its
 owner on 2026-12-04; external assets retain their own licenses.
 See the [roadmap acceptance review](docs/MILESTONE_ACCEPTANCE.md)
 for criterion-level evidence and remaining gates.
