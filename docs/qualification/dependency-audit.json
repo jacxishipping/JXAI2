@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "measured_at_utc": "2026-12-04T16:16:04.739694+00:00",
+  "git_parent": "bafbcf86d285111ab1d18e7f4314380f95f889fa",
+  "git_dirty": true,
+  "auditor": "cargo-audit-audit 0.22.1",
+  "auditor_binary_sha256": "46cac2cc86ecc4e73d08820c71b193387e91509bee546333c5dd83c94995984b",
+  "database_revision": "8dd68b7c17215d78c6e099d5b13e1443128276df",
+  "database_clean": true,
+  "records": [
+    {
+      "workspace": "workspace",
+      "lockfile": "Cargo.lock",
+      "lockfile_sha256": "d692b667726937190dbd9586838ff50a70baa48f8e684d023d166400721d5223",
+      "report": "dependency-audit-workspace.json",
+      "report_sha256": "020122a7fdcec7f8db78a04d78fa1859f7c49a2bae5d0671b752f95c27d6e079",
+      "exit_code": 0,
+      "invocation": [
+        "cargo",
+        "audit",
+        "--db",
+        "target/rustsec-advisory-db",
+        "--file",
+        "Cargo.lock",
+        "--json"
+      ]
+    },
+    {
+      "workspace": "fuzz",
+      "lockfile": "fuzz/Cargo.lock",
+      "lockfile_sha256": "28100b142d591fa4d2d9611286dea501459b7ecabaa8d60c299acafbe26a1bd1",
+      "report": "dependency-audit-fuzz.json",
+      "report_sha256": "93b16682f0747a7a4110f6329e52a885f19e1ac8ca0ef205c43d4303c979f1c4",
+      "exit_code": 0,
+      "invocation": [
+        "cargo",
+        "audit",
+        "--db",
+        "target/rustsec-advisory-db",
+        "--no-fetch",
+        "--file",
+        "fuzz/Cargo.lock",
+        "--json"
+      ]
+    }
+  ],
+  "scope": "Current RustSec advisory matching for both complete checked-in lockfiles, with no advisory ignores, severity threshold, OS or architecture filter. No known vulnerability or informational warning reported. Does not audit dependency source code, prove memory safety, establish license choice, or cover unpublished vulnerabilities."
+}

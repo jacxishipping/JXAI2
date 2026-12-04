@@ -66,12 +66,13 @@ bundled or relicensed by this repository.
 
 Linux x86-64 and Linux AArch64 have native CI configurations for the pinned Rust
 toolchain, formatting, warning-denying Clippy/docs, workspace tests, release
-builds and benchmark smoke tests. Gemma commit `91495ab` passed
-both jobs in CI run `47358671623`. The Gemma work also has local x86-64 default
-fixtures, optional trained-checkpoint tests and an AArch64 all-target cross-check;
-native CI for each new commit must be checked separately. Passing a cross-check
-is not native execution, and synthetic native tests do not establish trained
-checkpoint parity on that CPU.
+builds and benchmark smoke tests. Commit `d572d02` passed both default and both
+trained-checkpoint jobs in run `47370121481`. All seven exact identities and all
+eight optional trained-model regressions passed on Intel Xeon Platinum 8573C
+x86-64 and Neoverse N2 ARM64. See the [evidence index](qualification/checkpoint-native-ci.json)
+and [native checkpoint CI](NATIVE_CHECKPOINT_CI.md) for retained complete logs
+and CPU/source/tool identity. Native CI for each new source state must be checked
+separately; a cross-check alone is not native execution.
 
 Recorded performance/placement examples include:
 
@@ -83,8 +84,10 @@ Recorded performance/placement examples include:
 
 Scalar references and runtime feature/OS checks guard AVX2/NEON dispatch.
 Optional AVX-512/SVE are not promised. Trained Gemma/Qwen/Mistral independent
-reference qualification currently describes the local x86-64 host; it does not
-qualify trained ARM64 execution, arbitrary CPUs, operating systems or compilers.
+reference qualification describes its recorded local x86-64 host. Native ARM64
+trained-regression evidence now exists separately for the pinned seven-file
+corpus. Neither establishes support on arbitrary CPUs, operating systems or
+compilers, or repeats the independent reference environment on ARM64.
 
 ## Remaining acceptance
 
@@ -92,7 +95,12 @@ Representative held-out quality/perplexity, broader model/type combinations,
 optimized compressed execution, broad per-CPU performance, steady-state thread
 scaling/tail latency, deduplicated global shared-memory admission and multi-node
 NUMA locality remain open. So do the full
-fuzz/stress/unsafe audit and API/release review; the newly implemented registry
+stress/unsafe audit and API/release review. [Parser fuzzing](PARSER_FUZZING.md)
+now has bounded local and CI AddressSanitizer campaigns, while broader fuzz
+targets and safety qualification remain open. The [locked dependency advisory
+baseline](DEPENDENCY_AUDIT.md) reports no known vulnerabilities or warnings for
+the recorded database and both lockfile hashes; source/unsafe review remains
+separate. The implemented registry
 still requires ongoing qualification when entries or dispatch policies change. License, stable API, versioned
 support policy, publishing and release artifacts require their own completed
 qualification and governance. See [implementation status](IMPLEMENTATION_STATUS.md)

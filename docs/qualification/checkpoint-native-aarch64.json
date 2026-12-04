@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "measured_at_utc": "2026-12-04T15:59:59.224101+00:00",
+  "rust_source_sha256": "f4d084d852f6ea203da75f1c729fdd9f902195ba45f5ebc7be22a54f889d2a11",
+  "rust_git_commit": "d572d023de2283942a1094631dcf2be137266b3b",
+  "rust_git_dirty": false,
+  "rust_example_sha256": "83eb0f26aaf862067f9c5562134a1385a796b519bbd8859635b9ae6d0a830848",
+  "catalogue_sha256": "463331de446287ffa4abe3013992d88a4682459bb6571818ebc761e0a50319d8",
+  "files_manifest_sha256": "fd5d2365c15a6dcf281640c86c4884c8fe8f106676cdd37672dbbbc9b69bf2b5",
+  "qualification_script_sha256": "798d252ad19e9fa1833cb242037359452714a503539f4f561d9734a92b7fc94e",
+  "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)\nbinary: rustc\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\ncommit-date: 2025-02-17\nhost: aarch64-unknown-linux-gnu\nrelease: 1.85.0\nLLVM version: 19.1.7",
+  "platform": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "machine": "aarch64",
+  "context": 128,
+  "budget_mib": 2048,
+  "chunk": 16,
+  "scope": "Exact complete-file SHA256 and length verification, strict registered loading, catalogue dimension/BOS/EOS/attention-policy checks and one committed greedy token for all seven pinned artifacts on the recorded host. Existing reports supply independent mathematical evidence. Does not repeat long generations, tokenizer parity or performance/quality qualification; separately executed checkpoint tests cover longer continuations and window boundaries.",
+  "records": [
+    {
+      "checkpoint_id": "stories260k-f32",
+      "invocation": [
+        "/home/runner/work/JXAI2/JXAI2/target/release/examples/registered-generate",
+        "stories260k-f32",
+        "/home/runner/work/JXAI2/JXAI2/target/checkpoint-corpus/stories260K.gguf",
+        "1",
+        "1",
+        "128",
+        "2048",
+        "16"
+      ],
+      "prompt": [
+        1
+      ],
+      "result": {
+        "architecture": "llama",
+        "cached_tokens": 2,
+        "checkpoint_id": "stories260k-f32",
+        "generated_ids": [
+          403
+        ],
+        "verified_file_len": 1185376,
+        "verified_sha256": "270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d",
+        "weight_payload_bytes": 1171200
+      },
+      "evidence_report": "docs/qualification/stories260k-f32.json"
+    },
+    {
+      "checkpoint_id": "stories260k-q4_0-f32down",
+      "invocation": [
+        "/home/runner/work/JXAI2/JXAI2/target/release/examples/registered-generate",
+        "stories260k-q4_0-f32down",
+        "/home/runner/work/JXAI2/JXAI2/target/checkpoint-corpus/stories260K-Q4_0-f32down.gguf",
+        "1",
+        "1",
+        "128",
+        "2048",
+        "16"
+      ],
+      "prompt": [
+        1
+      ],
+      "result": {
+        "architecture": "llama",
+        "cached_tokens": 2,
+        "checkpoint_id": "stories260k-q4_0-f32down",
+        "generated_ids": [
+          403
+        ],
+        "verified_file_len": 370720,
+        "verified_sha256": "c56de803f40abc25afd6d346008a9e876a4c4150640328c07c0dc9d7bdf637c2",
+        "weight_payload_bytes": 356320
+      },
+      "evidence_report": "docs/qualification/stories260k-quantized.json"
+    },
+    {
+      "checkpoint_id": "stories260k-q8_0-f32down",
+      "invocation": [
+        "/home/runner/work/JXAI2/JXAI2/target/release/examples/registered-generate",
+        "stories260k-q8_0-f32down",
+        "/home/runner/work/JXAI2/JXAI2/target/checkpoint-corpus/stories260K-Q8_0-f32down.gguf",
+        "1",
+        "1",
+        "128",
+        "2048",
+        "16"
+      ],
+      "prompt": [
+        1
+      ],
+      "result": {
+        "architecture": "llama",
+        "cached_tokens": 2,
+        "checkpoint_id": "stories260k-q8_0-f32down",
+        "generated_ids": [
+          403
+        ],
+        "verified_file_len": 489248,
+        "verified_sha256": "965d20776151fb925b3fe69cf13b683b4d0747fc3825ee752cfeda423a57f38f",
+        "weight_payload_bytes": 474848
+      },
+      "evidence_report": "docs/qualification/stories260k-quantized.json"
+    },
+    {
+      "checkpoint_id": "stories260k-bf16",
+      "invocation": [
+        "/home/runner/work/JXAI2/JXAI2/target/release/examples/registered-generate",
+        "stories260k-bf16",
+        "/home/runner/work/JXAI2/JXAI2/target/checkpoint-corpus/stories260K-BF16.gguf",
+        "1",
+        "1",
+        "128",
+        "2048",
+        "16"
+      ],
+      "prompt": [
+        1
+      ],
+      "result": {
+        "architecture": "llama",
+        "cached_tokens": 2,
+        "checkpoint_id": "stories260k-bf16",
+        "generated_ids": [
+          403
+        ],
+        "verified_file_len": 601248,
+        "verified_sha256": "633551c4cd934c2090c88fd56a8e7b1263b1bc6e91b22e41f398a16f4245ebb0",
+        "weight_payload_bytes": 587008
+      },
+      "evidence_report": "docs/qualification/stories260k-bf16.json"
+    },
+    {
+      "checkpoint_id": "qwen2.5-0.5b-instruct-q8_0",
+      "invocation": [
+        "/home/runner/work/JXAI2/JXAI2/target/release/examples/registered-generate",
+        "qwen2.5-0.5b-instruct-q8_0",
+        "/home/runner/work/JXAI2/JXAI2/target/checkpoint-corpus/qwen2.5-0.5b-instruct-q8_0.gguf",
+        "9707",
+        "1",
+        "128",
+        "2048",
+        "16"
+      ],
+      "prompt": [
+        9707
+      ],
+      "result": {
+        "architecture": "qwen2",
+        "cached_tokens": 2,
+        "checkpoint_id": "qwen2.5-0.5b-instruct-q8_0",
+        "generated_ids": [
+          271
+        ],
+        "verified_file_len": 675710816,
+        "verified_sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+        "weight_payload_bytes": 669763072
+      },
+      "evidence_report": "docs/qualification/qwen2.5-0.5b-q8.json"
+    },
+    {
+      "checkpoint_id": "tinymistral-248m-q8_0",
+      "invocation": [
+        "/home/runner/work/JXAI2/JXAI2/target/release/examples/registered-generate",
+        "tinymistral-248m-q8_0",
+        "/home/runner/work/JXAI2/JXAI2/target/checkpoint-corpus/tinymistral-248m.q8_0.gguf",
+        "1,450,4996,338",
+        "1",
+        "128",
+        "2048",
+        "16"
+      ],
+      "prompt": [
+        1,
+        450,
+        4996,
+        338
+      ],
+      "result": {
+        "architecture": "mistral_swa",
+        "cached_tokens": 5,
+        "checkpoint_id": "tinymistral-248m-q8_0",
+        "generated_ids": [
+          9649
+        ],
+        "verified_file_len": 265261344,
+        "verified_sha256": "dc363a8e84cd930b4ab25265ae147a2b9724381fc51d055fa05366565275ebd0",
+        "weight_payload_bytes": 263600768
+      },
+      "evidence_report": "docs/qualification/tinymistral-248m-q8.json"
+    },
+    {
+      "checkpoint_id": "gemma3-270m-q8_0",
+      "invocation": [
+        "/home/runner/work/JXAI2/JXAI2/target/release/examples/registered-generate",
+        "gemma3-270m-q8_0",
+        "/home/runner/work/JXAI2/JXAI2/target/checkpoint-corpus/gemma-3-270m-Q8_0.gguf",
+        "2,9259",
+        "1",
+        "128",
+        "2048",
+        "16"
+      ],
+      "prompt": [
+        2,
+        9259
+      ],
+      "result": {
+        "architecture": "gemma3",
+        "cached_tokens": 3,
+        "checkpoint_id": "gemma3-270m-q8_0",
+        "generated_ids": [
+          236764
+        ],
+        "verified_file_len": 291543744,
+        "verified_sha256": "e00cf79514204dfe2f4d6943f277ffea7fd8a4c8e955b4b7a869cfc157694881",
+        "weight_payload_bytes": 463276544
+      },
+      "evidence_report": "docs/qualification/gemma3-270m-q8.json"
+    }
+  ]
+}

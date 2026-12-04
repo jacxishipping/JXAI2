@@ -91,4 +91,8 @@ checked through the release inspection CLI: 32 valid files accepted and six
 malformed files rejected. The report pins the parent commit, dirty source-file
 hashes, separate lockfile, harness, seed generator, workflow, binary, compiler,
 CPU, campaign command and [compressed raw log](qualification/gguf-parser-fuzz-x86_64.log.gz).
-This is a local campaign; CI results are separate evidence.
+The separate [native x86-64 CI report](qualification/gguf-parser-fuzz-x86_64-ci.json)
+records run `47372542107` on commit `bafbcf8`: 8,690,613 inputs in 181 seconds,
+successful job completion and matching source/lock fingerprints. The complete
+[CI raw log](qualification/gguf-parser-fuzz-x86_64-ci.log.gz) and downloaded
+artifact manifest are retained separately from the local campaign.

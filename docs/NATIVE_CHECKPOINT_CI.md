@@ -83,4 +83,21 @@ Registry commit `f0a14e4` passed the original default native jobs in CI run
 `47366220038`; those jobs did not execute trained-model tests. Locally, the new
 preparation script fetched the pinned tiny FP32 file, regenerated all three
 derivatives with exact matching hashes and verified the existing three larger
-files. Native trained-model results will be recorded after the new jobs finish.
+files.
+
+Commit `d572d02` passed all four jobs in run `47370121481`: both default jobs
+and both trained-checkpoint jobs. The [retained evidence index](qualification/checkpoint-native-ci.json)
+includes the successful job results and hashes of every downloaded artifact
+file. The committed evidence includes each host's exact-identity report,
+CPU report and compressed complete regression log:
+
+| Native runner | Seven exact artifacts | Eight release regressions | Identity report | Regression log |
+|---|---|---|---|---|
+| x86-64 Intel Xeon Platinum 8573C | Passed | Passed | [report](qualification/checkpoint-native-x86_64.json) | [raw log](qualification/checkpoint-native-x86_64-regressions.log.gz) |
+| ARM64 Neoverse N2 | Passed | Passed | [report](qualification/checkpoint-native-aarch64.json) | [raw log](qualification/checkpoint-native-aarch64-regressions.log.gz) |
+
+Both reports identify Rust source fingerprint
+`f4d084d852f6ea203da75f1c729fdd9f902195ba45f5ebc7be22a54f889d2a11`.
+This proves the listed trained-model regressions on these native hosts, including
+the longer hybrid/window transitions. It does not retroactively rerun the
+independent mathematical oracles or establish speed/quality on arbitrary CPUs.

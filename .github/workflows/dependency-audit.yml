@@ -1,0 +1,52 @@
+name: Dependency advisory audit
+
+on:
+  push:
+    paths:
+      - 'Cargo.lock'
+      - 'fuzz/Cargo.lock'
+      - '.github/workflows/dependency-audit.yml'
+  pull_request:
+    paths:
+      - 'Cargo.lock'
+      - 'fuzz/Cargo.lock'
+      - '.github/workflows/dependency-audit.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '43 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  rustsec:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned advisory scanner
+        run: cargo install cargo-audit --version 0.22.1 --locked
+      - name: Record audited input and tool identity
+        run: |
+          mkdir -p target/advisory-evidence
+          git rev-parse HEAD > target/advisory-evidence/commit.txt
+          sha256sum Cargo.lock fuzz/Cargo.lock > target/advisory-evidence/lockfiles.sha256
+          cargo audit --version > target/advisory-evidence/auditor.txt
+          rustc -Vv > target/advisory-evidence/rustc.txt
+      - name: Audit complete inference workspace lockfile
+        run: |
+          cargo audit --db target/advisory-db --file Cargo.lock --deny warnings --json \
+            > target/advisory-evidence/workspace.json
+      - name: Record fetched advisory database revision
+        if: always()
+        run: git -C target/advisory-db rev-parse HEAD > target/advisory-evidence/database-revision.txt
+      - name: Audit separate fuzz lockfile with the same database snapshot
+        if: always()
+        run: |
+          cargo audit --db target/advisory-db --no-fetch --file fuzz/Cargo.lock --deny warnings --json \
+            > target/advisory-evidence/fuzz.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-advisory-audit
+          path: target/advisory-evidence/

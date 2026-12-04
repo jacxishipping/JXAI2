@@ -1162,7 +1162,13 @@ logs on failure as well as success. Local integrity tests, real tiny-model
 download, byte-identical derivative reproduction and all-seven CLI checks passed.
 The workflow YAML and runner matrix parsed successfully. Native execution status
 and limitations are tracked in [native checkpoint CI](NATIVE_CHECKPOINT_CI.md).
-This closes an automation gap, not the full M8 qualification milestone.
+Run `47370121481` on commit `d572d02` passed all four jobs. The seven exact
+identities and all eight optional trained regressions passed natively on both
+Intel Xeon Platinum 8573C x86-64 and Neoverse N2 ARM64. The committed
+`qualification/checkpoint-native-ci.json` index pins the run, job results,
+per-host reports, complete compressed logs and artifact fingerprints. This
+closes native trained-corpus regression coverage for the listed hosts; the
+broader M8 qualification milestone remains open.
 
 ## M8 parser coverage-guided fuzz target
 
@@ -1176,6 +1182,22 @@ time/input/RSS; it preserves logs, source/tool identity, corpus and failures.
 See [parser fuzzing](PARSER_FUZZING.md) for commands, measured evidence and limits.
 This extends the existing bounded property tests; it does not replace loader,
 tokenizer, unsafe-boundary, race or native hardware qualification.
+The final local campaign passed 6,801,312 inputs in 181 seconds with 283 MB peak
+observed RSS. The native CI campaign in run `47372542107` on commit `bafbcf8`
+passed 8,690,613 inputs in 181 seconds. JSON reports and compressed raw logs are
+committed for both; no parser behavior or core runtime dependency changed.
+
+## M8 dependency advisory baseline
+
+Both complete lockfiles passed `cargo-audit 0.22.1` against clean RustSec revision
+`8dd68b7c17215d78c6e099d5b13e1443128276df`: 1597 advisories, 96 inference-workspace
+and 19 separate-fuzz dependencies, no known vulnerabilities or warnings. The
+committed audit index pins both lockfiles, scanner executable, database and raw
+JSON reports. A separate change-triggered/weekly CI workflow audits both against
+one fresh snapshot, rejects vulnerabilities/warnings and preserves evidence.
+See [dependency audit](DEPENDENCY_AUDIT.md) for commands and limits. This is
+advisory matching; dependency source/unsafe review and license/release decisions
+remain distinct open gates.
 
 ## Remaining milestone acceptance
 

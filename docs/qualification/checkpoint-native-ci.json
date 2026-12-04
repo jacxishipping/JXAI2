@@ -1,0 +1,707 @@
+{
+  "schema_version": 1,
+  "ci_run": {
+    "conclusion": "success",
+    "databaseId": 47370121481,
+    "headSha": "d572d023de2283942a1094631dcf2be137266b3b",
+    "jobs": [
+      {
+        "completedAt": "2026-12-04T16:09:45Z",
+        "conclusion": "success",
+        "databaseId": 145170437126,
+        "name": "Trained checkpoints (ubuntu-24.04)",
+        "startedAt": "2026-12-04T15:55:12Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-04T15:55:14Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-04T15:55:13Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:15Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-04T15:55:14Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:24Z",
+            "conclusion": "success",
+            "name": "Install pinned toolchain",
+            "number": 3,
+            "startedAt": "2026-12-04T15:55:15Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:30Z",
+            "conclusion": "success",
+            "name": "Fetch pinned conversion source",
+            "number": 4,
+            "startedAt": "2026-12-04T15:55:24Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:59:25Z",
+            "conclusion": "success",
+            "name": "Build native corpus quantizer",
+            "number": 5,
+            "startedAt": "2026-12-04T15:55:30Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:59:36Z",
+            "conclusion": "success",
+            "name": "Prepare and verify all seven exact artifacts",
+            "number": 6,
+            "startedAt": "2026-12-04T15:59:25Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:59:54Z",
+            "conclusion": "success",
+            "name": "Build native registered generator",
+            "number": 7,
+            "startedAt": "2026-12-04T15:59:36Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:59:59Z",
+            "conclusion": "success",
+            "name": "Qualify exact registry loading and committed first tokens",
+            "number": 8,
+            "startedAt": "2026-12-04T15:59:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T16:09:41Z",
+            "conclusion": "success",
+            "name": "Run every trained-checkpoint regression",
+            "number": 9,
+            "startedAt": "2026-12-04T15:59:59Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T16:09:43Z",
+            "conclusion": "success",
+            "name": "Retain native trained-model evidence",
+            "number": 10,
+            "startedAt": "2026-12-04T16:09:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T16:09:43Z",
+            "conclusion": "success",
+            "name": "Post Fetch pinned conversion source",
+            "number": 19,
+            "startedAt": "2026-12-04T16:09:43Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T16:09:43Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 20,
+            "startedAt": "2026-12-04T16:09:43Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T16:09:43Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 21,
+            "startedAt": "2026-12-04T16:09:43Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/jacxishipping/JXAI2/actions/runs/47370121481/job/145170437126"
+      },
+      {
+        "completedAt": "2026-12-04T15:57:49Z",
+        "conclusion": "success",
+        "databaseId": 145170437622,
+        "name": "Linux (ubuntu-24.04-arm)",
+        "startedAt": "2026-12-04T15:55:14Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-04T15:55:16Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-04T15:55:15Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:16Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-04T15:55:16Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:23Z",
+            "conclusion": "success",
+            "name": "Install pinned toolchain",
+            "number": 3,
+            "startedAt": "2026-12-04T15:55:16Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:28Z",
+            "conclusion": "success",
+            "name": "Run cargo check --workspace --locked",
+            "number": 4,
+            "startedAt": "2026-12-04T15:55:23Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:28Z",
+            "conclusion": "success",
+            "name": "Run cargo fmt --all --check",
+            "number": 5,
+            "startedAt": "2026-12-04T15:55:28Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:37Z",
+            "conclusion": "success",
+            "name": "Run cargo clippy --workspace --all-targets --locked -- -D warnings",
+            "number": 6,
+            "startedAt": "2026-12-04T15:55:28Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:56:33Z",
+            "conclusion": "success",
+            "name": "Run cargo test --workspace --locked",
+            "number": 7,
+            "startedAt": "2026-12-04T15:55:37Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:56:33Z",
+            "conclusion": "success",
+            "name": "Corpus preparation integrity tests",
+            "number": 8,
+            "startedAt": "2026-12-04T15:56:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:04Z",
+            "conclusion": "success",
+            "name": "Run cargo bench -p rci-bench --bench scalar --locked -- --test",
+            "number": 9,
+            "startedAt": "2026-12-04T15:56:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:13Z",
+            "conclusion": "success",
+            "name": "Run cargo build --workspace --release --locked",
+            "number": 10,
+            "startedAt": "2026-12-04T15:57:04Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:32Z",
+            "conclusion": "success",
+            "name": "Native packed GEMM measurements",
+            "number": 11,
+            "startedAt": "2026-12-04T15:57:13Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:34Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "number": 12,
+            "startedAt": "2026-12-04T15:57:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:38Z",
+            "conclusion": "success",
+            "name": "Native worker placement evidence",
+            "number": 13,
+            "startedAt": "2026-12-04T15:57:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:39Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "number": 14,
+            "startedAt": "2026-12-04T15:57:38Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:44Z",
+            "conclusion": "success",
+            "name": "Native NUMA memory-policy evidence",
+            "number": 15,
+            "startedAt": "2026-12-04T15:57:39Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:45Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "number": 16,
+            "startedAt": "2026-12-04T15:57:44Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:46Z",
+            "conclusion": "success",
+            "name": "Run cargo doc --workspace --no-deps --locked",
+            "number": 17,
+            "startedAt": "2026-12-04T15:57:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:47Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 34,
+            "startedAt": "2026-12-04T15:57:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:47Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 35,
+            "startedAt": "2026-12-04T15:57:47Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/jacxishipping/JXAI2/actions/runs/47370121481/job/145170437622"
+      },
+      {
+        "completedAt": "2026-12-04T15:58:07Z",
+        "conclusion": "success",
+        "databaseId": 145170437869,
+        "name": "Linux (ubuntu-24.04)",
+        "startedAt": "2026-12-04T15:55:13Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-04T15:55:16Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-04T15:55:13Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:22Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-04T15:55:16Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:31Z",
+            "conclusion": "success",
+            "name": "Install pinned toolchain",
+            "number": 3,
+            "startedAt": "2026-12-04T15:55:22Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:37Z",
+            "conclusion": "success",
+            "name": "Run cargo check --workspace --locked",
+            "number": 4,
+            "startedAt": "2026-12-04T15:55:31Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:37Z",
+            "conclusion": "success",
+            "name": "Run cargo fmt --all --check",
+            "number": 5,
+            "startedAt": "2026-12-04T15:55:37Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:48Z",
+            "conclusion": "success",
+            "name": "Run cargo clippy --workspace --all-targets --locked -- -D warnings",
+            "number": 6,
+            "startedAt": "2026-12-04T15:55:37Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:56:42Z",
+            "conclusion": "success",
+            "name": "Run cargo test --workspace --locked",
+            "number": 7,
+            "startedAt": "2026-12-04T15:55:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:56:42Z",
+            "conclusion": "success",
+            "name": "Corpus preparation integrity tests",
+            "number": 8,
+            "startedAt": "2026-12-04T15:56:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:18Z",
+            "conclusion": "success",
+            "name": "Run cargo bench -p rci-bench --bench scalar --locked -- --test",
+            "number": 9,
+            "startedAt": "2026-12-04T15:56:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:29Z",
+            "conclusion": "success",
+            "name": "Run cargo build --workspace --release --locked",
+            "number": 10,
+            "startedAt": "2026-12-04T15:57:18Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:49Z",
+            "conclusion": "success",
+            "name": "Native packed GEMM measurements",
+            "number": 11,
+            "startedAt": "2026-12-04T15:57:29Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:51Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "number": 12,
+            "startedAt": "2026-12-04T15:57:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:55Z",
+            "conclusion": "success",
+            "name": "Native worker placement evidence",
+            "number": 13,
+            "startedAt": "2026-12-04T15:57:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:57:57Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "number": 14,
+            "startedAt": "2026-12-04T15:57:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:58:02Z",
+            "conclusion": "success",
+            "name": "Native NUMA memory-policy evidence",
+            "number": 15,
+            "startedAt": "2026-12-04T15:57:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:58:03Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "number": 16,
+            "startedAt": "2026-12-04T15:58:02Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:58:04Z",
+            "conclusion": "success",
+            "name": "Run cargo doc --workspace --no-deps --locked",
+            "number": 17,
+            "startedAt": "2026-12-04T15:58:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:58:05Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 34,
+            "startedAt": "2026-12-04T15:58:04Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:58:05Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 35,
+            "startedAt": "2026-12-04T15:58:05Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/jacxishipping/JXAI2/actions/runs/47370121481/job/145170437869"
+      },
+      {
+        "completedAt": "2026-12-04T16:10:05Z",
+        "conclusion": "success",
+        "databaseId": 145170437896,
+        "name": "Trained checkpoints (ubuntu-24.04-arm)",
+        "startedAt": "2026-12-04T15:55:14Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-04T15:55:16Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-04T15:55:15Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:17Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-04T15:55:16Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:25Z",
+            "conclusion": "success",
+            "name": "Install pinned toolchain",
+            "number": 3,
+            "startedAt": "2026-12-04T15:55:17Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:55:29Z",
+            "conclusion": "success",
+            "name": "Fetch pinned conversion source",
+            "number": 4,
+            "startedAt": "2026-12-04T15:55:25Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:59:24Z",
+            "conclusion": "success",
+            "name": "Build native corpus quantizer",
+            "number": 5,
+            "startedAt": "2026-12-04T15:55:29Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:59:34Z",
+            "conclusion": "success",
+            "name": "Prepare and verify all seven exact artifacts",
+            "number": 6,
+            "startedAt": "2026-12-04T15:59:24Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:59:52Z",
+            "conclusion": "success",
+            "name": "Build native registered generator",
+            "number": 7,
+            "startedAt": "2026-12-04T15:59:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T15:59:59Z",
+            "conclusion": "success",
+            "name": "Qualify exact registry loading and committed first tokens",
+            "number": 8,
+            "startedAt": "2026-12-04T15:59:52Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T16:10:00Z",
+            "conclusion": "success",
+            "name": "Run every trained-checkpoint regression",
+            "number": 9,
+            "startedAt": "2026-12-04T15:59:59Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T16:10:01Z",
+            "conclusion": "success",
+            "name": "Retain native trained-model evidence",
+            "number": 10,
+            "startedAt": "2026-12-04T16:10:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T16:10:01Z",
+            "conclusion": "success",
+            "name": "Post Fetch pinned conversion source",
+            "number": 19,
+            "startedAt": "2026-12-04T16:10:01Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T16:10:02Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 20,
+            "startedAt": "2026-12-04T16:10:01Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-04T16:10:02Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 21,
+            "startedAt": "2026-12-04T16:10:02Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/jacxishipping/JXAI2/actions/runs/47370121481/job/145170437896"
+      }
+    ],
+    "url": "https://github.com/jacxishipping/JXAI2/actions/runs/47370121481"
+  },
+  "rust_source_sha256": "f4d084d852f6ea203da75f1c729fdd9f902195ba45f5ebc7be22a54f889d2a11",
+  "scope": "Native exact-identity verification of all seven catalogue artifacts and all eight optional trained-checkpoint regressions on x86-64 and ARM64. Test durations are diagnostic, not performance comparisons. Historical independent numerical reports remain separately scoped.",
+  "hosts": [
+    {
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "registry_report": "checkpoint-native-x86_64.json",
+      "cpu_report": "checkpoint-native-x86_64-cpu.json",
+      "regressions_log": "checkpoint-native-x86_64-regressions.log.gz",
+      "tests": [
+        {
+          "name": "bf16_checkpoint",
+          "passed": 1,
+          "seconds": 0.12
+        },
+        {
+          "name": "gemma3_checkpoint",
+          "passed": 1,
+          "seconds": 366.61
+        },
+        {
+          "name": "llama_checkpoint",
+          "passed": 1,
+          "seconds": 0.12
+        },
+        {
+          "name": "mistral_checkpoint",
+          "passed": 1,
+          "seconds": 100.19
+        },
+        {
+          "name": "quantized_checkpoint",
+          "passed": 1,
+          "seconds": 0.28
+        },
+        {
+          "name": "qwen2_checkpoint",
+          "passed": 1,
+          "seconds": 69.2
+        },
+        {
+          "name": "registry_checkpoints",
+          "passed": 1,
+          "seconds": 3.52
+        },
+        {
+          "name": "spm_checkpoint",
+          "passed": 1,
+          "seconds": 0.22
+        }
+      ],
+      "artifact_files_sha256": {
+        "JXAI2/JXAI2/target/checkpoint-corpus/stories260k-bf16.quantize.log": "f63ef6a036127173ad743b9f78e84ba830aaa40df14fcf5284e73ac5fe79ee26",
+        "JXAI2/JXAI2/target/checkpoint-corpus/stories260k-q4_0-f32down.quantize.log": "db1a7013c9882dbd4b9d3b99c2972b161db139cae6feb0033fd150b7fdc1ad3c",
+        "JXAI2/JXAI2/target/checkpoint-corpus/stories260k-q8_0-f32down.quantize.log": "66c0360eafe1cc155077e399f44332f4296cc6de7a82d8a36e9a2b691210e35f",
+        "_temp/checkpoint-evidence/CMakeCache.txt": "eb6cad380ed7ac6095d6b87801fd05a171cf875d4e5448752a7cdcff90721af4",
+        "_temp/checkpoint-evidence/conversion-binary.sha256": "d02b17561f6ae2e61d500da05c59d233c857422805e570902b6c6ef32c3852f3",
+        "_temp/checkpoint-evidence/conversion-libraries.sha256": "9117ed2b5384f3178bfb46e032a19ace959dbfbaea11aeedf3f79f5751659206",
+        "_temp/checkpoint-evidence/conversion-revision.txt": "003d6cbb0e2b4b5a324c80a44830065940e8df8e96c8a16651314527c6f02f01",
+        "_temp/checkpoint-evidence/cpu.json": "6c8b893701868b11ed8be26d68ee110a25507a2a173aa0f040051f69798053e4",
+        "_temp/checkpoint-evidence/preparation.json": "a95bf3a154acca88ca447761eeaa76c375bf9c06b57a1519f70474299d316102",
+        "_temp/checkpoint-evidence/registry.json": "1b246e64a785280b53ef038c2a544ba70f4e73092c9cb33fd5135645b3a45feb",
+        "_temp/checkpoint-evidence/regressions.log": "a0ba76c413657c76ed419d6fdc56f53caad573840ac8fdc81ceb02739318f524",
+        "_temp/checkpoint-evidence/rustc.txt": "be9e105cd61ce407c0e06d80a25240f93cc48de72942117e1886f09aa08f9a2a"
+      },
+      "committed_evidence_sha256": {
+        "checkpoint-native-x86_64.json": "1b246e64a785280b53ef038c2a544ba70f4e73092c9cb33fd5135645b3a45feb",
+        "checkpoint-native-x86_64-cpu.json": "6c8b893701868b11ed8be26d68ee110a25507a2a173aa0f040051f69798053e4",
+        "checkpoint-native-x86_64-regressions.log.gz": "6553e18a103d69088d5789bda4543fadf44642076805b620d0dc4b8495decf98"
+      }
+    },
+    {
+      "runner": "ubuntu-24.04-arm",
+      "architecture": "aarch64",
+      "registry_report": "checkpoint-native-aarch64.json",
+      "cpu_report": "checkpoint-native-aarch64-cpu.json",
+      "regressions_log": "checkpoint-native-aarch64-regressions.log.gz",
+      "tests": [
+        {
+          "name": "bf16_checkpoint",
+          "passed": 1,
+          "seconds": 0.13
+        },
+        {
+          "name": "gemma3_checkpoint",
+          "passed": 1,
+          "seconds": 383.34
+        },
+        {
+          "name": "llama_checkpoint",
+          "passed": 1,
+          "seconds": 0.13
+        },
+        {
+          "name": "mistral_checkpoint",
+          "passed": 1,
+          "seconds": 106.05
+        },
+        {
+          "name": "quantized_checkpoint",
+          "passed": 1,
+          "seconds": 0.3
+        },
+        {
+          "name": "qwen2_checkpoint",
+          "passed": 1,
+          "seconds": 73.11
+        },
+        {
+          "name": "registry_checkpoints",
+          "passed": 1,
+          "seconds": 5.34
+        },
+        {
+          "name": "spm_checkpoint",
+          "passed": 1,
+          "seconds": 0.24
+        }
+      ],
+      "artifact_files_sha256": {
+        "JXAI2/JXAI2/target/checkpoint-corpus/stories260k-bf16.quantize.log": "ed5441dc3e71337c8acf91bc4361bb80fa956fc731434fe039c05cc4aa6637ea",
+        "JXAI2/JXAI2/target/checkpoint-corpus/stories260k-q4_0-f32down.quantize.log": "13625a24a621417c2a0960ea09016a6655bb11791416d2a5bc75e18524093f0b",
+        "JXAI2/JXAI2/target/checkpoint-corpus/stories260k-q8_0-f32down.quantize.log": "414484ac311124b800161e38c89e151b5041a92a71764d69b36d35e99c3f7170",
+        "_temp/checkpoint-evidence/CMakeCache.txt": "ae5769989a39878e5b82037cbe932b9cb0aad794da72033cc6e9ab00b8f28db0",
+        "_temp/checkpoint-evidence/conversion-binary.sha256": "c615fd0d9894154076d38c7974441877264d34ecee773b208bd122745bf9d292",
+        "_temp/checkpoint-evidence/conversion-libraries.sha256": "5e5ab710c02829c47b6b7a3948bbadc63470a9463688125278b5ee002f1f2980",
+        "_temp/checkpoint-evidence/conversion-revision.txt": "003d6cbb0e2b4b5a324c80a44830065940e8df8e96c8a16651314527c6f02f01",
+        "_temp/checkpoint-evidence/cpu.json": "e24b61cf4bc6c46ef02b8711ace011b9b5291e75b1788b517a2c34a499dc447c",
+        "_temp/checkpoint-evidence/preparation.json": "5b561007837873cb9ceb8e904d90076f2b875b6019a69345f98b3019175d44b1",
+        "_temp/checkpoint-evidence/registry.json": "379458aaafb30db6a3e637db5bd3e569daa7e9eb31e911510ef2390baf4ff0e8",
+        "_temp/checkpoint-evidence/regressions.log": "35a7f38d49c03fcca846c6e0a326077cfcc778e49fc66f50d819928c5d253d6b",
+        "_temp/checkpoint-evidence/rustc.txt": "5c94f73072a0cd7054bac70ddc8bf45788de1a8e51228fb70f78b8837dd6d2ce"
+      },
+      "committed_evidence_sha256": {
+        "checkpoint-native-aarch64.json": "379458aaafb30db6a3e637db5bd3e569daa7e9eb31e911510ef2390baf4ff0e8",
+        "checkpoint-native-aarch64-cpu.json": "e24b61cf4bc6c46ef02b8711ace011b9b5291e75b1788b517a2c34a499dc447c",
+        "checkpoint-native-aarch64-regressions.log.gz": "56d845966d6fa7266d1dc8eda66526727fe53d9ca12752876f624edefbadc23a"
+      }
+    }
+  ]
+}
