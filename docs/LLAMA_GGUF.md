@@ -69,8 +69,9 @@ Eight loader integration tests check twelve head/width conversion combinations,
 tied output, metadata defaults, context overrides, exact budget boundaries,
 nonfinite payloads, injected payload I/O failure and rejection before payload reads. These fixtures validate
 mapping behavior, including Q4/Q8 embeddings/projections, tied output and mixed
-formats against independently expanded GGUF payloads. Compressed trained-checkpoint
-and quality qualification remain open; [checkpoint/reference evidence](LLAMA_QUALIFICATION.md)
+formats against independently expanded GGUF payloads. [Compressed checkpoint
+comparisons and toy-corpus perplexity](QUANTIZED_QUALIFICATION.md) are recorded;
+representative quality qualification remains open. [FP32 checkpoint/reference evidence](LLAMA_QUALIFICATION.md)
 records successful stories260K FP32 qualification.
 
 The mapping follows the primary [GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md),

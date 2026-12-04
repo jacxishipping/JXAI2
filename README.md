@@ -181,6 +181,7 @@ records exact greedy-token agreement with pinned llama.cpp.
 
 Q4_0/Q8_0 block decoding and compressed scalar dot/GEMV/GEMM references are
 available in `rci-quant`. The GGUF loader and incremental decoder also execute
-compressed Q4_0/Q8_0 matrices with FP32 activations; trained quantized checkpoint
-and quality qualification remain open. See [quantized kernels](docs/QUANTIZED_KERNELS.md).
+compressed Q4_0/Q8_0 matrices with FP32 activations. [Tiny-checkpoint numerical
+and perplexity measurements](docs/QUANTIZED_QUALIFICATION.md) are available;
+representative quality qualification remains open. See [quantized kernels](docs/QUANTIZED_KERNELS.md).
 Quantized GGUF model loading and quality qualification remain pending.

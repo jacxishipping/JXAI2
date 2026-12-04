@@ -69,6 +69,7 @@ and [incremental decoder](INCREMENTAL_DECODER.md) retain and execute Q4_0/Q8_0
 weights with FP32 activations and caches. Synthetic GGUF tests compare all
 compressed projections and embeddings against expanded weights, including tied
 output, mixed storage, chunking and reset. Direct compressed scalar operations
-are reported separately from the FP32 registry; optimized quantized dispatch,
-trained quantized checkpoint comparisons and output/task-quality/perplexity
-measurements remain open. M4 is not yet qualified.
+are reported separately from the FP32 registry. [Tiny checkpoint comparisons
+and toy-corpus perplexity](QUANTIZED_QUALIFICATION.md) are recorded. Optimized
+quantized dispatch, representative held-out quality and task measurements remain open.
+M4 is not yet fully qualified.
