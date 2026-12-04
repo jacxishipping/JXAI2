@@ -35,6 +35,7 @@ pub mod decoder;
 pub mod generation;
 pub mod llama;
 mod memory_plan;
+pub mod placement;
 mod pool;
 pub mod prefill;
 mod session;

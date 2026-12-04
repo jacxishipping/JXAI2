@@ -1,6 +1,7 @@
 //! Bounded request-level parallelism. Operators within each request stay serial.
 use crate::cancellation::CancellationToken;
 use crate::decoder::{DecodeOutput, DecoderError, IncrementalDecoder};
+use crate::placement::{self, PlacementError, PlacementPlan, WorkerBinding, WorkerPlacement};
 use crate::{ExecutionPlan, ExecutionStorage, RuntimeError, TokenInput};
 use rci_kernels::registry::{KernelRegistry, SelectionReport};
 use rci_tensor::OwnedTensor;
@@ -26,6 +27,7 @@ pub enum PoolError {
     InvalidConfig,
     PayloadBudgetExceeded,
     Spawn(std::io::Error),
+    Placement(PlacementError),
     QueueFull,
     Disconnected,
     WorkerPanicked,
@@ -39,6 +41,7 @@ impl std::fmt::Display for PoolError {
             }
             Self::PayloadBudgetExceeded => write!(f, "pool payload reservation budget exceeded"),
             Self::Spawn(e) => write!(f, "cannot spawn runtime worker: {e}"),
+            Self::Placement(e) => write!(f, "worker placement: {e}"),
             Self::QueueFull => write!(f, "runtime request queue is full"),
             Self::Disconnected => write!(f, "runtime worker or result channel disconnected"),
             Self::WorkerPanicked => write!(f, "runtime request panicked"),
@@ -50,6 +53,7 @@ impl std::error::Error for PoolError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Spawn(e) => Some(e),
+            Self::Placement(e) => Some(e),
             Self::Execution(e) => Some(e),
             _ => None,
         }
@@ -66,12 +70,43 @@ pub struct WorkerPool {
     workers: Vec<JoinHandle<()>>,
     config: PoolConfig,
     budget: Arc<Budget>,
+    placement: PlacementPlan,
+    bindings: Vec<WorkerBinding>,
 }
 impl WorkerPool {
     pub fn new(config: PoolConfig) -> Result<Self, PoolError> {
+        Self::new_with_placement(config, WorkerPlacement::Inherit)
+    }
+    /// Verify every worker's requested CPU affinity before returning the pool.
+    /// Any startup failure closes the queue and joins already started workers.
+    /// NUMA policies select CPUs only; they do not place or migrate allocations.
+    pub fn new_with_placement(
+        config: PoolConfig,
+        placement: WorkerPlacement,
+    ) -> Result<Self, PoolError> {
         if !(1..=64).contains(&config.workers) || !(1..=1024).contains(&config.queue_capacity) {
             return Err(PoolError::InvalidConfig);
         }
+        let plan = placement
+            .plan(config.workers)
+            .map_err(PoolError::Placement)?;
+        Self::build(config, plan, placement::initialize)
+    }
+    fn build<F>(
+        config: PoolConfig,
+        placement: PlacementPlan,
+        initialize: F,
+    ) -> Result<Self, PoolError>
+    where
+        F: Fn(usize, Option<usize>) -> Result<WorkerBinding, PlacementError>
+            + Send
+            + Sync
+            + 'static,
+    {
+        if placement.worker_cpu_ids.len() != config.workers {
+            return Err(PoolError::InvalidConfig);
+        }
+        let initialize = Arc::new(initialize);
         let (sender, receiver) = mpsc::sync_channel::<Task>(config.queue_capacity);
         let receiver = Arc::new(Mutex::new(receiver));
         let mut pool = Self {
@@ -82,12 +117,22 @@ impl WorkerPool {
                 reserved: AtomicU64::new(0),
                 limit: config.max_payload_bytes,
             }),
+            placement,
+            bindings: Vec::new(),
         };
         for index in 0..config.workers {
             let receiver = Arc::clone(&receiver);
+            let initialize = initialize.clone();
+            let cpu = pool.placement.worker_cpu_ids[index];
+            let (ready, readiness) = mpsc::sync_channel(1);
             let worker = thread::Builder::new()
                 .name(format!("rci-worker-{index}"))
                 .spawn(move || {
+                    let result = initialize(index, cpu);
+                    let failed = result.is_err();
+                    if ready.send(result).is_err() || failed {
+                        return;
+                    }
                     loop {
                         // Receive serializes queue access only; the guard is released
                         // before task execution so workers execute concurrently.
@@ -100,11 +145,23 @@ impl WorkerPool {
                 })
                 .map_err(PoolError::Spawn)?;
             pool.workers.push(worker);
+            let binding = readiness
+                .recv()
+                .map_err(|_| PoolError::WorkerPanicked)?
+                .map_err(PoolError::Placement)?;
+            pool.bindings.push(binding);
         }
         Ok(pool)
     }
     pub fn config(&self) -> PoolConfig {
         self.config
+    }
+    pub fn placement_plan(&self) -> &PlacementPlan {
+        &self.placement
+    }
+    /// Startup snapshots, not a guarantee against later OS cpuset/hotplug changes.
+    pub fn worker_bindings(&self) -> &[WorkerBinding] {
+        &self.bindings
     }
     /// Current payload reservations, including completed results not yet dropped.
     pub fn reserved_payload_bytes(&self) -> u64 {
@@ -471,6 +528,95 @@ mod tests {
     use super::*;
     use std::time::Duration;
 
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn bound_worker_executes_jobs_on_verified_cpu_without_affecting_caller() {
+        use rci_hardware::affinity;
+        let original = affinity::current_thread_cpus().unwrap();
+        let cpu = original[0];
+        for placement in [
+            WorkerPlacement::Explicit(vec![cpu]),
+            WorkerPlacement::Compact,
+        ] {
+            let pool = WorkerPool::new_with_placement(
+                PoolConfig {
+                    workers: 1,
+                    queue_capacity: 4,
+                    max_payload_bytes: 1024,
+                },
+                placement,
+            )
+            .unwrap();
+            assert_eq!(pool.placement_plan().worker_cpu_ids, [Some(cpu)]);
+            let binding = &pool.worker_bindings()[0];
+            assert_eq!(binding.worker_index, 0);
+            assert_eq!(binding.observed_cpu_ids.as_deref(), Some(&[cpu][..]));
+            assert_eq!(binding.startup_cpu_id, Some(cpu));
+            for _ in 0..3 {
+                let (send, recv) = mpsc::channel();
+                pool.enqueue(Box::new(move || {
+                    send.send((
+                        affinity::current_thread_cpus().unwrap(),
+                        affinity::current_cpu_id().unwrap(),
+                    ))
+                    .unwrap();
+                }))
+                .unwrap();
+                assert_eq!(
+                    recv.recv_timeout(Duration::from_secs(5)).unwrap(),
+                    (vec![cpu], cpu)
+                );
+            }
+            drop(pool);
+            assert_eq!(affinity::current_thread_cpus().unwrap(), original);
+        }
+    }
+    #[test]
+    fn initialization_failure_joins_started_workers_and_preserves_error() {
+        use std::sync::atomic::AtomicUsize;
+        for panic in [false, true] {
+            let lifetime = Arc::new(());
+            let owned = lifetime.clone();
+            let calls = Arc::new(AtomicUsize::new(0));
+            let observed = calls.clone();
+            let plan = PlacementPlan {
+                allowed_cpu_ids: None,
+                worker_cpu_ids: vec![None; 3],
+            };
+            let result = WorkerPool::build(
+                PoolConfig {
+                    workers: 3,
+                    queue_capacity: 1,
+                    max_payload_bytes: 0,
+                },
+                plan,
+                move |index, _| {
+                    let _keep = &owned;
+                    observed.fetch_add(1, Ordering::SeqCst);
+                    if index == 1 {
+                        assert!(!panic, "injected startup panic");
+                        return Err(PlacementError::TopologyUnavailable);
+                    }
+                    Ok(WorkerBinding {
+                        worker_index: index,
+                        requested_cpu: None,
+                        observed_cpu_ids: None,
+                        startup_cpu_id: None,
+                    })
+                },
+            );
+            if panic {
+                assert!(matches!(result, Err(PoolError::WorkerPanicked)));
+            } else {
+                assert!(matches!(
+                    result,
+                    Err(PoolError::Placement(PlacementError::TopologyUnavailable))
+                ));
+            }
+            assert_eq!(calls.load(Ordering::SeqCst), 2);
+            assert_eq!(Arc::strong_count(&lifetime), 1);
+        }
+    }
     fn decoder_request() -> DecoderRequest {
         use crate::decoder::{DecoderConfig, DecoderWeights};
         use crate::{RopeConfig, RopeLayout};

@@ -216,3 +216,7 @@ FP32/Q4_0/Q8_0 retained-payload reports.
 [Incremental worker hosting](docs/DECODER_POOL.md) runs owned decoder chunks on
 the bounded pool with ownership-preserving rejection, cancellation and shared
 payload admission. Raw FP32/Q4/Q8 reports cover 1/2/4-worker request scaling.
+
+[Verified worker placement](docs/WORKER_PLACEMENT.md) adds optional Linux CPU
+affinity and NUMA-aware CPU selection, verified worker startup and explicit
+placement/error reports. CPU binding does not migrate or bind model memory.

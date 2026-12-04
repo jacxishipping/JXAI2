@@ -123,3 +123,7 @@ Broader models, longer steady-state decode, variable arrivals, fused batches,
 shared-slab contention, global deduplicated admission, worker affinity/NUMA and
 cross-hardware tail-latency qualification remain open. Hosting owned steps is
 not a resident sequence scheduler or automatic batch-execution engine.
+
+Optional verified CPU-affinity policies and their separate model comparison are
+in [WORKER_PLACEMENT.md](WORKER_PLACEMENT.md). Existing scaling reports above
+retain their original inherited-affinity scope and build hashes.

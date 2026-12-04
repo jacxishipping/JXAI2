@@ -452,6 +452,7 @@ name = "rci-hardware"
 version = "0.1.0"
 dependencies = [
  "raw-cpuid",
+ "rustix",
  "serde",
  "serde_json",
 ]
@@ -492,6 +493,7 @@ version = "0.1.0"
 dependencies = [
  "rci-attention",
  "rci-gguf",
+ "rci-hardware",
  "rci-kernels",
  "rci-quant",
  "rci-tensor",

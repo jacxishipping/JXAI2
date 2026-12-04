@@ -35,6 +35,12 @@ jobs:
           path: |
             ${{ runner.temp }}/packed-gemm.json
             ${{ runner.temp }}/packed-gemm-cpu.json
+      - name: Native worker placement evidence
+        run: cargo run --release -p rci-bench --example inspect-placement --locked > "$RUNNER_TEMP/worker-placement.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worker-placement-${{ matrix.runner }}
+          path: ${{ runner.temp }}/worker-placement.json
       - run: cargo doc --workspace --no-deps --locked
         env:
           RUSTDOCFLAGS: -D warnings

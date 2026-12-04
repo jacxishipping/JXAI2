@@ -812,6 +812,27 @@ jobs in run `47302044097`. That run's matching lscpu and kernel artifacts identi
 the ARM processor as Neoverse-N2 and retain attributed performance evidence.
 Affinity/NUMA, deduplicated session admission and broader qualification remain.
 
+## M6 — Verified CPU affinity and NUMA CPU selection
+
+Added safe Linux current-thread affinity through pinned rustix APIs, plus
+Inherit/Compact/Explicit/SpreadNuma/NumaNode worker CPU policies. Explicit
+placement is restricted to caller-allowed CPUs and verified on each worker
+before the pool returns. Startup failures/panics close the queue and join all
+started workers. Default inherited placement and PoolConfig fields retain
+existing behavior. No local unsafe code is added. The new PoolError::Placement
+variant extends the provisional API. NUMA CPU selection does not place or
+migrate weight/KV/activation memory.
+
+Ten new tests cover masks, invalid requests, constrained/ambiguous NUMA topology,
+native execution affinity, caller isolation and partial-startup cleanup. Local
+validation passed 304 workspace tests/doctests, both optional pinned checkpoint
+regressions, strict Clippy, AArch64 cross-checks, warning-free docs and formatting.
+The model benchmark adds an explicit inherited-versus-Compact matrix and records
+actual startup bindings. See [WORKER_PLACEMENT.md](WORKER_PLACEMENT.md) for raw
+FP32/Q4_0/Q8_0 reports, timing limits and remaining NUMA memory work.
+The previous hosted-decoder commit `5463889` passed native x86-64/ARM64 CI in run
+`47303710161`; the new workflow also retains native placement snapshots.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
@@ -826,7 +847,7 @@ criteria require actual evidence and cannot be inferred from implemented code.
 
 ## Next work
 
-Continue topology/affinity and optional NUMA placement, deduplicated global
+Continue optional NUMA memory placement/first-touch verification, deduplicated global
 shared-session admission, per-CPU kernel tuning and broader steady-state
 thread-scaling/tail-latency qualification. Representative quantization quality, broader native hardware performance,
 additional architecture/checkpoint mappings and tokenizer compatibility remain
