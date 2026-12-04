@@ -53,6 +53,8 @@ The toolchain is pinned in `rust-toolchain.toml`. See
 next steps. See the [Llama GGUF adapter](docs/LLAMA_GGUF.md) for the experimental token-ID inference path.
 The [native trained-checkpoint jobs](docs/NATIVE_CHECKPOINT_CI.md) prepare seven
 exact public artifacts and run the optional model regressions on x86-64 and ARM64.
+The [parser fuzz target](docs/PARSER_FUZZING.md) runs seeded coverage-guided
+campaigns with AddressSanitizer in a separate pinned test-tool workspace.
 
 Inspect this machine as JSON:
 

@@ -1164,6 +1164,19 @@ The workflow YAML and runner matrix parsed successfully. Native execution status
 and limitations are tracked in [native checkpoint CI](NATIVE_CHECKPOINT_CI.md).
 This closes an automation gap, not the full M8 qualification milestone.
 
+## M8 parser coverage-guided fuzz target
+
+Added a separate locked libFuzzer test workspace and seeded parser harness. Each
+input exercises production and tight resource limits; successful parses must
+obey tensor range/shape/byte arithmetic invariants and reparse without any tensor
+payload reads. A deterministic generator creates valid v2/v3 deep-path seeds and
+malformed cases. The separate scheduled/change-triggered x86-64 workflow uses
+pinned nightly/cargo-fuzz, AddressSanitizer, overflow/debug checks and bounded
+time/input/RSS; it preserves logs, source/tool identity, corpus and failures.
+See [parser fuzzing](PARSER_FUZZING.md) for commands, measured evidence and limits.
+This extends the existing bounded property tests; it does not replace loader,
+tokenizer, unsafe-boundary, race or native hardware qualification.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;

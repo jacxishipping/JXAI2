@@ -1,0 +1,59 @@
+name: GGUF parser fuzzing
+
+on:
+  push:
+    paths:
+      - 'crates/rci-gguf/**'
+      - 'fuzz/**'
+      - 'scripts/seed_gguf_fuzz.py'
+      - '.github/workflows/parser-fuzz.yml'
+  pull_request:
+    paths:
+      - 'crates/rci-gguf/**'
+      - 'fuzz/**'
+      - 'scripts/seed_gguf_fuzz.py'
+      - '.github/workflows/parser-fuzz.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  parser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned fuzz tools
+        run: |
+          rustup toolchain install nightly-2025-03-01 --profile minimal
+          cargo +nightly-2025-03-01 install cargo-fuzz --version 0.13.1 --locked
+          cargo +nightly-2025-03-01 fetch --manifest-path fuzz/Cargo.toml --locked
+      - name: Generate valid and malformed seed corpus
+        run: python3 scripts/seed_gguf_fuzz.py
+      - name: Fuzz parser with address sanitizer and bounded resources
+        env:
+          CARGO_NET_OFFLINE: 'true'
+        run: |
+          set -o pipefail
+          mkdir -p target/parser-fuzz-evidence
+          rustc +nightly-2025-03-01 -Vv > target/parser-fuzz-evidence/rustc.txt
+          cargo +nightly-2025-03-01 fuzz --version > target/parser-fuzz-evidence/cargo-fuzz.txt
+          git rev-parse HEAD > target/parser-fuzz-evidence/commit.txt
+          sha256sum fuzz/Cargo.lock fuzz/fuzz_targets/gguf.rs scripts/seed_gguf_fuzz.py \
+            crates/rci-gguf/src/lib.rs crates/rci-gguf/src/parser.rs \
+            > target/parser-fuzz-evidence/inputs.sha256
+          cargo +nightly-2025-03-01 fuzz run gguf -- \
+            -max_total_time=180 -max_len=65536 -rss_limit_mb=512 -timeout=10 -seed=260260 \
+            2>&1 | tee target/parser-fuzz-evidence/run.log
+          git diff --exit-code -- fuzz/Cargo.lock
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gguf-parser-fuzz
+          path: |
+            target/parser-fuzz-evidence/
+            fuzz/artifacts/
+            fuzz/corpus/

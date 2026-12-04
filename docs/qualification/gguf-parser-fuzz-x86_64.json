@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "measured_at_utc": "2026-12-04T16:04:35.155278+00:00",
+  "git_parent": "d572d023de2283942a1094631dcf2be137266b3b",
+  "git_dirty": true,
+  "machine": "x86_64",
+  "platform": "Linux-6.12.114-x86_64-with-glibc2.43",
+  "rustc": "rustc 1.87.0-nightly (287487624 2025-02-28)\nbinary: rustc\ncommit-hash: 287487624357c19b22d27aa3ed584b8ccd080b4d\ncommit-date: 2025-02-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.87.0-nightly\nLLVM version: 20.1.0",
+  "cargo_fuzz": "cargo-fuzz 0.13.1",
+  "source_sha256": {
+    "Cargo.toml": "8f639b8e74450573ad1e424b4f67d0768bb955ffa58d425d44576b0ea286a06c",
+    "Cargo.lock": "d692b667726937190dbd9586838ff50a70baa48f8e684d023d166400721d5223",
+    "crates/rci-gguf/Cargo.toml": "311aa9aa85db5d94df257cdde49966d08a34c094b18c7407aeb10a5047d53fb1",
+    "crates/rci-gguf/src/lib.rs": "d0987de8249fd0dcd08754840549f24eafa6a8ef35398cd72b55520513ece0a6",
+    "crates/rci-gguf/src/parser.rs": "2a2f2fe2dd3806b18b28ac8c32872b8820ef673b04d13bd86c17b3c753c2d17b",
+    "fuzz/Cargo.toml": "1c80df514fd0b15b12f3e53238e652e777b6a000edbffa480c183640695e2e10",
+    "fuzz/Cargo.lock": "28100b142d591fa4d2d9611286dea501459b7ecabaa8d60c299acafbe26a1bd1",
+    "fuzz/fuzz_targets/gguf.rs": "562315b38117a9f27db69782b2d56995c1b688e0150468d2bf06269c95792e9f",
+    "scripts/seed_gguf_fuzz.py": "4c0d4f1b6ed9c707fe4c96148eafb8498ffb808e6745e63af1fd6733944460ee",
+    ".github/workflows/parser-fuzz.yml": "e8b92f24623455c4f1946f380bd26757a69c2063d3d8daaa69b427555425ffe5"
+  },
+  "binary_sha256": "47fb146e083a536606fd75a65e598a640728299e3e6f5d2065c6138d02da01cb",
+  "invocation": "CARGO_NET_OFFLINE=true cargo +nightly-2025-03-01 fuzz run gguf target/gguf-fuzz-seeds-final -- -max_total_time=180 -max_len=65536 -rss_limit_mb=512 -timeout=10 -seed=260260",
+  "initial_seed_files": 38,
+  "initial_seed_bytes": 8791,
+  "seed_acceptance_checks": "All 38 generated seeds checked through the release inspect-model CLI: 32 valid seeds accepted; 6 malformed seeds rejected.",
+  "exit_code": 0,
+  "runs": 6801312,
+  "seconds": 181,
+  "cov_instrumentation_counter": 746,
+  "features": 3066,
+  "peak_observed_rss_mb": 283,
+  "raw_log_sha256": "0cd601178ce6caacdcc2939abff4d92d9321d4d024db402a57e467d7b0dcdf08",
+  "compressed_log": "gguf-parser-fuzz-x86_64.log.gz",
+  "compressed_log_sha256": "a6869838d703904dea2eb337c964aade18ca3088e20ccb10404afb2fab14f57c",
+  "cpu": {
+    "lscpu": [
+      {
+        "field": "Architecture:",
+        "data": "x86_64"
+      },
+      {
+        "field": "CPU op-mode(s):",
+        "data": "32-bit, 64-bit"
+      },
+      {
+        "field": "Address sizes:",
+        "data": "48 bits physical, 48 bits virtual"
+      },
+      {
+        "field": "Byte Order:",
+        "data": "Little Endian"
+      },
+      {
+        "field": "CPU(s):",
+        "data": "4"
+      },
+      {
+        "field": "On-line CPU(s) list:",
+        "data": "0-3"
+      },
+      {
+        "field": "Vendor ID:",
+        "data": "AuthenticAMD"
+      },
+      {
+        "field": "Model name:",
+        "data": "AMD EPYC"
+      },
+      {
+        "field": "CPU family:",
+        "data": "6"
+      },
+      {
+        "field": "Model:",
+        "data": "63"
+      },
+      {
+        "field": "Thread(s) per core:",
+        "data": "1"
+      },
+      {
+        "field": "Core(s) per socket:",
+        "data": "4"
+      },
+      {
+        "field": "Socket(s):",
+        "data": "1"
+      },
+      {
+        "field": "Stepping:",
+        "data": "2"
+      },
+      {
+        "field": "BogoMIPS:",
+        "data": "5300.00"
+      },
+      {
+        "field": "Flags:",
+        "data": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx rdtscp lm constant_tsc nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm 3dnowprefetch osvw topoext perfctr_core ssbd ibrs ibpb stibp vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid smap xsaveopt xsaveerptr arat npt lbrv nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload vgif"
+      },
+      {
+        "field": "Hypervisor vendor:",
+        "data": "KVM"
+      },
+      {
+        "field": "Virtualization type:",
+        "data": "full"
+      },
+      {
+        "field": "L1d cache:",
+        "data": "128 KiB (4 instances)"
+      },
+      {
+        "field": "L1i cache:",
+        "data": "128 KiB (4 instances)"
+      },
+      {
+        "field": "L2 cache:",
+        "data": "2 MiB (4 instances)"
+      },
+      {
+        "field": "L3 cache:",
+        "data": "32 MiB (1 instance)"
+      },
+      {
+        "field": "NUMA node(s):",
+        "data": "1"
+      },
+      {
+        "field": "NUMA node0 CPU(s):",
+        "data": "0-3"
+      },
+      {
+        "field": "Vulnerability Gather data sampling:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Indirect target selection:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Itlb multihit:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability L1tf:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Mds:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Meltdown:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Mmio stale data:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Reg file data sampling:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Retbleed:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Spec rstack overflow:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Spec store bypass:",
+        "data": "Vulnerable"
+      },
+      {
+        "field": "Vulnerability Spectre v1:",
+        "data": "Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers"
+      },
+      {
+        "field": "Vulnerability Spectre v2:",
+        "data": "Vulnerable; IBPB: disabled; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected"
+      },
+      {
+        "field": "Vulnerability Srbds:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Tsa:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Tsx async abort:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Vmscape:",
+        "data": "Not affected"
+      }
+    ]
+  },
+  "scope": "One bounded local x86-64 libFuzzer campaign with AddressSanitizer, debug assertions and overflow checks. Directory parser, successful-output invariants and payload-read guard only. Standard library is prebuilt. No detected failure is not an exhaustive safety proof or full M8 acceptance."
+}
