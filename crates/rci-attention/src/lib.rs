@@ -59,13 +59,16 @@ impl std::fmt::Display for AttentionError {
 impl std::error::Error for AttentionError {}
 
 /// Contiguous absolute query/key position ranges. Visible keys satisfy
-/// key_start + key_index <= query_start + query_index. No external mask is used.
+/// key_start + key_index <= query_start + query_index. An optional sliding
+/// window also requires query_position - key_position < window. No external
+/// mask is used; masking does not evict or rebase stored keys.
 #[derive(Debug, Clone, Copy)]
 pub struct CausalConfig {
     scale: f32,
     query_start: u32,
     key_start: u32,
     context_length: u32,
+    sliding_window: Option<u32>,
 }
 impl CausalConfig {
     pub fn new(
@@ -82,7 +85,33 @@ impl CausalConfig {
             query_start,
             key_start,
             context_length,
+            sliding_window: None,
         })
+    }
+    /// Restrict attention to at most `window` absolute positions including
+    /// the query itself. Zero is invalid; a window larger than context is valid.
+    /// This changes masking only, not cache ownership or capacity.
+    pub fn with_sliding_window(mut self, window: u32) -> Result<Self, AttentionError> {
+        if window == 0 {
+            return Err(AttentionError::InvalidConfig);
+        }
+        self.sliding_window = Some(window);
+        Ok(self)
+    }
+    pub fn sliding_window(&self) -> Option<u32> {
+        self.sliding_window
+    }
+    pub(crate) fn visible_keys(&self, query: usize, keys: usize) -> std::ops::Range<usize> {
+        let position = u64::from(self.query_start) + query as u64;
+        let end = usize::try_from(position - u64::from(self.key_start) + 1)
+            .unwrap_or(usize::MAX)
+            .min(keys);
+        let oldest = self
+            .sliding_window
+            .map_or(0, |w| (position + 1).saturating_sub(u64::from(w)));
+        let start =
+            usize::try_from(oldest.saturating_sub(u64::from(self.key_start))).unwrap_or(usize::MAX);
+        start..end
     }
     pub fn scale(&self) -> f32 {
         self.scale
@@ -131,6 +160,20 @@ impl CausalConfig {
         range(self.key_start, k[0], self.context_length)?;
         if q[0] != 0 && (k[0] == 0 || self.query_start < self.key_start) {
             return Err(AttentionError::NoVisibleKey { query: 0 });
+        }
+        if q[0] != 0 {
+            if let Some(window) = self.sliding_window {
+                // The last query has the most restrictive lower bound. Find
+                // the first empty row without reading input or touching output.
+                let last_key = u64::from(self.key_start) + k[0] as u64 - 1;
+                let first_missing = last_key + u64::from(window);
+                let last_query = u64::from(self.query_start) + q[0] as u64 - 1;
+                if last_query >= first_missing {
+                    return Err(AttentionError::NoVisibleKey {
+                        query: first_missing.saturating_sub(u64::from(self.query_start)) as usize,
+                    });
+                }
+            }
         }
         Ok(if q[0] == 0 { 0 } else { k[0] })
     }
@@ -192,14 +235,12 @@ pub fn causal(
     let vd = v.metadata().shape().dimensions();
     let group = qd[1] / kd[1];
     for t in 0..qd[0] {
-        let position = u64::from(config.query_start) + t as u64;
-        let visible = usize::try_from(position - u64::from(config.key_start) + 1)
-            .unwrap_or(usize::MAX)
-            .min(kd[0]);
+        let visible = config.visible_keys(t, kd[0]);
         for h in 0..qd[1] {
             let kv = h / group;
             let mut maximum = f64::NEG_INFINITY;
-            for (s, score) in workspace[..visible].iter_mut().enumerate() {
+            for (offset, score) in workspace[visible.clone()].iter_mut().enumerate() {
+                let s = visible.start + offset;
                 let mut dot = 0.;
                 for c in 0..qd[2] {
                     dot += f64::from(*q.get(&[t, h, c]).unwrap())
@@ -209,13 +250,14 @@ pub fn causal(
                 maximum = maximum.max(*score);
             }
             let mut denominator = 0.;
-            for score in &mut workspace[..visible] {
+            for score in &mut workspace[visible.clone()] {
                 *score = (*score - maximum).exp();
                 denominator += *score;
             }
             for c in 0..vd[2] {
                 let mut sum = 0.;
-                for (s, &weight) in workspace[..visible].iter().enumerate() {
+                for (offset, &weight) in workspace[visible.clone()].iter().enumerate() {
+                    let s = visible.start + offset;
                     sum += weight * f64::from(*v.get(&[s, kv, c]).unwrap());
                 }
                 *out.get_mut(&[t, h, c]).unwrap() = (sum / denominator) as f32;

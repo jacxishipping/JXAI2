@@ -138,17 +138,14 @@ pub(crate) fn compute<'a, K, V, KR, VR>(
     let group = qd[1] / source.heads;
     let qc = q.as_contiguous_slice();
     for t in 0..qd[0] {
-        let position = u64::from(config.query_start()) + t as u64;
-        let visible = usize::try_from(position - u64::from(config.key_start()) + 1)
-            .unwrap_or(usize::MAX)
-            .min(source.tokens);
+        let visible = config.visible_keys(t, source.tokens);
         for h in 0..qd[1] {
             let kv = h / group;
             let mut maximum = f64::NEG_INFINITY;
             let mut denominator = 0.;
             accumulator.fill(0.);
-            for start in (0..visible).step_by(KEY_TILE) {
-                let count = (visible - start).min(KEY_TILE);
+            for start in (visible.start..visible.end).step_by(KEY_TILE) {
+                let count = (visible.end - start).min(KEY_TILE);
                 let mut tile_maximum = f64::NEG_INFINITY;
                 for (offset, score) in scores[..count].iter_mut().enumerate() {
                     let s = start + offset;

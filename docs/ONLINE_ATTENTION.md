@@ -95,3 +95,11 @@ cargo test -p rci-runtime --test incremental_decoder --locked
 [Chunked prefill measurements](CHUNKED_PREFILL.md) now include the tiny pinned
 FP32 checkpoint and a scoped comparison with optimized llama.cpp. Broader
 model/context performance qualification remains open.
+
+## Explicit sliding masks
+
+Both kernels now honor `CausalConfig::with_sliding_window(window)` with absolute
+positions and the current query included. The default remains full causality.
+Workspace bounds and finite validation of all entries remain unchanged; masked
+old K/V is retained, not evicted. See [MISTRAL_GGUF.md](MISTRAL_GGUF.md) for the
+trained boundary checks, no-visible-key contract and independent references.

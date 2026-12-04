@@ -243,6 +243,21 @@ impl KvCache {
         out: &mut rci_tensor::TensorViewMut<'_, f32>,
     ) -> Result<(), CacheError> {
         let config = CausalConfig::new(scale, query_start, self.config.start, self.config.context)?;
+        self.attend_with_config(q, config, scratch, out)
+    }
+    /// Apply an explicit causal/sliding mask over committed keys. Key origin
+    /// and context must match this cache. No storage is evicted or modified.
+    pub fn attend_with_config(
+        &self,
+        q: &TensorView<'_, f32>,
+        config: CausalConfig,
+        scratch: &mut [f64],
+        out: &mut rci_tensor::TensorViewMut<'_, f32>,
+    ) -> Result<(), CacheError> {
+        if config.key_start() != self.config.start || config.context_length() != self.config.context
+        {
+            return Err(AttentionError::InvalidConfig.into());
+        }
         crate::causal(q, &self.keys(), &self.values(), config, scratch, out)?;
         Ok(())
     }

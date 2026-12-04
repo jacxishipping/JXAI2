@@ -101,3 +101,7 @@ strict entry points. Llama keeps adjacent-pair rotary ordering and its previous
 metadata requirements; Qwen2 requires projection biases and split-half ordering.
 `load_llama` still rejects qwen2 files. Dense loader error display text is now
 architecture-neutral. See [QWEN2_GGUF.md](QWEN2_GGUF.md).
+
+Legacy `llama`-encoded dense Mistral checkpoints with sliding windows use a
+separate [explicit Mistral profile](MISTRAL_GGUF.md). Ordinary Llama loading still
+rejects sliding-window metadata; it never guesses missing model execution fields.

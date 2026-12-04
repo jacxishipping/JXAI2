@@ -157,6 +157,7 @@ pub struct DecoderWeights {
     bytes: u64,
     qkv_biases: Vec<[OwnedTensor<f32>; 3]>,
     output_bias: Option<OwnedTensor<f32>>,
+    sliding_window: Option<u32>,
 }
 impl DecoderWeights {
     pub fn new(
@@ -229,7 +230,22 @@ impl DecoderWeights {
             bytes,
             qkv_biases: Vec::new(),
             output_bias: None,
+            sliding_window: None,
         })
+    }
+    /// Apply an immutable standard sliding mask to every attention layer.
+    /// The current query is included; at most `window` positions are visible.
+    /// Cache allocation, absolute RoPE positions and context remain unchanged.
+    /// Existing constructors use full causal attention.
+    pub fn with_sliding_window(mut self, window: u32) -> Result<Self, DecoderError> {
+        if window == 0 {
+            return Err(DecoderError::InvalidConfig);
+        }
+        self.sliding_window = Some(window);
+        Ok(self)
+    }
+    pub fn sliding_window(&self) -> Option<u32> {
+        self.sliding_window
     }
     /// Add F32 Q/K/V biases (empty, or one triple per layer), plus an optional
     /// F32 output bias. Bias vectors are immutable and charged by actual capacity.
@@ -661,12 +677,23 @@ impl IncrementalDecoder {
             let q = run.rope(&q, cfg.rope, self.len as u32)?;
             let k = run.rope(&k, cfg.rope, self.len as u32)?;
             let mut attended = run.allocate(&[tokens, cfg.heads, cfg.head_width])?;
+            let mut config = CausalConfig::new(
+                1. / (cfg.head_width as f32).sqrt(),
+                self.len as u32,
+                0,
+                cfg.context,
+            )
+            .map_err(KernelError::from)?;
+            if let Some(window) = self.weights.sliding_window {
+                config = config
+                    .with_sliding_window(window)
+                    .map_err(KernelError::from)?;
+            }
             if let Some(reservation) = &reservation {
                 run.check_cancelled()?;
-                reservation.caches()[layer].attend_staged(
+                reservation.caches()[layer].attend_staged_with_config(
                     &q.view(),
-                    self.len as u32,
-                    1. / (cfg.head_width as f32).sqrt(),
+                    config,
                     &BlockAppend {
                         position: self.len as u32,
                         keys: k.view(),
@@ -685,13 +712,6 @@ impl IncrementalDecoder {
             } else {
                 let full_k = run.concatenate(&self.caches[layer].keys(), &k, end)?;
                 let full_v = run.concatenate(&self.caches[layer].values(), &v, end)?;
-                let config = CausalConfig::new(
-                    1. / (cfg.head_width as f32).sqrt(),
-                    self.len as u32,
-                    0,
-                    cfg.context,
-                )
-                .map_err(KernelError::from)?;
                 let qv = q.view();
                 let kv = full_k.view();
                 let vv = full_v.view();
@@ -1074,54 +1094,58 @@ mod cancellation_tests {
     }
     #[test]
     fn every_decoder_checkpoint_including_precommit_preserves_all_caches_and_allows_retry() {
-        for (backend, blocked, biased) in [
-            (AttentionBackend::Reference, false, false),
-            (AttentionBackend::Online, false, false),
-            (AttentionBackend::Online, true, false),
-            (AttentionBackend::Reference, false, true),
-            (AttentionBackend::Online, false, true),
-            (AttentionBackend::Online, true, true),
-        ] {
-            let make = || {
-                if biased {
-                    biased_decoder(backend, blocked)
-                } else {
-                    decoder_with_storage(backend, blocked)
-                }
-            };
-            let mut probe = make();
-            probe.step(&[1]).unwrap();
-            let mut count = 0;
-            let expected = probe
-                .step_controlled(&[2, 0], &mut || {
-                    count += 1;
-                    false
-                })
-                .unwrap();
-            assert!(count > 50);
-            let expected_caches = snapshot(&probe);
-            for stop in 1..=count {
-                let mut state = make();
-                state.step(&[1]).unwrap();
-                let before = snapshot(&state);
-                let retained = state.retained_payload_bytes();
-                let stats = state.block_cache_stats().unwrap();
-                let mut checks = 0;
-                let error = state
+        for window in [None, Some(1), Some(2)] {
+            for (backend, blocked, biased) in [
+                (AttentionBackend::Reference, false, false),
+                (AttentionBackend::Online, false, false),
+                (AttentionBackend::Online, true, false),
+                (AttentionBackend::Reference, false, true),
+                (AttentionBackend::Online, false, true),
+                (AttentionBackend::Online, true, true),
+            ] {
+                let make = || {
+                    let mut decoder = if biased {
+                        biased_decoder(backend, blocked)
+                    } else {
+                        decoder_with_storage(backend, blocked)
+                    };
+                    Arc::get_mut(&mut decoder.weights).unwrap().sliding_window = window;
+                    decoder
+                };
+                let mut probe = make();
+                probe.step(&[1]).unwrap();
+                let mut count = 0;
+                let expected = probe
                     .step_controlled(&[2, 0], &mut || {
-                        checks += 1;
-                        checks == stop
+                        count += 1;
+                        false
                     })
-                    .unwrap_err();
-                assert!(matches!(error, DecoderError::Cancelled));
-                assert_eq!(checks, stop);
-                assert_eq!(state.len(), 1);
-                assert_eq!(state.retained_payload_bytes(), retained);
-                assert_eq!(snapshot(&state), before);
-                assert_eq!(state.block_cache_stats().unwrap(), stats);
-                let retried = state.step(&[2, 0]).unwrap();
-                assert_eq!(retried.logits.as_slice(), expected.logits.as_slice());
-                assert_eq!(snapshot(&state), expected_caches);
+                    .unwrap();
+                assert!(count > 50);
+                let expected_caches = snapshot(&probe);
+                for stop in 1..=count {
+                    let mut state = make();
+                    state.step(&[1]).unwrap();
+                    let before = snapshot(&state);
+                    let retained = state.retained_payload_bytes();
+                    let stats = state.block_cache_stats().unwrap();
+                    let mut checks = 0;
+                    let error = state
+                        .step_controlled(&[2, 0], &mut || {
+                            checks += 1;
+                            checks == stop
+                        })
+                        .unwrap_err();
+                    assert!(matches!(error, DecoderError::Cancelled));
+                    assert_eq!(checks, stop);
+                    assert_eq!(state.len(), 1);
+                    assert_eq!(state.retained_payload_bytes(), retained);
+                    assert_eq!(snapshot(&state), before);
+                    assert_eq!(state.block_cache_stats().unwrap(), stats);
+                    let retried = state.step(&[2, 0]).unwrap();
+                    assert_eq!(retried.logits.as_slice(), expected.logits.as_slice());
+                    assert_eq!(snapshot(&state), expected_caches);
+                }
             }
         }
     }

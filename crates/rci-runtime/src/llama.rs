@@ -175,11 +175,12 @@ pub fn load_llama<R: Read + Seek>(
 pub(crate) enum DenseArchitecture {
     Llama,
     Qwen2,
+    MistralSwa(u32),
 }
 impl DenseArchitecture {
     fn name(self) -> &'static str {
         match self {
-            Self::Llama => "llama",
+            Self::Llama | Self::MistralSwa(_) => "llama",
             Self::Qwen2 => "qwen2",
         }
     }
@@ -190,6 +191,11 @@ pub(crate) fn load_arch<R: Read + Seek>(
     compressed: bool,
     architecture: DenseArchitecture,
 ) -> Result<LoadedLlama> {
+    if architecture == DenseArchitecture::MistralSwa(0) {
+        return Err(LlamaLoadError::Unsupported(
+            "Mistral sliding window must be positive".into(),
+        ));
+    }
     let mut info = GgufInfo::read(reader, &options.parse_limits)?;
     if !matches!(info.metadata.get("general.architecture"), Some(MetadataValue::String(s)) if s == architecture.name())
     {
@@ -220,7 +226,10 @@ pub(crate) fn load_arch<R: Read + Seek>(
     ];
     for key in info.metadata.keys() {
         if let Some(suffix) = key.strip_prefix(&prefix) {
-            if !ALLOWED.contains(&suffix) {
+            if !(ALLOWED.contains(&suffix)
+                || suffix == "attention.sliding_window"
+                    && matches!(architecture, DenseArchitecture::MistralSwa(_)))
+            {
                 return Err(LlamaLoadError::Unsupported(key.clone()));
             }
         }
@@ -248,6 +257,17 @@ pub(crate) fn load_arch<R: Read + Seek>(
             return Err(LlamaLoadError::Unsupported(key.into()));
         }
     }
+    let sliding_window = if let DenseArchitecture::MistralSwa(window) = architecture {
+        let key = metadata_key("attention.sliding_window");
+        if info.metadata.contains_key(&key) && integer(&info, &key)? != window as usize {
+            return Err(LlamaLoadError::Unsupported(
+                "Mistral sliding window differs from explicit configuration".into(),
+            ));
+        }
+        Some(window)
+    } else {
+        None
+    };
     let width = integer(&info, &metadata_key("embedding_length"))?;
     let heads = integer(&info, &metadata_key("attention.head_count"))?;
     let kv_heads = if info
@@ -513,6 +533,11 @@ pub(crate) fn load_arch<R: Read + Seek>(
             })
             .collect(),
         _ => unreachable!(),
+    };
+    let weights = if let Some(window) = sliding_window {
+        weights.with_sliding_window(window)?
+    } else {
+        weights
     };
     Ok(LoadedLlama {
         weights,

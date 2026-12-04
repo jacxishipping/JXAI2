@@ -189,6 +189,10 @@ Qwen2.5-0.5B Q8_0 checkpoint with F32 activations, attention biases and split-ha
 RoPE. [Qwen2 byte BPE](docs/QWEN2_TOKENIZER.md) adds bounded raw text input,
 explicit special parsing and exact byte output for that trained checkpoint.
 `qwen2-tokenize` and `qwen2-text` demonstrate these paths; chat templates remain open.
+An [explicit Mistral sliding-window adapter](docs/MISTRAL_GGUF.md) adds trained
+TinyMistral-248M Q8_0 token-ID inference with boundary-crossing reference checks.
+The old GGUF omits its window field, so this profile requires the caller to
+supply the authoritative positive window; no filename-based inference is used.
 
 Q4_0/Q8_0 block decoding and compressed scalar dot/GEMV/GEMM references are
 available in `rci-quant`. The GGUF loader and incremental decoder also execute

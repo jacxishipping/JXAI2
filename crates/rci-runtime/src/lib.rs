@@ -36,6 +36,7 @@ pub mod generation;
 pub mod llama;
 pub mod llama_tokenizer;
 mod memory_plan;
+pub mod mistral;
 pub mod placement;
 mod pool;
 pub mod prefill;

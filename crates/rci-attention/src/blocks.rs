@@ -538,7 +538,7 @@ impl BlockKvCache {
         out: &mut TensorViewMut<'_, f32>,
     ) -> Result<(), BlockCacheError> {
         let config = CausalConfig::new(scale, query_start, self.start, self.context)?;
-        self.attend_combined(q, config, None, scratch, out)
+        self.attend_with_config(q, config, scratch, out)
     }
     /// Attend committed blocks followed by staged K/V without copying or
     /// committing the staged chunk. Invalid stages preserve output and scratch.
@@ -551,8 +551,31 @@ impl BlockKvCache {
         scratch: &mut [f64],
         out: &mut TensorViewMut<'_, f32>,
     ) -> Result<(), BlockCacheError> {
-        self.validate_append(append.position, &append.keys, &append.values)?;
         let config = CausalConfig::new(scale, query_start, self.start, self.context)?;
+        self.attend_staged_with_config(q, config, append, scratch, out)
+    }
+    /// Attend with an explicit mask, including optional sliding windows.
+    /// Key origin and context must match this cache. Masking never evicts keys.
+    pub fn attend_with_config(
+        &self,
+        q: &TensorView<'_, f32>,
+        config: CausalConfig,
+        scratch: &mut [f64],
+        out: &mut TensorViewMut<'_, f32>,
+    ) -> Result<(), BlockCacheError> {
+        self.attend_combined(q, config, None, scratch, out)
+    }
+    /// Configured attention over committed plus staged K/V. The append, mask,
+    /// all values and output bounds are validated before any writes.
+    pub fn attend_staged_with_config(
+        &self,
+        q: &TensorView<'_, f32>,
+        config: CausalConfig,
+        append: &BlockAppend<'_>,
+        scratch: &mut [f64],
+        out: &mut TensorViewMut<'_, f32>,
+    ) -> Result<(), BlockCacheError> {
+        self.validate_append(append.position, &append.keys, &append.values)?;
         self.attend_combined(q, config, Some(append), scratch, out)
     }
     fn attend_combined(
@@ -563,6 +586,9 @@ impl BlockKvCache {
         scratch: &mut [f64],
         out: &mut TensorViewMut<'_, f32>,
     ) -> Result<(), BlockCacheError> {
+        if config.key_start() != self.start || config.context_length() != self.context {
+            return Err(AttentionError::InvalidConfig.into());
+        }
         let dimensions = self.pool.0.config;
         let tokens = self.len + append.map_or(0, |a| a.keys.metadata().shape().dimensions()[0]);
         let required = online::workspace_elements(

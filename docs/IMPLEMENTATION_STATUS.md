@@ -983,6 +983,59 @@ warning-free docs and all-target AArch64 cross-checks. The modified optional
 trained Qwen release regression passed separately in 92.57 seconds. The previous
 Qwen decoder commit `c81a011` passed native x86-64/ARM64 CI in run `47342387324`.
 
+## M7 — Explicit dense Mistral sliding attention and trained checkpoint
+
+Added positive explicit sliding-window configuration to shared immutable decoder
+weights and causal attention. Full-row, tiled online, contiguous-cache and direct
+block/staged-cache paths apply the same absolute-position visibility rule. Empty
+eligible rows are rejected before output/scratch writes; all masked inputs remain
+subject to finite validation. Default full causality, full cache capacity and
+all-layer commit/rollback behavior are preserved. This is masking, not eviction
+or a ring buffer. Existing constructors and convenience methods remain full causal.
+
+The Mistral GGUF entry point reuses conventional legacy Llama tensor mappings but
+requires a caller-declared authoritative window; conflicting metadata rejects.
+The trained converted TinyMistral-248M Q8_0 checkpoint omits its window field,
+while its pinned original configuration declares 32. Qualification uses that
+explicit value without mutating the file or inferring a family from its name.
+Runtime retains 263,600,768 tensor bytes with F32 activations and no model-wide
+expansion. Other architectures, biases, hybrid/MoE/fused/scaled profiles fail
+closed. New public methods/types extend the provisional API; no production
+external dependency or unsafe code was added.
+
+An independent pinned CPU PyTorch/Transformers Mistral implementation consumes
+the same reference-only expanded weights with strict tensor mapping and inverse
+Q/K storage permutation. All 40 greedy output IDs match for prompt lengths
+4/31/32/33/65, and the maximum full-vocabulary probability error is 2.887e-6 under
+the fixed 2e-5 bound. Full-causal controls are identical through position 32 and
+differ substantially beyond it (0.002223/0.541912 probability differences for
+33/65-token prompts). The pinned llama.cpp legacy mapping is explicitly treated
+as a full-causal control, not a sliding-window oracle; its probabilities match
+the unmasked Transformers execution. Reports preserve model/config/script/
+source/binary/library hashes, exact optional reference dependencies and settings.
+See [MISTRAL_GGUF.md](MISTRAL_GGUF.md) for mappings, limitations and reproduction.
+
+Four new attention tests cover independent masks, offsets, windows/tiles,
+NoVisibleKey preflight, masked finite validation, staged/scattered blocks,
+strided/broadcast/padded views, contiguous-cache masks, empty queries and maximum
+u32 positions. Three loader/runtime tests compare all four retained formats,
+windows 1/3/17/64, chunks 1/4/17 and all three decoder backends against a separate
+full-sequence graph, plus guarded metadata rejection and tied output. Existing
+cancellation-at-every-boundary tests additionally cover windows 1/2 across
+biased/unbiased reference/online/block models. The optional trained release
+regression passes all five continuations across single-token reference chunks,
+nine-token online chunks and nine-token chunks in three-token KV blocks
+(129.48 seconds locally), sharing/resetting model/cache ownership.
+
+Local validation passed 356 default workspace tests/doctests, all six optional
+trained checkpoint regressions, strict Clippy, formatting, warning-free docs and
+all-target AArch64 cross-checks. The existing trained Qwen release regression
+passed in 104.20 seconds after the shared attention change; original Llama,
+Q4/Q8, BF16 and SPM regressions also passed. The preceding Qwen tokenizer commit
+`b869e3b` passed both native CI jobs in run `47346017806`. Gemma, the executable
+compatibility registry, broader tokenizer/checkpoint scope, representative
+quality/performance and later milestone acceptance remain open.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;

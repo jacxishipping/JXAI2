@@ -53,7 +53,9 @@ pool lease. Default caches are contiguous; each step copies old prefixes into
 attention inputs. [Block-backed decoding](BLOCK_DECODER.md) is an explicit option
 that removes those copies using all-layer leases and staged online attention.
 It conservatively charges the entire slab, including a shared slab, to the
-decoder budget. There is no eviction or sliding-window implementation.
+decoder budget. Explicit [sliding-window masking](MISTRAL_GGUF.md) is available
+through immutable `DecoderWeights::with_sliding_window`; all K/V remains stored
+and budgeted. There is no eviction or ring-buffer implementation.
 
 Five integration tests cover 64 combinations of MHA/GQA/MQA, head width, depth
 and chunk partitioning against full-sequence logits (the graph itself has an

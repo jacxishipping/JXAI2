@@ -18,10 +18,12 @@ positive scale and nonzero context length. It stores contiguous absolute query
 and key position ranges, checked against context using u32 arithmetic. Both start
 positions must be inside context, even for empty ranges. A key is visible when
 `key_start+key_index <= query_start+query_index`. Nonempty queries require at
-least one visible key for their first position; later contiguous queries then
-also have visible keys. Empty query sequences are valid and write nothing.
-No dropout, external mask, padding mask, sliding window, RoPE or KV ownership is
-implicit. Callers explicitly supply already-rotated Q/K if desired.
+least one visible key for every row. With full causality the first row suffices;
+windowed calls also preflight the first later row whose stored keys are too old. Empty query sequences are valid and write nothing.
+An explicit `with_sliding_window(window)` requires a positive window and adds
+`query_position - key_position < window`, including the current query. The
+default remains full causal. Masking does not evict keys or rebase positions.
+No dropout, external mask, padding mask, RoPE or KV ownership is implicit. Callers explicitly supply already-rotated Q/K if desired.
 
 The caller supplies `&mut [f64]` scratch. `config.workspace_elements(q_shape,
 k_shape,v_shape,out_shape)` validates metadata and returns the required number
@@ -34,7 +36,7 @@ padding/trailing storage remain untouched. Scratch contents within the prefix
 after success are unspecified.
 
 All shapes, positions, scratch length and input values are checked before output
-or scratch writes. Every logical Q/K/V value must be finite, including masked
+or scratch writes. Every logical Q/K/V value must be finite, including masked old and
 future keys and unused K/V in an empty-query call. Invalid values return their
 operand/index. Validation errors preserve output and scratch. Fully masked
 nonempty requests return NoVisibleKey rather than fabricating a probability row.

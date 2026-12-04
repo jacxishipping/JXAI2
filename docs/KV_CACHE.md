@@ -23,6 +23,10 @@ capacity is not exposed. `attend(q,query_start,scale,scratch,out)` executes the
 existing causal reference against that prefix, with explicit positions and
 caller-owned f64 scratch. It cannot append or mutate the cache. Attention failure
 preserves cache and follows the reference's output/scratch validation contract.
+`attend_with_config(q,config,scratch,out)` additionally accepts an explicit
+sliding mask. Its key origin/context must match the cache; masked old keys
+remain stored and budgeted. [Mistral qualification](MISTRAL_GGUF.md) documents
+the shared contiguous/block/window contracts.
 
 `len`, `is_empty`, `remaining`, `next_position` and `retained_payload_bytes` make
 state and capacity observable. Reset zeroes the complete K/V backing buffers and
