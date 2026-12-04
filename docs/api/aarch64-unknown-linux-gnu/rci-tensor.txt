@@ -1,0 +1,259 @@
+pub mod rci_tensor
+pub enum rci_tensor::DType
+pub rci_tensor::DType::BF16
+pub rci_tensor::DType::F16
+pub rci_tensor::DType::F32
+pub rci_tensor::DType::F64
+pub rci_tensor::DType::I32
+pub rci_tensor::DType::I8
+pub rci_tensor::DType::Quantized(rci_tensor::QuantizationFormat)
+pub rci_tensor::DType::U8
+impl rci_tensor::DType
+pub const fn rci_tensor::DType::element_size(self) -> core::option::Option<usize>
+pub const fn rci_tensor::DType::quantized_block_metadata(self) -> core::option::Option<rci_tensor::QuantizedBlockMetadata>
+impl core::clone::Clone for rci_tensor::DType
+pub fn rci_tensor::DType::clone(&self) -> rci_tensor::DType
+impl core::cmp::Eq for rci_tensor::DType
+impl core::cmp::PartialEq for rci_tensor::DType
+pub fn rci_tensor::DType::eq(&self, other: &rci_tensor::DType) -> bool
+impl core::fmt::Debug for rci_tensor::DType
+pub fn rci_tensor::DType::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tensor::DType
+impl core::marker::StructuralPartialEq for rci_tensor::DType
+impl core::marker::Freeze for rci_tensor::DType
+impl core::marker::Send for rci_tensor::DType
+impl core::marker::Sync for rci_tensor::DType
+impl core::marker::Unpin for rci_tensor::DType
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tensor::DType
+impl core::panic::unwind_safe::UnwindSafe for rci_tensor::DType
+pub enum rci_tensor::Layout
+pub rci_tensor::Layout::Contiguous
+pub rci_tensor::Layout::Strided
+impl core::clone::Clone for rci_tensor::Layout
+pub fn rci_tensor::Layout::clone(&self) -> rci_tensor::Layout
+impl core::cmp::Eq for rci_tensor::Layout
+impl core::cmp::PartialEq for rci_tensor::Layout
+pub fn rci_tensor::Layout::eq(&self, other: &rci_tensor::Layout) -> bool
+impl core::fmt::Debug for rci_tensor::Layout
+pub fn rci_tensor::Layout::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tensor::Layout
+impl core::marker::StructuralPartialEq for rci_tensor::Layout
+impl core::marker::Freeze for rci_tensor::Layout
+impl core::marker::Send for rci_tensor::Layout
+impl core::marker::Sync for rci_tensor::Layout
+impl core::marker::Unpin for rci_tensor::Layout
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tensor::Layout
+impl core::panic::unwind_safe::UnwindSafe for rci_tensor::Layout
+pub enum rci_tensor::QuantizationFormat
+pub rci_tensor::QuantizationFormat::Q4_0
+pub rci_tensor::QuantizationFormat::Q8_0
+impl core::clone::Clone for rci_tensor::QuantizationFormat
+pub fn rci_tensor::QuantizationFormat::clone(&self) -> rci_tensor::QuantizationFormat
+impl core::cmp::Eq for rci_tensor::QuantizationFormat
+impl core::cmp::PartialEq for rci_tensor::QuantizationFormat
+pub fn rci_tensor::QuantizationFormat::eq(&self, other: &rci_tensor::QuantizationFormat) -> bool
+impl core::fmt::Debug for rci_tensor::QuantizationFormat
+pub fn rci_tensor::QuantizationFormat::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tensor::QuantizationFormat
+impl core::marker::StructuralPartialEq for rci_tensor::QuantizationFormat
+impl core::marker::Freeze for rci_tensor::QuantizationFormat
+impl core::marker::Send for rci_tensor::QuantizationFormat
+impl core::marker::Sync for rci_tensor::QuantizationFormat
+impl core::marker::Unpin for rci_tensor::QuantizationFormat
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tensor::QuantizationFormat
+impl core::panic::unwind_safe::UnwindSafe for rci_tensor::QuantizationFormat
+pub enum rci_tensor::TensorError
+pub rci_tensor::TensorError::AllocationFailed
+pub rci_tensor::TensorError::AllocationLimit
+pub rci_tensor::TensorError::AllocationLimit::limit: u64
+pub rci_tensor::TensorError::AllocationLimit::required: u64
+pub rci_tensor::TensorError::ArithmeticOverflow
+pub rci_tensor::TensorError::DTypeMismatch
+pub rci_tensor::TensorError::DTypeMismatch::actual: rci_tensor::DType
+pub rci_tensor::TensorError::DTypeMismatch::expected: rci_tensor::DType
+pub rci_tensor::TensorError::ElementCountMismatch
+pub rci_tensor::TensorError::ElementCountMismatch::actual: usize
+pub rci_tensor::TensorError::ElementCountMismatch::expected: usize
+pub rci_tensor::TensorError::InvalidAlignment(usize)
+pub rci_tensor::TensorError::Misaligned
+pub rci_tensor::TensorError::Misaligned::actual: usize
+pub rci_tensor::TensorError::Misaligned::required: usize
+pub rci_tensor::TensorError::RankMismatch
+pub rci_tensor::TensorError::RankMismatch::dimensions: usize
+pub rci_tensor::TensorError::RankMismatch::strides: usize
+pub rci_tensor::TensorError::RankTooLarge
+pub rci_tensor::TensorError::RankTooLarge::maximum: usize
+pub rci_tensor::TensorError::RankTooLarge::rank: usize
+pub rci_tensor::TensorError::StorageTooSmall
+pub rci_tensor::TensorError::StorageTooSmall::actual_bytes: usize
+pub rci_tensor::TensorError::StorageTooSmall::required_bytes: usize
+pub rci_tensor::TensorError::UnsupportedDType(rci_tensor::DType)
+pub rci_tensor::TensorError::UnsupportedMutableLayout
+impl core::clone::Clone for rci_tensor::TensorError
+pub fn rci_tensor::TensorError::clone(&self) -> rci_tensor::TensorError
+impl core::cmp::Eq for rci_tensor::TensorError
+impl core::cmp::PartialEq for rci_tensor::TensorError
+pub fn rci_tensor::TensorError::eq(&self, other: &rci_tensor::TensorError) -> bool
+impl core::error::Error for rci_tensor::TensorError
+impl core::fmt::Debug for rci_tensor::TensorError
+pub fn rci_tensor::TensorError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_tensor::TensorError
+pub fn rci_tensor::TensorError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_tensor::TensorError
+impl core::marker::Freeze for rci_tensor::TensorError
+impl core::marker::Send for rci_tensor::TensorError
+impl core::marker::Sync for rci_tensor::TensorError
+impl core::marker::Unpin for rci_tensor::TensorError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tensor::TensorError
+impl core::panic::unwind_safe::UnwindSafe for rci_tensor::TensorError
+pub struct rci_tensor::Alignment(_)
+impl rci_tensor::Alignment
+pub fn rci_tensor::Alignment::bytes(self) -> usize
+pub fn rci_tensor::Alignment::new(bytes: usize) -> core::result::Result<Self, rci_tensor::TensorError>
+impl core::clone::Clone for rci_tensor::Alignment
+pub fn rci_tensor::Alignment::clone(&self) -> rci_tensor::Alignment
+impl core::cmp::Eq for rci_tensor::Alignment
+impl core::cmp::PartialEq for rci_tensor::Alignment
+pub fn rci_tensor::Alignment::eq(&self, other: &rci_tensor::Alignment) -> bool
+impl core::fmt::Debug for rci_tensor::Alignment
+pub fn rci_tensor::Alignment::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tensor::Alignment
+impl core::marker::StructuralPartialEq for rci_tensor::Alignment
+impl core::marker::Freeze for rci_tensor::Alignment
+impl core::marker::Send for rci_tensor::Alignment
+impl core::marker::Sync for rci_tensor::Alignment
+impl core::marker::Unpin for rci_tensor::Alignment
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tensor::Alignment
+impl core::panic::unwind_safe::UnwindSafe for rci_tensor::Alignment
+pub struct rci_tensor::OwnedTensor<T: rci_tensor::TensorElement>
+impl<T: rci_tensor::TensorElement> rci_tensor::OwnedTensor<T>
+pub fn rci_tensor::OwnedTensor<T>::allocation_bytes(&self) -> u64
+pub fn rci_tensor::OwnedTensor<T>::as_mut_slice(&mut self) -> &mut [T]
+pub fn rci_tensor::OwnedTensor<T>::as_slice(&self) -> &[T]
+pub fn rci_tensor::OwnedTensor<T>::filled(shape: rci_tensor::TensorShape, value: T, max_bytes: u64) -> core::result::Result<Self, rci_tensor::TensorError> where T: core::clone::Clone
+pub fn rci_tensor::OwnedTensor<T>::from_vec(shape: rci_tensor::TensorShape, data: alloc::vec::Vec<T>, max_bytes: u64) -> core::result::Result<Self, rci_tensor::TensorError>
+pub fn rci_tensor::OwnedTensor<T>::metadata(&self) -> &rci_tensor::TensorMetadata
+pub fn rci_tensor::OwnedTensor<T>::view(&self) -> rci_tensor::TensorView<'_, T>
+pub fn rci_tensor::OwnedTensor<T>::view_mut(&mut self) -> rci_tensor::TensorViewMut<'_, T>
+impl<T: core::fmt::Debug + rci_tensor::TensorElement> core::fmt::Debug for rci_tensor::OwnedTensor<T>
+pub fn rci_tensor::OwnedTensor<T>::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<T> core::marker::Freeze for rci_tensor::OwnedTensor<T>
+impl<T> core::marker::Send for rci_tensor::OwnedTensor<T> where T: core::marker::Send
+impl<T> core::marker::Sync for rci_tensor::OwnedTensor<T> where T: core::marker::Sync
+impl<T> core::marker::Unpin for rci_tensor::OwnedTensor<T> where T: core::marker::Unpin
+impl<T> core::panic::unwind_safe::RefUnwindSafe for rci_tensor::OwnedTensor<T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<T> core::panic::unwind_safe::UnwindSafe for rci_tensor::OwnedTensor<T> where T: core::panic::unwind_safe::UnwindSafe
+pub struct rci_tensor::QuantizedBlockMetadata
+pub rci_tensor::QuantizedBlockMetadata::elements_per_block: core::option::Option<usize>
+pub rci_tensor::QuantizedBlockMetadata::encoded_bytes_per_block: core::option::Option<usize>
+pub rci_tensor::QuantizedBlockMetadata::format: rci_tensor::QuantizationFormat
+impl core::clone::Clone for rci_tensor::QuantizedBlockMetadata
+pub fn rci_tensor::QuantizedBlockMetadata::clone(&self) -> rci_tensor::QuantizedBlockMetadata
+impl core::cmp::Eq for rci_tensor::QuantizedBlockMetadata
+impl core::cmp::PartialEq for rci_tensor::QuantizedBlockMetadata
+pub fn rci_tensor::QuantizedBlockMetadata::eq(&self, other: &rci_tensor::QuantizedBlockMetadata) -> bool
+impl core::fmt::Debug for rci_tensor::QuantizedBlockMetadata
+pub fn rci_tensor::QuantizedBlockMetadata::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_tensor::QuantizedBlockMetadata
+impl core::marker::StructuralPartialEq for rci_tensor::QuantizedBlockMetadata
+impl core::marker::Freeze for rci_tensor::QuantizedBlockMetadata
+impl core::marker::Send for rci_tensor::QuantizedBlockMetadata
+impl core::marker::Sync for rci_tensor::QuantizedBlockMetadata
+impl core::marker::Unpin for rci_tensor::QuantizedBlockMetadata
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tensor::QuantizedBlockMetadata
+impl core::panic::unwind_safe::UnwindSafe for rci_tensor::QuantizedBlockMetadata
+pub struct rci_tensor::TensorMetadata
+impl rci_tensor::TensorMetadata
+pub fn rci_tensor::TensorMetadata::contiguous(dtype: rci_tensor::DType, shape: rci_tensor::TensorShape) -> core::result::Result<Self, rci_tensor::TensorError>
+pub fn rci_tensor::TensorMetadata::dtype(&self) -> rci_tensor::DType
+pub fn rci_tensor::TensorMetadata::element_offset(&self, indices: &[usize]) -> core::option::Option<usize>
+pub fn rci_tensor::TensorMetadata::layout(&self) -> rci_tensor::Layout
+pub fn rci_tensor::TensorMetadata::logical_byte_len(&self) -> usize
+pub fn rci_tensor::TensorMetadata::shape(&self) -> &rci_tensor::TensorShape
+pub fn rci_tensor::TensorMetadata::storage_byte_len(&self) -> usize
+pub fn rci_tensor::TensorMetadata::strided(dtype: rci_tensor::DType, shape: rci_tensor::TensorShape, strides: &[usize]) -> core::result::Result<Self, rci_tensor::TensorError>
+pub fn rci_tensor::TensorMetadata::strides(&self) -> &[usize]
+impl core::clone::Clone for rci_tensor::TensorMetadata
+pub fn rci_tensor::TensorMetadata::clone(&self) -> rci_tensor::TensorMetadata
+impl core::cmp::Eq for rci_tensor::TensorMetadata
+impl core::cmp::PartialEq for rci_tensor::TensorMetadata
+pub fn rci_tensor::TensorMetadata::eq(&self, other: &rci_tensor::TensorMetadata) -> bool
+impl core::fmt::Debug for rci_tensor::TensorMetadata
+pub fn rci_tensor::TensorMetadata::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_tensor::TensorMetadata
+impl core::marker::Freeze for rci_tensor::TensorMetadata
+impl core::marker::Send for rci_tensor::TensorMetadata
+impl core::marker::Sync for rci_tensor::TensorMetadata
+impl core::marker::Unpin for rci_tensor::TensorMetadata
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tensor::TensorMetadata
+impl core::panic::unwind_safe::UnwindSafe for rci_tensor::TensorMetadata
+pub struct rci_tensor::TensorShape
+impl rci_tensor::TensorShape
+pub const rci_tensor::TensorShape::MAX_RANK: usize
+pub fn rci_tensor::TensorShape::dimensions(&self) -> &[usize]
+pub fn rci_tensor::TensorShape::elements(&self) -> usize
+pub fn rci_tensor::TensorShape::is_empty(&self) -> bool
+pub fn rci_tensor::TensorShape::new(dimensions: &[usize]) -> core::result::Result<Self, rci_tensor::TensorError>
+pub fn rci_tensor::TensorShape::rank(&self) -> usize
+impl core::clone::Clone for rci_tensor::TensorShape
+pub fn rci_tensor::TensorShape::clone(&self) -> rci_tensor::TensorShape
+impl core::cmp::Eq for rci_tensor::TensorShape
+impl core::cmp::PartialEq for rci_tensor::TensorShape
+pub fn rci_tensor::TensorShape::eq(&self, other: &rci_tensor::TensorShape) -> bool
+impl core::fmt::Debug for rci_tensor::TensorShape
+pub fn rci_tensor::TensorShape::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_tensor::TensorShape
+impl core::marker::Freeze for rci_tensor::TensorShape
+impl core::marker::Send for rci_tensor::TensorShape
+impl core::marker::Sync for rci_tensor::TensorShape
+impl core::marker::Unpin for rci_tensor::TensorShape
+impl core::panic::unwind_safe::RefUnwindSafe for rci_tensor::TensorShape
+impl core::panic::unwind_safe::UnwindSafe for rci_tensor::TensorShape
+pub struct rci_tensor::TensorView<'a, T: rci_tensor::TensorElement>
+impl<'a, T: rci_tensor::TensorElement> rci_tensor::TensorView<'a, T>
+pub fn rci_tensor::TensorView<'a, T>::alignment(&self) -> rci_tensor::Alignment
+pub fn rci_tensor::TensorView<'a, T>::as_contiguous_slice(&self) -> core::option::Option<&'a [T]>
+pub fn rci_tensor::TensorView<'a, T>::get(&self, indices: &[usize]) -> core::option::Option<&'a T>
+pub fn rci_tensor::TensorView<'a, T>::metadata(&self) -> &rci_tensor::TensorMetadata
+pub fn rci_tensor::TensorView<'a, T>::new(data: &'a [T], metadata: rci_tensor::TensorMetadata) -> core::result::Result<Self, rci_tensor::TensorError>
+pub fn rci_tensor::TensorView<'a, T>::with_alignment(data: &'a [T], metadata: rci_tensor::TensorMetadata, required: rci_tensor::Alignment) -> core::result::Result<Self, rci_tensor::TensorError>
+impl<'a, T: core::clone::Clone + rci_tensor::TensorElement> core::clone::Clone for rci_tensor::TensorView<'a, T>
+pub fn rci_tensor::TensorView<'a, T>::clone(&self) -> rci_tensor::TensorView<'a, T>
+impl<'a, T: core::fmt::Debug + rci_tensor::TensorElement> core::fmt::Debug for rci_tensor::TensorView<'a, T>
+pub fn rci_tensor::TensorView<'a, T>::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a, T> core::marker::Freeze for rci_tensor::TensorView<'a, T>
+impl<'a, T> core::marker::Send for rci_tensor::TensorView<'a, T> where T: core::marker::Sync
+impl<'a, T> core::marker::Sync for rci_tensor::TensorView<'a, T> where T: core::marker::Sync
+impl<'a, T> core::marker::Unpin for rci_tensor::TensorView<'a, T>
+impl<'a, T> core::panic::unwind_safe::RefUnwindSafe for rci_tensor::TensorView<'a, T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<'a, T> core::panic::unwind_safe::UnwindSafe for rci_tensor::TensorView<'a, T> where T: core::panic::unwind_safe::RefUnwindSafe
+pub struct rci_tensor::TensorViewMut<'a, T: rci_tensor::TensorElement>
+impl<'a, T: rci_tensor::TensorElement> rci_tensor::TensorViewMut<'a, T>
+pub fn rci_tensor::TensorViewMut<'a, T>::alignment(&self) -> rci_tensor::Alignment
+pub fn rci_tensor::TensorViewMut<'a, T>::as_contiguous_slice_mut(&mut self) -> core::option::Option<&mut [T]>
+pub fn rci_tensor::TensorViewMut<'a, T>::as_view(&self) -> rci_tensor::TensorView<'_, T>
+pub fn rci_tensor::TensorViewMut<'a, T>::get(&self, indices: &[usize]) -> core::option::Option<&T>
+pub fn rci_tensor::TensorViewMut<'a, T>::get_mut(&mut self, indices: &[usize]) -> core::option::Option<&mut T>
+pub fn rci_tensor::TensorViewMut<'a, T>::metadata(&self) -> &rci_tensor::TensorMetadata
+pub fn rci_tensor::TensorViewMut<'a, T>::new(data: &'a mut [T], metadata: rci_tensor::TensorMetadata) -> core::result::Result<Self, rci_tensor::TensorError>
+pub fn rci_tensor::TensorViewMut<'a, T>::with_alignment(data: &'a mut [T], metadata: rci_tensor::TensorMetadata, required: rci_tensor::Alignment) -> core::result::Result<Self, rci_tensor::TensorError>
+impl<'a, T: core::fmt::Debug + rci_tensor::TensorElement> core::fmt::Debug for rci_tensor::TensorViewMut<'a, T>
+pub fn rci_tensor::TensorViewMut<'a, T>::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a, T> core::marker::Freeze for rci_tensor::TensorViewMut<'a, T>
+impl<'a, T> core::marker::Send for rci_tensor::TensorViewMut<'a, T> where T: core::marker::Send
+impl<'a, T> core::marker::Sync for rci_tensor::TensorViewMut<'a, T> where T: core::marker::Sync
+impl<'a, T> core::marker::Unpin for rci_tensor::TensorViewMut<'a, T>
+impl<'a, T> core::panic::unwind_safe::RefUnwindSafe for rci_tensor::TensorViewMut<'a, T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<'a, T> !core::panic::unwind_safe::UnwindSafe for rci_tensor::TensorViewMut<'a, T>
+pub trait rci_tensor::TensorElement: rci_tensor::view::sealed::Sealed
+pub const rci_tensor::TensorElement::DTYPE: rci_tensor::DType
+impl rci_tensor::TensorElement for f32
+pub const f32::DTYPE: rci_tensor::DType
+impl rci_tensor::TensorElement for f64
+pub const f64::DTYPE: rci_tensor::DType
+impl rci_tensor::TensorElement for i32
+pub const i32::DTYPE: rci_tensor::DType
+impl rci_tensor::TensorElement for i8
+pub const i8::DTYPE: rci_tensor::DType
+impl rci_tensor::TensorElement for u8
+pub const u8::DTYPE: rci_tensor::DType

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "run_id": 47428508232,
+  "commit": "1bc68e859d009b614d72c647b76b6bcda6931df3",
+  "scope": "Run static GNU workspace tests in a hardware-accelerated no-AVX Linux guest.\n\nKVM is mandatory: no TCG/software fallback and no performance claim. Native\ninstructions run under a Westmere CPU profile; a child must actually SIGILL on\nAVX. This is a qualified virtual CPU/OS configuration, not a bare-metal CPU test.",
+  "report": "baseline-x86-kvm.json",
+  "report_sha256": "903aeffe3c45e5b08b8f48e620b50144b0d6e896e36fe4fe4c47e5958a6f261b",
+  "console_log": "baseline-x86-kvm-console.log.gz",
+  "compressed_log_sha256": "24097e204fe25389c104f128b56cd060fdc387c8e245bf2179da1ce92c00445a",
+  "uncompressed_log_sha256": "8c7245a6ccd4e7b451bc089457d2b0bde27d40130d76e9e95a5676ee69f964b1",
+  "host_cpu": "baseline-x86-kvm-host-cpu.json",
+  "host_cpu_sha256": "c52152516043af950817d9a6418d9768113006132756117a407d89a24b7a91cf"
+}

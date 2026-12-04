@@ -1,0 +1,33 @@
+name: Public Rust API review
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned review tools
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal
+          rustup toolchain install nightly-2025-03-01 --profile minimal
+          rustup target add --toolchain nightly-2025-03-01 aarch64-unknown-linux-gnu
+          cargo +1.85.0 install cargo-public-api --version 0.44.2 --locked
+      - name: Compare both target APIs
+        run: |
+          python3 -m unittest discover -s scripts -p test_public_api_snapshot.py
+          python3 scripts/public_api_snapshot.py --renderer "$HOME/.cargo/bin/cargo-public-api" \
+            --output-directory "$RUNNER_TEMP/api-review" --check docs/api
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-api-${{ github.sha }}
+          path: ${{ runner.temp }}/api-review/
+          if-no-files-found: error

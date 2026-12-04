@@ -68,8 +68,11 @@ failure modes, not permanent residency guarantees.
 versions. Consumers must check it. A breaking field/meaning change increments
 that schema and supplies migration notes. Schema 2's `declared_context` migration
 is documented in [the registry guide](COMPATIBILITY_REGISTRY.md#catalogue-schema-2-context-provenance).
-Changing pinned checkpoint bytes/hash or adapter policy requires new numerical
-qualification, not an alias to a previously accepted artifact.
+An accepted checkpoint ID permanently identifies its exact bytes/hash and adapter
+policy. A different conversion or incompatible adapter policy requires a **new
+ID**, new numerical qualification and explicit migration notes; never retarget an
+existing ID in a compatible release. New catalogue entries can be added without
+silently widening the qualified scope of existing entries.
 
 Benchmark and qualification JSON are evidence artifacts with their own schemas,
 not a stable wire protocol for a serving API. Historical reports remain attached
@@ -78,6 +81,11 @@ to imply a newer run. Model/tokenizer/reference data licensing is separate from
 the repository license, and no SDK release relicenses those assets.
 
 ## Release review requirements
+
+The [recorded candidate API review](API_REVIEW.md) and target-specific snapshots
+cover all workspace libraries. CI rejects an unreviewed signature/inventory
+change or retargeting/removal of an accepted checkpoint ID. This complements
+semantic review; generated signatures alone cannot prove compatibility.
 
 For each proposed release: record the exact commit and source fingerprint; compare
 the public API to the last accepted version; list each incompatible change and

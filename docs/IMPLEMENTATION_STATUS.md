@@ -1408,3 +1408,27 @@ tests pass; the C probe statically compiles and correctly rejects this AVX-capab
 host before child execution. All 25 Python tests pass. Actual KVM/guest execution
 is still pending new native CI and is not inferred from those local checks.
 See [baseline qualification](BASELINE_X86.md).
+
+## M3/M8 — Observed baseline execution and API review
+
+Baseline KVM run `47428508232` at `1bc68e8` passed 360 tests, zero failed and nine
+large-file ignores across 75 test-executable invocations. KVM was enabled/present,
+AVX actually trapped with SIGILL and automatic dispatch selected scalar. This
+qualifies the recorded hardware-accelerated virtual CPU/OS profile; it is not a
+bare-metal Westmere, CPU-errata or performance claim. Both ordinary default and
+trained native jobs also passed at `1bc68e8` in Rust run `47428508166`.
+
+Selected intermediate run `47422767036` passed all fourteen tensor comparisons,
+16,896 values per host, on native x86-64 and AArch64. Retained reports/logs identify
+each CPU and exact source/reference. A subsequent local test extension confirms
+actual GGUF v3 headers, empty caches after reset and exact repeated full-vocabulary
+logits for all seven artifacts; its new native execution remains pending.
+
+The [API review](API_REVIEW.md) records ownership, lifetime, structured error,
+exhaustive type, numerical, concurrency and semantic decisions. All thirteen
+crates have pinned Rustdoc snapshots for both target triples (4,171 lines each,
+currently identical). A new CI gate retains auto/derived traits and fails on any
+unreviewed signature/inventory change. A separate identity ledger prevents silent
+checkpoint-ID retargeting. All 27 Python policy/integrity tests and strict runtime
+Clippy pass locally. This is candidate interface review, not the final stable
+freeze/publication; M8/M9 still require exact release acceptance and artifacts.

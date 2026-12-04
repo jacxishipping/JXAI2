@@ -65,6 +65,20 @@ Rust log is retained compressed. An initial setup attempt ran before reference
 generation finished and failed on the missing JSON before model comparison;
 the actual dependent comparison subsequently passed all seven files.
 
+Native Rust run `47422767036` passed the same fourteen comparisons and 16,896
+values independently on x86-64 and AArch64, followed by all eight trained
+integration harnesses. The [native evidence index](qualification/checkpoint-intermediates-native-ci.json)
+preserves each host identity, raw-reference hash, comparison summary and complete
+compressed test log. Both builds identify their actual source commit/fingerprint.
+
+The test now additionally reads each identity-verified file's real GGUF header
+(all seven are v3), resets the decoder, checks every layer cache length is zero,
+then repeats the prompt and requires exact equality of **all** vocabulary logits
+with the first run. This checks repeatability within that decoder/configuration,
+not bit equality across CPUs or different kernels. The
+[local extension result](qualification/checkpoint-reset-repeat-local.json) passed
+all seven files; subsequent native CI must execute this extension separately.
+
 ## Reproduce
 
 Use the existing exact seven-file map and a clean pinned llama.cpp checkout:

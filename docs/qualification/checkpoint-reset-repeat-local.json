@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "git_commit": "1bc68e859d009b614d72c647b76b6bcda6931df3",
+  "git_dirty": true,
+  "rust_source_sha256": "2fa86ff3c231422805de2ff11a7c9b517878cc8c9788740c5fc56d7f0bcfc3e8",
+  "records": [
+    {
+      "checkpoint_id": "stories260k-f32",
+      "gguf_version": 3,
+      "reset_repeat_full_logits_equal": true
+    },
+    {
+      "checkpoint_id": "stories260k-q4_0-f32down",
+      "gguf_version": 3,
+      "reset_repeat_full_logits_equal": true
+    },
+    {
+      "checkpoint_id": "stories260k-q8_0-f32down",
+      "gguf_version": 3,
+      "reset_repeat_full_logits_equal": true
+    },
+    {
+      "checkpoint_id": "stories260k-bf16",
+      "gguf_version": 3,
+      "reset_repeat_full_logits_equal": true
+    },
+    {
+      "checkpoint_id": "qwen2.5-0.5b-instruct-q8_0",
+      "gguf_version": 3,
+      "reset_repeat_full_logits_equal": true
+    },
+    {
+      "checkpoint_id": "tinymistral-248m-q8_0",
+      "gguf_version": 3,
+      "reset_repeat_full_logits_equal": true
+    },
+    {
+      "checkpoint_id": "gemma3-270m-q8_0",
+      "gguf_version": 3,
+      "reset_repeat_full_logits_equal": true
+    }
+  ],
+  "log": {
+    "path": "checkpoint-reset-repeat-local.log.gz",
+    "sha256": "7d6843fcaeed1c2bf785e94574a059cdc5176b6023c6636e3c4204d647af7102",
+    "uncompressed_sha256": "02c88ee115c4036114c45ccb0e045f1326600345a353c2247718558c9f9dece4"
+  },
+  "scope": "Actual GGUF header versions after complete registry identity verification, all-layer reset lengths zero and exact full-logit equality after repeat, for every exact checkpoint. Same independently generated intermediate reference as previous local report; no numerical-reference generation is relabelled as rerun."
+}

@@ -1,0 +1,247 @@
+pub mod rci_model
+pub mod rci_model::compatibility
+pub enum rci_model::compatibility::ArchitectureId
+pub rci_model::compatibility::ArchitectureId::Gemma3
+pub rci_model::compatibility::ArchitectureId::Llama
+pub rci_model::compatibility::ArchitectureId::MistralSwa
+pub rci_model::compatibility::ArchitectureId::Qwen2
+impl rci_model::compatibility::ArchitectureId
+pub const fn rci_model::compatibility::ArchitectureId::as_str(self) -> &'static str
+pub const fn rci_model::compatibility::ArchitectureId::gguf_architecture(self) -> &'static str
+impl core::clone::Clone for rci_model::compatibility::ArchitectureId
+pub fn rci_model::compatibility::ArchitectureId::clone(&self) -> rci_model::compatibility::ArchitectureId
+impl core::cmp::Eq for rci_model::compatibility::ArchitectureId
+impl core::cmp::PartialEq for rci_model::compatibility::ArchitectureId
+pub fn rci_model::compatibility::ArchitectureId::eq(&self, other: &rci_model::compatibility::ArchitectureId) -> bool
+impl core::fmt::Debug for rci_model::compatibility::ArchitectureId
+pub fn rci_model::compatibility::ArchitectureId::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_model::compatibility::ArchitectureId
+impl core::marker::StructuralPartialEq for rci_model::compatibility::ArchitectureId
+impl core::marker::Freeze for rci_model::compatibility::ArchitectureId
+impl core::marker::Send for rci_model::compatibility::ArchitectureId
+impl core::marker::Sync for rci_model::compatibility::ArchitectureId
+impl core::marker::Unpin for rci_model::compatibility::ArchitectureId
+impl core::panic::unwind_safe::RefUnwindSafe for rci_model::compatibility::ArchitectureId
+impl core::panic::unwind_safe::UnwindSafe for rci_model::compatibility::ArchitectureId
+pub enum rci_model::compatibility::AttentionPolicy
+pub rci_model::compatibility::AttentionPolicy::FullCausal
+pub rci_model::compatibility::AttentionPolicy::Hybrid
+pub rci_model::compatibility::AttentionPolicy::Hybrid::full_interval: usize
+pub rci_model::compatibility::AttentionPolicy::Hybrid::window: u32
+pub rci_model::compatibility::AttentionPolicy::Sliding
+pub rci_model::compatibility::AttentionPolicy::Sliding::window: u32
+impl core::clone::Clone for rci_model::compatibility::AttentionPolicy
+pub fn rci_model::compatibility::AttentionPolicy::clone(&self) -> rci_model::compatibility::AttentionPolicy
+impl core::cmp::Eq for rci_model::compatibility::AttentionPolicy
+impl core::cmp::PartialEq for rci_model::compatibility::AttentionPolicy
+pub fn rci_model::compatibility::AttentionPolicy::eq(&self, other: &rci_model::compatibility::AttentionPolicy) -> bool
+impl core::fmt::Debug for rci_model::compatibility::AttentionPolicy
+pub fn rci_model::compatibility::AttentionPolicy::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_model::compatibility::AttentionPolicy
+impl core::marker::StructuralPartialEq for rci_model::compatibility::AttentionPolicy
+impl core::marker::Freeze for rci_model::compatibility::AttentionPolicy
+impl core::marker::Send for rci_model::compatibility::AttentionPolicy
+impl core::marker::Sync for rci_model::compatibility::AttentionPolicy
+impl core::marker::Unpin for rci_model::compatibility::AttentionPolicy
+impl core::panic::unwind_safe::RefUnwindSafe for rci_model::compatibility::AttentionPolicy
+impl core::panic::unwind_safe::UnwindSafe for rci_model::compatibility::AttentionPolicy
+pub enum rci_model::compatibility::MatrixFormat
+pub rci_model::compatibility::MatrixFormat::BF16
+pub rci_model::compatibility::MatrixFormat::F32
+pub rci_model::compatibility::MatrixFormat::Q4_0
+pub rci_model::compatibility::MatrixFormat::Q8_0
+impl rci_model::compatibility::MatrixFormat
+pub const fn rci_model::compatibility::MatrixFormat::as_str(self) -> &'static str
+impl core::clone::Clone for rci_model::compatibility::MatrixFormat
+pub fn rci_model::compatibility::MatrixFormat::clone(&self) -> rci_model::compatibility::MatrixFormat
+impl core::cmp::Eq for rci_model::compatibility::MatrixFormat
+impl core::cmp::PartialEq for rci_model::compatibility::MatrixFormat
+pub fn rci_model::compatibility::MatrixFormat::eq(&self, other: &rci_model::compatibility::MatrixFormat) -> bool
+impl core::fmt::Debug for rci_model::compatibility::MatrixFormat
+pub fn rci_model::compatibility::MatrixFormat::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_model::compatibility::MatrixFormat
+impl core::marker::StructuralPartialEq for rci_model::compatibility::MatrixFormat
+impl core::marker::Freeze for rci_model::compatibility::MatrixFormat
+impl core::marker::Send for rci_model::compatibility::MatrixFormat
+impl core::marker::Sync for rci_model::compatibility::MatrixFormat
+impl core::marker::Unpin for rci_model::compatibility::MatrixFormat
+impl core::panic::unwind_safe::RefUnwindSafe for rci_model::compatibility::MatrixFormat
+impl core::panic::unwind_safe::UnwindSafe for rci_model::compatibility::MatrixFormat
+pub enum rci_model::compatibility::TokenizerProfile
+pub rci_model::compatibility::TokenizerProfile::LlamaSpm
+pub rci_model::compatibility::TokenizerProfile::Qwen2Bpe
+impl rci_model::compatibility::TokenizerProfile
+pub const fn rci_model::compatibility::TokenizerProfile::as_str(self) -> &'static str
+impl core::clone::Clone for rci_model::compatibility::TokenizerProfile
+pub fn rci_model::compatibility::TokenizerProfile::clone(&self) -> rci_model::compatibility::TokenizerProfile
+impl core::cmp::Eq for rci_model::compatibility::TokenizerProfile
+impl core::cmp::PartialEq for rci_model::compatibility::TokenizerProfile
+pub fn rci_model::compatibility::TokenizerProfile::eq(&self, other: &rci_model::compatibility::TokenizerProfile) -> bool
+impl core::fmt::Debug for rci_model::compatibility::TokenizerProfile
+pub fn rci_model::compatibility::TokenizerProfile::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_model::compatibility::TokenizerProfile
+impl core::marker::StructuralPartialEq for rci_model::compatibility::TokenizerProfile
+impl core::marker::Freeze for rci_model::compatibility::TokenizerProfile
+impl core::marker::Send for rci_model::compatibility::TokenizerProfile
+impl core::marker::Sync for rci_model::compatibility::TokenizerProfile
+impl core::marker::Unpin for rci_model::compatibility::TokenizerProfile
+impl core::panic::unwind_safe::RefUnwindSafe for rci_model::compatibility::TokenizerProfile
+impl core::panic::unwind_safe::UnwindSafe for rci_model::compatibility::TokenizerProfile
+pub struct rci_model::compatibility::ArchitectureRegistry
+impl rci_model::compatibility::ArchitectureRegistry
+pub fn rci_model::compatibility::ArchitectureRegistry::require_execution_support(&self, metadata: &rci_model::ModelMetadata) -> core::result::Result<(), rci_model::ModelError>
+pub fn rci_model::compatibility::ArchitectureRegistry::resolve(&self, id: &str) -> core::result::Result<rci_model::compatibility::ArchitectureId, rci_model::ModelError>
+pub fn rci_model::compatibility::ArchitectureRegistry::supported_architectures(&self) -> &[&str]
+impl core::default::Default for rci_model::compatibility::ArchitectureRegistry
+pub fn rci_model::compatibility::ArchitectureRegistry::default() -> rci_model::compatibility::ArchitectureRegistry
+impl core::fmt::Debug for rci_model::compatibility::ArchitectureRegistry
+pub fn rci_model::compatibility::ArchitectureRegistry::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_model::compatibility::ArchitectureRegistry
+impl core::marker::Send for rci_model::compatibility::ArchitectureRegistry
+impl core::marker::Sync for rci_model::compatibility::ArchitectureRegistry
+impl core::marker::Unpin for rci_model::compatibility::ArchitectureRegistry
+impl core::panic::unwind_safe::RefUnwindSafe for rci_model::compatibility::ArchitectureRegistry
+impl core::panic::unwind_safe::UnwindSafe for rci_model::compatibility::ArchitectureRegistry
+pub struct rci_model::compatibility::Checkpoint
+impl rci_model::compatibility::Checkpoint
+pub fn rci_model::compatibility::Checkpoint::architecture(&self) -> rci_model::compatibility::ArchitectureId
+pub fn rci_model::compatibility::Checkpoint::attention_policy(&self) -> rci_model::compatibility::AttentionPolicy
+pub fn rci_model::compatibility::Checkpoint::bos_token(&self) -> u32
+pub fn rci_model::compatibility::Checkpoint::derivation(&self) -> core::option::Option<&'static str>
+pub fn rci_model::compatibility::Checkpoint::dimensions(&self) -> rci_model::DecoderDimensions
+pub fn rci_model::compatibility::Checkpoint::eos_token(&self) -> u32
+pub fn rci_model::compatibility::Checkpoint::evidence_records_pointer(&self) -> &'static str
+pub fn rci_model::compatibility::Checkpoint::evidence_report(&self) -> &'static str
+pub fn rci_model::compatibility::Checkpoint::evidence_sha256_pointer(&self) -> &'static str
+pub fn rci_model::compatibility::Checkpoint::file_len(&self) -> u64
+pub fn rci_model::compatibility::Checkpoint::file_name(&self) -> &'static str
+pub fn rci_model::compatibility::Checkpoint::head_dimension(&self) -> usize
+pub fn rci_model::compatibility::Checkpoint::id(&self) -> &'static str
+pub fn rci_model::compatibility::Checkpoint::matrix_formats(&self) -> &'static [rci_model::compatibility::MatrixFormat]
+pub fn rci_model::compatibility::Checkpoint::measured_retained_payload_bytes(&self) -> u64
+pub fn rci_model::compatibility::Checkpoint::policy_authority(&self) -> &'static str
+pub fn rci_model::compatibility::Checkpoint::repository(&self) -> &'static str
+pub fn rci_model::compatibility::Checkpoint::revision(&self) -> &'static str
+pub fn rci_model::compatibility::Checkpoint::sha256(&self) -> &'static str
+pub fn rci_model::compatibility::Checkpoint::smoke_first_id(&self) -> u32
+pub fn rci_model::compatibility::Checkpoint::smoke_prompt(&self) -> &'static [u32]
+pub fn rci_model::compatibility::Checkpoint::tokenizer(&self) -> core::option::Option<rci_model::compatibility::TokenizerProfile>
+pub fn rci_model::compatibility::Checkpoint::vocabulary(&self) -> u32
+impl core::clone::Clone for rci_model::compatibility::Checkpoint
+pub fn rci_model::compatibility::Checkpoint::clone(&self) -> rci_model::compatibility::Checkpoint
+impl core::fmt::Debug for rci_model::compatibility::Checkpoint
+pub fn rci_model::compatibility::Checkpoint::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_model::compatibility::Checkpoint
+impl core::marker::Freeze for rci_model::compatibility::Checkpoint
+impl core::marker::Send for rci_model::compatibility::Checkpoint
+impl core::marker::Sync for rci_model::compatibility::Checkpoint
+impl core::marker::Unpin for rci_model::compatibility::Checkpoint
+impl core::panic::unwind_safe::RefUnwindSafe for rci_model::compatibility::Checkpoint
+impl core::panic::unwind_safe::UnwindSafe for rci_model::compatibility::Checkpoint
+pub fn rci_model::compatibility::checkpoint(id: &str) -> core::option::Option<&'static rci_model::compatibility::Checkpoint>
+pub fn rci_model::compatibility::checkpoints() -> &'static [rci_model::compatibility::Checkpoint]
+pub enum rci_model::ArchitectureId
+pub rci_model::ArchitectureId::Gemma3
+pub rci_model::ArchitectureId::Llama
+pub rci_model::ArchitectureId::MistralSwa
+pub rci_model::ArchitectureId::Qwen2
+impl rci_model::compatibility::ArchitectureId
+pub const fn rci_model::compatibility::ArchitectureId::as_str(self) -> &'static str
+pub const fn rci_model::compatibility::ArchitectureId::gguf_architecture(self) -> &'static str
+impl core::clone::Clone for rci_model::compatibility::ArchitectureId
+pub fn rci_model::compatibility::ArchitectureId::clone(&self) -> rci_model::compatibility::ArchitectureId
+impl core::cmp::Eq for rci_model::compatibility::ArchitectureId
+impl core::cmp::PartialEq for rci_model::compatibility::ArchitectureId
+pub fn rci_model::compatibility::ArchitectureId::eq(&self, other: &rci_model::compatibility::ArchitectureId) -> bool
+impl core::fmt::Debug for rci_model::compatibility::ArchitectureId
+pub fn rci_model::compatibility::ArchitectureId::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_model::compatibility::ArchitectureId
+impl core::marker::StructuralPartialEq for rci_model::compatibility::ArchitectureId
+impl core::marker::Freeze for rci_model::compatibility::ArchitectureId
+impl core::marker::Send for rci_model::compatibility::ArchitectureId
+impl core::marker::Sync for rci_model::compatibility::ArchitectureId
+impl core::marker::Unpin for rci_model::compatibility::ArchitectureId
+impl core::panic::unwind_safe::RefUnwindSafe for rci_model::compatibility::ArchitectureId
+impl core::panic::unwind_safe::UnwindSafe for rci_model::compatibility::ArchitectureId
+pub enum rci_model::ModelError
+pub rci_model::ModelError::ArithmeticOverflow
+pub rci_model::ModelError::InvalidArchitecture
+pub rci_model::ModelError::InvalidDimensions(&'static str)
+pub rci_model::ModelError::Tokenizer(rci_tokenizer::TokenizerError)
+pub rci_model::ModelError::UnsupportedArchitecture
+impl core::clone::Clone for rci_model::ModelError
+pub fn rci_model::ModelError::clone(&self) -> rci_model::ModelError
+impl core::cmp::Eq for rci_model::ModelError
+impl core::cmp::PartialEq for rci_model::ModelError
+pub fn rci_model::ModelError::eq(&self, other: &rci_model::ModelError) -> bool
+impl core::error::Error for rci_model::ModelError
+pub fn rci_model::ModelError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_model::ModelError
+pub fn rci_model::ModelError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_model::ModelError
+pub fn rci_model::ModelError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_model::ModelError
+impl core::marker::Freeze for rci_model::ModelError
+impl core::marker::Send for rci_model::ModelError
+impl core::marker::Sync for rci_model::ModelError
+impl core::marker::Unpin for rci_model::ModelError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_model::ModelError
+impl core::panic::unwind_safe::UnwindSafe for rci_model::ModelError
+pub struct rci_model::ArchitectureRegistry
+impl rci_model::compatibility::ArchitectureRegistry
+pub fn rci_model::compatibility::ArchitectureRegistry::require_execution_support(&self, metadata: &rci_model::ModelMetadata) -> core::result::Result<(), rci_model::ModelError>
+pub fn rci_model::compatibility::ArchitectureRegistry::resolve(&self, id: &str) -> core::result::Result<rci_model::compatibility::ArchitectureId, rci_model::ModelError>
+pub fn rci_model::compatibility::ArchitectureRegistry::supported_architectures(&self) -> &[&str]
+impl core::default::Default for rci_model::compatibility::ArchitectureRegistry
+pub fn rci_model::compatibility::ArchitectureRegistry::default() -> rci_model::compatibility::ArchitectureRegistry
+impl core::fmt::Debug for rci_model::compatibility::ArchitectureRegistry
+pub fn rci_model::compatibility::ArchitectureRegistry::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_model::compatibility::ArchitectureRegistry
+impl core::marker::Send for rci_model::compatibility::ArchitectureRegistry
+impl core::marker::Sync for rci_model::compatibility::ArchitectureRegistry
+impl core::marker::Unpin for rci_model::compatibility::ArchitectureRegistry
+impl core::panic::unwind_safe::RefUnwindSafe for rci_model::compatibility::ArchitectureRegistry
+impl core::panic::unwind_safe::UnwindSafe for rci_model::compatibility::ArchitectureRegistry
+pub struct rci_model::DecoderDimensions
+pub rci_model::DecoderDimensions::attention_heads: usize
+pub rci_model::DecoderDimensions::block_count: usize
+pub rci_model::DecoderDimensions::context_length: usize
+pub rci_model::DecoderDimensions::embedding_length: usize
+pub rci_model::DecoderDimensions::feed_forward_length: usize
+pub rci_model::DecoderDimensions::kv_heads: usize
+impl core::clone::Clone for rci_model::DecoderDimensions
+pub fn rci_model::DecoderDimensions::clone(&self) -> rci_model::DecoderDimensions
+impl core::cmp::Eq for rci_model::DecoderDimensions
+impl core::cmp::PartialEq for rci_model::DecoderDimensions
+pub fn rci_model::DecoderDimensions::eq(&self, other: &rci_model::DecoderDimensions) -> bool
+impl core::fmt::Debug for rci_model::DecoderDimensions
+pub fn rci_model::DecoderDimensions::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_model::DecoderDimensions
+impl core::marker::StructuralPartialEq for rci_model::DecoderDimensions
+impl core::marker::Freeze for rci_model::DecoderDimensions
+impl core::marker::Send for rci_model::DecoderDimensions
+impl core::marker::Sync for rci_model::DecoderDimensions
+impl core::marker::Unpin for rci_model::DecoderDimensions
+impl core::panic::unwind_safe::RefUnwindSafe for rci_model::DecoderDimensions
+impl core::panic::unwind_safe::UnwindSafe for rci_model::DecoderDimensions
+pub struct rci_model::ModelMetadata
+impl rci_model::ModelMetadata
+pub fn rci_model::ModelMetadata::architecture(&self) -> &str
+pub fn rci_model::ModelMetadata::dimensions(&self) -> rci_model::DecoderDimensions
+pub fn rci_model::ModelMetadata::head_dimension(&self) -> usize
+pub fn rci_model::ModelMetadata::kv_embedding_length(&self) -> usize
+pub fn rci_model::ModelMetadata::new(architecture: &str, dimensions: rci_model::DecoderDimensions, vocabulary: rci_tokenizer::Vocabulary) -> core::result::Result<Self, rci_model::ModelError>
+pub fn rci_model::ModelMetadata::new_with_head_dimension(architecture: &str, dimensions: rci_model::DecoderDimensions, head_dimension: usize, vocabulary: rci_tokenizer::Vocabulary) -> core::result::Result<Self, rci_model::ModelError>
+pub fn rci_model::ModelMetadata::query_embedding_length(&self) -> usize
+pub fn rci_model::ModelMetadata::validate_tokens(&self, tokens: &[rci_tokenizer::TokenId]) -> core::result::Result<(), rci_model::ModelError>
+pub fn rci_model::ModelMetadata::vocabulary(&self) -> &rci_tokenizer::Vocabulary
+impl core::clone::Clone for rci_model::ModelMetadata
+pub fn rci_model::ModelMetadata::clone(&self) -> rci_model::ModelMetadata
+impl core::fmt::Debug for rci_model::ModelMetadata
+pub fn rci_model::ModelMetadata::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_model::ModelMetadata
+impl core::marker::Send for rci_model::ModelMetadata
+impl core::marker::Sync for rci_model::ModelMetadata
+impl core::marker::Unpin for rci_model::ModelMetadata
+impl core::panic::unwind_safe::RefUnwindSafe for rci_model::ModelMetadata
+impl core::panic::unwind_safe::UnwindSafe for rci_model::ModelMetadata

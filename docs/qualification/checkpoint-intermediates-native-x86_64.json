@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "run_id": 47422767036,
+  "git_commit": "7a06950195ec0ad59d59e89c831d812b3eb908f0",
+  "rust_source_sha256": "2f47838cef1a4b2f5f77da15e1a1d18b0abaa8820560cc2c3c4711bce67fe8ec",
+  "reference_json_sha256": "0369c5b6f38df79f481056b6a31eca0e60286142c46dc9044a69019eac625d90",
+  "reference": {
+    "schema_version": 1,
+    "measured_at_utc": "2026-12-04T20:55:19.451387+00:00",
+    "reference_revision": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+    "reference_files_sha256": {
+      "gguf-py/gguf/constants.py": "88d87ef179f3a8e154a685b9d09e0f37d82f0bc9bd6e3ae8d71cc879c197cdb7",
+      "gguf-py/gguf/lazy.py": "dbcf8b7376284ab2d920103657cc52c1c62e93fec3856a08a1ae638394e6a7c1",
+      "gguf-py/gguf/quants.py": "f896726209ba8c91afd083dd87031c2d39dc4ef6a78e8a6c12763eeb8ed6ff84",
+      "gguf-py/gguf/gguf_reader.py": "d665e1b9f909688a8cea7a78e1012df6ed253ceb9c068241ce498ba646806e34"
+    },
+    "script_sha256": "e2a81e3cf8e11bae7c0395f6ac7a076b89bd89a9269d7b672edb17780fb1cc0e",
+    "catalogue_sha256": "f0bd693608d793ed8891e979a85a2809feec91df6abc0a1527588e1dbf985ee9",
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "absolute_relative_tolerance": 3e-05,
+    "scope": "Generate two independent selected intermediate tensors per exact checkpoint.\n\nUses the pinned upstream GGUF reader/dequantizer and NumPy FP64 RMS mathematics.\nNo Rust execution, model download, full decoder or full-model FP32 expansion.\nRaw reference arrays stay in local/CI evidence, not the repository source.",
+    "records": [
+      {
+        "checkpoint_id": "stories260k-f32",
+        "model_sha256": "270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d",
+        "prompt": [
+          1,
+          403,
+          407
+        ],
+        "shape": [
+          3,
+          64
+        ],
+        "epsilon": 9.999999747378752e-06,
+        "embedding_type": "F32"
+      },
+      {
+        "checkpoint_id": "stories260k-q4_0-f32down",
+        "model_sha256": "c56de803f40abc25afd6d346008a9e876a4c4150640328c07c0dc9d7bdf637c2",
+        "prompt": [
+          1,
+          403,
+          407
+        ],
+        "shape": [
+          3,
+          64
+        ],
+        "epsilon": 9.999999747378752e-06,
+        "embedding_type": "Q4_0"
+      },
+      {
+        "checkpoint_id": "stories260k-q8_0-f32down",
+        "model_sha256": "965d20776151fb925b3fe69cf13b683b4d0747fc3825ee752cfeda423a57f38f",
+        "prompt": [
+          1,
+          403,
+          407
+        ],
+        "shape": [
+          3,
+          64
+        ],
+        "epsilon": 9.999999747378752e-06,
+        "embedding_type": "Q8_0"
+      },
+      {
+        "checkpoint_id": "stories260k-bf16",
+        "model_sha256": "633551c4cd934c2090c88fd56a8e7b1263b1bc6e91b22e41f398a16f4245ebb0",
+        "prompt": [
+          1,
+          403,
+          407
+        ],
+        "shape": [
+          3,
+          64
+        ],
+        "epsilon": 9.999999747378752e-06,
+        "embedding_type": "BF16"
+      },
+      {
+        "checkpoint_id": "qwen2.5-0.5b-instruct-q8_0",
+        "model_sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+        "prompt": [
+          9707,
+          11,
+          3448
+        ],
+        "shape": [
+          3,
+          896
+        ],
+        "epsilon": 9.999999974752427e-07,
+        "embedding_type": "Q8_0"
+      },
+      {
+        "checkpoint_id": "tinymistral-248m-q8_0",
+        "model_sha256": "dc363a8e84cd930b4ab25265ae147a2b9724381fc51d055fa05366565275ebd0",
+        "prompt": [
+          1,
+          450,
+          4996
+        ],
+        "shape": [
+          3,
+          1024
+        ],
+        "epsilon": 9.999999974752427e-07,
+        "embedding_type": "Q8_0"
+      },
+      {
+        "checkpoint_id": "gemma3-270m-q8_0",
+        "model_sha256": "e00cf79514204dfe2f4d6943f277ffea7fd8a4c8e955b4b7a869cfc157694881",
+        "prompt": [
+          2,
+          9259,
+          236761
+        ],
+        "shape": [
+          3,
+          640
+        ],
+        "epsilon": 9.999999974752427e-07,
+        "embedding_type": "Q8_0"
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "checkpoint_id": "stories260k-f32",
+      "stage": "scaled_embedding",
+      "elements": 192,
+      "max_absolute_error": 5.551115123e-17
+    },
+    {
+      "checkpoint_id": "stories260k-f32",
+      "stage": "layer0_attention_norm",
+      "elements": 192,
+      "max_absolute_error": 3.160611959e-07
+    },
+    {
+      "checkpoint_id": "stories260k-q4_0-f32down",
+      "stage": "scaled_embedding",
+      "elements": 192,
+      "max_absolute_error": 0.0
+    },
+    {
+      "checkpoint_id": "stories260k-q4_0-f32down",
+      "stage": "layer0_attention_norm",
+      "elements": 192,
+      "max_absolute_error": 5.433662609e-07
+    },
+    {
+      "checkpoint_id": "stories260k-q8_0-f32down",
+      "stage": "scaled_embedding",
+      "elements": 192,
+      "max_absolute_error": 5.551115123e-17
+    },
+    {
+      "checkpoint_id": "stories260k-q8_0-f32down",
+      "stage": "layer0_attention_norm",
+      "elements": 192,
+      "max_absolute_error": 2.740868714e-07
+    },
+    {
+      "checkpoint_id": "stories260k-bf16",
+      "stage": "scaled_embedding",
+      "elements": 192,
+      "max_absolute_error": 0.0
+    },
+    {
+      "checkpoint_id": "stories260k-bf16",
+      "stage": "layer0_attention_norm",
+      "elements": 192,
+      "max_absolute_error": 3.324901376e-07
+    },
+    {
+      "checkpoint_id": "qwen2.5-0.5b-instruct-q8_0",
+      "stage": "scaled_embedding",
+      "elements": 2688,
+      "max_absolute_error": 6.938893904e-18
+    },
+    {
+      "checkpoint_id": "qwen2.5-0.5b-instruct-q8_0",
+      "stage": "layer0_attention_norm",
+      "elements": 2688,
+      "max_absolute_error": 3.112275241e-07
+    },
+    {
+      "checkpoint_id": "tinymistral-248m-q8_0",
+      "stage": "scaled_embedding",
+      "elements": 3072,
+      "max_absolute_error": 1.387778781e-17
+    },
+    {
+      "checkpoint_id": "tinymistral-248m-q8_0",
+      "stage": "layer0_attention_norm",
+      "elements": 3072,
+      "max_absolute_error": 2.531283662e-07
+    },
+    {
+      "checkpoint_id": "gemma3-270m-q8_0",
+      "stage": "scaled_embedding",
+      "elements": 1920,
+      "max_absolute_error": 4.440892099e-16
+    },
+    {
+      "checkpoint_id": "gemma3-270m-q8_0",
+      "stage": "layer0_attention_norm",
+      "elements": 1920,
+      "max_absolute_error": 7.251399111e-05
+    }
+  ],
+  "log": {
+    "path": "checkpoint-intermediates-native-x86_64.log.gz",
+    "sha256": "ff42dcf2e46b4eefa367f504d54edcb1e646f298e7df67ede27331b585739621",
+    "uncompressed_sha256": "265137088555b6304519f5c230104280d5b6cd1ffdd813aafba6cdd80b63fe5c"
+  },
+  "scope": "Native two-point selected intermediate comparisons for seven exact artifacts. Raw arrays remain CI evidence; no reset/repeat extension or complete layer trace is attributed to this earlier snapshot."
+}

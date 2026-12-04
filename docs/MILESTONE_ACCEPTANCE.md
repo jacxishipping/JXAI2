@@ -8,9 +8,10 @@ It does not expand each milestone into arbitrary additional models/CPUs, and it
 does not treat future work mentioned in historical slice reports as proof that
 the original criterion is unmet.
 
-The latest fully observed Rust/native-checkpoint snapshot at review start is
-`f9d034a22cca665b0d4a6b0d455924208a5c8870`, Rust run `47410295377` (four successful
-jobs) and memory-safety run `47410295238` (three successful jobs). Those are exact
+The latest fully observed Rust/native-checkpoint snapshot is
+`1bc68e859d009b614d72c647b76b6bcda6931df3`, Rust run `47428508166` (four successful
+jobs). Memory-safety run `47422767356` at its Rust-source-equivalent predecessor
+`7a06950195ec0ad59d59e89c831d812b3eb908f0` passed all four jobs. Those are exact
 snapshots, not automatic acceptance of later edits. Historical JSON reports
 remain attributed to their own recorded source/binary/model/tool identities.
 
@@ -58,20 +59,17 @@ Llama conversions, chat behavior or other architectures.
 
 ## M3: SIMD
 
-Mandatory AVX2/NEON implementations and their workload evidence exist. Release
-qualification on a physically baseline-only x86 CPU remains unverified; running
-forced scalar paths on an AVX-capable host is narrower evidence.
-
-A new [KVM baseline CPU/OS check](BASELINE_X86.md) will exercise native CPU
-execution under a configured no-AVX profile, require actual SIGILL on an isolated
-AVX instruction and run the static default workspace plus trained FP32 regression.
-No result is claimed yet: KVM availability, guest execution and every requested
-test must be observed. A software-emulated fallback cannot close this gate.
+Mandatory AVX2/NEON implementations and their workload evidence exist. The
+[KVM baseline CPU/OS run](BASELINE_X86.md) passed native CPU execution under a
+configured no-AVX profile, required actual SIGILL on an isolated AVX instruction
+and ran the static default workspace plus trained FP32 regression: 360 passed,
+zero failed, nine large-file ignores. This is hardware-accelerated virtual CPU
+qualification, not a bare-metal historical processor or performance measurement.
 
 | Original exit | Evidence and remaining qualification |
 |---|---|
 | Every optimized kernel matches scalar | `tests/simd.rs` and `tests/packed_gemm.rs`: native AVX2/NEON differential, tails, offset/guard and numerical-bound checks |
-| Baseline binaries run without advanced instructions | Baseline compiler target and no global optional-ISA flags; scalar registry/fallback tests pass. No retained native baseline-only x86 host run; release evidence still needed |
+| Baseline binaries run without advanced instructions | [KVM run `47428508232`](qualification/baseline-x86-native-ci.json): actual AVX trap, scalar automatic dispatch and all compiled default test executables plus trained FP32 regression pass |
 | Dispatch never selects unavailable/OS-disabled features | Registry eligibility/fallback tests; independent runtime usability checks at safe SIMD entry points; native dispatch reports |
 | Results per CPU/workload | [SIMD report](SIMD_KERNELS.md), [packed GEMM](PACKED_GEMM.md), named x86/Neoverse-N2/ARM reports |
 
@@ -162,18 +160,22 @@ from the file-declared context metadata.
 | Reproducible benchmarks/CPP comparisons | Named kernel/prefill/concurrency reports listed in M3/M5/M6 |
 | Performance regression tracking | [Native same-host tracking](PERFORMANCE_TRACKING.md), retained reports and explicit investigation/inconclusive outcomes; changed-path inconclusive measurements still need release disposition |
 | Unsafe audit | [Focused author review](MEMORY_SAFETY.md), complete explicit local production-site inventory, Miri and native ASan evidence. Not an independent or complete dependency audit |
-| API review/docs | Context-provenance defect corrected in schema 2; [integration guide](INTEGRATION_GUIDE.md), [versioning policy](API_POLICY.md); final full public-API freeze review still required |
+| API review/docs | [Recorded interface/semantic review](API_REVIEW.md), both-target all-crate snapshots and CI gate; context-provenance defect corrected in schema 2; integration guide/versioning policy. Stable freeze still requires candidate acceptance |
 | No known critical defects | No critical finding reported by these bounded checks/review. This is not an exhaustive safety proof or automatic release approval |
 | Support matrix | [Implemented/qualified profiles and known limitations](SUPPORT_MATRIX.md) |
 
-Remaining hardware gaps stay visible in release acceptance: no retained
-baseline-only native x86 host run and no multi-node host qualification. A new
+No multi-node host qualification is retained; the M6 exit is conditional on
+availability. Baseline x86 execution is now evidenced by the KVM profile above. The
 [selected intermediate comparison](CHECKPOINT_INTERMEDIATES.md) checks two actual
 internal tensors for each of the seven exact artifacts against the pinned
 upstream GGUF reader/dequantizer plus independent FP64 norm mathematics. All
-16,896 values pass locally; native CI execution remains pending. It is selected
+16,896 values pass locally and on both native architectures in run `47422767036`;
+the [native index](qualification/checkpoint-intermediates-native-ci.json) retains
+separate reports, CPU identities and complete logs. It is selected
 intermediate evidence, not a complete layer trace or a replacement for the
-existing full-output/continuation reports.
+existing full-output/continuation reports. A subsequent local extension verifies
+actual GGUF v3 headers, reset-to-zero cache lengths and exact repeat full-logit
+equality for all seven artifacts; its native execution awaits the next CI run.
 
 A separate local [ThreadSanitizer campaign](MEMORY_SAFETY.md#threadsanitizer-scope)
 passes 37 native pool/decoder/block tests with rebuilt instrumented std. Native

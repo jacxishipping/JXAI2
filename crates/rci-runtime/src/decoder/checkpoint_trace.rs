@@ -3,7 +3,12 @@
 use super::IncrementalDecoder;
 use crate::{llama::LlamaLoadOptions, registry};
 use rci_tensor::OwnedTensor;
-use std::{cell::RefCell, collections::BTreeMap, path::PathBuf};
+use std::{
+    cell::RefCell,
+    collections::BTreeMap,
+    io::{Read, Seek},
+    path::PathBuf,
+};
 
 struct Observation {
     stage: &'static str,
@@ -66,6 +71,12 @@ fn registered_checkpoint_intermediates_match_pinned_reference() {
             .collect();
         assert_eq!(ids.len(), 3);
         let mut reader = std::io::BufReader::new(std::fs::File::open(&paths[id]).unwrap());
+        let mut header = [0u8; 8];
+        reader.read_exact(&mut header).unwrap();
+        assert_eq!(&header[..4], b"GGUF");
+        let version = u32::from_le_bytes(header[4..].try_into().unwrap());
+        assert!(matches!(version, 2 | 3));
+        reader.rewind().unwrap();
         let (_, model) = registry::load_checkpoint(
             &mut reader,
             id,
@@ -85,15 +96,8 @@ fn registered_checkpoint_intermediates_match_pinned_reference() {
             assert!(slot.borrow().is_none());
             *slot.borrow_mut() = Some(Vec::new());
         });
-        assert!(
-            decoder
-                .step(&ids)
-                .unwrap()
-                .logits
-                .as_slice()
-                .iter()
-                .all(|v| v.is_finite())
-        );
+        let first = decoder.step(&ids).unwrap();
+        assert!(first.logits.as_slice().iter().all(|v| v.is_finite()));
         let observations = OBSERVATIONS.with(|slot| slot.borrow_mut().take().unwrap());
         assert_eq!(observations.len(), 2);
         for observation in observations {
@@ -119,5 +123,17 @@ fn registered_checkpoint_intermediates_match_pinned_reference() {
                 expected.len()
             );
         }
+        decoder.reset().unwrap();
+        assert!(decoder.is_empty());
+        for layer in 0..decoder.config().layers {
+            assert_eq!(decoder.layer_cache_len(layer), Some(0));
+        }
+        let repeated = decoder.step(&ids).unwrap();
+        assert_eq!(first.logits.as_slice(), repeated.logits.as_slice());
+        assert_eq!(decoder.len(), ids.len());
+        for layer in 0..decoder.config().layers {
+            assert_eq!(decoder.layer_cache_len(layer), Some(ids.len()));
+        }
+        println!("checkpoint {id}: GGUF v{version}; reset/repeat logits matched");
     }
 }
