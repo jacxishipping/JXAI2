@@ -43,8 +43,17 @@ the 172-element dimension is not a complete quantization block.
    Gemma's window-512 transitions. `--test-threads=1` bounds concurrent model
    residency. The eight tests cover seven model files because some tests share
    artifacts or exercise several retained formats.
-3. Upload `trained-checkpoints-<runner>` even on failure: registry JSON when
-   produced, preparation provenance, regression stdout/stderr, CPU JSON,
+3. Generate selected intermediate references using the pinned upstream GGUF
+   reader/dequantizer and NumPy 2.5.5, then run the additional ignored library
+   test across all seven exact artifacts. It compares actual scaled embeddings
+   and first-block attention-normalized residuals against independent FP64 norm
+   mathematics. [Protocol and local evidence](CHECKPOINT_INTERMEDIATES.md) state
+   the two-point scope, tolerance and raw-data retention. Native execution of
+   this newly added stage remains pending; the historical eight-harness results
+   below do not imply it already ran.
+4. Upload `trained-checkpoints-<runner>` even on failure: registry JSON when
+   produced, preparation provenance, intermediate reference JSON and test log,
+   regression stdout/stderr, CPU JSON,
    compiler identity, conversion source revision, binary/shared-library hashes,
    CMake configuration and conversion logs. `pipefail` preserves test failures
    when output is also captured with `tee`.

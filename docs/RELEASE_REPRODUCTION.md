@@ -63,7 +63,8 @@ root rather than copying a single crate directory. Cargo initially needs access
 to pinned registry dependencies; an offline build requires a separately verified
 cache/vendor bundle. Model/reference qualification needs the separately pinned
 assets and tools documented in each report. Default tests alone skip the eight
-large trained-model regressions. Rustdoc's SDK guide is inside `rci-runtime` so
+trained-model integration regressions and the additional seven-artifact
+intermediate library test. Rustdoc's SDK guide is inside `rci-runtime` so
 the documentation include also works in a crate source package.
 
 The source tar has no `.git` directory. Benchmark Git fields may therefore be
@@ -89,3 +90,21 @@ destination; a locally generated archive or CI artifact is not a published stabl
 release. Individual crates.io packaging would additionally require versioned
 internal dependencies and packaging verification; the current path-only workspace
 is consumed as a pinned source SDK, not independently published crates.
+
+## Executed evidence
+
+Licensed source snapshot `5d5a5a4` passed native workflow `47420633981`, including
+byte-identical duplicate packages, checksum verification and extracted-source
+check/release-build/runtime-doctest/warning-denying API HTML generation outside
+Git. Both commit-named source and API-HTML artifacts exist. The downloaded source
+archive was additionally checked against every committed blob/mode (421 files),
+its source fingerprint, archive/tar hashes and inherited Apache-2.0 metadata.
+The [native evidence index](qualification/source-reproduction-native-ci.json)
+retains job/step outcomes, artifact identities and the byte-identical manifest.
+
+A separate [local clean extracted-source report](qualification/source-reproduction-local.json)
+for historical snapshot `0809501` retains all four successful command logs as
+compressed evidence. That snapshot predates the owner-approved license commit;
+its original null-license manifest remains historical rather than being relabelled.
+Neither check proves the final release candidate, other platforms' build products,
+all model regressions, bitwise native binary identity or stable publication.

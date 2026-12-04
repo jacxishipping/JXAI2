@@ -1336,14 +1336,16 @@ Rust source compatibility rather than a stable ABI, version/MSRV rules,
 exhaustive-enum/struct compatibility, error/ownership/numerical semantics and
 separate catalogue schema migration. Source packaging verifies every tracked
 Git blob/mode and fixed commit identity before producing deterministic-timestamp
-tar/gzip plus checksums. A new CI path will compare two packages and rebuild
-source/API HTML outside Git. It does not approve licensing or a stable release.
+tar/gzip plus checksums. Run `47419575123` at `3bdd6b3` passed duplicate archive comparison and a clean
+source/API HTML rebuild outside Git. A separate local `0809501` extracted-source
+check/release-build/runtime-doctest/warning-denying-doc rebuild passed; its report
+and compressed logs are retained. Neither is a stable release approval.
 
 Local ThreadSanitizer passed 37 pool/decoder-pool/block tests with instrumented
 std, no failures/ignores/suppressions, and source/script/raw-log evidence. The
 pinned nightly rejects the UBSan option; its diagnostic is recorded as an
-unsupported check. TSan is added to the memory-safety workflow; its first native
-CI result remains to be observed. See [memory safety](MEMORY_SAFETY.md).
+unsupported check. Native run `47419574806` at `3bdd6b3` passed TSan's 37 checks,
+both ASan jobs and Miri, with complete TSan reports/logs retained. See [memory safety](MEMORY_SAFETY.md).
 
 The [criterion-level review](MILESTONE_ACCEPTANCE.md) maps every original roadmap
 exit to demonstrations, tests, reports and limits. M0 has its foundation source
@@ -1355,7 +1357,8 @@ checks and measurements; a physically baseline-only native x86 run is still abse
 
 M8 and M9 remain open. A compile-checked SDK guide and explicit API/semver policy
 now exist, but final API freeze/release-candidate acceptance, versioned published
-docs/artifacts and licensing are unfinished. The review preserves additional
+docs/artifacts are unfinished; the repository license was subsequently approved
+as recorded below. The review preserves additional
 test-plan gaps instead of substituting narrower evidence for full acceptance.
 
 ## Next work
@@ -1375,3 +1378,20 @@ All thirteen workspace packages inherit `license = "Apache-2.0"`; ADR-012 record
 the decision. This supersedes the historical unresolved-license notes above.
 External model, dataset, dependency and reference licenses remain separate.
 Publishing is still disabled until the final release gates pass.
+
+## M8 — Selected trained-checkpoint intermediate tensors
+
+A new test-only observation module captures the actual scaled embeddings and
+first attention-normalized residuals in the loaded decoder. Production builds
+have no tracing code/API or extra allocations. A separate clean pinned upstream
+GGUF reader/dequantizer plus NumPy FP64 norm reference generates three-token
+arrays for every exact registered artifact without full-model expansion.
+
+All fourteen selected tensors, 16,896 values across seven artifacts, passed
+locally under `3e-5 * (1 + abs(reference))`. The report retains complete model and
+reference/module/tool identities, prompt/shape/count/error summaries and raw
+passing Rust log. Two native CI stages now generate references and run this
+additional ignored library test; their first execution remains to be observed.
+The default library suite passes 28 tests with this large-file test ignored;
+strict all-target runtime Clippy, formatting and all 22 Python integrity/policy
+tests pass. See [selected intermediate protocol](CHECKPOINT_INTERMEDIATES.md).

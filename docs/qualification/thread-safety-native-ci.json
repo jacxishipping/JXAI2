@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "run_id": 47419574806,
+  "commit": "3bdd6b3c3c7e647252c7d8439eab51dfd3091533",
+  "report": "thread-safety-ci-x86_64.json",
+  "sha256": "3b31913a8af3d2cdc7c1c8c37abfe8485803ced6d38eb0155c628da820c0cc1f",
+  "logs": [
+    {
+      "path": "thread-safety-ci-pool-unit.log.gz",
+      "sha256": "f564c01cce0a512ed0cd61a9b35b38707cdebafc65bf831f25c05611fb583e88",
+      "uncompressed_sha256": "3b057b9ddbfda386c25093be60ce18a07c9a1406ce1cfcbf4d5cc0f064e728a3"
+    },
+    {
+      "path": "thread-safety-ci-pool-integration.log.gz",
+      "sha256": "d1eade00a1af7232a4023d0e5bb65e1bc136e4c7688cc406b089a062693a12a7",
+      "uncompressed_sha256": "8dd31cc320bf06e508525fedca2d5353005795f32a729a5293ce83190a9539a7"
+    },
+    {
+      "path": "thread-safety-ci-blocks.log.gz",
+      "sha256": "84332ec14eeea2056a6a1e79ed7cf795833c27e0279eb0417a2d32b4d1887920",
+      "uncompressed_sha256": "1706cc5f2ed1cbcaa0cc0f7334c000d20539dc5aa78076425f43eaa8e6199cf4"
+    }
+  ],
+  "cpu": {
+    "path": "thread-safety-ci-cpu.json",
+    "sha256": "c52152516043af950817d9a6418d9768113006132756117a407d89a24b7a91cf"
+  }
+}

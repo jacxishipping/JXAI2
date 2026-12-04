@@ -160,16 +160,19 @@ from the file-declared context metadata.
 | No known critical defects | No critical finding reported by these bounded checks/review. This is not an exhaustive safety proof or automatic release approval |
 | Support matrix | [Implemented/qualified profiles and known limitations](SUPPORT_MATRIX.md) |
 
-Additional test-plan gaps must stay visible in release acceptance: no retained
-baseline-only native x86 host run, no multi-node host qualification, and no
-per-trained-checkpoint intermediate-activation trace
-comparison. Current trained reference reports compare full output distributions
-and continuations; synthetic operator/decoder tests are narrower than the last
-item. Do not substitute them for that test-plan requirement.
+Remaining hardware gaps stay visible in release acceptance: no retained
+baseline-only native x86 host run and no multi-node host qualification. A new
+[selected intermediate comparison](CHECKPOINT_INTERMEDIATES.md) checks two actual
+internal tensors for each of the seven exact artifacts against the pinned
+upstream GGUF reader/dequantizer plus independent FP64 norm mathematics. All
+16,896 values pass locally; native CI execution remains pending. It is selected
+intermediate evidence, not a complete layer trace or a replacement for the
+existing full-output/continuation reports.
 
 A separate local [ThreadSanitizer campaign](MEMORY_SAFETY.md#threadsanitizer-scope)
-now passes 37 native pool/decoder/block tests with rebuilt instrumented std.
-Native CI execution remains to be observed. The pinned compiler explicitly
+passes 37 native pool/decoder/block tests with rebuilt instrumented std. Native
+CI run `47419574806` subsequently passed the same 37 checks plus both ASan jobs
+and Miri. The pinned compiler explicitly
 rejects UBSan's `undefined` option; the diagnostic is retained as an unsupported
 check, not passing undefined-behavior coverage.
 

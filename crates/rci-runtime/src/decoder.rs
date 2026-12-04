@@ -15,6 +15,9 @@ use rci_kernels::{
 };
 use rci_quant::{OwnedQuantMatrix, QuantError, QuantFormat};
 use rci_tensor::{OwnedTensor, TensorError, TensorShape};
+
+#[cfg(test)]
+mod checkpoint_trace;
 use std::sync::Arc;
 
 #[derive(Debug)]
@@ -793,11 +796,17 @@ impl IncrementalDecoder {
                 elements: residual.as_slice().len(),
             });
         }
+        #[cfg(test)]
+        checkpoint_trace::observe("scaled_embedding", &residual);
         let mut staged = Vec::new();
         for layer in 0..cfg.layers {
             let w = 1 + 9 * layer;
             let weights = &self.weights.tensors;
             let norm = run.norm(&residual, &weights[w], cfg.epsilon)?;
+            #[cfg(test)]
+            if layer == 0 {
+                checkpoint_trace::observe("layer0_attention_norm", &norm);
+            }
             let mut q = run.gemm(&norm, &weights[w + 1], &[tokens, query_width])?;
             let mut k = run.gemm(&norm, &weights[w + 2], &[tokens, kv])?;
             let mut v = run.gemm(&norm, &weights[w + 3], &[tokens, kv])?;
