@@ -31,8 +31,9 @@ This satisfies the narrow first-inference demonstration for this FP32 checkpoint
 GGUF mapping, finite prefill, cached token-ID generation and reference token
 checks. It does not qualify every Llama checkpoint, scaled RoPE, F16/quantization,
 text tokenization, perplexity, speed, long context or native ARM execution.
-The abstract architecture registry remains intentionally unqualified. Milestone
-release review and later roadmap qualification remain separate gates.
+The later [compatibility registry](COMPATIBILITY_REGISTRY.md) registers this
+exact artifact without widening this report's numerical or hardware scope.
+Milestone release review and later roadmap qualification remain separate gates.
 
 Reproduce the checkpoint download and Rust build:
 

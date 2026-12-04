@@ -43,6 +43,7 @@ mod pool;
 pub mod prefill;
 pub mod qwen2;
 pub mod qwen2_tokenizer;
+pub mod registry;
 mod session;
 mod tokens;
 pub use config::WorkerConfig;

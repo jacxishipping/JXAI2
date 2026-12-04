@@ -3,8 +3,10 @@
 This index distinguishes executable adapters, retained formats with synthetic
 correctness coverage and individually measured checkpoints. It is **not a stable
 release guarantee**, a claim that every file with an architecture name loads,
-or the executable compatibility registry still required by M7. Strict loaders
-remain the authority for a file's metadata, names, shapes, formats and budgets.
+or a substitute for strict loading. The [executable registry](COMPATIBILITY_REGISTRY.md)
+now dispatches explicit adapters or verifies the seven exact identities in its
+[machine-readable catalogue](compatibility.json). Strict loaders remain the
+authority for a file's metadata, names, shapes, formats and budgets.
 
 ## Decoder and tokenizer profiles
 
@@ -59,8 +61,8 @@ bundled or relicensed by this repository.
 
 Linux x86-64 and Linux AArch64 have native CI configurations for the pinned Rust
 toolchain, formatting, warning-denying Clippy/docs, workspace tests, release
-builds and benchmark smoke tests. The previous Mistral commit `0bb1c03` passed
-both jobs in CI run `47351978721`. The Gemma work also has local x86-64 default
+builds and benchmark smoke tests. Gemma commit `91495ab` passed
+both jobs in CI run `47358671623`. The Gemma work also has local x86-64 default
 fixtures, optional trained-checkpoint tests and an AArch64 all-target cross-check;
 native CI for each new commit must be checked separately. Passing a cross-check
 is not native execution, and synthetic native tests do not establish trained
@@ -84,8 +86,9 @@ qualify trained ARM64 execution, arbitrary CPUs, operating systems or compilers.
 Representative held-out quality/perplexity, broader model/type combinations,
 optimized compressed execution, broad per-CPU performance, steady-state thread
 scaling/tail latency, deduplicated global shared-memory admission and multi-node
-NUMA locality remain open. So do the executable compatibility registry, full
-fuzz/stress/unsafe audit and API/release review. License, stable API, versioned
+NUMA locality remain open. So do the full
+fuzz/stress/unsafe audit and API/release review; the newly implemented registry
+still requires ongoing qualification when entries or dispatch policies change. License, stable API, versioned
 support policy, publishing and release artifacts require their own completed
 qualification and governance. See [implementation status](IMPLEMENTATION_STATUS.md)
 and [the original roadmap](../ROADMAP.md); this matrix does not close those gates.

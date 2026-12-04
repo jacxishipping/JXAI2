@@ -4,6 +4,8 @@
 #![deny(unsafe_code)]
 
 use rci_tokenizer::{TokenId, TokenizerError, Vocabulary};
+pub mod compatibility;
+pub use compatibility::{ArchitectureId, ArchitectureRegistry};
 
 /// Untrusted caller configuration; validate through ModelMetadata::new.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -20,6 +22,7 @@ pub struct ModelMetadata {
     architecture: String,
     dimensions: DecoderDimensions,
     vocabulary: Vocabulary,
+    head_dimension: usize,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ModelError {
@@ -40,7 +43,7 @@ impl std::fmt::Display for ModelError {
             Self::ArithmeticOverflow => write!(f, "decoder derived dimension overflow"),
             Self::Tokenizer(e) => write!(f, "model tokens: {e}"),
             Self::UnsupportedArchitecture => {
-                write!(f, "no executable model architecture is implemented")
+                write!(f, "no registered executable adapter for this architecture")
             }
         }
     }
@@ -62,6 +65,29 @@ impl ModelMetadata {
         dimensions: DecoderDimensions,
         vocabulary: Vocabulary,
     ) -> Result<Self, ModelError> {
+        if dimensions.attention_heads == 0 {
+            return Err(ModelError::InvalidDimensions("dimensions must be positive"));
+        }
+        if dimensions.embedding_length % dimensions.attention_heads != 0 {
+            return Err(ModelError::InvalidDimensions(
+                "embedding length must be divisible by attention heads",
+            ));
+        }
+        Self::new_with_head_dimension(
+            architecture,
+            dimensions,
+            dimensions.embedding_length / dimensions.attention_heads,
+            vocabulary,
+        )
+    }
+    /// Explicit independent attention width, e.g. Gemma 3's 640 embedding and
+    /// four 256-wide heads. This remains metadata, not a validated checkpoint.
+    pub fn new_with_head_dimension(
+        architecture: &str,
+        dimensions: DecoderDimensions,
+        head_dimension: usize,
+        vocabulary: Vocabulary,
+    ) -> Result<Self, ModelError> {
         if architecture.is_empty()
             || architecture.len() > 64
             || !architecture
@@ -78,40 +104,44 @@ impl ModelMetadata {
             d.block_count,
             d.attention_heads,
             d.kv_heads,
+            head_dimension,
         ]
         .contains(&0)
         {
             return Err(ModelError::InvalidDimensions("dimensions must be positive"));
-        }
-        if d.embedding_length % d.attention_heads != 0 {
-            return Err(ModelError::InvalidDimensions(
-                "embedding length must be divisible by attention heads",
-            ));
         }
         if d.kv_heads > d.attention_heads || d.attention_heads % d.kv_heads != 0 {
             return Err(ModelError::InvalidDimensions(
                 "KV heads must divide attention heads",
             ));
         }
+        let query = d
+            .attention_heads
+            .checked_mul(head_dimension)
+            .ok_or(ModelError::ArithmeticOverflow)?;
+        d.kv_heads
+            .checked_mul(head_dimension)
+            .ok_or(ModelError::ArithmeticOverflow)?;
         // Check basic embedding/projection and per-layer KV element counts.
         // These are representability checks, not a complete memory estimate.
         for (a, b) in [
             (d.embedding_length, vocabulary.size() as usize),
             (d.embedding_length, d.feed_forward_length),
-            (d.embedding_length, d.embedding_length),
+            (d.embedding_length, query),
             (d.context_length, d.kv_heads),
         ] {
             a.checked_mul(b).ok_or(ModelError::ArithmeticOverflow)?;
         }
         d.context_length
             .checked_mul(d.kv_heads)
-            .and_then(|n| n.checked_mul(d.embedding_length / d.attention_heads))
+            .and_then(|n| n.checked_mul(head_dimension))
             .and_then(|n| n.checked_mul(2))
             .ok_or(ModelError::ArithmeticOverflow)?;
         Ok(Self {
             architecture: architecture.into(),
             dimensions,
             vocabulary,
+            head_dimension,
         })
     }
     pub fn architecture(&self) -> &str {
@@ -124,7 +154,10 @@ impl ModelMetadata {
         &self.vocabulary
     }
     pub fn head_dimension(&self) -> usize {
-        self.dimensions.embedding_length / self.dimensions.attention_heads
+        self.head_dimension
+    }
+    pub fn query_embedding_length(&self) -> usize {
+        self.head_dimension * self.dimensions.attention_heads
     }
     pub fn kv_embedding_length(&self) -> usize {
         self.head_dimension() * self.dimensions.kv_heads
@@ -135,19 +168,5 @@ impl ModelMetadata {
         self.vocabulary
             .validate(tokens, self.dimensions.context_length)
             .map_err(ModelError::Tokenizer)
-    }
-}
-
-/// Empty built-in execution registry. Valid metadata and recognized-looking
-/// names do not enable inference. Future entries require a validated complete
-/// tensor mapping and reference-tested execution implementation.
-#[derive(Debug, Default)]
-pub struct ArchitectureRegistry;
-impl ArchitectureRegistry {
-    pub fn supported_architectures(&self) -> &[&str] {
-        &[]
-    }
-    pub fn require_execution_support(&self, _metadata: &ModelMetadata) -> Result<(), ModelError> {
-        Err(ModelError::UnsupportedArchitecture)
     }
 }

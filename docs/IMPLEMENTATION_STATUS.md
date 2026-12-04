@@ -1096,6 +1096,60 @@ Mistral commit `0bb1c03` passed both native CI jobs in run `47351978721`. This a
 Gemma baseline; the executable compatibility registry, additional family/tokenizer
 profiles, representative quality/performance and later release gates remain open.
 
+## M7 — Executable compatibility registry and exact checkpoint corpus
+
+Replaced the empty architecture availability registry with four explicit adapter
+identities (Llama, Qwen2, legacy Mistral SWA and Gemma 3 text). The runtime now
+routes them through the existing strict loaders; unlisted files get no implicit
+checkpoint qualification. Mistral requires an explicit positive window, and
+window options supplied to other profiles reject before input I/O. Abstract
+metadata now supports an independent validated attention head dimension, without
+changing the conventional constructor contract or making metadata a weight/model
+validation substitute.
+
+Added seven immutable exact GGUF entries: original stories260K F32, derived
+Q4_0/Q8_0 with F32 down projections, BF16, Qwen2.5-0.5B Q8_0, TinyMistral-248M Q8_0
+and Gemma 3 270M Q8_0. Entries pin file length/SHA-256, original repository revision,
+derivation, dimensions, special IDs, retained matrix types, attention-policy
+provenance, measured payload, smoke IDs and actual qualification-report pointers.
+The machine-readable `docs/compatibility.json` is exported from the same Rust
+catalogue and checked for equality. Corpus tests validate every model hash and
+smoke expectation against actual committed reference reports, including their
+nested format-specific evidence. Tokenizer profile labels link separate evidence;
+registry loading does not implicitly encode text or execute chat templates.
+
+`load_checkpoint` hashes the complete known-size immutable file with fixed 8 KiB
+scratch before strict loading, then checks dimensions/context, BOS/EOS and
+attention policy. This safely attaches TinyMistral's recorded window to the exact
+old conversion that omitted it. Wrong IDs, lengths/digests, unsupported policy
+and I/O/loader failures return structured errors. A static catalogue allocation
+preserves canonical record identity across crates in release mode. The verified
+wrapper is opaque, exposes read-only inspection and explicitly transfers ordinary
+model ownership with `into_parts`. Filename hints never select compatibility.
+RustCrypto sha2 0.10.9, already pinned for benchmark fingerprints, is now also a
+runtime dependency; no local unsafe code was added. Its dependency audit remains
+part of the later release/unsafe review.
+
+`registered-generate` and `qualify_registry.py` reproduced exact identity, strict
+routing and one committed expected greedy token for all seven local real
+artifacts. `qualification/checkpoint-registry.json` records current source,
+binary/catalogue/file-map/script hashes, environment and actual invocations.
+The separate optional library regression also passed all seven files, canonical
+handles and predictions in 7.72 seconds. This complements historical independent
+full-vocabulary/long-generation math reports; it does not retroactively broaden
+their hardware, task-quality or performance claims.
+
+The default workspace suite passed 367 tests/doctests with eight optional
+checkpoint regressions excluded. After the canonical-allocation correction,
+167 affected model/runtime tests passed again. Final all-target strict Clippy,
+formatting, AArch64 checks and warning-denying affected docs passed. The preceding
+Gemma commit `91495ab` passed native x86-64/ARM64 CI in run `47358671623`.
+See `COMPATIBILITY_REGISTRY.md`, the machine-readable catalogue and the updated
+support matrix for demo, evidence and known limits. This closes the missing
+registry/corpus implementation; formal milestone/release review, additional
+qualified combinations and remaining roadmap quality/performance gates are
+separate acceptance work.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
@@ -1103,7 +1157,7 @@ formal milestone review/release qualification remains. M2 has a verified
 stories260K FP32 token-ID checkpoint path and reference demonstration; formal
 release acceptance and broader tokenizer compatibility remain open. M3 performance
 coverage, M4 representative quality qualification, M5 prefill optimization, remaining
-M6 concurrency/NUMA/batching, M7 compatibility, M8 qualification and M9 stable
+M6 concurrency/NUMA/batching, formal M7 compatibility review, M8 qualification and M9 stable
 release remain open per ROADMAP.md. Existing request-pool/admission foundations
 do not complete the later concurrency milestone. Performance/quality/release
 criteria require actual evidence and cannot be inferred from implemented code.

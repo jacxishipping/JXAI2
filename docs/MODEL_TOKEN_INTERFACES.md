@@ -48,8 +48,9 @@ private validated state.
 Construction checks representability of embedding/projection element products
 and a per-layer K+V context product. These checks do not estimate all model bytes,
 all-layer cache size, dtype storage or process RAM. This abstraction does not
-cover architectures with other head dimensions, RoPE settings or tensor layouts;
-those need future explicit adapters and their own validation.
+by itself select RoPE settings or tensor layouts. `new_with_head_dimension`
+now accepts explicit independent attention width, checks derived products and
+exposes `query_embedding_length`; runtime adapters still validate model policy.
 
 `metadata.validate_tokens(ids)` checks IDs against the metadata vocabulary and
 length against its context limit. This includes inserted specials. An arbitrary
@@ -57,12 +58,13 @@ external tokenizer with the same vocabulary size is not necessarily compatible:
 matching ID-to-piece mappings, normalization, special IDs and model provenance
 will be required by a future loader.
 
-The built-in `ArchitectureRegistry` deliberately has no supported entries.
-`require_execution_support(metadata)` returns `UnsupportedArchitecture` for all
-labels, including names that resemble existing model families. Private metadata
-invariants establish dimensional consistency only. There is no weight ownership,
-GGUF metadata conversion, tokenizer loading, tensor-name mapping, RoPE/attention
-configuration or inference session in this crate yet.
+The built-in `ArchitectureRegistry` now lists executable adapter identities
+for Llama, Qwen2, explicit Mistral SWA and Gemma 3 text.
+`require_execution_support` checks availability and baseline head geometry only;
+private metadata validity never establishes complete checkpoint compatibility.
+The separate [runtime registry](COMPATIBILITY_REGISTRY.md) performs strict
+adapter dispatch or complete-file identity verification plus strict loading.
+The metadata crate still owns no weights, tokenizer model or inference session.
 
 ```sh
 cargo run -p rci-model --example token-boundary --locked
@@ -70,7 +72,7 @@ cargo run -p rci-model --example token-boundary --locked
 
 The example encodes `hello 🌍` with synthetic BOS/EOS, validates 12 token IDs
 against a 128-token context, reports head dimension eight and KV width 16, then
-reports that no executable architecture is available.
+reports that no adapter is registered for its synthetic fixture label.
 
 ## Validation and next operators
 
@@ -78,7 +80,8 @@ Five tokenizer tests cover vocabulary/special bounds, normalization-free UTF-8,
 embedded NULs, explicit special handling, token/byte budget edges, malformed UTF-8
 and deterministic Unicode scalar coverage across planes. Five model tests cover
 MHA/GQA dimensions, zero/invalid head configurations, overflow, model-context and
-vocabulary validation, and the empty execution-support registry. An executable
+vocabulary validation. Additional tests now cover independent head dimensions,
+registered adapter availability, exact catalogue evidence and JSON export. An executable
 tokenizer doctest verifies Unicode round trips.
 
 The current synthetic graph has RMSNorm, linear projections, a raw multiplicative
@@ -105,4 +108,5 @@ implements original Llama score-based BPE, and the runtime owns a separate bound
 GGUF metadata adapter. The standalone tokenizer crate still has no production
 external dependencies or GGUF/runtime dependency. See [SPM_TOKENIZER.md](SPM_TOKENIZER.md)
 for the supported checkpoint, options, resource limits and exact reference tests.
-This does not add entries to the separate abstract architecture registry.
+Tokenizer qualification remains separate from executable adapter availability;
+see the [compatibility registry](COMPATIBILITY_REGISTRY.md) for current entries.

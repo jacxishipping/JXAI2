@@ -131,14 +131,56 @@ fn tokenizer_output_is_checked_against_model_vocabulary_and_context() {
     assert!(other.validate_tokens(&ids).is_err());
 }
 #[test]
-fn metadata_never_enables_model_execution() {
+fn registry_availability_does_not_validate_a_checkpoint() {
     let registry = ArchitectureRegistry;
-    assert!(registry.supported_architectures().is_empty());
-    for name in ["synthetic_decoder", "llama", "qwen2", "unknown"] {
+    assert_eq!(
+        registry.supported_architectures(),
+        &["llama", "qwen2", "mistral_swa", "gemma3"]
+    );
+    for name in registry.supported_architectures() {
+        let metadata = ModelMetadata::new(name, dims(), vocab()).unwrap();
+        registry.require_execution_support(&metadata).unwrap();
+    }
+    for name in ["synthetic_decoder", "unknown", "mistral", "gemma2"] {
         let metadata = ModelMetadata::new(name, dims(), vocab()).unwrap();
         assert_eq!(
             registry.require_execution_support(&metadata),
             Err(ModelError::UnsupportedArchitecture)
         );
     }
+}
+#[test]
+fn independent_head_width_is_validated_without_implicit_embedding_division() {
+    let mut d = dims();
+    d.embedding_length = 641;
+    d.attention_heads = 4;
+    d.kv_heads = 1;
+    assert!(ModelMetadata::new("gemma3", d, vocab()).is_err());
+    let m = ModelMetadata::new_with_head_dimension("gemma3", d, 256, vocab()).unwrap();
+    assert_eq!(m.head_dimension(), 256);
+    assert_eq!(m.query_embedding_length(), 1024);
+    assert_eq!(m.kv_embedding_length(), 256);
+    ArchitectureRegistry.require_execution_support(&m).unwrap();
+    let other = ModelMetadata::new_with_head_dimension("llama", d, 256, vocab()).unwrap();
+    assert!(
+        ArchitectureRegistry
+            .require_execution_support(&other)
+            .is_err()
+    );
+    for width in [0, usize::MAX] {
+        assert!(ModelMetadata::new_with_head_dimension("gemma3", d, width, vocab()).is_err());
+    }
+    let odd = ModelMetadata::new_with_head_dimension("gemma3", d, 3, vocab()).unwrap();
+    assert!(
+        ArchitectureRegistry
+            .require_execution_support(&odd)
+            .is_err()
+    );
+    d.block_count = 62;
+    let large = ModelMetadata::new_with_head_dimension("gemma3", d, 256, vocab()).unwrap();
+    assert!(
+        ArchitectureRegistry
+            .require_execution_support(&large)
+            .is_err()
+    );
 }

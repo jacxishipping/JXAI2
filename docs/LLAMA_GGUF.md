@@ -6,8 +6,9 @@ pre-norm RMS/SiLU-SwiGLU blocks with MHA/GQA/MQA, equal full rotary key/value
 head widths, no biases and no RoPE scaling. It accepts FP32 normalization weights and FP32/Q4_0/Q8_0/BF16 matrices.
 `load_llama_f32` remains a strict FP32-only entry point. The example uses
 `load_llama`. F16 and other matrix formats fail explicitly.
-This adapter is separate from the abstract `rci-model::ArchitectureRegistry`,
-which still has no generally qualified architecture entries.
+The [executable compatibility registry](COMPATIBILITY_REGISTRY.md) can now
+route this strict adapter or verify an exact registered artifact first.
+Architecture availability alone never validates a checkpoint.
 
 ```sh
 cargo run --release -p rci-runtime --example llama-generate --locked -- \

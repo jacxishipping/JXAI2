@@ -483,6 +483,7 @@ name = "rci-model"
 version = "0.1.0"
 dependencies = [
  "rci-tokenizer",
+ "serde_json",
 ]
 
 [[package]]
@@ -498,10 +499,12 @@ dependencies = [
  "rci-hardware",
  "rci-kernels",
  "rci-memory",
+ "rci-model",
  "rci-quant",
  "rci-tensor",
  "rci-tokenizer",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]

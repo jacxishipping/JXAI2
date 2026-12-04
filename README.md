@@ -195,6 +195,10 @@ The old GGUF omits its window field, so this profile requires the caller to
 supply the authoritative positive window; no filename-based inference is used.
 The [provisional support matrix](docs/SUPPORT_MATRIX.md) separates implemented
 profiles from exact checkpoint, tokenizer and hardware evidence.
+The [executable compatibility registry](docs/COMPATIBILITY_REGISTRY.md) routes
+four strict adapters and verifies seven pinned artifacts by complete-file SHA-256.
+Its [machine-readable catalogue](docs/compatibility.json) records exact limits and
+evidence; `registered-generate` demonstrates identity-checked local inference.
 A [Gemma 3 text adapter](docs/GEMMA3_GGUF.md) adds independent embedding/query
 widths, per-head and post-branch norms, tanh GeGLU and hybrid local/global
 attention. Its pinned 270M Q8_0 token-ID checkpoint is compared to independent
