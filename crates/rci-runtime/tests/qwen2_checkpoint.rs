@@ -4,7 +4,10 @@ use rci_runtime::{
     decoder::IncrementalDecoder,
     generation::{GenerationConfig, GreedyGenerator},
     qwen2::{Qwen2LoadOptions, load_qwen2},
+    qwen2_tokenizer::{QwenTokenizerLoadOptions, load_qwen2_bpe},
 };
+use rci_tokenizer::{TokenId, Tokenizer};
+use std::io::Seek;
 #[test]
 #[ignore = "requires pinned RCI_QWEN2_MODEL; run --release; see docs/QWEN2_GGUF.md"]
 fn trained_qwen2_checkpoint_matches_expanded_reference_with_chunked_and_block_caches() {
@@ -15,6 +18,8 @@ fn trained_qwen2_checkpoint_matches_expanded_reference_with_chunked_and_block_ca
     ))
     .unwrap();
     let mut input = std::io::BufReader::new(std::fs::File::open(path).unwrap());
+    let tokenizer = load_qwen2_bpe(&mut input, &QwenTokenizerLoadOptions::default()).unwrap();
+    input.rewind().unwrap();
     let loaded = load_qwen2(
         &mut input,
         &Qwen2LoadOptions {
@@ -29,6 +34,12 @@ fn trained_qwen2_checkpoint_matches_expanded_reference_with_chunked_and_block_ca
     assert_eq!(loaded.weights.config().kv_heads, 2);
     assert_eq!(loaded.weights.config().vocabulary, 151936);
     assert_eq!(loaded.weights.retained_payload_bytes(), 669763072);
+    for (i, piece) in loaded.token_pieces.iter().enumerate() {
+        assert_eq!(
+            &tokenizer.tokenizer.token(TokenId(i as u32)).unwrap().piece,
+            piece
+        );
+    }
     let shared = std::sync::Arc::new(loaded.weights);
     for blocked in [false, true] {
         for chunk in [1, 4] {
@@ -47,6 +58,14 @@ fn trained_qwen2_checkpoint_matches_expanded_reference_with_chunked_and_block_ca
                 .unwrap()
             {
                 let prompt: Vec<u32> = serde_json::from_value(case["prompt"].clone()).unwrap();
+                let encoded = tokenizer
+                    .tokenizer
+                    .encode(
+                        case["text"].as_str().unwrap(),
+                        tokenizer.encode_options(256),
+                    )
+                    .unwrap();
+                assert_eq!(encoded.iter().map(|id| id.0).collect::<Vec<_>>(), prompt);
                 let expected: Vec<u32> =
                     serde_json::from_value(case["reference_ids"].clone()).unwrap();
                 decoder.reset().unwrap();

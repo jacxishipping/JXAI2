@@ -64,8 +64,10 @@ constructor limits and retry after budget failure following successful decoding.
 Compressed decoder tests compare Q4_0/Q8_0 and mixed weights to expanded FP32
 references across chunks and reset, and check payload admission. The separate
 [Llama GGUF adapter](LLAMA_GGUF.md) maps supported files into these weights.
-Checkpoint tokenizer compatibility, stochastic sampling, pool integration and
-optimized compressed execution remain open.
+Qualified original Llama SPM and Qwen2 byte BPE tokenizers are available; see
+[SPM_TOKENIZER.md](SPM_TOKENIZER.md) and [QWEN2_TOKENIZER.md](QWEN2_TOKENIZER.md).
+Broader tokenizer compatibility, stochastic sampling and optimized compressed
+execution remain open. Bounded decoder hosting is described below.
 Bounded greedy token-ID generation is available; see [GENERATION.md](GENERATION.md).
 
 `new_with_attention(..., AttentionBackend::Online)` opts into

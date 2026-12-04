@@ -3,6 +3,8 @@
 
 #![deny(unsafe_code)]
 
+pub mod qwen;
+pub use qwen::{BpeLimits, BpeMerge, BpeToken, BpeTokenKind, Qwen2Bpe};
 pub mod spm;
 pub use spm::{SentencePieceBpe, SpmLimits, SpmToken, SpmTokenKind};
 

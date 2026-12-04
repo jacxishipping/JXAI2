@@ -22,7 +22,7 @@ int main(int argc, char ** argv) {
                 auto definitions = json::array();
                 for (int id = 0; id < llama_vocab_n_tokens(vocab); ++id) {
                     const auto attr = llama_vocab_get_attr(vocab, id);
-                    int kind = attr == LLAMA_TOKEN_ATTR_NORMAL ? 1 : attr == LLAMA_TOKEN_ATTR_UNKNOWN ? 2 : attr == LLAMA_TOKEN_ATTR_CONTROL ? 3 : attr == LLAMA_TOKEN_ATTR_BYTE ? 6 : -1;
+                    int kind = attr == (LLAMA_TOKEN_ATTR_NORMAL | LLAMA_TOKEN_ATTR_CONTROL) ? 7 : attr == LLAMA_TOKEN_ATTR_NORMAL ? 1 : attr == LLAMA_TOKEN_ATTR_UNKNOWN ? 2 : attr == LLAMA_TOKEN_ATTR_CONTROL ? 3 : attr == LLAMA_TOKEN_ATTR_BYTE ? 6 : attr == LLAMA_TOKEN_ATTR_USER_DEFINED ? 4 : attr == LLAMA_TOKEN_ATTR_UNUSED ? 5 : -1;
                     if (kind == -1) throw std::runtime_error("unsupported fixture token attributes");
                     definitions.push_back({{"piece", llama_vocab_get_text(vocab, id)}, {"score", llama_vocab_get_score(vocab, id)}, {"kind", kind}});
                 }
@@ -38,7 +38,7 @@ int main(int argc, char ** argv) {
                 for (auto id : tokens) if (id < 0 || id >= llama_vocab_n_tokens(vocab)) throw std::runtime_error("invalid fixture ID");
             } else {
                 tokens.resize(text.size() * 3 + 16);
-                n = llama_tokenize(vocab, text.data(), (int)text.size(), tokens.data(), (int)tokens.size(), false, false);
+                n = llama_tokenize(vocab, text.data(), (int)text.size(), tokens.data(), (int)tokens.size(), false, request.value("parse_special", false));
                 if (n < 0) throw std::runtime_error("reference encode failed");
                 tokens.resize(n);
             }
@@ -47,6 +47,7 @@ int main(int argc, char ** argv) {
             const bool skip = request.value("skip_special", false);
             std::vector<uint8_t> decoded(3 * text.size() + 1024);
             n = llama_detokenize(vocab, tokens.data(), (int)tokens.size(), (char *)decoded.data(), (int)decoded.size(), false, !skip);
+            if (n < 0) { decoded.resize(-n); n = llama_detokenize(vocab, tokens.data(), (int)tokens.size(), (char *)decoded.data(), (int)decoded.size(), false, !skip); }
             if (n < 0) throw std::runtime_error("reference decode failed");
             decoded.resize(n);
             std::vector<uint8_t> rendered;

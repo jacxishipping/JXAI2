@@ -146,7 +146,8 @@ cargo run -p rci-model --example token-boundary --locked
 ```
 
 See [model/token interfaces](docs/MODEL_TOKEN_INTERFACES.md). The architecture
-registry has no executable entries; real checkpoint tokenization is pending.
+registry has no executable entries; explicit checkpoint/tokenizer adapters are
+documented below.
 
 Execution plans also accept separate bounded u32 token inputs for embedding,
 SiLU/SwiGLU and masked softmax nodes. Run a synthetic token-scoring graph:
@@ -156,7 +157,8 @@ cargo run -p rci-runtime --example token-scores --locked
 ```
 
 See [runtime contracts](docs/RUNTIME_CORE.md) for token namespaces, ownership and
-payload accounting. A complete synthetic decoder is available below; checkpoint inference is pending.
+payload accounting. Synthetic decoding and qualified checkpoint adapters are
+documented below.
 
 A direct scalar causal MHA/GQA/MQA reference is available with explicit position
 ranges and caller-owned scratch; see [causal attention](docs/CAUSAL_ATTENTION.md).
@@ -181,10 +183,12 @@ records exact greedy-token agreement with pinned llama.cpp.
 [Original Llama SentencePiece BPE](docs/SPM_TOKENIZER.md) now supports text input
 for that checkpoint. `llama-tokenize` inspects exact IDs/bytes; `llama-text` runs
 bounded text-to-token-to-generation with the qualified retained weight formats.
-Other tokenizer modes and chat templates remain unsupported. A separate
+Additional tokenizer modes and chat templates remain unsupported. A separate
 [dense Qwen2 token-ID adapter](docs/QWEN2_GGUF.md) qualifies the pinned trained
 Qwen2.5-0.5B Q8_0 checkpoint with F32 activations, attention biases and split-half
-RoPE. Qwen text tokenization/chat templates remain open.
+RoPE. [Qwen2 byte BPE](docs/QWEN2_TOKENIZER.md) adds bounded raw text input,
+explicit special parsing and exact byte output for that trained checkpoint.
+`qwen2-tokenize` and `qwen2-text` demonstrate these paths; chat templates remain open.
 
 Q4_0/Q8_0 block decoding and compressed scalar dot/GEMV/GEMM references are
 available in `rci-quant`. The GGUF loader and incremental decoder also execute

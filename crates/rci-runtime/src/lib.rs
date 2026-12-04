@@ -4,7 +4,7 @@
 //! Lifetime analysis reuses exact-shape intermediate buffers after their final
 //! consumer, while pinning selected outputs. Sessions own per-run inputs and
 //! results with explicit reset. A bounded pool runs independent requests; model
-//! checkpoint loading uses the explicit Llama retained-weight adapter.
+//! checkpoint loading uses explicit Llama and Qwen2 retained-weight adapters.
 //!
 //! ```
 //! use rci_runtime::{ExecutionPlan, Node, Operator, PlanLimits, TensorId};
@@ -40,6 +40,7 @@ pub mod placement;
 mod pool;
 pub mod prefill;
 pub mod qwen2;
+pub mod qwen2_tokenizer;
 mod session;
 mod tokens;
 pub use config::WorkerConfig;

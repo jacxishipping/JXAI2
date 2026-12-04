@@ -133,8 +133,9 @@ reference continuations with 1/4-token prefill chunks and contiguous/block
 caches, sharing retained model weights. Native CI runs the checked-in synthetic
 coverage on x86-64/ARM64; this is not a native ARM run of the large checkpoint.
 
-The Qwen GPT-2/BPE pretokenizer, user-defined token partitioning, chat templates,
-additional end-of-generation sets, sampling, representative quality/perplexity,
+The separately qualified [Qwen2 byte BPE tokenizer](QWEN2_TOKENIZER.md) now adds
+bounded raw text input, user-defined partitioning and explicit control parsing.
+Chat templates, additional end-of-generation sets, sampling, representative quality/perplexity,
 other Qwen variants/checkpoints and model throughput qualification remain open.
 The demonstration uses the single GGUF EOS ID. No additional stop IDs are
 inferred. The supported baseline has no stop token within its measured eight
