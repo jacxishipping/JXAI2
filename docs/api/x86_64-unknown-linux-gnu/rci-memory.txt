@@ -1,0 +1,276 @@
+pub mod rci_memory
+pub mod rci_memory::numa
+pub enum rci_memory::numa::NumaError
+pub rci_memory::numa::NumaError::InvalidNodes
+pub rci_memory::numa::NumaError::InvalidObservedNode
+pub rci_memory::numa::NumaError::InvalidObservedNode::node: i32
+pub rci_memory::numa::NumaError::NodeNotAllowed
+pub rci_memory::numa::NumaError::NodeNotAllowed::node: u32
+pub rci_memory::numa::NumaError::Os
+pub rci_memory::numa::NumaError::Os::operation: &'static str
+pub rci_memory::numa::NumaError::Os::source: std::io::error::Error
+pub rci_memory::numa::NumaError::ProbeLimit
+pub rci_memory::numa::NumaError::UnsupportedPlatform
+pub rci_memory::numa::NumaError::Verification
+pub rci_memory::numa::NumaError::Verification::expected: rci_memory::numa::PolicySnapshot
+pub rci_memory::numa::NumaError::Verification::observed: rci_memory::numa::PolicySnapshot
+impl core::error::Error for rci_memory::numa::NumaError
+pub fn rci_memory::numa::NumaError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_memory::numa::NumaError
+pub fn rci_memory::numa::NumaError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_memory::numa::NumaError
+pub fn rci_memory::numa::NumaError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_memory::numa::NumaError
+impl core::marker::Send for rci_memory::numa::NumaError
+impl core::marker::Sync for rci_memory::numa::NumaError
+impl core::marker::Unpin for rci_memory::numa::NumaError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_memory::numa::NumaError
+impl !core::panic::unwind_safe::UnwindSafe for rci_memory::numa::NumaError
+pub enum rci_memory::numa::NumaPolicy
+pub rci_memory::numa::NumaPolicy::Bind(alloc::vec::Vec<u32>)
+pub rci_memory::numa::NumaPolicy::Default
+pub rci_memory::numa::NumaPolicy::Inherit
+pub rci_memory::numa::NumaPolicy::Interleave(alloc::vec::Vec<u32>)
+pub rci_memory::numa::NumaPolicy::Preferred(u32)
+impl rci_memory::numa::NumaPolicy
+pub fn rci_memory::numa::NumaPolicy::apply_current_thread(&self) -> core::result::Result<rci_memory::numa::NumaObservation, rci_memory::numa::NumaError>
+pub fn rci_memory::numa::NumaPolicy::validate(&self) -> core::result::Result<(), rci_memory::numa::NumaError>
+impl core::clone::Clone for rci_memory::numa::NumaPolicy
+pub fn rci_memory::numa::NumaPolicy::clone(&self) -> rci_memory::numa::NumaPolicy
+impl core::cmp::Eq for rci_memory::numa::NumaPolicy
+impl core::cmp::PartialEq for rci_memory::numa::NumaPolicy
+pub fn rci_memory::numa::NumaPolicy::eq(&self, other: &rci_memory::numa::NumaPolicy) -> bool
+impl core::default::Default for rci_memory::numa::NumaPolicy
+pub fn rci_memory::numa::NumaPolicy::default() -> rci_memory::numa::NumaPolicy
+impl core::fmt::Debug for rci_memory::numa::NumaPolicy
+pub fn rci_memory::numa::NumaPolicy::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_memory::numa::NumaPolicy
+impl core::marker::Freeze for rci_memory::numa::NumaPolicy
+impl core::marker::Send for rci_memory::numa::NumaPolicy
+impl core::marker::Sync for rci_memory::numa::NumaPolicy
+impl core::marker::Unpin for rci_memory::numa::NumaPolicy
+impl core::panic::unwind_safe::RefUnwindSafe for rci_memory::numa::NumaPolicy
+impl core::panic::unwind_safe::UnwindSafe for rci_memory::numa::NumaPolicy
+pub struct rci_memory::numa::NumaObservation
+pub rci_memory::numa::NumaObservation::allowed_nodes: core::option::Option<alloc::vec::Vec<u32>>
+pub rci_memory::numa::NumaObservation::observation_error: core::option::Option<alloc::string::String>
+pub rci_memory::numa::NumaObservation::observed_policy: core::option::Option<rci_memory::numa::PolicySnapshot>
+pub rci_memory::numa::NumaObservation::requested: rci_memory::numa::NumaPolicy
+impl core::clone::Clone for rci_memory::numa::NumaObservation
+pub fn rci_memory::numa::NumaObservation::clone(&self) -> rci_memory::numa::NumaObservation
+impl core::fmt::Debug for rci_memory::numa::NumaObservation
+pub fn rci_memory::numa::NumaObservation::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_memory::numa::NumaObservation
+impl core::marker::Send for rci_memory::numa::NumaObservation
+impl core::marker::Sync for rci_memory::numa::NumaObservation
+impl core::marker::Unpin for rci_memory::numa::NumaObservation
+impl core::panic::unwind_safe::RefUnwindSafe for rci_memory::numa::NumaObservation
+impl core::panic::unwind_safe::UnwindSafe for rci_memory::numa::NumaObservation
+pub struct rci_memory::numa::PagePlacementProbe
+pub rci_memory::numa::PagePlacementProbe::allowed_nodes: alloc::vec::Vec<u32>
+pub rci_memory::numa::PagePlacementProbe::mapped_bytes: usize
+pub rci_memory::numa::PagePlacementProbe::node_ids: alloc::vec::Vec<u32>
+pub rci_memory::numa::PagePlacementProbe::page_size: usize
+pub rci_memory::numa::PagePlacementProbe::policy: rci_memory::numa::PolicySnapshot
+impl core::clone::Clone for rci_memory::numa::PagePlacementProbe
+pub fn rci_memory::numa::PagePlacementProbe::clone(&self) -> rci_memory::numa::PagePlacementProbe
+impl core::fmt::Debug for rci_memory::numa::PagePlacementProbe
+pub fn rci_memory::numa::PagePlacementProbe::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_memory::numa::PagePlacementProbe
+impl core::marker::Send for rci_memory::numa::PagePlacementProbe
+impl core::marker::Sync for rci_memory::numa::PagePlacementProbe
+impl core::marker::Unpin for rci_memory::numa::PagePlacementProbe
+impl core::panic::unwind_safe::RefUnwindSafe for rci_memory::numa::PagePlacementProbe
+impl core::panic::unwind_safe::UnwindSafe for rci_memory::numa::PagePlacementProbe
+pub struct rci_memory::numa::PolicySnapshot
+pub rci_memory::numa::PolicySnapshot::nodes: alloc::vec::Vec<u32>
+pub rci_memory::numa::PolicySnapshot::raw_mode: i32
+impl core::clone::Clone for rci_memory::numa::PolicySnapshot
+pub fn rci_memory::numa::PolicySnapshot::clone(&self) -> rci_memory::numa::PolicySnapshot
+impl core::cmp::Eq for rci_memory::numa::PolicySnapshot
+impl core::cmp::PartialEq for rci_memory::numa::PolicySnapshot
+pub fn rci_memory::numa::PolicySnapshot::eq(&self, other: &rci_memory::numa::PolicySnapshot) -> bool
+impl core::fmt::Debug for rci_memory::numa::PolicySnapshot
+pub fn rci_memory::numa::PolicySnapshot::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_memory::numa::PolicySnapshot
+impl core::marker::Freeze for rci_memory::numa::PolicySnapshot
+impl core::marker::Send for rci_memory::numa::PolicySnapshot
+impl core::marker::Sync for rci_memory::numa::PolicySnapshot
+impl core::marker::Unpin for rci_memory::numa::PolicySnapshot
+impl core::panic::unwind_safe::RefUnwindSafe for rci_memory::numa::PolicySnapshot
+impl core::panic::unwind_safe::UnwindSafe for rci_memory::numa::PolicySnapshot
+pub const rci_memory::numa::MAX_NUMA_NODES: u32
+pub fn rci_memory::numa::allowed_nodes() -> core::result::Result<alloc::vec::Vec<u32>, rci_memory::numa::NumaError>
+pub fn rci_memory::numa::current_policy() -> core::result::Result<rci_memory::numa::PolicySnapshot, rci_memory::numa::NumaError>
+pub fn rci_memory::numa::probe_current_thread(pages: usize, max_bytes: u64) -> core::result::Result<rci_memory::numa::PagePlacementProbe, rci_memory::numa::NumaError>
+pub enum rci_memory::MemoryError
+pub rci_memory::MemoryError::AllocationFailed
+pub rci_memory::MemoryError::ArithmeticOverflow
+pub rci_memory::MemoryError::InvalidAlignment(usize)
+pub rci_memory::MemoryError::InvalidRange
+pub rci_memory::MemoryError::InvalidSafetyMargin
+pub rci_memory::MemoryError::Io(std::io::error::Error)
+pub rci_memory::MemoryError::LimitExceeded
+pub rci_memory::MemoryError::LimitExceeded::limit: u64
+pub rci_memory::MemoryError::LimitExceeded::required: u64
+pub rci_memory::MemoryError::NotRegularFile
+pub rci_memory::MemoryError::UnknownBudget
+impl core::convert::From<std::io::error::Error> for rci_memory::MemoryError
+pub fn rci_memory::MemoryError::from(e: std::io::error::Error) -> Self
+impl core::error::Error for rci_memory::MemoryError
+pub fn rci_memory::MemoryError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_memory::MemoryError
+pub fn rci_memory::MemoryError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_memory::MemoryError
+pub fn rci_memory::MemoryError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_memory::MemoryError
+impl core::marker::Send for rci_memory::MemoryError
+impl core::marker::Sync for rci_memory::MemoryError
+impl core::marker::Unpin for rci_memory::MemoryError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_memory::MemoryError
+impl !core::panic::unwind_safe::UnwindSafe for rci_memory::MemoryError
+pub struct rci_memory::Admission
+pub rci_memory::Admission::budget_bytes: u64
+pub rci_memory::Admission::estimated_bytes: u64
+impl core::clone::Clone for rci_memory::Admission
+pub fn rci_memory::Admission::clone(&self) -> rci_memory::Admission
+impl core::cmp::Eq for rci_memory::Admission
+impl core::cmp::PartialEq for rci_memory::Admission
+pub fn rci_memory::Admission::eq(&self, other: &rci_memory::Admission) -> bool
+impl core::fmt::Debug for rci_memory::Admission
+pub fn rci_memory::Admission::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_memory::Admission
+impl core::marker::StructuralPartialEq for rci_memory::Admission
+impl core::marker::Freeze for rci_memory::Admission
+impl core::marker::Send for rci_memory::Admission
+impl core::marker::Sync for rci_memory::Admission
+impl core::marker::Unpin for rci_memory::Admission
+impl core::panic::unwind_safe::RefUnwindSafe for rci_memory::Admission
+impl core::panic::unwind_safe::UnwindSafe for rci_memory::Admission
+pub struct rci_memory::AlignedWorkspace
+impl rci_memory::AlignedWorkspace
+pub fn rci_memory::AlignedWorkspace::alignment(&self) -> usize
+pub fn rci_memory::AlignedWorkspace::arena(&mut self) -> rci_memory::Arena<'_>
+pub fn rci_memory::AlignedWorkspace::as_bytes(&self) -> &[u8]
+pub fn rci_memory::AlignedWorkspace::as_bytes_mut(&mut self) -> &mut [u8]
+pub fn rci_memory::AlignedWorkspace::backing_bytes(&self) -> usize
+pub fn rci_memory::AlignedWorkspace::is_empty(&self) -> bool
+pub fn rci_memory::AlignedWorkspace::len(&self) -> usize
+pub fn rci_memory::AlignedWorkspace::new(bytes: usize, alignment: usize, max_allocation_bytes: u64) -> core::result::Result<Self, rci_memory::MemoryError>
+impl core::fmt::Debug for rci_memory::AlignedWorkspace
+pub fn rci_memory::AlignedWorkspace::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_memory::AlignedWorkspace
+impl core::marker::Send for rci_memory::AlignedWorkspace
+impl core::marker::Sync for rci_memory::AlignedWorkspace
+impl core::marker::Unpin for rci_memory::AlignedWorkspace
+impl core::panic::unwind_safe::RefUnwindSafe for rci_memory::AlignedWorkspace
+impl core::panic::unwind_safe::UnwindSafe for rci_memory::AlignedWorkspace
+pub struct rci_memory::Arena<'a>
+impl<'a> rci_memory::Arena<'a>
+pub fn rci_memory::Arena<'a>::allocate(&mut self, bytes: usize, alignment: usize) -> core::result::Result<&'a mut [u8], rci_memory::MemoryError>
+pub fn rci_memory::Arena<'a>::new(storage: &'a mut [u8]) -> Self
+pub fn rci_memory::Arena<'a>::remaining_bytes(&self) -> usize
+pub fn rci_memory::Arena<'a>::used_bytes(&self) -> usize
+impl<'a> core::fmt::Debug for rci_memory::Arena<'a>
+pub fn rci_memory::Arena<'a>::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Freeze for rci_memory::Arena<'a>
+impl<'a> core::marker::Send for rci_memory::Arena<'a>
+impl<'a> core::marker::Sync for rci_memory::Arena<'a>
+impl<'a> core::marker::Unpin for rci_memory::Arena<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for rci_memory::Arena<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for rci_memory::Arena<'a>
+pub struct rci_memory::MappedFile
+impl rci_memory::MappedFile
+pub fn rci_memory::MappedFile::as_bytes(&self) -> &[u8]
+pub unsafe fn rci_memory::MappedFile::map(file: &std::fs::File, max_bytes: u64, preload: bool) -> core::result::Result<Self, rci_memory::MemoryError>
+pub fn rci_memory::MappedFile::range(&self, range: core::ops::range::Range<usize>) -> core::result::Result<&[u8], rci_memory::MemoryError>
+impl core::fmt::Debug for rci_memory::MappedFile
+pub fn rci_memory::MappedFile::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_memory::MappedFile
+impl core::marker::Send for rci_memory::MappedFile
+impl core::marker::Sync for rci_memory::MappedFile
+impl core::marker::Unpin for rci_memory::MappedFile
+impl core::panic::unwind_safe::RefUnwindSafe for rci_memory::MappedFile
+impl core::panic::unwind_safe::UnwindSafe for rci_memory::MappedFile
+pub struct rci_memory::MemoryEstimate
+impl rci_memory::MemoryEstimate
+pub fn rci_memory::MemoryEstimate::admit(self, configured_limit: core::option::Option<u64>, available_bytes: core::option::Option<u64>) -> core::result::Result<rci_memory::Admission, rci_memory::MemoryError>
+pub fn rci_memory::MemoryEstimate::base_bytes(self) -> u64
+pub fn rci_memory::MemoryEstimate::new(plan: rci_memory::MemoryPlan, margin_basis_points: u32) -> core::result::Result<Self, rci_memory::MemoryError>
+pub fn rci_memory::MemoryEstimate::required_bytes(self) -> u64
+pub fn rci_memory::MemoryEstimate::safety_margin_bytes(self) -> u64
+impl core::clone::Clone for rci_memory::MemoryEstimate
+pub fn rci_memory::MemoryEstimate::clone(&self) -> rci_memory::MemoryEstimate
+impl core::cmp::Eq for rci_memory::MemoryEstimate
+impl core::cmp::PartialEq for rci_memory::MemoryEstimate
+pub fn rci_memory::MemoryEstimate::eq(&self, other: &rci_memory::MemoryEstimate) -> bool
+impl core::fmt::Debug for rci_memory::MemoryEstimate
+pub fn rci_memory::MemoryEstimate::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_memory::MemoryEstimate
+impl core::marker::StructuralPartialEq for rci_memory::MemoryEstimate
+impl core::marker::Freeze for rci_memory::MemoryEstimate
+impl core::marker::Send for rci_memory::MemoryEstimate
+impl core::marker::Sync for rci_memory::MemoryEstimate
+impl core::marker::Unpin for rci_memory::MemoryEstimate
+impl core::panic::unwind_safe::RefUnwindSafe for rci_memory::MemoryEstimate
+impl core::panic::unwind_safe::UnwindSafe for rci_memory::MemoryEstimate
+pub struct rci_memory::MemoryMetrics
+pub rci_memory::MemoryMetrics::major_page_faults: core::option::Option<u64>
+pub rci_memory::MemoryMetrics::minor_page_faults: core::option::Option<u64>
+pub rci_memory::MemoryMetrics::peak_resident_bytes: core::option::Option<u64>
+pub rci_memory::MemoryMetrics::resident_bytes: core::option::Option<u64>
+impl rci_memory::MemoryMetrics
+pub fn rci_memory::MemoryMetrics::capture() -> Self
+impl core::clone::Clone for rci_memory::MemoryMetrics
+pub fn rci_memory::MemoryMetrics::clone(&self) -> rci_memory::MemoryMetrics
+impl core::cmp::Eq for rci_memory::MemoryMetrics
+impl core::cmp::PartialEq for rci_memory::MemoryMetrics
+pub fn rci_memory::MemoryMetrics::eq(&self, other: &rci_memory::MemoryMetrics) -> bool
+impl core::default::Default for rci_memory::MemoryMetrics
+pub fn rci_memory::MemoryMetrics::default() -> rci_memory::MemoryMetrics
+impl core::fmt::Debug for rci_memory::MemoryMetrics
+pub fn rci_memory::MemoryMetrics::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_memory::MemoryMetrics
+impl core::marker::StructuralPartialEq for rci_memory::MemoryMetrics
+impl core::marker::Freeze for rci_memory::MemoryMetrics
+impl core::marker::Send for rci_memory::MemoryMetrics
+impl core::marker::Sync for rci_memory::MemoryMetrics
+impl core::marker::Unpin for rci_memory::MemoryMetrics
+impl core::panic::unwind_safe::RefUnwindSafe for rci_memory::MemoryMetrics
+impl core::panic::unwind_safe::UnwindSafe for rci_memory::MemoryMetrics
+pub struct rci_memory::MemoryPlan
+pub rci_memory::MemoryPlan::activations: u64
+pub rci_memory::MemoryPlan::kv_cache: u64
+pub rci_memory::MemoryPlan::overhead: u64
+pub rci_memory::MemoryPlan::weights: u64
+pub rci_memory::MemoryPlan::workspace: u64
+impl core::clone::Clone for rci_memory::MemoryPlan
+pub fn rci_memory::MemoryPlan::clone(&self) -> rci_memory::MemoryPlan
+impl core::cmp::Eq for rci_memory::MemoryPlan
+impl core::cmp::PartialEq for rci_memory::MemoryPlan
+pub fn rci_memory::MemoryPlan::eq(&self, other: &rci_memory::MemoryPlan) -> bool
+impl core::default::Default for rci_memory::MemoryPlan
+pub fn rci_memory::MemoryPlan::default() -> rci_memory::MemoryPlan
+impl core::fmt::Debug for rci_memory::MemoryPlan
+pub fn rci_memory::MemoryPlan::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_memory::MemoryPlan
+impl core::marker::StructuralPartialEq for rci_memory::MemoryPlan
+impl core::marker::Freeze for rci_memory::MemoryPlan
+impl core::marker::Send for rci_memory::MemoryPlan
+impl core::marker::Sync for rci_memory::MemoryPlan
+impl core::marker::Unpin for rci_memory::MemoryPlan
+impl core::panic::unwind_safe::RefUnwindSafe for rci_memory::MemoryPlan
+impl core::panic::unwind_safe::UnwindSafe for rci_memory::MemoryPlan
+pub struct rci_memory::OwnedFile
+impl rci_memory::OwnedFile
+pub fn rci_memory::OwnedFile::as_bytes(&self) -> &[u8]
+pub fn rci_memory::OwnedFile::range(&self, range: core::ops::range::Range<usize>) -> core::result::Result<&[u8], rci_memory::MemoryError>
+pub fn rci_memory::OwnedFile::read(file: &mut std::fs::File, max_bytes: u64) -> core::result::Result<Self, rci_memory::MemoryError>
+impl core::fmt::Debug for rci_memory::OwnedFile
+pub fn rci_memory::OwnedFile::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_memory::OwnedFile
+impl core::marker::Send for rci_memory::OwnedFile
+impl core::marker::Sync for rci_memory::OwnedFile
+impl core::marker::Unpin for rci_memory::OwnedFile
+impl core::panic::unwind_safe::RefUnwindSafe for rci_memory::OwnedFile
+impl core::panic::unwind_safe::UnwindSafe for rci_memory::OwnedFile

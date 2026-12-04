@@ -1,0 +1,144 @@
+pub mod rci_hardware
+pub mod rci_hardware::affinity
+pub enum rci_hardware::affinity::AffinityError
+pub rci_hardware::affinity::AffinityError::CpuNotAllowed
+pub rci_hardware::affinity::AffinityError::CpuNotAllowed::cpu: usize
+pub rci_hardware::affinity::AffinityError::CpuOutOfRange
+pub rci_hardware::affinity::AffinityError::CpuOutOfRange::cpu: usize
+pub rci_hardware::affinity::AffinityError::Io(std::io::error::Error)
+pub rci_hardware::affinity::AffinityError::UnsupportedPlatform
+pub rci_hardware::affinity::AffinityError::Verification
+pub rci_hardware::affinity::AffinityError::Verification::observed: alloc::vec::Vec<usize>
+pub rci_hardware::affinity::AffinityError::Verification::requested: usize
+impl core::error::Error for rci_hardware::affinity::AffinityError
+pub fn rci_hardware::affinity::AffinityError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_hardware::affinity::AffinityError
+pub fn rci_hardware::affinity::AffinityError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_hardware::affinity::AffinityError
+pub fn rci_hardware::affinity::AffinityError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_hardware::affinity::AffinityError
+impl core::marker::Send for rci_hardware::affinity::AffinityError
+impl core::marker::Sync for rci_hardware::affinity::AffinityError
+impl core::marker::Unpin for rci_hardware::affinity::AffinityError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_hardware::affinity::AffinityError
+impl !core::panic::unwind_safe::UnwindSafe for rci_hardware::affinity::AffinityError
+pub fn rci_hardware::affinity::bind_current_thread(cpu: usize) -> core::result::Result<alloc::vec::Vec<usize>, rci_hardware::affinity::AffinityError>
+pub fn rci_hardware::affinity::current_cpu_id() -> core::result::Result<usize, rci_hardware::affinity::AffinityError>
+pub fn rci_hardware::affinity::current_thread_cpus() -> core::result::Result<alloc::vec::Vec<usize>, rci_hardware::affinity::AffinityError>
+pub enum rci_hardware::Architecture
+pub rci_hardware::Architecture::Aarch64
+pub rci_hardware::Architecture::Unknown
+pub rci_hardware::Architecture::X86_64
+impl core::clone::Clone for rci_hardware::Architecture
+pub fn rci_hardware::Architecture::clone(&self) -> rci_hardware::Architecture
+impl core::cmp::Eq for rci_hardware::Architecture
+impl core::cmp::PartialEq for rci_hardware::Architecture
+pub fn rci_hardware::Architecture::eq(&self, other: &rci_hardware::Architecture) -> bool
+impl core::fmt::Debug for rci_hardware::Architecture
+pub fn rci_hardware::Architecture::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_hardware::Architecture
+impl core::marker::StructuralPartialEq for rci_hardware::Architecture
+impl serde_core::ser::Serialize for rci_hardware::Architecture
+pub fn rci_hardware::Architecture::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_hardware::Architecture
+impl core::marker::Send for rci_hardware::Architecture
+impl core::marker::Sync for rci_hardware::Architecture
+impl core::marker::Unpin for rci_hardware::Architecture
+impl core::panic::unwind_safe::RefUnwindSafe for rci_hardware::Architecture
+impl core::panic::unwind_safe::UnwindSafe for rci_hardware::Architecture
+pub struct rci_hardware::CacheInfo
+pub rci_hardware::CacheInfo::kind: alloc::string::String
+pub rci_hardware::CacheInfo::level: u32
+pub rci_hardware::CacheInfo::shared_cpu_ids: alloc::vec::Vec<u32>
+pub rci_hardware::CacheInfo::size_bytes: core::option::Option<u64>
+impl core::clone::Clone for rci_hardware::CacheInfo
+pub fn rci_hardware::CacheInfo::clone(&self) -> rci_hardware::CacheInfo
+impl core::fmt::Debug for rci_hardware::CacheInfo
+pub fn rci_hardware::CacheInfo::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_hardware::CacheInfo
+pub fn rci_hardware::CacheInfo::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_hardware::CacheInfo
+impl core::marker::Send for rci_hardware::CacheInfo
+impl core::marker::Sync for rci_hardware::CacheInfo
+impl core::marker::Unpin for rci_hardware::CacheInfo
+impl core::panic::unwind_safe::RefUnwindSafe for rci_hardware::CacheInfo
+impl core::panic::unwind_safe::UnwindSafe for rci_hardware::CacheInfo
+pub struct rci_hardware::CpuFeature
+pub rci_hardware::CpuFeature::enabled_at_compile_time: bool
+pub rci_hardware::CpuFeature::hardware_advertised: core::option::Option<bool>
+pub rci_hardware::CpuFeature::name: &'static str
+pub rci_hardware::CpuFeature::process_usable: core::option::Option<bool>
+impl core::clone::Clone for rci_hardware::CpuFeature
+pub fn rci_hardware::CpuFeature::clone(&self) -> rci_hardware::CpuFeature
+impl core::fmt::Debug for rci_hardware::CpuFeature
+pub fn rci_hardware::CpuFeature::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_hardware::CpuFeature
+pub fn rci_hardware::CpuFeature::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_hardware::CpuFeature
+impl core::marker::Send for rci_hardware::CpuFeature
+impl core::marker::Sync for rci_hardware::CpuFeature
+impl core::marker::Unpin for rci_hardware::CpuFeature
+impl core::panic::unwind_safe::RefUnwindSafe for rci_hardware::CpuFeature
+impl core::panic::unwind_safe::UnwindSafe for rci_hardware::CpuFeature
+pub struct rci_hardware::HardwareInfo
+pub rci_hardware::HardwareInfo::architecture: rci_hardware::Architecture
+pub rci_hardware::HardwareInfo::available_parallelism: core::option::Option<usize>
+pub rci_hardware::HardwareInfo::caches: core::option::Option<alloc::vec::Vec<rci_hardware::CacheInfo>>
+pub rci_hardware::HardwareInfo::compiled_kernels: alloc::vec::Vec<alloc::string::String>
+pub rci_hardware::HardwareInfo::features: alloc::vec::Vec<rci_hardware::CpuFeature>
+pub rci_hardware::HardwareInfo::kernel_release: core::option::Option<alloc::string::String>
+pub rci_hardware::HardwareInfo::memory: rci_hardware::MemoryInfo
+pub rci_hardware::HardwareInfo::model: core::option::Option<alloc::string::String>
+pub rci_hardware::HardwareInfo::numa_nodes: core::option::Option<alloc::vec::Vec<rci_hardware::NumaNode>>
+pub rci_hardware::HardwareInfo::online_logical_cpus: core::option::Option<usize>
+pub rci_hardware::HardwareInfo::online_physical_cores: core::option::Option<usize>
+pub rci_hardware::HardwareInfo::os: &'static str
+pub rci_hardware::HardwareInfo::schema_version: u32
+pub rci_hardware::HardwareInfo::vendor: core::option::Option<alloc::string::String>
+impl rci_hardware::HardwareInfo
+pub fn rci_hardware::HardwareInfo::detect() -> Self
+impl core::clone::Clone for rci_hardware::HardwareInfo
+pub fn rci_hardware::HardwareInfo::clone(&self) -> rci_hardware::HardwareInfo
+impl core::fmt::Debug for rci_hardware::HardwareInfo
+pub fn rci_hardware::HardwareInfo::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_hardware::HardwareInfo
+pub fn rci_hardware::HardwareInfo::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_hardware::HardwareInfo
+impl core::marker::Send for rci_hardware::HardwareInfo
+impl core::marker::Sync for rci_hardware::HardwareInfo
+impl core::marker::Unpin for rci_hardware::HardwareInfo
+impl core::panic::unwind_safe::RefUnwindSafe for rci_hardware::HardwareInfo
+impl core::panic::unwind_safe::UnwindSafe for rci_hardware::HardwareInfo
+pub struct rci_hardware::MemoryInfo
+pub rci_hardware::MemoryInfo::host_available_bytes: core::option::Option<u64>
+pub rci_hardware::MemoryInfo::host_total_bytes: core::option::Option<u64>
+impl core::clone::Clone for rci_hardware::MemoryInfo
+pub fn rci_hardware::MemoryInfo::clone(&self) -> rci_hardware::MemoryInfo
+impl core::default::Default for rci_hardware::MemoryInfo
+pub fn rci_hardware::MemoryInfo::default() -> rci_hardware::MemoryInfo
+impl core::fmt::Debug for rci_hardware::MemoryInfo
+pub fn rci_hardware::MemoryInfo::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_hardware::MemoryInfo
+pub fn rci_hardware::MemoryInfo::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_hardware::MemoryInfo
+impl core::marker::Send for rci_hardware::MemoryInfo
+impl core::marker::Sync for rci_hardware::MemoryInfo
+impl core::marker::Unpin for rci_hardware::MemoryInfo
+impl core::panic::unwind_safe::RefUnwindSafe for rci_hardware::MemoryInfo
+impl core::panic::unwind_safe::UnwindSafe for rci_hardware::MemoryInfo
+pub struct rci_hardware::NumaNode
+pub rci_hardware::NumaNode::cpu_ids: core::option::Option<alloc::vec::Vec<u32>>
+pub rci_hardware::NumaNode::id: u32
+pub rci_hardware::NumaNode::total_memory_bytes: core::option::Option<u64>
+impl core::clone::Clone for rci_hardware::NumaNode
+pub fn rci_hardware::NumaNode::clone(&self) -> rci_hardware::NumaNode
+impl core::fmt::Debug for rci_hardware::NumaNode
+pub fn rci_hardware::NumaNode::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_hardware::NumaNode
+pub fn rci_hardware::NumaNode::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_hardware::NumaNode
+impl core::marker::Send for rci_hardware::NumaNode
+impl core::marker::Sync for rci_hardware::NumaNode
+impl core::marker::Unpin for rci_hardware::NumaNode
+impl core::panic::unwind_safe::RefUnwindSafe for rci_hardware::NumaNode
+impl core::panic::unwind_safe::UnwindSafe for rci_hardware::NumaNode

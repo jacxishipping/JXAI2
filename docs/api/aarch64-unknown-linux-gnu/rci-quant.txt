@@ -1,0 +1,93 @@
+pub mod rci_quant
+pub enum rci_quant::QuantError
+pub rci_quant::QuantError::BlockWidth
+pub rci_quant::QuantError::BudgetExceeded
+pub rci_quant::QuantError::Index
+pub rci_quant::QuantError::Length
+pub rci_quant::QuantError::Length::actual: usize
+pub rci_quant::QuantError::Length::expected: usize
+pub rci_quant::QuantError::NonFiniteScale
+pub rci_quant::QuantError::NonFiniteScale::block: usize
+pub rci_quant::QuantError::NonFiniteWeight
+pub rci_quant::QuantError::NonFiniteWeight::element: usize
+pub rci_quant::QuantError::Overflow
+pub rci_quant::QuantError::UnsupportedType(u32)
+impl core::clone::Clone for rci_quant::QuantError
+pub fn rci_quant::QuantError::clone(&self) -> rci_quant::QuantError
+impl core::cmp::Eq for rci_quant::QuantError
+impl core::cmp::PartialEq for rci_quant::QuantError
+pub fn rci_quant::QuantError::eq(&self, other: &rci_quant::QuantError) -> bool
+impl core::error::Error for rci_quant::QuantError
+impl core::fmt::Debug for rci_quant::QuantError
+pub fn rci_quant::QuantError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_quant::QuantError
+pub fn rci_quant::QuantError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_quant::QuantError
+impl core::marker::Freeze for rci_quant::QuantError
+impl core::marker::Send for rci_quant::QuantError
+impl core::marker::Sync for rci_quant::QuantError
+impl core::marker::Unpin for rci_quant::QuantError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_quant::QuantError
+impl core::panic::unwind_safe::UnwindSafe for rci_quant::QuantError
+pub enum rci_quant::QuantFormat
+pub rci_quant::QuantFormat::BF16
+pub rci_quant::QuantFormat::Q4_0
+pub rci_quant::QuantFormat::Q8_0
+impl rci_quant::QuantFormat
+pub const fn rci_quant::QuantFormat::block_bytes(self) -> usize
+pub const fn rci_quant::QuantFormat::block_elements(self) -> usize
+pub fn rci_quant::QuantFormat::from_gguf_type_id(id: u32) -> core::result::Result<Self, rci_quant::QuantError>
+pub const fn rci_quant::QuantFormat::gguf_type_id(self) -> u32
+pub fn rci_quant::QuantFormat::row_bytes(self, columns: usize) -> core::result::Result<usize, rci_quant::QuantError>
+impl core::clone::Clone for rci_quant::QuantFormat
+pub fn rci_quant::QuantFormat::clone(&self) -> rci_quant::QuantFormat
+impl core::cmp::Eq for rci_quant::QuantFormat
+impl core::cmp::PartialEq for rci_quant::QuantFormat
+pub fn rci_quant::QuantFormat::eq(&self, other: &rci_quant::QuantFormat) -> bool
+impl core::fmt::Debug for rci_quant::QuantFormat
+pub fn rci_quant::QuantFormat::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_quant::QuantFormat
+impl core::marker::StructuralPartialEq for rci_quant::QuantFormat
+impl core::marker::Freeze for rci_quant::QuantFormat
+impl core::marker::Send for rci_quant::QuantFormat
+impl core::marker::Sync for rci_quant::QuantFormat
+impl core::marker::Unpin for rci_quant::QuantFormat
+impl core::panic::unwind_safe::RefUnwindSafe for rci_quant::QuantFormat
+impl core::panic::unwind_safe::UnwindSafe for rci_quant::QuantFormat
+pub struct rci_quant::OwnedQuantMatrix
+impl rci_quant::OwnedQuantMatrix
+pub fn rci_quant::OwnedQuantMatrix::allocation_bytes(&self) -> u64
+pub fn rci_quant::OwnedQuantMatrix::from_vec(format: rci_quant::QuantFormat, rows: usize, columns: usize, data: alloc::vec::Vec<u8>, max_bytes: u64) -> core::result::Result<Self, rci_quant::QuantError>
+pub fn rci_quant::OwnedQuantMatrix::view(&self) -> rci_quant::QuantMatrix<'_>
+impl core::fmt::Debug for rci_quant::OwnedQuantMatrix
+pub fn rci_quant::OwnedQuantMatrix::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_quant::OwnedQuantMatrix
+impl core::marker::Send for rci_quant::OwnedQuantMatrix
+impl core::marker::Sync for rci_quant::OwnedQuantMatrix
+impl core::marker::Unpin for rci_quant::OwnedQuantMatrix
+impl core::panic::unwind_safe::RefUnwindSafe for rci_quant::OwnedQuantMatrix
+impl core::panic::unwind_safe::UnwindSafe for rci_quant::OwnedQuantMatrix
+pub struct rci_quant::QuantMatrix<'a>
+impl<'a> rci_quant::QuantMatrix<'a>
+pub fn rci_quant::QuantMatrix<'a>::bytes(&self) -> &'a [u8]
+pub fn rci_quant::QuantMatrix<'a>::columns(&self) -> usize
+pub fn rci_quant::QuantMatrix<'a>::decode_row(&self, row: usize, out: &mut [f32]) -> core::result::Result<(), rci_quant::QuantError>
+pub fn rci_quant::QuantMatrix<'a>::dot_row(&self, row: usize, input: &[f32]) -> core::result::Result<f32, rci_quant::QuantError>
+pub fn rci_quant::QuantMatrix<'a>::embedding(&self, tokens: &[u32], output: &mut [f32]) -> core::result::Result<(), rci_quant::QuantError>
+pub fn rci_quant::QuantMatrix<'a>::format(&self) -> rci_quant::QuantFormat
+pub fn rci_quant::QuantMatrix<'a>::gemm(&self, tokens: usize, input: &[f32], output: &mut [f32]) -> core::result::Result<(), rci_quant::QuantError>
+pub fn rci_quant::QuantMatrix<'a>::gemv(&self, input: &[f32], output: &mut [f32]) -> core::result::Result<(), rci_quant::QuantError>
+pub fn rci_quant::QuantMatrix<'a>::new(format: rci_quant::QuantFormat, rows: usize, columns: usize, data: &'a [u8]) -> core::result::Result<Self, rci_quant::QuantError>
+pub fn rci_quant::QuantMatrix<'a>::rows(&self) -> usize
+impl<'a> core::clone::Clone for rci_quant::QuantMatrix<'a>
+pub fn rci_quant::QuantMatrix<'a>::clone(&self) -> rci_quant::QuantMatrix<'a>
+impl<'a> core::fmt::Debug for rci_quant::QuantMatrix<'a>
+pub fn rci_quant::QuantMatrix<'a>::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Copy for rci_quant::QuantMatrix<'a>
+impl<'a> core::marker::Freeze for rci_quant::QuantMatrix<'a>
+impl<'a> core::marker::Send for rci_quant::QuantMatrix<'a>
+impl<'a> core::marker::Sync for rci_quant::QuantMatrix<'a>
+impl<'a> core::marker::Unpin for rci_quant::QuantMatrix<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for rci_quant::QuantMatrix<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for rci_quant::QuantMatrix<'a>
+pub fn rci_quant::bf16_to_f32(bits: u16) -> f32

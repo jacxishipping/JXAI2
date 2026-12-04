@@ -1,0 +1,1498 @@
+pub mod rci_runtime
+pub use rci_runtime::CausalConfig
+pub use rci_runtime::RopeConfig
+pub use rci_runtime::RopeLayout
+pub mod rci_runtime::batching
+pub enum rci_runtime::batching::BatchError
+pub rci_runtime::batching::BatchError::Cancelled
+pub rci_runtime::batching::BatchError::InvalidConfig
+pub rci_runtime::batching::BatchError::InvalidLength
+pub rci_runtime::batching::BatchError::PayloadBudgetExceeded
+pub rci_runtime::batching::BatchError::QueueFull
+impl core::clone::Clone for rci_runtime::batching::BatchError
+pub fn rci_runtime::batching::BatchError::clone(&self) -> rci_runtime::batching::BatchError
+impl core::cmp::Eq for rci_runtime::batching::BatchError
+impl core::cmp::PartialEq for rci_runtime::batching::BatchError
+pub fn rci_runtime::batching::BatchError::eq(&self, other: &rci_runtime::batching::BatchError) -> bool
+impl core::error::Error for rci_runtime::batching::BatchError
+impl core::fmt::Debug for rci_runtime::batching::BatchError
+pub fn rci_runtime::batching::BatchError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::batching::BatchError
+pub fn rci_runtime::batching::BatchError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::batching::BatchError
+impl core::marker::StructuralPartialEq for rci_runtime::batching::BatchError
+impl core::marker::Freeze for rci_runtime::batching::BatchError
+impl core::marker::Send for rci_runtime::batching::BatchError
+impl core::marker::Sync for rci_runtime::batching::BatchError
+impl core::marker::Unpin for rci_runtime::batching::BatchError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::batching::BatchError
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::batching::BatchError
+pub struct rci_runtime::batching::BatchConfig
+pub rci_runtime::batching::BatchConfig::max_batch_requests: usize
+pub rci_runtime::batching::BatchConfig::max_padded_tokens: u64
+pub rci_runtime::batching::BatchConfig::max_queued_payload_bytes: u64
+pub rci_runtime::batching::BatchConfig::queue_capacity: usize
+impl core::clone::Clone for rci_runtime::batching::BatchConfig
+pub fn rci_runtime::batching::BatchConfig::clone(&self) -> rci_runtime::batching::BatchConfig
+impl core::fmt::Debug for rci_runtime::batching::BatchConfig
+pub fn rci_runtime::batching::BatchConfig::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::batching::BatchConfig
+impl core::marker::Freeze for rci_runtime::batching::BatchConfig
+impl core::marker::Send for rci_runtime::batching::BatchConfig
+impl core::marker::Sync for rci_runtime::batching::BatchConfig
+impl core::marker::Unpin for rci_runtime::batching::BatchConfig
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::batching::BatchConfig
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::batching::BatchConfig
+pub struct rci_runtime::batching::BatchQueue<T>
+impl<T> rci_runtime::batching::BatchQueue<T>
+pub fn rci_runtime::batching::BatchQueue<T>::is_empty(&self) -> bool
+pub fn rci_runtime::batching::BatchQueue<T>::len(&self) -> usize
+pub fn rci_runtime::batching::BatchQueue<T>::new(config: rci_runtime::batching::BatchConfig) -> core::result::Result<Self, rci_runtime::batching::BatchError>
+pub fn rci_runtime::batching::BatchQueue<T>::queued_payload_bytes(&self) -> u64
+pub fn rci_runtime::batching::BatchQueue<T>::select(&mut self) -> rci_runtime::batching::BatchSelection<T>
+pub fn rci_runtime::batching::BatchQueue<T>::try_enqueue(&mut self, request: rci_runtime::batching::BatchRequest<T>) -> core::result::Result<(), rci_runtime::batching::BatchRejection<T>>
+impl<T> core::marker::Freeze for rci_runtime::batching::BatchQueue<T>
+impl<T> core::marker::Send for rci_runtime::batching::BatchQueue<T> where T: core::marker::Send
+impl<T> core::marker::Sync for rci_runtime::batching::BatchQueue<T> where T: core::marker::Sync
+impl<T> core::marker::Unpin for rci_runtime::batching::BatchQueue<T> where T: core::marker::Unpin
+impl<T> core::panic::unwind_safe::RefUnwindSafe for rci_runtime::batching::BatchQueue<T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<T> core::panic::unwind_safe::UnwindSafe for rci_runtime::batching::BatchQueue<T> where T: core::panic::unwind_safe::UnwindSafe
+pub struct rci_runtime::batching::BatchRejection<T>
+pub rci_runtime::batching::BatchRejection::reason: rci_runtime::batching::BatchError
+pub rci_runtime::batching::BatchRejection::request: rci_runtime::batching::BatchRequest<T>
+impl<T: core::fmt::Debug> core::fmt::Debug for rci_runtime::batching::BatchRejection<T>
+pub fn rci_runtime::batching::BatchRejection<T>::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<T> core::marker::Freeze for rci_runtime::batching::BatchRejection<T> where T: core::marker::Freeze
+impl<T> core::marker::Send for rci_runtime::batching::BatchRejection<T> where T: core::marker::Send
+impl<T> core::marker::Sync for rci_runtime::batching::BatchRejection<T> where T: core::marker::Sync
+impl<T> core::marker::Unpin for rci_runtime::batching::BatchRejection<T> where T: core::marker::Unpin
+impl<T> core::panic::unwind_safe::RefUnwindSafe for rci_runtime::batching::BatchRejection<T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<T> core::panic::unwind_safe::UnwindSafe for rci_runtime::batching::BatchRejection<T> where T: core::panic::unwind_safe::UnwindSafe
+pub struct rci_runtime::batching::BatchRequest<T>
+pub rci_runtime::batching::BatchRequest::cancellation: rci_runtime::cancellation::CancellationToken
+pub rci_runtime::batching::BatchRequest::compatibility_key: u64
+pub rci_runtime::batching::BatchRequest::payload: T
+pub rci_runtime::batching::BatchRequest::payload_bytes: u64
+pub rci_runtime::batching::BatchRequest::tokens: u32
+impl<T: core::fmt::Debug> core::fmt::Debug for rci_runtime::batching::BatchRequest<T>
+pub fn rci_runtime::batching::BatchRequest<T>::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<T> core::marker::Freeze for rci_runtime::batching::BatchRequest<T> where T: core::marker::Freeze
+impl<T> core::marker::Send for rci_runtime::batching::BatchRequest<T> where T: core::marker::Send
+impl<T> core::marker::Sync for rci_runtime::batching::BatchRequest<T> where T: core::marker::Sync
+impl<T> core::marker::Unpin for rci_runtime::batching::BatchRequest<T> where T: core::marker::Unpin
+impl<T> core::panic::unwind_safe::RefUnwindSafe for rci_runtime::batching::BatchRequest<T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<T> core::panic::unwind_safe::UnwindSafe for rci_runtime::batching::BatchRequest<T> where T: core::panic::unwind_safe::UnwindSafe
+pub struct rci_runtime::batching::BatchSelection<T>
+pub rci_runtime::batching::BatchSelection::cancelled: alloc::vec::Vec<rci_runtime::batching::BatchRequest<T>>
+pub rci_runtime::batching::BatchSelection::padded_tokens: u64
+pub rci_runtime::batching::BatchSelection::requests: alloc::vec::Vec<rci_runtime::batching::BatchRequest<T>>
+pub rci_runtime::batching::BatchSelection::useful_tokens: u64
+impl<T: core::fmt::Debug> core::fmt::Debug for rci_runtime::batching::BatchSelection<T>
+pub fn rci_runtime::batching::BatchSelection<T>::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<T> core::marker::Freeze for rci_runtime::batching::BatchSelection<T>
+impl<T> core::marker::Send for rci_runtime::batching::BatchSelection<T> where T: core::marker::Send
+impl<T> core::marker::Sync for rci_runtime::batching::BatchSelection<T> where T: core::marker::Sync
+impl<T> core::marker::Unpin for rci_runtime::batching::BatchSelection<T> where T: core::marker::Unpin
+impl<T> core::panic::unwind_safe::RefUnwindSafe for rci_runtime::batching::BatchSelection<T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<T> core::panic::unwind_safe::UnwindSafe for rci_runtime::batching::BatchSelection<T> where T: core::panic::unwind_safe::UnwindSafe
+pub mod rci_runtime::cancellation
+pub struct rci_runtime::cancellation::CancellationToken(_)
+impl rci_runtime::cancellation::CancellationToken
+pub fn rci_runtime::cancellation::CancellationToken::cancel(&self)
+pub fn rci_runtime::cancellation::CancellationToken::is_cancelled(&self) -> bool
+pub fn rci_runtime::cancellation::CancellationToken::new() -> Self
+impl core::clone::Clone for rci_runtime::cancellation::CancellationToken
+pub fn rci_runtime::cancellation::CancellationToken::clone(&self) -> rci_runtime::cancellation::CancellationToken
+impl core::default::Default for rci_runtime::cancellation::CancellationToken
+pub fn rci_runtime::cancellation::CancellationToken::default() -> rci_runtime::cancellation::CancellationToken
+impl core::fmt::Debug for rci_runtime::cancellation::CancellationToken
+pub fn rci_runtime::cancellation::CancellationToken::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::cancellation::CancellationToken
+impl core::marker::Send for rci_runtime::cancellation::CancellationToken
+impl core::marker::Sync for rci_runtime::cancellation::CancellationToken
+impl core::marker::Unpin for rci_runtime::cancellation::CancellationToken
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::cancellation::CancellationToken
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::cancellation::CancellationToken
+pub mod rci_runtime::decoder
+pub enum rci_runtime::decoder::AttentionBackend
+pub rci_runtime::decoder::AttentionBackend::Online
+pub rci_runtime::decoder::AttentionBackend::Reference
+impl core::clone::Clone for rci_runtime::decoder::AttentionBackend
+pub fn rci_runtime::decoder::AttentionBackend::clone(&self) -> rci_runtime::decoder::AttentionBackend
+impl core::cmp::Eq for rci_runtime::decoder::AttentionBackend
+impl core::cmp::PartialEq for rci_runtime::decoder::AttentionBackend
+pub fn rci_runtime::decoder::AttentionBackend::eq(&self, other: &rci_runtime::decoder::AttentionBackend) -> bool
+impl core::fmt::Debug for rci_runtime::decoder::AttentionBackend
+pub fn rci_runtime::decoder::AttentionBackend::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::decoder::AttentionBackend
+impl core::marker::StructuralPartialEq for rci_runtime::decoder::AttentionBackend
+impl core::marker::Freeze for rci_runtime::decoder::AttentionBackend
+impl core::marker::Send for rci_runtime::decoder::AttentionBackend
+impl core::marker::Sync for rci_runtime::decoder::AttentionBackend
+impl core::marker::Unpin for rci_runtime::decoder::AttentionBackend
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::AttentionBackend
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::AttentionBackend
+pub enum rci_runtime::decoder::BiasOperation
+pub rci_runtime::decoder::BiasOperation::Key
+pub rci_runtime::decoder::BiasOperation::Output
+pub rci_runtime::decoder::BiasOperation::Query
+pub rci_runtime::decoder::BiasOperation::Value
+impl core::clone::Clone for rci_runtime::decoder::BiasOperation
+pub fn rci_runtime::decoder::BiasOperation::clone(&self) -> rci_runtime::decoder::BiasOperation
+impl core::cmp::Eq for rci_runtime::decoder::BiasOperation
+impl core::cmp::PartialEq for rci_runtime::decoder::BiasOperation
+pub fn rci_runtime::decoder::BiasOperation::eq(&self, other: &rci_runtime::decoder::BiasOperation) -> bool
+impl core::fmt::Debug for rci_runtime::decoder::BiasOperation
+pub fn rci_runtime::decoder::BiasOperation::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::decoder::BiasOperation
+impl core::marker::StructuralPartialEq for rci_runtime::decoder::BiasOperation
+impl core::marker::Freeze for rci_runtime::decoder::BiasOperation
+impl core::marker::Send for rci_runtime::decoder::BiasOperation
+impl core::marker::Sync for rci_runtime::decoder::BiasOperation
+impl core::marker::Unpin for rci_runtime::decoder::BiasOperation
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::BiasOperation
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::BiasOperation
+pub enum rci_runtime::decoder::DecoderError
+pub rci_runtime::decoder::DecoderError::BlockCache(rci_attention::blocks::BlockCacheError)
+pub rci_runtime::decoder::DecoderError::BudgetExceeded
+pub rci_runtime::decoder::DecoderError::Cache(rci_attention::cache::CacheError)
+pub rci_runtime::decoder::DecoderError::Cancelled
+pub rci_runtime::decoder::DecoderError::ContextExceeded
+pub rci_runtime::decoder::DecoderError::EmptyChunk
+pub rci_runtime::decoder::DecoderError::InvalidChunkSize
+pub rci_runtime::decoder::DecoderError::InvalidConfig
+pub rci_runtime::decoder::DecoderError::InvalidWeights
+pub rci_runtime::decoder::DecoderError::InvalidWeights::index: usize
+pub rci_runtime::decoder::DecoderError::Kernel(rci_kernels::KernelError)
+pub rci_runtime::decoder::DecoderError::NonFiniteLogits
+pub rci_runtime::decoder::DecoderError::Quant(rci_quant::QuantError)
+pub rci_runtime::decoder::DecoderError::Tensor(rci_tensor::TensorError)
+impl core::convert::From<rci_attention::blocks::BlockCacheError> for rci_runtime::decoder::DecoderError
+pub fn rci_runtime::decoder::DecoderError::from(e: rci_attention::blocks::BlockCacheError) -> Self
+impl core::convert::From<rci_attention::cache::CacheError> for rci_runtime::decoder::DecoderError
+pub fn rci_runtime::decoder::DecoderError::from(e: rci_attention::cache::CacheError) -> Self
+impl core::convert::From<rci_kernels::KernelError> for rci_runtime::decoder::DecoderError
+pub fn rci_runtime::decoder::DecoderError::from(e: rci_kernels::KernelError) -> Self
+impl core::convert::From<rci_quant::QuantError> for rci_runtime::decoder::DecoderError
+pub fn rci_runtime::decoder::DecoderError::from(e: rci_quant::QuantError) -> Self
+impl core::convert::From<rci_runtime::decoder::DecoderError> for rci_runtime::generation::GenerationError
+pub fn rci_runtime::generation::GenerationError::from(e: rci_runtime::decoder::DecoderError) -> Self
+impl core::convert::From<rci_runtime::decoder::DecoderError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_runtime::decoder::DecoderError) -> Self
+impl core::convert::From<rci_tensor::TensorError> for rci_runtime::decoder::DecoderError
+pub fn rci_runtime::decoder::DecoderError::from(e: rci_tensor::TensorError) -> Self
+impl core::error::Error for rci_runtime::decoder::DecoderError
+pub fn rci_runtime::decoder::DecoderError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::decoder::DecoderError
+pub fn rci_runtime::decoder::DecoderError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::decoder::DecoderError
+pub fn rci_runtime::decoder::DecoderError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::decoder::DecoderError
+impl core::marker::Send for rci_runtime::decoder::DecoderError
+impl core::marker::Sync for rci_runtime::decoder::DecoderError
+impl core::marker::Unpin for rci_runtime::decoder::DecoderError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::DecoderError
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::DecoderError
+pub enum rci_runtime::decoder::DecoderWeight
+pub rci_runtime::decoder::DecoderWeight::F32(rci_tensor::owned::OwnedTensor<f32>)
+pub rci_runtime::decoder::DecoderWeight::Quantized(rci_quant::OwnedQuantMatrix)
+impl core::fmt::Debug for rci_runtime::decoder::DecoderWeight
+pub fn rci_runtime::decoder::DecoderWeight::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::decoder::DecoderWeight
+impl core::marker::Send for rci_runtime::decoder::DecoderWeight
+impl core::marker::Sync for rci_runtime::decoder::DecoderWeight
+impl core::marker::Unpin for rci_runtime::decoder::DecoderWeight
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::DecoderWeight
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::DecoderWeight
+pub enum rci_runtime::decoder::GemmaOperation
+pub rci_runtime::decoder::GemmaOperation::EmbeddingScale
+pub rci_runtime::decoder::GemmaOperation::GeluGating
+impl core::clone::Clone for rci_runtime::decoder::GemmaOperation
+pub fn rci_runtime::decoder::GemmaOperation::clone(&self) -> rci_runtime::decoder::GemmaOperation
+impl core::cmp::Eq for rci_runtime::decoder::GemmaOperation
+impl core::cmp::PartialEq for rci_runtime::decoder::GemmaOperation
+pub fn rci_runtime::decoder::GemmaOperation::eq(&self, other: &rci_runtime::decoder::GemmaOperation) -> bool
+impl core::fmt::Debug for rci_runtime::decoder::GemmaOperation
+pub fn rci_runtime::decoder::GemmaOperation::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::decoder::GemmaOperation
+impl core::marker::StructuralPartialEq for rci_runtime::decoder::GemmaOperation
+impl core::marker::Freeze for rci_runtime::decoder::GemmaOperation
+impl core::marker::Send for rci_runtime::decoder::GemmaOperation
+impl core::marker::Sync for rci_runtime::decoder::GemmaOperation
+impl core::marker::Unpin for rci_runtime::decoder::GemmaOperation
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::GemmaOperation
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::GemmaOperation
+pub enum rci_runtime::decoder::QuantizedOperation
+pub rci_runtime::decoder::QuantizedOperation::Embedding
+pub rci_runtime::decoder::QuantizedOperation::Gemm
+impl core::clone::Clone for rci_runtime::decoder::QuantizedOperation
+pub fn rci_runtime::decoder::QuantizedOperation::clone(&self) -> rci_runtime::decoder::QuantizedOperation
+impl core::cmp::Eq for rci_runtime::decoder::QuantizedOperation
+impl core::cmp::PartialEq for rci_runtime::decoder::QuantizedOperation
+pub fn rci_runtime::decoder::QuantizedOperation::eq(&self, other: &rci_runtime::decoder::QuantizedOperation) -> bool
+impl core::fmt::Debug for rci_runtime::decoder::QuantizedOperation
+pub fn rci_runtime::decoder::QuantizedOperation::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::decoder::QuantizedOperation
+impl core::marker::StructuralPartialEq for rci_runtime::decoder::QuantizedOperation
+impl core::marker::Freeze for rci_runtime::decoder::QuantizedOperation
+impl core::marker::Send for rci_runtime::decoder::QuantizedOperation
+impl core::marker::Sync for rci_runtime::decoder::QuantizedOperation
+impl core::marker::Unpin for rci_runtime::decoder::QuantizedOperation
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::QuantizedOperation
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::QuantizedOperation
+pub struct rci_runtime::decoder::BiasReport
+pub rci_runtime::decoder::BiasReport::operation: rci_runtime::decoder::BiasOperation
+pub rci_runtime::decoder::BiasReport::tokens: usize
+pub rci_runtime::decoder::BiasReport::width: usize
+impl core::clone::Clone for rci_runtime::decoder::BiasReport
+pub fn rci_runtime::decoder::BiasReport::clone(&self) -> rci_runtime::decoder::BiasReport
+impl core::cmp::Eq for rci_runtime::decoder::BiasReport
+impl core::cmp::PartialEq for rci_runtime::decoder::BiasReport
+pub fn rci_runtime::decoder::BiasReport::eq(&self, other: &rci_runtime::decoder::BiasReport) -> bool
+impl core::fmt::Debug for rci_runtime::decoder::BiasReport
+pub fn rci_runtime::decoder::BiasReport::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::decoder::BiasReport
+impl core::marker::StructuralPartialEq for rci_runtime::decoder::BiasReport
+impl core::marker::Freeze for rci_runtime::decoder::BiasReport
+impl core::marker::Send for rci_runtime::decoder::BiasReport
+impl core::marker::Sync for rci_runtime::decoder::BiasReport
+impl core::marker::Unpin for rci_runtime::decoder::BiasReport
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::BiasReport
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::BiasReport
+pub struct rci_runtime::decoder::BlockAttentionReport
+pub rci_runtime::decoder::BlockAttentionReport::head_width: usize
+pub rci_runtime::decoder::BlockAttentionReport::key_tokens: usize
+pub rci_runtime::decoder::BlockAttentionReport::kv_heads: usize
+pub rci_runtime::decoder::BlockAttentionReport::query_heads: usize
+pub rci_runtime::decoder::BlockAttentionReport::query_tokens: usize
+impl core::clone::Clone for rci_runtime::decoder::BlockAttentionReport
+pub fn rci_runtime::decoder::BlockAttentionReport::clone(&self) -> rci_runtime::decoder::BlockAttentionReport
+impl core::cmp::Eq for rci_runtime::decoder::BlockAttentionReport
+impl core::cmp::PartialEq for rci_runtime::decoder::BlockAttentionReport
+pub fn rci_runtime::decoder::BlockAttentionReport::eq(&self, other: &rci_runtime::decoder::BlockAttentionReport) -> bool
+impl core::fmt::Debug for rci_runtime::decoder::BlockAttentionReport
+pub fn rci_runtime::decoder::BlockAttentionReport::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::decoder::BlockAttentionReport
+impl core::marker::StructuralPartialEq for rci_runtime::decoder::BlockAttentionReport
+impl core::marker::Freeze for rci_runtime::decoder::BlockAttentionReport
+impl core::marker::Send for rci_runtime::decoder::BlockAttentionReport
+impl core::marker::Sync for rci_runtime::decoder::BlockAttentionReport
+impl core::marker::Unpin for rci_runtime::decoder::BlockAttentionReport
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::BlockAttentionReport
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::BlockAttentionReport
+pub struct rci_runtime::decoder::DecodeOutput
+pub rci_runtime::decoder::DecodeOutput::bias_reports: alloc::vec::Vec<rci_runtime::decoder::BiasReport>
+pub rci_runtime::decoder::DecodeOutput::block_attention_reports: alloc::vec::Vec<rci_runtime::decoder::BlockAttentionReport>
+pub rci_runtime::decoder::DecodeOutput::conservative_payload_bytes: u64
+pub rci_runtime::decoder::DecodeOutput::gemma_reports: alloc::vec::Vec<rci_runtime::decoder::GemmaReport>
+pub rci_runtime::decoder::DecodeOutput::logits: rci_tensor::owned::OwnedTensor<f32>
+pub rci_runtime::decoder::DecodeOutput::quantized_reports: alloc::vec::Vec<rci_runtime::decoder::QuantizedReport>
+pub rci_runtime::decoder::DecodeOutput::reports: alloc::vec::Vec<rci_kernels::registry::SelectionReport>
+pub rci_runtime::decoder::DecodeOutput::start_position: usize
+impl core::fmt::Debug for rci_runtime::decoder::DecodeOutput
+pub fn rci_runtime::decoder::DecodeOutput::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::decoder::DecodeOutput
+impl core::marker::Send for rci_runtime::decoder::DecodeOutput
+impl core::marker::Sync for rci_runtime::decoder::DecodeOutput
+impl core::marker::Unpin for rci_runtime::decoder::DecodeOutput
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::DecodeOutput
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::DecodeOutput
+pub struct rci_runtime::decoder::DecoderConfig
+pub rci_runtime::decoder::DecoderConfig::context: u32
+pub rci_runtime::decoder::DecoderConfig::epsilon: f32
+pub rci_runtime::decoder::DecoderConfig::head_width: usize
+pub rci_runtime::decoder::DecoderConfig::heads: usize
+pub rci_runtime::decoder::DecoderConfig::hidden_width: usize
+pub rci_runtime::decoder::DecoderConfig::kv_heads: usize
+pub rci_runtime::decoder::DecoderConfig::layers: usize
+pub rci_runtime::decoder::DecoderConfig::rope: rci_kernels::rope::RopeConfig
+pub rci_runtime::decoder::DecoderConfig::vocabulary: usize
+impl core::clone::Clone for rci_runtime::decoder::DecoderConfig
+pub fn rci_runtime::decoder::DecoderConfig::clone(&self) -> rci_runtime::decoder::DecoderConfig
+impl core::fmt::Debug for rci_runtime::decoder::DecoderConfig
+pub fn rci_runtime::decoder::DecoderConfig::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::decoder::DecoderConfig
+impl core::marker::Freeze for rci_runtime::decoder::DecoderConfig
+impl core::marker::Send for rci_runtime::decoder::DecoderConfig
+impl core::marker::Sync for rci_runtime::decoder::DecoderConfig
+impl core::marker::Unpin for rci_runtime::decoder::DecoderConfig
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::DecoderConfig
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::DecoderConfig
+pub struct rci_runtime::decoder::DecoderWeights
+impl rci_runtime::decoder::DecoderWeights
+pub fn rci_runtime::decoder::DecoderWeights::config(&self) -> rci_runtime::decoder::DecoderConfig
+pub fn rci_runtime::decoder::DecoderWeights::embedding_width(&self) -> usize
+pub fn rci_runtime::decoder::DecoderWeights::from_gemma3(config: rci_runtime::decoder::DecoderConfig, tensors: alloc::vec::Vec<rci_runtime::decoder::DecoderWeight>, profile: rci_runtime::decoder::Gemma3Config, norms: alloc::vec::Vec<rci_runtime::decoder::Gemma3LayerNorms>, max_bytes: u64) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::DecoderWeights::from_mixed(config: rci_runtime::decoder::DecoderConfig, tensors: alloc::vec::Vec<rci_runtime::decoder::DecoderWeight>, max_bytes: u64) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::DecoderWeights::from_mixed_with_biases(config: rci_runtime::decoder::DecoderConfig, tensors: alloc::vec::Vec<rci_runtime::decoder::DecoderWeight>, qkv_biases: alloc::vec::Vec<[rci_tensor::owned::OwnedTensor<f32>; 3]>, output_bias: core::option::Option<rci_tensor::owned::OwnedTensor<f32>>, max_bytes: u64) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::DecoderWeights::gemma3_config(&self) -> core::option::Option<rci_runtime::decoder::Gemma3Config>
+pub fn rci_runtime::decoder::DecoderWeights::new(config: rci_runtime::decoder::DecoderConfig, tensors: alloc::vec::Vec<rci_tensor::owned::OwnedTensor<f32>>, max_bytes: u64) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::DecoderWeights::retained_payload_bytes(&self) -> u64
+pub fn rci_runtime::decoder::DecoderWeights::sliding_window(&self) -> core::option::Option<u32>
+pub fn rci_runtime::decoder::DecoderWeights::with_sliding_window(self, window: u32) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+impl core::fmt::Debug for rci_runtime::decoder::DecoderWeights
+pub fn rci_runtime::decoder::DecoderWeights::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::decoder::DecoderWeights
+impl core::marker::Send for rci_runtime::decoder::DecoderWeights
+impl core::marker::Sync for rci_runtime::decoder::DecoderWeights
+impl core::marker::Unpin for rci_runtime::decoder::DecoderWeights
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::DecoderWeights
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::DecoderWeights
+pub struct rci_runtime::decoder::Gemma3Config
+pub rci_runtime::decoder::Gemma3Config::embedding_width: usize
+pub rci_runtime::decoder::Gemma3Config::full_attention_interval: usize
+pub rci_runtime::decoder::Gemma3Config::local_rope: rci_kernels::rope::RopeConfig
+pub rci_runtime::decoder::Gemma3Config::sliding_window: u32
+impl core::clone::Clone for rci_runtime::decoder::Gemma3Config
+pub fn rci_runtime::decoder::Gemma3Config::clone(&self) -> rci_runtime::decoder::Gemma3Config
+impl core::fmt::Debug for rci_runtime::decoder::Gemma3Config
+pub fn rci_runtime::decoder::Gemma3Config::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::decoder::Gemma3Config
+impl core::marker::Freeze for rci_runtime::decoder::Gemma3Config
+impl core::marker::Send for rci_runtime::decoder::Gemma3Config
+impl core::marker::Sync for rci_runtime::decoder::Gemma3Config
+impl core::marker::Unpin for rci_runtime::decoder::Gemma3Config
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::Gemma3Config
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::Gemma3Config
+pub struct rci_runtime::decoder::Gemma3LayerNorms
+pub rci_runtime::decoder::Gemma3LayerNorms::key: rci_tensor::owned::OwnedTensor<f32>
+pub rci_runtime::decoder::Gemma3LayerNorms::post_attention: rci_tensor::owned::OwnedTensor<f32>
+pub rci_runtime::decoder::Gemma3LayerNorms::post_feedforward: rci_tensor::owned::OwnedTensor<f32>
+pub rci_runtime::decoder::Gemma3LayerNorms::query: rci_tensor::owned::OwnedTensor<f32>
+impl core::fmt::Debug for rci_runtime::decoder::Gemma3LayerNorms
+pub fn rci_runtime::decoder::Gemma3LayerNorms::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::decoder::Gemma3LayerNorms
+impl core::marker::Send for rci_runtime::decoder::Gemma3LayerNorms
+impl core::marker::Sync for rci_runtime::decoder::Gemma3LayerNorms
+impl core::marker::Unpin for rci_runtime::decoder::Gemma3LayerNorms
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::Gemma3LayerNorms
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::Gemma3LayerNorms
+pub struct rci_runtime::decoder::GemmaReport
+pub rci_runtime::decoder::GemmaReport::elements: usize
+pub rci_runtime::decoder::GemmaReport::operation: rci_runtime::decoder::GemmaOperation
+impl core::clone::Clone for rci_runtime::decoder::GemmaReport
+pub fn rci_runtime::decoder::GemmaReport::clone(&self) -> rci_runtime::decoder::GemmaReport
+impl core::cmp::Eq for rci_runtime::decoder::GemmaReport
+impl core::cmp::PartialEq for rci_runtime::decoder::GemmaReport
+pub fn rci_runtime::decoder::GemmaReport::eq(&self, other: &rci_runtime::decoder::GemmaReport) -> bool
+impl core::fmt::Debug for rci_runtime::decoder::GemmaReport
+pub fn rci_runtime::decoder::GemmaReport::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::decoder::GemmaReport
+impl core::marker::StructuralPartialEq for rci_runtime::decoder::GemmaReport
+impl core::marker::Freeze for rci_runtime::decoder::GemmaReport
+impl core::marker::Send for rci_runtime::decoder::GemmaReport
+impl core::marker::Sync for rci_runtime::decoder::GemmaReport
+impl core::marker::Unpin for rci_runtime::decoder::GemmaReport
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::GemmaReport
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::GemmaReport
+pub struct rci_runtime::decoder::IncrementalDecoder
+impl rci_runtime::decoder::IncrementalDecoder
+pub fn rci_runtime::decoder::IncrementalDecoder::block_cache_stats(&self) -> core::result::Result<core::option::Option<rci_attention::blocks::KvBlockStats>, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::IncrementalDecoder::config(&self) -> rci_runtime::decoder::DecoderConfig
+pub fn rci_runtime::decoder::IncrementalDecoder::is_empty(&self) -> bool
+pub fn rci_runtime::decoder::IncrementalDecoder::layer_cache_len(&self, layer: usize) -> core::option::Option<usize>
+pub fn rci_runtime::decoder::IncrementalDecoder::len(&self) -> usize
+pub fn rci_runtime::decoder::IncrementalDecoder::new(weights: rci_runtime::decoder::DecoderWeights, max_bytes: u64) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::IncrementalDecoder::new_shared(weights: alloc::sync::Arc<rci_runtime::decoder::DecoderWeights>, max_bytes: u64) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::IncrementalDecoder::new_shared_with_attention(weights: alloc::sync::Arc<rci_runtime::decoder::DecoderWeights>, max_bytes: u64, attention: rci_runtime::decoder::AttentionBackend) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::IncrementalDecoder::new_shared_with_block_pool(weights: alloc::sync::Arc<rci_runtime::decoder::DecoderWeights>, max_bytes: u64, pool: rci_attention::blocks::KvBlockPool) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::IncrementalDecoder::new_shared_with_blocks(weights: alloc::sync::Arc<rci_runtime::decoder::DecoderWeights>, max_bytes: u64, block_tokens: usize) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::IncrementalDecoder::new_with_attention(weights: rci_runtime::decoder::DecoderWeights, max_bytes: u64, attention: rci_runtime::decoder::AttentionBackend) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::IncrementalDecoder::new_with_block_pool(weights: rci_runtime::decoder::DecoderWeights, max_bytes: u64, pool: rci_attention::blocks::KvBlockPool) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::IncrementalDecoder::new_with_blocks(weights: rci_runtime::decoder::DecoderWeights, max_bytes: u64, block_tokens: usize) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::IncrementalDecoder::payload_limit_bytes(&self) -> u64
+pub fn rci_runtime::decoder::IncrementalDecoder::reset(&mut self) -> core::result::Result<(), rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::IncrementalDecoder::retained_payload_bytes(&self) -> u64
+pub fn rci_runtime::decoder::IncrementalDecoder::shared_weights(&self) -> alloc::sync::Arc<rci_runtime::decoder::DecoderWeights>
+pub fn rci_runtime::decoder::IncrementalDecoder::step(&mut self, ids: &[u32]) -> core::result::Result<rci_runtime::decoder::DecodeOutput, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::IncrementalDecoder::step_cancellable(&mut self, ids: &[u32], cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<rci_runtime::decoder::DecodeOutput, rci_runtime::decoder::DecoderError>
+impl rci_runtime::decoder::IncrementalDecoder
+pub fn rci_runtime::decoder::IncrementalDecoder::prefill_chunked(&mut self, prompt: &[u32], chunk_tokens: usize) -> core::result::Result<rci_runtime::prefill::PrefillOutput, rci_runtime::prefill::PrefillError>
+pub fn rci_runtime::decoder::IncrementalDecoder::prefill_chunked_cancellable(&mut self, prompt: &[u32], chunk_tokens: usize, cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<rci_runtime::prefill::PrefillOutput, rci_runtime::prefill::PrefillError>
+impl core::marker::Freeze for rci_runtime::decoder::IncrementalDecoder
+impl core::marker::Send for rci_runtime::decoder::IncrementalDecoder
+impl core::marker::Sync for rci_runtime::decoder::IncrementalDecoder
+impl core::marker::Unpin for rci_runtime::decoder::IncrementalDecoder
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::IncrementalDecoder
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::IncrementalDecoder
+pub struct rci_runtime::decoder::QuantizedReport
+pub rci_runtime::decoder::QuantizedReport::columns: usize
+pub rci_runtime::decoder::QuantizedReport::format: rci_quant::QuantFormat
+pub rci_runtime::decoder::QuantizedReport::operation: rci_runtime::decoder::QuantizedOperation
+pub rci_runtime::decoder::QuantizedReport::rows: usize
+pub rci_runtime::decoder::QuantizedReport::tokens: usize
+impl core::clone::Clone for rci_runtime::decoder::QuantizedReport
+pub fn rci_runtime::decoder::QuantizedReport::clone(&self) -> rci_runtime::decoder::QuantizedReport
+impl core::cmp::Eq for rci_runtime::decoder::QuantizedReport
+impl core::cmp::PartialEq for rci_runtime::decoder::QuantizedReport
+pub fn rci_runtime::decoder::QuantizedReport::eq(&self, other: &rci_runtime::decoder::QuantizedReport) -> bool
+impl core::fmt::Debug for rci_runtime::decoder::QuantizedReport
+pub fn rci_runtime::decoder::QuantizedReport::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::decoder::QuantizedReport
+impl core::marker::StructuralPartialEq for rci_runtime::decoder::QuantizedReport
+impl core::marker::Freeze for rci_runtime::decoder::QuantizedReport
+impl core::marker::Send for rci_runtime::decoder::QuantizedReport
+impl core::marker::Sync for rci_runtime::decoder::QuantizedReport
+impl core::marker::Unpin for rci_runtime::decoder::QuantizedReport
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::QuantizedReport
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::QuantizedReport
+pub mod rci_runtime::gemma3
+pub enum rci_runtime::gemma3::Gemma3LoadError
+pub rci_runtime::gemma3::Gemma3LoadError::BudgetExceeded
+pub rci_runtime::gemma3::Gemma3LoadError::Decoder(rci_runtime::decoder::DecoderError)
+pub rci_runtime::gemma3::Gemma3LoadError::Gguf(rci_gguf::GgufError)
+pub rci_runtime::gemma3::Gemma3LoadError::Io(std::io::error::Error)
+pub rci_runtime::gemma3::Gemma3LoadError::Metadata(alloc::string::String)
+pub rci_runtime::gemma3::Gemma3LoadError::Quant(rci_quant::QuantError)
+pub rci_runtime::gemma3::Gemma3LoadError::Storage(rci_tensor::TensorError)
+pub rci_runtime::gemma3::Gemma3LoadError::Tensor(alloc::string::String)
+pub rci_runtime::gemma3::Gemma3LoadError::Unsupported(alloc::string::String)
+impl core::convert::From<rci_gguf::GgufError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_gguf::GgufError) -> Self
+impl core::convert::From<rci_runtime::decoder::DecoderError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_runtime::decoder::DecoderError) -> Self
+impl core::convert::From<rci_runtime::llama::LlamaLoadError> for rci_runtime::registry::RegistryError
+pub fn rci_runtime::registry::RegistryError::from(e: rci_runtime::llama::LlamaLoadError) -> Self
+impl core::convert::From<rci_tensor::TensorError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_tensor::TensorError) -> Self
+impl core::convert::From<std::io::error::Error> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: std::io::error::Error) -> Self
+impl core::error::Error for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::llama::LlamaLoadError
+impl core::marker::Send for rci_runtime::llama::LlamaLoadError
+impl core::marker::Sync for rci_runtime::llama::LlamaLoadError
+impl core::marker::Unpin for rci_runtime::llama::LlamaLoadError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LlamaLoadError
+impl !core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LlamaLoadError
+pub struct rci_runtime::gemma3::Gemma3LoadOptions
+pub rci_runtime::gemma3::Gemma3LoadOptions::context_limit: core::option::Option<u32>
+pub rci_runtime::gemma3::Gemma3LoadOptions::max_weight_bytes: u64
+pub rci_runtime::gemma3::Gemma3LoadOptions::parse_limits: rci_gguf::ParseLimits
+impl core::default::Default for rci_runtime::llama::LlamaLoadOptions
+pub fn rci_runtime::llama::LlamaLoadOptions::default() -> Self
+impl core::marker::Freeze for rci_runtime::llama::LlamaLoadOptions
+impl core::marker::Send for rci_runtime::llama::LlamaLoadOptions
+impl core::marker::Sync for rci_runtime::llama::LlamaLoadOptions
+impl core::marker::Unpin for rci_runtime::llama::LlamaLoadOptions
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LlamaLoadOptions
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LlamaLoadOptions
+pub struct rci_runtime::gemma3::LoadedGemma3
+pub rci_runtime::gemma3::LoadedGemma3::bos_token: core::option::Option<u32>
+pub rci_runtime::gemma3::LoadedGemma3::eos_token: core::option::Option<u32>
+pub rci_runtime::gemma3::LoadedGemma3::token_pieces: alloc::vec::Vec<alloc::string::String>
+pub rci_runtime::gemma3::LoadedGemma3::weights: rci_runtime::decoder::DecoderWeights
+impl core::marker::Freeze for rci_runtime::llama::LoadedLlama
+impl core::marker::Send for rci_runtime::llama::LoadedLlama
+impl core::marker::Sync for rci_runtime::llama::LoadedLlama
+impl core::marker::Unpin for rci_runtime::llama::LoadedLlama
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LoadedLlama
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LoadedLlama
+pub fn rci_runtime::gemma3::load_gemma3<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
+pub fn rci_runtime::gemma3::load_gemma3_f32<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
+pub mod rci_runtime::generation
+pub enum rci_runtime::generation::GenerationError
+pub rci_runtime::generation::GenerationError::Decoder(rci_runtime::decoder::DecoderError)
+pub rci_runtime::generation::GenerationError::InvalidLogits
+pub rci_runtime::generation::GenerationError::InvalidStopToken(u32)
+pub rci_runtime::generation::GenerationError::Prefill(rci_runtime::prefill::PrefillError)
+impl core::convert::From<rci_runtime::decoder::DecoderError> for rci_runtime::generation::GenerationError
+pub fn rci_runtime::generation::GenerationError::from(e: rci_runtime::decoder::DecoderError) -> Self
+impl core::convert::From<rci_runtime::prefill::PrefillError> for rci_runtime::generation::GenerationError
+pub fn rci_runtime::generation::GenerationError::from(e: rci_runtime::prefill::PrefillError) -> Self
+impl core::error::Error for rci_runtime::generation::GenerationError
+pub fn rci_runtime::generation::GenerationError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::generation::GenerationError
+pub fn rci_runtime::generation::GenerationError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::generation::GenerationError
+pub fn rci_runtime::generation::GenerationError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::generation::GenerationError
+impl core::marker::Send for rci_runtime::generation::GenerationError
+impl core::marker::Sync for rci_runtime::generation::GenerationError
+impl core::marker::Unpin for rci_runtime::generation::GenerationError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::generation::GenerationError
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::generation::GenerationError
+pub enum rci_runtime::generation::StopReason
+pub rci_runtime::generation::StopReason::ContextFull
+pub rci_runtime::generation::StopReason::StopToken
+pub rci_runtime::generation::StopReason::TokenLimit
+impl core::clone::Clone for rci_runtime::generation::StopReason
+pub fn rci_runtime::generation::StopReason::clone(&self) -> rci_runtime::generation::StopReason
+impl core::cmp::Eq for rci_runtime::generation::StopReason
+impl core::cmp::PartialEq for rci_runtime::generation::StopReason
+pub fn rci_runtime::generation::StopReason::eq(&self, other: &rci_runtime::generation::StopReason) -> bool
+impl core::fmt::Debug for rci_runtime::generation::StopReason
+pub fn rci_runtime::generation::StopReason::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::generation::StopReason
+impl core::marker::StructuralPartialEq for rci_runtime::generation::StopReason
+impl core::marker::Freeze for rci_runtime::generation::StopReason
+impl core::marker::Send for rci_runtime::generation::StopReason
+impl core::marker::Sync for rci_runtime::generation::StopReason
+impl core::marker::Unpin for rci_runtime::generation::StopReason
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::generation::StopReason
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::generation::StopReason
+pub struct rci_runtime::generation::GenerationConfig
+pub rci_runtime::generation::GenerationConfig::max_new_tokens: usize
+pub rci_runtime::generation::GenerationConfig::stop_token: core::option::Option<u32>
+impl core::clone::Clone for rci_runtime::generation::GenerationConfig
+pub fn rci_runtime::generation::GenerationConfig::clone(&self) -> rci_runtime::generation::GenerationConfig
+impl core::fmt::Debug for rci_runtime::generation::GenerationConfig
+pub fn rci_runtime::generation::GenerationConfig::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::generation::GenerationConfig
+impl core::marker::Freeze for rci_runtime::generation::GenerationConfig
+impl core::marker::Send for rci_runtime::generation::GenerationConfig
+impl core::marker::Sync for rci_runtime::generation::GenerationConfig
+impl core::marker::Unpin for rci_runtime::generation::GenerationConfig
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::generation::GenerationConfig
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::generation::GenerationConfig
+pub struct rci_runtime::generation::GreedyGenerator<'a>
+impl<'a> rci_runtime::generation::GreedyGenerator<'a>
+pub fn rci_runtime::generation::GreedyGenerator<'a>::cached_tokens(&self) -> usize
+pub fn rci_runtime::generation::GreedyGenerator<'a>::generated_tokens(&self) -> usize
+pub fn rci_runtime::generation::GreedyGenerator<'a>::new(decoder: &'a mut rci_runtime::decoder::IncrementalDecoder, prompt: &[u32], config: rci_runtime::generation::GenerationConfig) -> core::result::Result<Self, rci_runtime::generation::GenerationError>
+pub fn rci_runtime::generation::GreedyGenerator<'a>::new_cancellable(decoder: &'a mut rci_runtime::decoder::IncrementalDecoder, prompt: &[u32], config: rci_runtime::generation::GenerationConfig, cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<Self, rci_runtime::generation::GenerationError>
+pub fn rci_runtime::generation::GreedyGenerator<'a>::new_chunked(decoder: &'a mut rci_runtime::decoder::IncrementalDecoder, prompt: &[u32], config: rci_runtime::generation::GenerationConfig, chunk_tokens: usize) -> core::result::Result<Self, rci_runtime::generation::GenerationError>
+pub fn rci_runtime::generation::GreedyGenerator<'a>::new_chunked_cancellable(decoder: &'a mut rci_runtime::decoder::IncrementalDecoder, prompt: &[u32], config: rci_runtime::generation::GenerationConfig, chunk_tokens: usize, cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<Self, rci_runtime::generation::GenerationError>
+pub fn rci_runtime::generation::GreedyGenerator<'a>::next_token(&mut self) -> core::result::Result<core::option::Option<u32>, rci_runtime::generation::GenerationError>
+pub fn rci_runtime::generation::GreedyGenerator<'a>::next_token_cancellable(&mut self, cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<core::option::Option<u32>, rci_runtime::generation::GenerationError>
+pub fn rci_runtime::generation::GreedyGenerator<'a>::stop_reason(&self) -> core::option::Option<rci_runtime::generation::StopReason>
+impl<'a> core::marker::Freeze for rci_runtime::generation::GreedyGenerator<'a>
+impl<'a> core::marker::Send for rci_runtime::generation::GreedyGenerator<'a>
+impl<'a> core::marker::Sync for rci_runtime::generation::GreedyGenerator<'a>
+impl<'a> core::marker::Unpin for rci_runtime::generation::GreedyGenerator<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for rci_runtime::generation::GreedyGenerator<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for rci_runtime::generation::GreedyGenerator<'a>
+pub fn rci_runtime::generation::greedy_token(logits: &[f32]) -> core::result::Result<u32, rci_runtime::generation::GenerationError>
+pub mod rci_runtime::llama
+pub enum rci_runtime::llama::LlamaLoadError
+pub rci_runtime::llama::LlamaLoadError::BudgetExceeded
+pub rci_runtime::llama::LlamaLoadError::Decoder(rci_runtime::decoder::DecoderError)
+pub rci_runtime::llama::LlamaLoadError::Gguf(rci_gguf::GgufError)
+pub rci_runtime::llama::LlamaLoadError::Io(std::io::error::Error)
+pub rci_runtime::llama::LlamaLoadError::Metadata(alloc::string::String)
+pub rci_runtime::llama::LlamaLoadError::Quant(rci_quant::QuantError)
+pub rci_runtime::llama::LlamaLoadError::Storage(rci_tensor::TensorError)
+pub rci_runtime::llama::LlamaLoadError::Tensor(alloc::string::String)
+pub rci_runtime::llama::LlamaLoadError::Unsupported(alloc::string::String)
+impl core::convert::From<rci_gguf::GgufError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_gguf::GgufError) -> Self
+impl core::convert::From<rci_runtime::decoder::DecoderError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_runtime::decoder::DecoderError) -> Self
+impl core::convert::From<rci_runtime::llama::LlamaLoadError> for rci_runtime::registry::RegistryError
+pub fn rci_runtime::registry::RegistryError::from(e: rci_runtime::llama::LlamaLoadError) -> Self
+impl core::convert::From<rci_tensor::TensorError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_tensor::TensorError) -> Self
+impl core::convert::From<std::io::error::Error> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: std::io::error::Error) -> Self
+impl core::error::Error for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::llama::LlamaLoadError
+impl core::marker::Send for rci_runtime::llama::LlamaLoadError
+impl core::marker::Sync for rci_runtime::llama::LlamaLoadError
+impl core::marker::Unpin for rci_runtime::llama::LlamaLoadError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LlamaLoadError
+impl !core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LlamaLoadError
+pub struct rci_runtime::llama::LlamaLoadOptions
+pub rci_runtime::llama::LlamaLoadOptions::context_limit: core::option::Option<u32>
+pub rci_runtime::llama::LlamaLoadOptions::max_weight_bytes: u64
+pub rci_runtime::llama::LlamaLoadOptions::parse_limits: rci_gguf::ParseLimits
+impl core::default::Default for rci_runtime::llama::LlamaLoadOptions
+pub fn rci_runtime::llama::LlamaLoadOptions::default() -> Self
+impl core::marker::Freeze for rci_runtime::llama::LlamaLoadOptions
+impl core::marker::Send for rci_runtime::llama::LlamaLoadOptions
+impl core::marker::Sync for rci_runtime::llama::LlamaLoadOptions
+impl core::marker::Unpin for rci_runtime::llama::LlamaLoadOptions
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LlamaLoadOptions
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LlamaLoadOptions
+pub struct rci_runtime::llama::LoadedLlama
+pub rci_runtime::llama::LoadedLlama::bos_token: core::option::Option<u32>
+pub rci_runtime::llama::LoadedLlama::eos_token: core::option::Option<u32>
+pub rci_runtime::llama::LoadedLlama::token_pieces: alloc::vec::Vec<alloc::string::String>
+pub rci_runtime::llama::LoadedLlama::weights: rci_runtime::decoder::DecoderWeights
+impl core::marker::Freeze for rci_runtime::llama::LoadedLlama
+impl core::marker::Send for rci_runtime::llama::LoadedLlama
+impl core::marker::Sync for rci_runtime::llama::LoadedLlama
+impl core::marker::Unpin for rci_runtime::llama::LoadedLlama
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LoadedLlama
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LoadedLlama
+pub fn rci_runtime::llama::load_llama<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
+pub fn rci_runtime::llama::load_llama_f32<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
+pub mod rci_runtime::llama_tokenizer
+pub enum rci_runtime::llama_tokenizer::SpmLoadError
+pub rci_runtime::llama_tokenizer::SpmLoadError::Gguf(rci_gguf::GgufError)
+pub rci_runtime::llama_tokenizer::SpmLoadError::Metadata(alloc::string::String)
+pub rci_runtime::llama_tokenizer::SpmLoadError::Tokenizer(rci_tokenizer::TokenizerError)
+pub rci_runtime::llama_tokenizer::SpmLoadError::Unsupported(alloc::string::String)
+impl core::convert::From<rci_gguf::GgufError> for rci_runtime::llama_tokenizer::SpmLoadError
+pub fn rci_runtime::llama_tokenizer::SpmLoadError::from(e: rci_gguf::GgufError) -> Self
+impl core::convert::From<rci_tokenizer::TokenizerError> for rci_runtime::llama_tokenizer::SpmLoadError
+pub fn rci_runtime::llama_tokenizer::SpmLoadError::from(e: rci_tokenizer::TokenizerError) -> Self
+impl core::error::Error for rci_runtime::llama_tokenizer::SpmLoadError
+pub fn rci_runtime::llama_tokenizer::SpmLoadError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::llama_tokenizer::SpmLoadError
+pub fn rci_runtime::llama_tokenizer::SpmLoadError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::llama_tokenizer::SpmLoadError
+pub fn rci_runtime::llama_tokenizer::SpmLoadError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::llama_tokenizer::SpmLoadError
+impl core::marker::Send for rci_runtime::llama_tokenizer::SpmLoadError
+impl core::marker::Sync for rci_runtime::llama_tokenizer::SpmLoadError
+impl core::marker::Unpin for rci_runtime::llama_tokenizer::SpmLoadError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama_tokenizer::SpmLoadError
+impl !core::panic::unwind_safe::UnwindSafe for rci_runtime::llama_tokenizer::SpmLoadError
+pub struct rci_runtime::llama_tokenizer::LoadedSpmTokenizer
+pub rci_runtime::llama_tokenizer::LoadedSpmTokenizer::add_bos: bool
+pub rci_runtime::llama_tokenizer::LoadedSpmTokenizer::add_eos: bool
+pub rci_runtime::llama_tokenizer::LoadedSpmTokenizer::tokenizer: rci_tokenizer::spm::SentencePieceBpe
+impl rci_runtime::llama_tokenizer::LoadedSpmTokenizer
+pub fn rci_runtime::llama_tokenizer::LoadedSpmTokenizer::encode_options(&self, max_tokens: usize) -> rci_tokenizer::EncodeOptions
+impl core::fmt::Debug for rci_runtime::llama_tokenizer::LoadedSpmTokenizer
+pub fn rci_runtime::llama_tokenizer::LoadedSpmTokenizer::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::llama_tokenizer::LoadedSpmTokenizer
+impl core::marker::Send for rci_runtime::llama_tokenizer::LoadedSpmTokenizer
+impl core::marker::Sync for rci_runtime::llama_tokenizer::LoadedSpmTokenizer
+impl core::marker::Unpin for rci_runtime::llama_tokenizer::LoadedSpmTokenizer
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama_tokenizer::LoadedSpmTokenizer
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::llama_tokenizer::LoadedSpmTokenizer
+pub struct rci_runtime::llama_tokenizer::SpmLoadOptions
+pub rci_runtime::llama_tokenizer::SpmLoadOptions::parse_limits: rci_gguf::ParseLimits
+pub rci_runtime::llama_tokenizer::SpmLoadOptions::tokenizer_limits: rci_tokenizer::spm::SpmLimits
+impl core::default::Default for rci_runtime::llama_tokenizer::SpmLoadOptions
+pub fn rci_runtime::llama_tokenizer::SpmLoadOptions::default() -> rci_runtime::llama_tokenizer::SpmLoadOptions
+impl core::fmt::Debug for rci_runtime::llama_tokenizer::SpmLoadOptions
+pub fn rci_runtime::llama_tokenizer::SpmLoadOptions::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::llama_tokenizer::SpmLoadOptions
+impl core::marker::Send for rci_runtime::llama_tokenizer::SpmLoadOptions
+impl core::marker::Sync for rci_runtime::llama_tokenizer::SpmLoadOptions
+impl core::marker::Unpin for rci_runtime::llama_tokenizer::SpmLoadOptions
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama_tokenizer::SpmLoadOptions
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::llama_tokenizer::SpmLoadOptions
+pub fn rci_runtime::llama_tokenizer::load_llama_spm<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama_tokenizer::SpmLoadOptions) -> core::result::Result<rci_runtime::llama_tokenizer::LoadedSpmTokenizer, rci_runtime::llama_tokenizer::SpmLoadError>
+pub mod rci_runtime::mistral
+pub enum rci_runtime::mistral::MistralLoadError
+pub rci_runtime::mistral::MistralLoadError::BudgetExceeded
+pub rci_runtime::mistral::MistralLoadError::Decoder(rci_runtime::decoder::DecoderError)
+pub rci_runtime::mistral::MistralLoadError::Gguf(rci_gguf::GgufError)
+pub rci_runtime::mistral::MistralLoadError::Io(std::io::error::Error)
+pub rci_runtime::mistral::MistralLoadError::Metadata(alloc::string::String)
+pub rci_runtime::mistral::MistralLoadError::Quant(rci_quant::QuantError)
+pub rci_runtime::mistral::MistralLoadError::Storage(rci_tensor::TensorError)
+pub rci_runtime::mistral::MistralLoadError::Tensor(alloc::string::String)
+pub rci_runtime::mistral::MistralLoadError::Unsupported(alloc::string::String)
+impl core::convert::From<rci_gguf::GgufError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_gguf::GgufError) -> Self
+impl core::convert::From<rci_runtime::decoder::DecoderError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_runtime::decoder::DecoderError) -> Self
+impl core::convert::From<rci_runtime::llama::LlamaLoadError> for rci_runtime::registry::RegistryError
+pub fn rci_runtime::registry::RegistryError::from(e: rci_runtime::llama::LlamaLoadError) -> Self
+impl core::convert::From<rci_tensor::TensorError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_tensor::TensorError) -> Self
+impl core::convert::From<std::io::error::Error> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: std::io::error::Error) -> Self
+impl core::error::Error for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::llama::LlamaLoadError
+impl core::marker::Send for rci_runtime::llama::LlamaLoadError
+impl core::marker::Sync for rci_runtime::llama::LlamaLoadError
+impl core::marker::Unpin for rci_runtime::llama::LlamaLoadError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LlamaLoadError
+impl !core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LlamaLoadError
+pub struct rci_runtime::mistral::MistralLoadOptions
+pub rci_runtime::mistral::MistralLoadOptions::dense: rci_runtime::llama::LlamaLoadOptions
+pub rci_runtime::mistral::MistralLoadOptions::sliding_window: u32
+impl core::marker::Freeze for rci_runtime::mistral::MistralLoadOptions
+impl core::marker::Send for rci_runtime::mistral::MistralLoadOptions
+impl core::marker::Sync for rci_runtime::mistral::MistralLoadOptions
+impl core::marker::Unpin for rci_runtime::mistral::MistralLoadOptions
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::mistral::MistralLoadOptions
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::mistral::MistralLoadOptions
+pub fn rci_runtime::mistral::load_mistral_swa<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::mistral::MistralLoadOptions) -> core::result::Result<rci_runtime::mistral::LoadedMistral, rci_runtime::llama::LlamaLoadError>
+pub fn rci_runtime::mistral::load_mistral_swa_f32<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::mistral::MistralLoadOptions) -> core::result::Result<rci_runtime::mistral::LoadedMistral, rci_runtime::llama::LlamaLoadError>
+pub type rci_runtime::mistral::LoadedMistral = rci_runtime::llama::LoadedLlama
+pub mod rci_runtime::placement
+pub use rci_runtime::placement::NumaObservation
+pub use rci_runtime::placement::NumaPolicy
+pub enum rci_runtime::placement::PlacementError
+pub rci_runtime::placement::PlacementError::Affinity(rci_hardware::affinity::AffinityError)
+pub rci_runtime::placement::PlacementError::CpuNotAllowed
+pub rci_runtime::placement::PlacementError::CpuNotAllowed::cpu: usize
+pub rci_runtime::placement::PlacementError::InsufficientCpus
+pub rci_runtime::placement::PlacementError::InsufficientCpus::available: usize
+pub rci_runtime::placement::PlacementError::InsufficientCpus::needed: usize
+pub rci_runtime::placement::PlacementError::InvalidExplicitList
+pub rci_runtime::placement::PlacementError::InvalidWorkerCount
+pub rci_runtime::placement::PlacementError::MemoryPolicy(rci_memory::numa::NumaError)
+pub rci_runtime::placement::PlacementError::TopologyUnavailable
+pub rci_runtime::placement::PlacementError::UnknownNumaNode
+pub rci_runtime::placement::PlacementError::UnknownNumaNode::node: u32
+impl core::convert::From<rci_hardware::affinity::AffinityError> for rci_runtime::placement::PlacementError
+pub fn rci_runtime::placement::PlacementError::from(e: rci_hardware::affinity::AffinityError) -> Self
+impl core::error::Error for rci_runtime::placement::PlacementError
+pub fn rci_runtime::placement::PlacementError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::placement::PlacementError
+pub fn rci_runtime::placement::PlacementError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::placement::PlacementError
+pub fn rci_runtime::placement::PlacementError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::placement::PlacementError
+impl core::marker::Send for rci_runtime::placement::PlacementError
+impl core::marker::Sync for rci_runtime::placement::PlacementError
+impl core::marker::Unpin for rci_runtime::placement::PlacementError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_runtime::placement::PlacementError
+impl !core::panic::unwind_safe::UnwindSafe for rci_runtime::placement::PlacementError
+pub enum rci_runtime::placement::WorkerPlacement
+pub rci_runtime::placement::WorkerPlacement::Compact
+pub rci_runtime::placement::WorkerPlacement::Explicit(alloc::vec::Vec<usize>)
+pub rci_runtime::placement::WorkerPlacement::Inherit
+pub rci_runtime::placement::WorkerPlacement::NumaNode(u32)
+pub rci_runtime::placement::WorkerPlacement::SpreadNuma
+impl rci_runtime::placement::WorkerPlacement
+pub fn rci_runtime::placement::WorkerPlacement::plan(&self, workers: usize) -> core::result::Result<rci_runtime::placement::PlacementPlan, rci_runtime::placement::PlacementError>
+impl core::clone::Clone for rci_runtime::placement::WorkerPlacement
+pub fn rci_runtime::placement::WorkerPlacement::clone(&self) -> rci_runtime::placement::WorkerPlacement
+impl core::default::Default for rci_runtime::placement::WorkerPlacement
+pub fn rci_runtime::placement::WorkerPlacement::default() -> rci_runtime::placement::WorkerPlacement
+impl core::fmt::Debug for rci_runtime::placement::WorkerPlacement
+pub fn rci_runtime::placement::WorkerPlacement::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::placement::WorkerPlacement
+impl core::marker::Send for rci_runtime::placement::WorkerPlacement
+impl core::marker::Sync for rci_runtime::placement::WorkerPlacement
+impl core::marker::Unpin for rci_runtime::placement::WorkerPlacement
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::placement::WorkerPlacement
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::placement::WorkerPlacement
+pub struct rci_runtime::placement::PlacementPlan
+pub rci_runtime::placement::PlacementPlan::allowed_cpu_ids: core::option::Option<alloc::vec::Vec<usize>>
+pub rci_runtime::placement::PlacementPlan::worker_cpu_ids: alloc::vec::Vec<core::option::Option<usize>>
+impl core::clone::Clone for rci_runtime::placement::PlacementPlan
+pub fn rci_runtime::placement::PlacementPlan::clone(&self) -> rci_runtime::placement::PlacementPlan
+impl core::fmt::Debug for rci_runtime::placement::PlacementPlan
+pub fn rci_runtime::placement::PlacementPlan::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::placement::PlacementPlan
+impl core::marker::Send for rci_runtime::placement::PlacementPlan
+impl core::marker::Sync for rci_runtime::placement::PlacementPlan
+impl core::marker::Unpin for rci_runtime::placement::PlacementPlan
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::placement::PlacementPlan
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::placement::PlacementPlan
+pub struct rci_runtime::placement::WorkerBinding
+pub rci_runtime::placement::WorkerBinding::observed_cpu_ids: core::option::Option<alloc::vec::Vec<usize>>
+pub rci_runtime::placement::WorkerBinding::requested_cpu: core::option::Option<usize>
+pub rci_runtime::placement::WorkerBinding::startup_cpu_id: core::option::Option<usize>
+pub rci_runtime::placement::WorkerBinding::worker_index: usize
+impl core::clone::Clone for rci_runtime::placement::WorkerBinding
+pub fn rci_runtime::placement::WorkerBinding::clone(&self) -> rci_runtime::placement::WorkerBinding
+impl core::fmt::Debug for rci_runtime::placement::WorkerBinding
+pub fn rci_runtime::placement::WorkerBinding::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::placement::WorkerBinding
+impl core::marker::Send for rci_runtime::placement::WorkerBinding
+impl core::marker::Sync for rci_runtime::placement::WorkerBinding
+impl core::marker::Unpin for rci_runtime::placement::WorkerBinding
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::placement::WorkerBinding
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::placement::WorkerBinding
+pub struct rci_runtime::placement::WorkerOptions
+pub rci_runtime::placement::WorkerOptions::memory_policy: rci_memory::numa::NumaPolicy
+pub rci_runtime::placement::WorkerOptions::placement: rci_runtime::placement::WorkerPlacement
+impl core::clone::Clone for rci_runtime::placement::WorkerOptions
+pub fn rci_runtime::placement::WorkerOptions::clone(&self) -> rci_runtime::placement::WorkerOptions
+impl core::default::Default for rci_runtime::placement::WorkerOptions
+pub fn rci_runtime::placement::WorkerOptions::default() -> rci_runtime::placement::WorkerOptions
+impl core::fmt::Debug for rci_runtime::placement::WorkerOptions
+pub fn rci_runtime::placement::WorkerOptions::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::placement::WorkerOptions
+impl core::marker::Send for rci_runtime::placement::WorkerOptions
+impl core::marker::Sync for rci_runtime::placement::WorkerOptions
+impl core::marker::Unpin for rci_runtime::placement::WorkerOptions
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::placement::WorkerOptions
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::placement::WorkerOptions
+pub mod rci_runtime::prefill
+pub struct rci_runtime::prefill::PrefillError
+pub rci_runtime::prefill::PrefillError::committed_tokens: usize
+pub rci_runtime::prefill::PrefillError::source: rci_runtime::decoder::DecoderError
+impl core::convert::From<rci_runtime::prefill::PrefillError> for rci_runtime::generation::GenerationError
+pub fn rci_runtime::generation::GenerationError::from(e: rci_runtime::prefill::PrefillError) -> Self
+impl core::error::Error for rci_runtime::prefill::PrefillError
+pub fn rci_runtime::prefill::PrefillError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::prefill::PrefillError
+pub fn rci_runtime::prefill::PrefillError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::prefill::PrefillError
+pub fn rci_runtime::prefill::PrefillError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::prefill::PrefillError
+impl core::marker::Send for rci_runtime::prefill::PrefillError
+impl core::marker::Sync for rci_runtime::prefill::PrefillError
+impl core::marker::Unpin for rci_runtime::prefill::PrefillError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::prefill::PrefillError
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::prefill::PrefillError
+pub struct rci_runtime::prefill::PrefillOutput
+pub rci_runtime::prefill::PrefillOutput::chunks: usize
+pub rci_runtime::prefill::PrefillOutput::last: rci_runtime::decoder::DecodeOutput
+pub rci_runtime::prefill::PrefillOutput::max_step_payload_bytes: u64
+pub rci_runtime::prefill::PrefillOutput::processed_tokens: usize
+pub rci_runtime::prefill::PrefillOutput::start_position: usize
+impl core::fmt::Debug for rci_runtime::prefill::PrefillOutput
+pub fn rci_runtime::prefill::PrefillOutput::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::prefill::PrefillOutput
+impl core::marker::Send for rci_runtime::prefill::PrefillOutput
+impl core::marker::Sync for rci_runtime::prefill::PrefillOutput
+impl core::marker::Unpin for rci_runtime::prefill::PrefillOutput
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::prefill::PrefillOutput
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::prefill::PrefillOutput
+pub mod rci_runtime::qwen2
+pub enum rci_runtime::qwen2::Qwen2LoadError
+pub rci_runtime::qwen2::Qwen2LoadError::BudgetExceeded
+pub rci_runtime::qwen2::Qwen2LoadError::Decoder(rci_runtime::decoder::DecoderError)
+pub rci_runtime::qwen2::Qwen2LoadError::Gguf(rci_gguf::GgufError)
+pub rci_runtime::qwen2::Qwen2LoadError::Io(std::io::error::Error)
+pub rci_runtime::qwen2::Qwen2LoadError::Metadata(alloc::string::String)
+pub rci_runtime::qwen2::Qwen2LoadError::Quant(rci_quant::QuantError)
+pub rci_runtime::qwen2::Qwen2LoadError::Storage(rci_tensor::TensorError)
+pub rci_runtime::qwen2::Qwen2LoadError::Tensor(alloc::string::String)
+pub rci_runtime::qwen2::Qwen2LoadError::Unsupported(alloc::string::String)
+impl core::convert::From<rci_gguf::GgufError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_gguf::GgufError) -> Self
+impl core::convert::From<rci_runtime::decoder::DecoderError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_runtime::decoder::DecoderError) -> Self
+impl core::convert::From<rci_runtime::llama::LlamaLoadError> for rci_runtime::registry::RegistryError
+pub fn rci_runtime::registry::RegistryError::from(e: rci_runtime::llama::LlamaLoadError) -> Self
+impl core::convert::From<rci_tensor::TensorError> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: rci_tensor::TensorError) -> Self
+impl core::convert::From<std::io::error::Error> for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::from(e: std::io::error::Error) -> Self
+impl core::error::Error for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::llama::LlamaLoadError
+pub fn rci_runtime::llama::LlamaLoadError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::llama::LlamaLoadError
+impl core::marker::Send for rci_runtime::llama::LlamaLoadError
+impl core::marker::Sync for rci_runtime::llama::LlamaLoadError
+impl core::marker::Unpin for rci_runtime::llama::LlamaLoadError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LlamaLoadError
+impl !core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LlamaLoadError
+pub struct rci_runtime::qwen2::LoadedQwen2
+pub rci_runtime::qwen2::LoadedQwen2::bos_token: core::option::Option<u32>
+pub rci_runtime::qwen2::LoadedQwen2::eos_token: core::option::Option<u32>
+pub rci_runtime::qwen2::LoadedQwen2::token_pieces: alloc::vec::Vec<alloc::string::String>
+pub rci_runtime::qwen2::LoadedQwen2::weights: rci_runtime::decoder::DecoderWeights
+impl core::marker::Freeze for rci_runtime::llama::LoadedLlama
+impl core::marker::Send for rci_runtime::llama::LoadedLlama
+impl core::marker::Sync for rci_runtime::llama::LoadedLlama
+impl core::marker::Unpin for rci_runtime::llama::LoadedLlama
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LoadedLlama
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LoadedLlama
+pub struct rci_runtime::qwen2::Qwen2LoadOptions
+pub rci_runtime::qwen2::Qwen2LoadOptions::context_limit: core::option::Option<u32>
+pub rci_runtime::qwen2::Qwen2LoadOptions::max_weight_bytes: u64
+pub rci_runtime::qwen2::Qwen2LoadOptions::parse_limits: rci_gguf::ParseLimits
+impl core::default::Default for rci_runtime::llama::LlamaLoadOptions
+pub fn rci_runtime::llama::LlamaLoadOptions::default() -> Self
+impl core::marker::Freeze for rci_runtime::llama::LlamaLoadOptions
+impl core::marker::Send for rci_runtime::llama::LlamaLoadOptions
+impl core::marker::Sync for rci_runtime::llama::LlamaLoadOptions
+impl core::marker::Unpin for rci_runtime::llama::LlamaLoadOptions
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LlamaLoadOptions
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LlamaLoadOptions
+pub fn rci_runtime::qwen2::load_qwen2<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
+pub fn rci_runtime::qwen2::load_qwen2_f32<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
+pub mod rci_runtime::qwen2_tokenizer
+pub enum rci_runtime::qwen2_tokenizer::QwenTokenizerLoadError
+pub rci_runtime::qwen2_tokenizer::QwenTokenizerLoadError::Gguf(rci_gguf::GgufError)
+pub rci_runtime::qwen2_tokenizer::QwenTokenizerLoadError::Metadata(alloc::string::String)
+pub rci_runtime::qwen2_tokenizer::QwenTokenizerLoadError::Tokenizer(rci_tokenizer::TokenizerError)
+pub rci_runtime::qwen2_tokenizer::QwenTokenizerLoadError::Unsupported(alloc::string::String)
+impl core::convert::From<rci_gguf::GgufError> for rci_runtime::llama_tokenizer::SpmLoadError
+pub fn rci_runtime::llama_tokenizer::SpmLoadError::from(e: rci_gguf::GgufError) -> Self
+impl core::convert::From<rci_tokenizer::TokenizerError> for rci_runtime::llama_tokenizer::SpmLoadError
+pub fn rci_runtime::llama_tokenizer::SpmLoadError::from(e: rci_tokenizer::TokenizerError) -> Self
+impl core::error::Error for rci_runtime::llama_tokenizer::SpmLoadError
+pub fn rci_runtime::llama_tokenizer::SpmLoadError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::llama_tokenizer::SpmLoadError
+pub fn rci_runtime::llama_tokenizer::SpmLoadError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::llama_tokenizer::SpmLoadError
+pub fn rci_runtime::llama_tokenizer::SpmLoadError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::llama_tokenizer::SpmLoadError
+impl core::marker::Send for rci_runtime::llama_tokenizer::SpmLoadError
+impl core::marker::Sync for rci_runtime::llama_tokenizer::SpmLoadError
+impl core::marker::Unpin for rci_runtime::llama_tokenizer::SpmLoadError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama_tokenizer::SpmLoadError
+impl !core::panic::unwind_safe::UnwindSafe for rci_runtime::llama_tokenizer::SpmLoadError
+pub struct rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
+pub rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer::add_bos: bool
+pub rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer::add_eos: bool
+pub rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer::chat_template: core::option::Option<alloc::string::String>
+pub rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer::tokenizer: rci_tokenizer::qwen::Qwen2Bpe
+impl rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
+pub fn rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer::encode_options(&self, max_tokens: usize) -> rci_tokenizer::EncodeOptions
+impl core::fmt::Debug for rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
+pub fn rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
+impl core::marker::Send for rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
+impl core::marker::Sync for rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
+impl core::marker::Unpin for rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
+pub struct rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
+pub rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions::parse_limits: rci_gguf::ParseLimits
+pub rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions::tokenizer_limits: rci_tokenizer::qwen::BpeLimits
+impl core::default::Default for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
+pub fn rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions::default() -> rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
+impl core::fmt::Debug for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
+pub fn rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
+impl core::marker::Send for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
+impl core::marker::Sync for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
+impl core::marker::Unpin for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
+pub fn rci_runtime::qwen2_tokenizer::load_qwen2_bpe<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions) -> core::result::Result<rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer, rci_runtime::llama_tokenizer::SpmLoadError>
+pub mod rci_runtime::registry
+pub use rci_runtime::registry::ArchitectureId
+pub use rci_runtime::registry::ArchitectureRegistry
+pub use rci_runtime::registry::Checkpoint
+pub use rci_runtime::registry::checkpoint
+pub use rci_runtime::registry::checkpoints
+pub enum rci_runtime::registry::RegistryError
+pub rci_runtime::registry::RegistryError::CatalogueMismatch(&'static str)
+pub rci_runtime::registry::RegistryError::DigestMismatch
+pub rci_runtime::registry::RegistryError::DigestMismatch::actual: alloc::string::String
+pub rci_runtime::registry::RegistryError::DigestMismatch::expected: &'static str
+pub rci_runtime::registry::RegistryError::InvalidPolicy(&'static str)
+pub rci_runtime::registry::RegistryError::Io(std::io::error::Error)
+pub rci_runtime::registry::RegistryError::LengthMismatch
+pub rci_runtime::registry::RegistryError::LengthMismatch::actual: u64
+pub rci_runtime::registry::RegistryError::LengthMismatch::expected: u64
+pub rci_runtime::registry::RegistryError::Load(rci_runtime::llama::LlamaLoadError)
+pub rci_runtime::registry::RegistryError::UnknownCheckpoint
+impl core::convert::From<rci_runtime::llama::LlamaLoadError> for rci_runtime::registry::RegistryError
+pub fn rci_runtime::registry::RegistryError::from(e: rci_runtime::llama::LlamaLoadError) -> Self
+impl core::convert::From<std::io::error::Error> for rci_runtime::registry::RegistryError
+pub fn rci_runtime::registry::RegistryError::from(e: std::io::error::Error) -> Self
+impl core::error::Error for rci_runtime::registry::RegistryError
+pub fn rci_runtime::registry::RegistryError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::registry::RegistryError
+pub fn rci_runtime::registry::RegistryError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::registry::RegistryError
+pub fn rci_runtime::registry::RegistryError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::registry::RegistryError
+impl core::marker::Send for rci_runtime::registry::RegistryError
+impl core::marker::Sync for rci_runtime::registry::RegistryError
+impl core::marker::Unpin for rci_runtime::registry::RegistryError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_runtime::registry::RegistryError
+impl !core::panic::unwind_safe::UnwindSafe for rci_runtime::registry::RegistryError
+pub struct rci_runtime::registry::LoadedCheckpoint
+impl rci_runtime::registry::LoadedCheckpoint
+pub fn rci_runtime::registry::LoadedCheckpoint::checkpoint(&self) -> &'static rci_model::compatibility::Checkpoint
+pub fn rci_runtime::registry::LoadedCheckpoint::into_parts(self) -> (&'static rci_model::compatibility::Checkpoint, rci_runtime::llama::LoadedLlama)
+pub fn rci_runtime::registry::LoadedCheckpoint::model(&self) -> &rci_runtime::llama::LoadedLlama
+impl core::marker::Freeze for rci_runtime::registry::LoadedCheckpoint
+impl core::marker::Send for rci_runtime::registry::LoadedCheckpoint
+impl core::marker::Sync for rci_runtime::registry::LoadedCheckpoint
+impl core::marker::Unpin for rci_runtime::registry::LoadedCheckpoint
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::registry::LoadedCheckpoint
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::registry::LoadedCheckpoint
+pub struct rci_runtime::registry::RegistryLoadOptions
+pub rci_runtime::registry::RegistryLoadOptions::dense: rci_runtime::llama::LlamaLoadOptions
+pub rci_runtime::registry::RegistryLoadOptions::mistral_sliding_window: core::option::Option<u32>
+impl core::default::Default for rci_runtime::registry::RegistryLoadOptions
+pub fn rci_runtime::registry::RegistryLoadOptions::default() -> rci_runtime::registry::RegistryLoadOptions
+impl core::marker::Freeze for rci_runtime::registry::RegistryLoadOptions
+impl core::marker::Send for rci_runtime::registry::RegistryLoadOptions
+impl core::marker::Sync for rci_runtime::registry::RegistryLoadOptions
+impl core::marker::Unpin for rci_runtime::registry::RegistryLoadOptions
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::registry::RegistryLoadOptions
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::registry::RegistryLoadOptions
+pub fn rci_runtime::registry::load_architecture<R: std::io::Read + std::io::Seek>(reader: &mut R, architecture: rci_model::compatibility::ArchitectureId, options: &rci_runtime::registry::RegistryLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::registry::RegistryError>
+pub fn rci_runtime::registry::load_checkpoint<R: std::io::Read + std::io::Seek>(reader: &mut R, id: &str, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::registry::LoadedCheckpoint, rci_runtime::registry::RegistryError>
+pub enum rci_runtime::Operator
+pub rci_runtime::Operator::Add
+pub rci_runtime::Operator::AddRows
+pub rci_runtime::Operator::CausalAttention
+pub rci_runtime::Operator::CausalAttention::config: rci_attention::CausalConfig
+pub rci_runtime::Operator::Dot
+pub rci_runtime::Operator::Embedding
+pub rci_runtime::Operator::Embedding::tokens: rci_runtime::TokenInputId
+pub rci_runtime::Operator::Gemm
+pub rci_runtime::Operator::Gemv
+pub rci_runtime::Operator::MergeHeads
+pub rci_runtime::Operator::Multiply
+pub rci_runtime::Operator::RmsNorm
+pub rci_runtime::Operator::RmsNorm::epsilon: f32
+pub rci_runtime::Operator::RmsNormRows
+pub rci_runtime::Operator::RmsNormRows::epsilon: f32
+pub rci_runtime::Operator::Rope
+pub rci_runtime::Operator::Rope::config: rci_kernels::rope::RopeConfig
+pub rci_runtime::Operator::Rope::start_position: u32
+pub rci_runtime::Operator::Scale
+pub rci_runtime::Operator::Scale::factor: f32
+pub rci_runtime::Operator::Silu
+pub rci_runtime::Operator::Softmax
+pub rci_runtime::Operator::SplitHeads
+pub rci_runtime::Operator::SplitHeads::head_width: usize
+pub rci_runtime::Operator::SplitHeads::heads: usize
+pub rci_runtime::Operator::SwiGlu
+pub rci_runtime::Operator::SwiGluRows
+impl core::clone::Clone for rci_runtime::Operator
+pub fn rci_runtime::Operator::clone(&self) -> rci_runtime::Operator
+impl core::fmt::Debug for rci_runtime::Operator
+pub fn rci_runtime::Operator::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::Operator
+impl core::marker::Freeze for rci_runtime::Operator
+impl core::marker::Send for rci_runtime::Operator
+impl core::marker::Sync for rci_runtime::Operator
+impl core::marker::Unpin for rci_runtime::Operator
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::Operator
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::Operator
+pub enum rci_runtime::PoolError
+pub rci_runtime::PoolError::AdmissionLimitMismatch
+pub rci_runtime::PoolError::AdmissionLimitMismatch::actual: u64
+pub rci_runtime::PoolError::AdmissionLimitMismatch::expected: u64
+pub rci_runtime::PoolError::Disconnected
+pub rci_runtime::PoolError::Execution(rci_runtime::RuntimeError)
+pub rci_runtime::PoolError::InvalidConfig
+pub rci_runtime::PoolError::PayloadBudgetExceeded
+pub rci_runtime::PoolError::Placement(rci_runtime::placement::PlacementError)
+pub rci_runtime::PoolError::QueueFull
+pub rci_runtime::PoolError::Spawn(std::io::error::Error)
+pub rci_runtime::PoolError::WorkerPanicked
+impl core::error::Error for rci_runtime::PoolError
+pub fn rci_runtime::PoolError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::PoolError
+pub fn rci_runtime::PoolError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::PoolError
+pub fn rci_runtime::PoolError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::PoolError
+impl core::marker::Send for rci_runtime::PoolError
+impl core::marker::Sync for rci_runtime::PoolError
+impl core::marker::Unpin for rci_runtime::PoolError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_runtime::PoolError
+impl !core::panic::unwind_safe::UnwindSafe for rci_runtime::PoolError
+pub enum rci_runtime::RuntimeError
+pub rci_runtime::RuntimeError::Cancelled
+pub rci_runtime::RuntimeError::InputCount
+pub rci_runtime::RuntimeError::InputCount::actual: usize
+pub rci_runtime::RuntimeError::InputCount::expected: usize
+pub rci_runtime::RuntimeError::InputShape
+pub rci_runtime::RuntimeError::InputShape::index: usize
+pub rci_runtime::RuntimeError::InvalidNode
+pub rci_runtime::RuntimeError::InvalidNode::node: usize
+pub rci_runtime::RuntimeError::InvalidNode::reason: &'static str
+pub rci_runtime::RuntimeError::InvalidTensor
+pub rci_runtime::RuntimeError::InvalidTensor::available: usize
+pub rci_runtime::RuntimeError::InvalidTensor::id: rci_runtime::TensorId
+pub rci_runtime::RuntimeError::InvalidTokenInput
+pub rci_runtime::RuntimeError::InvalidTokenInput::available: usize
+pub rci_runtime::RuntimeError::InvalidTokenInput::id: rci_runtime::TokenInputId
+pub rci_runtime::RuntimeError::Kernel
+pub rci_runtime::RuntimeError::Kernel::node: usize
+pub rci_runtime::RuntimeError::Kernel::source: rci_kernels::KernelError
+pub rci_runtime::RuntimeError::LimitExceeded(&'static str)
+pub rci_runtime::RuntimeError::Tensor(rci_tensor::TensorError)
+pub rci_runtime::RuntimeError::TokenInputCount
+pub rci_runtime::RuntimeError::TokenInputCount::actual: usize
+pub rci_runtime::RuntimeError::TokenInputCount::expected: usize
+pub rci_runtime::RuntimeError::TokenInputLength
+pub rci_runtime::RuntimeError::TokenInputLength::index: usize
+pub rci_runtime::RuntimeError::UnsupportedWorkerCount
+pub rci_runtime::RuntimeError::UnsupportedWorkerCount::requested: usize
+impl core::convert::From<rci_tensor::TensorError> for rci_runtime::RuntimeError
+pub fn rci_runtime::RuntimeError::from(e: rci_tensor::TensorError) -> Self
+impl core::error::Error for rci_runtime::RuntimeError
+pub fn rci_runtime::RuntimeError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::RuntimeError
+pub fn rci_runtime::RuntimeError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::RuntimeError
+pub fn rci_runtime::RuntimeError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::RuntimeError
+impl core::marker::Send for rci_runtime::RuntimeError
+impl core::marker::Sync for rci_runtime::RuntimeError
+impl core::marker::Unpin for rci_runtime::RuntimeError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::RuntimeError
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::RuntimeError
+pub enum rci_runtime::SessionState
+pub rci_runtime::SessionState::Completed
+pub rci_runtime::SessionState::Failed
+pub rci_runtime::SessionState::Idle
+impl core::clone::Clone for rci_runtime::SessionState
+pub fn rci_runtime::SessionState::clone(&self) -> rci_runtime::SessionState
+impl core::cmp::Eq for rci_runtime::SessionState
+impl core::cmp::PartialEq for rci_runtime::SessionState
+pub fn rci_runtime::SessionState::eq(&self, other: &rci_runtime::SessionState) -> bool
+impl core::fmt::Debug for rci_runtime::SessionState
+pub fn rci_runtime::SessionState::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::SessionState
+impl core::marker::StructuralPartialEq for rci_runtime::SessionState
+impl core::marker::Freeze for rci_runtime::SessionState
+impl core::marker::Send for rci_runtime::SessionState
+impl core::marker::Sync for rci_runtime::SessionState
+impl core::marker::Unpin for rci_runtime::SessionState
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::SessionState
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::SessionState
+pub struct rci_runtime::DecoderExecution
+impl rci_runtime::DecoderExecution
+pub fn rci_runtime::DecoderExecution::into_parts(self) -> (rci_runtime::DecoderRequest, core::result::Result<rci_runtime::decoder::DecodeOutput, rci_runtime::decoder::DecoderError>)
+pub fn rci_runtime::DecoderExecution::output(&self) -> core::result::Result<&rci_runtime::decoder::DecodeOutput, &rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::DecoderExecution::private_payload_bytes(&self) -> u64
+pub fn rci_runtime::DecoderExecution::request(&self) -> &rci_runtime::DecoderRequest
+pub fn rci_runtime::DecoderExecution::retained_payload_bytes(&self) -> u64
+pub fn rci_runtime::DecoderExecution::shared_payload_bytes(&self) -> u64
+pub fn rci_runtime::DecoderExecution::timing(&self) -> rci_runtime::DecoderTiming
+impl core::marker::Freeze for rci_runtime::DecoderExecution
+impl core::marker::Send for rci_runtime::DecoderExecution
+impl core::marker::Sync for rci_runtime::DecoderExecution
+impl core::marker::Unpin for rci_runtime::DecoderExecution
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::DecoderExecution
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::DecoderExecution
+pub struct rci_runtime::DecoderJobHandle
+impl rci_runtime::DecoderJobHandle
+pub fn rci_runtime::DecoderJobHandle::cancel(&self)
+pub fn rci_runtime::DecoderJobHandle::cancellation_token(&self) -> rci_runtime::cancellation::CancellationToken
+pub fn rci_runtime::DecoderJobHandle::wait(self) -> core::result::Result<rci_runtime::DecoderExecution, rci_runtime::PoolError>
+impl core::marker::Freeze for rci_runtime::DecoderJobHandle
+impl core::marker::Send for rci_runtime::DecoderJobHandle
+impl !core::marker::Sync for rci_runtime::DecoderJobHandle
+impl core::marker::Unpin for rci_runtime::DecoderJobHandle
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::DecoderJobHandle
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::DecoderJobHandle
+pub struct rci_runtime::DecoderRejection
+pub rci_runtime::DecoderRejection::error: rci_runtime::PoolError
+pub rci_runtime::DecoderRejection::request: rci_runtime::DecoderRequest
+impl core::error::Error for rci_runtime::DecoderRejection
+pub fn rci_runtime::DecoderRejection::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::DecoderRejection
+pub fn rci_runtime::DecoderRejection::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::DecoderRejection
+pub fn rci_runtime::DecoderRejection::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::DecoderRejection
+impl core::marker::Send for rci_runtime::DecoderRejection
+impl core::marker::Sync for rci_runtime::DecoderRejection
+impl core::marker::Unpin for rci_runtime::DecoderRejection
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_runtime::DecoderRejection
+impl !core::panic::unwind_safe::UnwindSafe for rci_runtime::DecoderRejection
+pub struct rci_runtime::DecoderRequest
+pub rci_runtime::DecoderRequest::cancellation: rci_runtime::cancellation::CancellationToken
+pub rci_runtime::DecoderRequest::decoder: rci_runtime::decoder::IncrementalDecoder
+pub rci_runtime::DecoderRequest::tokens: alloc::vec::Vec<u32>
+impl rci_runtime::DecoderRequest
+pub fn rci_runtime::DecoderRequest::new(decoder: rci_runtime::decoder::IncrementalDecoder, tokens: alloc::vec::Vec<u32>) -> Self
+impl core::marker::Freeze for rci_runtime::DecoderRequest
+impl core::marker::Send for rci_runtime::DecoderRequest
+impl core::marker::Sync for rci_runtime::DecoderRequest
+impl core::marker::Unpin for rci_runtime::DecoderRequest
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::DecoderRequest
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::DecoderRequest
+pub struct rci_runtime::DecoderTiming
+pub rci_runtime::DecoderTiming::execution: core::time::Duration
+pub rci_runtime::DecoderTiming::queue_wait: core::time::Duration
+impl core::clone::Clone for rci_runtime::DecoderTiming
+pub fn rci_runtime::DecoderTiming::clone(&self) -> rci_runtime::DecoderTiming
+impl core::fmt::Debug for rci_runtime::DecoderTiming
+pub fn rci_runtime::DecoderTiming::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::DecoderTiming
+impl core::marker::Freeze for rci_runtime::DecoderTiming
+impl core::marker::Send for rci_runtime::DecoderTiming
+impl core::marker::Sync for rci_runtime::DecoderTiming
+impl core::marker::Unpin for rci_runtime::DecoderTiming
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::DecoderTiming
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::DecoderTiming
+pub struct rci_runtime::Execution<'a>
+impl rci_runtime::Execution<'_>
+pub fn rci_runtime::Execution<'_>::output(&self, index: usize) -> core::option::Option<&rci_tensor::owned::OwnedTensor<f32>>
+pub fn rci_runtime::Execution<'_>::output_count(&self) -> usize
+pub fn rci_runtime::Execution<'_>::reports(&self) -> &[rci_kernels::registry::SelectionReport]
+pub fn rci_runtime::Execution<'_>::retained_payload_bytes(&self) -> u64
+pub fn rci_runtime::Execution<'_>::token_inputs(&self) -> &[rci_runtime::TokenInput]
+pub fn rci_runtime::Execution<'_>::worker_config(&self) -> rci_runtime::WorkerConfig
+impl<'a> core::fmt::Debug for rci_runtime::Execution<'a>
+pub fn rci_runtime::Execution<'a>::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Freeze for rci_runtime::Execution<'a>
+impl<'a> core::marker::Send for rci_runtime::Execution<'a>
+impl<'a> core::marker::Sync for rci_runtime::Execution<'a>
+impl<'a> core::marker::Unpin for rci_runtime::Execution<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for rci_runtime::Execution<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for rci_runtime::Execution<'a>
+pub struct rci_runtime::ExecutionPlan
+impl rci_runtime::ExecutionPlan
+pub fn rci_runtime::ExecutionPlan::create_session<'a>(&'a self, registry: &'a rci_kernels::registry::KernelRegistry) -> rci_runtime::Session<'a>
+pub fn rci_runtime::ExecutionPlan::create_session_with_config<'a>(&'a self, registry: &'a rci_kernels::registry::KernelRegistry, config: rci_runtime::WorkerConfig) -> rci_runtime::Session<'a>
+pub fn rci_runtime::ExecutionPlan::execute<'a>(&self, inputs: &'a [rci_tensor::owned::OwnedTensor<f32>], registry: &rci_kernels::registry::KernelRegistry) -> core::result::Result<rci_runtime::Execution<'a>, rci_runtime::RuntimeError>
+pub fn rci_runtime::ExecutionPlan::execute_cancellable<'a>(&self, inputs: &'a [rci_tensor::owned::OwnedTensor<f32>], tokens: &'a [rci_runtime::TokenInput], registry: &rci_kernels::registry::KernelRegistry, cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<rci_runtime::Execution<'a>, rci_runtime::RuntimeError>
+pub fn rci_runtime::ExecutionPlan::execute_with_config<'a>(&self, inputs: &'a [rci_tensor::owned::OwnedTensor<f32>], registry: &rci_kernels::registry::KernelRegistry, config: rci_runtime::WorkerConfig) -> core::result::Result<rci_runtime::Execution<'a>, rci_runtime::RuntimeError>
+pub fn rci_runtime::ExecutionPlan::execute_with_tokens<'a>(&self, inputs: &'a [rci_tensor::owned::OwnedTensor<f32>], tokens: &'a [rci_runtime::TokenInput], registry: &rci_kernels::registry::KernelRegistry) -> core::result::Result<rci_runtime::Execution<'a>, rci_runtime::RuntimeError>
+pub fn rci_runtime::ExecutionPlan::execute_with_tokens_and_config<'a>(&self, inputs: &'a [rci_tensor::owned::OwnedTensor<f32>], tokens: &'a [rci_runtime::TokenInput], registry: &rci_kernels::registry::KernelRegistry, config: rci_runtime::WorkerConfig) -> core::result::Result<rci_runtime::Execution<'a>, rci_runtime::RuntimeError>
+pub fn rci_runtime::ExecutionPlan::logical_payload_bytes(&self) -> u64
+pub fn rci_runtime::ExecutionPlan::memory_plan(&self) -> &rci_runtime::MemoryPlan
+pub fn rci_runtime::ExecutionPlan::new(inputs: &[rci_tensor::metadata::TensorShape], nodes: alloc::vec::Vec<rci_runtime::Node>, outputs: alloc::vec::Vec<rci_runtime::TensorId>, limits: rci_runtime::PlanLimits) -> core::result::Result<Self, rci_runtime::RuntimeError>
+pub fn rci_runtime::ExecutionPlan::new_with_tokens(inputs: &[rci_tensor::metadata::TensorShape], token_lengths: &[usize], nodes: alloc::vec::Vec<rci_runtime::Node>, outputs: alloc::vec::Vec<rci_runtime::TensorId>, limits: rci_runtime::PlanLimits) -> core::result::Result<Self, rci_runtime::RuntimeError>
+pub fn rci_runtime::ExecutionPlan::tensor_shape(&self, id: rci_runtime::TensorId) -> core::option::Option<&rci_tensor::metadata::TensorShape>
+pub fn rci_runtime::ExecutionPlan::token_input_length(&self, id: rci_runtime::TokenInputId) -> core::option::Option<usize>
+impl core::fmt::Debug for rci_runtime::ExecutionPlan
+pub fn rci_runtime::ExecutionPlan::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::ExecutionPlan
+impl core::marker::Send for rci_runtime::ExecutionPlan
+impl core::marker::Sync for rci_runtime::ExecutionPlan
+impl core::marker::Unpin for rci_runtime::ExecutionPlan
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::ExecutionPlan
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::ExecutionPlan
+pub struct rci_runtime::JobHandle
+impl rci_runtime::JobHandle
+pub fn rci_runtime::JobHandle::cancel(&self)
+pub fn rci_runtime::JobHandle::cancellation_token(&self) -> rci_runtime::cancellation::CancellationToken
+pub fn rci_runtime::JobHandle::wait(self) -> core::result::Result<rci_runtime::OwnedExecution, rci_runtime::PoolError>
+impl core::marker::Freeze for rci_runtime::JobHandle
+impl core::marker::Send for rci_runtime::JobHandle
+impl !core::marker::Sync for rci_runtime::JobHandle
+impl core::marker::Unpin for rci_runtime::JobHandle
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::JobHandle
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::JobHandle
+pub struct rci_runtime::MemoryPlan
+impl rci_runtime::MemoryPlan
+pub fn rci_runtime::MemoryPlan::intermediate_slot_bytes(&self) -> u64
+pub fn rci_runtime::MemoryPlan::lifetimes(&self) -> &[rci_runtime::TensorLifetime]
+pub fn rci_runtime::MemoryPlan::logical_payload_bytes(&self) -> u64
+pub fn rci_runtime::MemoryPlan::planned_payload_bytes(&self) -> u64
+pub fn rci_runtime::MemoryPlan::slot_count(&self) -> usize
+pub fn rci_runtime::MemoryPlan::slot_shape(&self, slot: usize) -> core::option::Option<&rci_tensor::metadata::TensorShape>
+pub fn rci_runtime::MemoryPlan::workspace_bytes(&self) -> u64
+impl core::fmt::Debug for rci_runtime::MemoryPlan
+pub fn rci_runtime::MemoryPlan::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::MemoryPlan
+impl core::marker::Send for rci_runtime::MemoryPlan
+impl core::marker::Sync for rci_runtime::MemoryPlan
+impl core::marker::Unpin for rci_runtime::MemoryPlan
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::MemoryPlan
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::MemoryPlan
+pub struct rci_runtime::Node
+pub rci_runtime::Node::inputs: alloc::vec::Vec<rci_runtime::TensorId>
+pub rci_runtime::Node::operator: rci_runtime::Operator
+impl core::clone::Clone for rci_runtime::Node
+pub fn rci_runtime::Node::clone(&self) -> rci_runtime::Node
+impl core::fmt::Debug for rci_runtime::Node
+pub fn rci_runtime::Node::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::Node
+impl core::marker::Send for rci_runtime::Node
+impl core::marker::Sync for rci_runtime::Node
+impl core::marker::Unpin for rci_runtime::Node
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::Node
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::Node
+pub struct rci_runtime::OwnedExecution
+impl rci_runtime::OwnedExecution
+pub fn rci_runtime::OwnedExecution::output(&self, index: usize) -> core::option::Option<&rci_tensor::owned::OwnedTensor<f32>>
+pub fn rci_runtime::OwnedExecution::output_count(&self) -> usize
+pub fn rci_runtime::OwnedExecution::reports(&self) -> &[rci_kernels::registry::SelectionReport]
+pub fn rci_runtime::OwnedExecution::retained_payload_bytes(&self) -> u64
+pub fn rci_runtime::OwnedExecution::token_inputs(&self) -> &[rci_runtime::TokenInput]
+impl core::fmt::Debug for rci_runtime::OwnedExecution
+pub fn rci_runtime::OwnedExecution::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::OwnedExecution
+impl core::marker::Send for rci_runtime::OwnedExecution
+impl core::marker::Sync for rci_runtime::OwnedExecution
+impl core::marker::Unpin for rci_runtime::OwnedExecution
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::OwnedExecution
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::OwnedExecution
+pub struct rci_runtime::PayloadAdmission(_)
+impl rci_runtime::PayloadAdmission
+pub fn rci_runtime::PayloadAdmission::limit_bytes(&self) -> u64
+pub fn rci_runtime::PayloadAdmission::new(max_payload_bytes: u64) -> Self
+pub fn rci_runtime::PayloadAdmission::payload_stats(&self) -> rci_runtime::PoolPayloadStats
+impl core::clone::Clone for rci_runtime::PayloadAdmission
+pub fn rci_runtime::PayloadAdmission::clone(&self) -> rci_runtime::PayloadAdmission
+impl core::fmt::Debug for rci_runtime::PayloadAdmission
+pub fn rci_runtime::PayloadAdmission::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::PayloadAdmission
+impl core::marker::Send for rci_runtime::PayloadAdmission
+impl core::marker::Sync for rci_runtime::PayloadAdmission
+impl core::marker::Unpin for rci_runtime::PayloadAdmission
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::PayloadAdmission
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::PayloadAdmission
+pub struct rci_runtime::PlanLimits
+pub rci_runtime::PlanLimits::max_nodes: usize
+pub rci_runtime::PlanLimits::max_payload_bytes: u64
+pub rci_runtime::PlanLimits::max_tensors: usize
+impl core::clone::Clone for rci_runtime::PlanLimits
+pub fn rci_runtime::PlanLimits::clone(&self) -> rci_runtime::PlanLimits
+impl core::default::Default for rci_runtime::PlanLimits
+pub fn rci_runtime::PlanLimits::default() -> Self
+impl core::fmt::Debug for rci_runtime::PlanLimits
+pub fn rci_runtime::PlanLimits::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::PlanLimits
+impl core::marker::Freeze for rci_runtime::PlanLimits
+impl core::marker::Send for rci_runtime::PlanLimits
+impl core::marker::Sync for rci_runtime::PlanLimits
+impl core::marker::Unpin for rci_runtime::PlanLimits
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::PlanLimits
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::PlanLimits
+pub struct rci_runtime::PoolConfig
+pub rci_runtime::PoolConfig::max_payload_bytes: u64
+pub rci_runtime::PoolConfig::queue_capacity: usize
+pub rci_runtime::PoolConfig::workers: usize
+impl core::clone::Clone for rci_runtime::PoolConfig
+pub fn rci_runtime::PoolConfig::clone(&self) -> rci_runtime::PoolConfig
+impl core::fmt::Debug for rci_runtime::PoolConfig
+pub fn rci_runtime::PoolConfig::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::PoolConfig
+impl core::marker::Freeze for rci_runtime::PoolConfig
+impl core::marker::Send for rci_runtime::PoolConfig
+impl core::marker::Sync for rci_runtime::PoolConfig
+impl core::marker::Unpin for rci_runtime::PoolConfig
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::PoolConfig
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::PoolConfig
+pub struct rci_runtime::PoolPayloadStats
+pub rci_runtime::PoolPayloadStats::private_payload_bytes: u64
+pub rci_runtime::PoolPayloadStats::reserved_payload_bytes: u64
+pub rci_runtime::PoolPayloadStats::shared_allocations: usize
+pub rci_runtime::PoolPayloadStats::shared_payload_bytes: u64
+impl core::clone::Clone for rci_runtime::PoolPayloadStats
+pub fn rci_runtime::PoolPayloadStats::clone(&self) -> rci_runtime::PoolPayloadStats
+impl core::cmp::Eq for rci_runtime::PoolPayloadStats
+impl core::cmp::PartialEq for rci_runtime::PoolPayloadStats
+pub fn rci_runtime::PoolPayloadStats::eq(&self, other: &rci_runtime::PoolPayloadStats) -> bool
+impl core::fmt::Debug for rci_runtime::PoolPayloadStats
+pub fn rci_runtime::PoolPayloadStats::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::PoolPayloadStats
+impl core::marker::StructuralPartialEq for rci_runtime::PoolPayloadStats
+impl core::marker::Freeze for rci_runtime::PoolPayloadStats
+impl core::marker::Send for rci_runtime::PoolPayloadStats
+impl core::marker::Sync for rci_runtime::PoolPayloadStats
+impl core::marker::Unpin for rci_runtime::PoolPayloadStats
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::PoolPayloadStats
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::PoolPayloadStats
+pub struct rci_runtime::Session<'a>
+impl<'a> rci_runtime::Session<'a>
+pub fn rci_runtime::Session<'a>::output(&self, index: usize) -> core::option::Option<&rci_tensor::owned::OwnedTensor<f32>>
+pub fn rci_runtime::Session<'a>::output_count(&self) -> usize
+pub fn rci_runtime::Session<'a>::reports(&self) -> &[rci_kernels::registry::SelectionReport]
+pub fn rci_runtime::Session<'a>::reset(&mut self)
+pub fn rci_runtime::Session<'a>::retained_payload_bytes(&self) -> u64
+pub fn rci_runtime::Session<'a>::run(&mut self, inputs: alloc::vec::Vec<rci_tensor::owned::OwnedTensor<f32>>) -> core::result::Result<(), rci_runtime::RuntimeError>
+pub fn rci_runtime::Session<'a>::run_cancellable(&mut self, inputs: alloc::vec::Vec<rci_tensor::owned::OwnedTensor<f32>>, tokens: alloc::vec::Vec<rci_runtime::TokenInput>, cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<(), rci_runtime::RuntimeError>
+pub fn rci_runtime::Session<'a>::run_with_tokens(&mut self, inputs: alloc::vec::Vec<rci_tensor::owned::OwnedTensor<f32>>, tokens: alloc::vec::Vec<rci_runtime::TokenInput>) -> core::result::Result<(), rci_runtime::RuntimeError>
+pub fn rci_runtime::Session<'a>::state(&self) -> rci_runtime::SessionState
+pub fn rci_runtime::Session<'a>::token_inputs(&self) -> &[rci_runtime::TokenInput]
+pub fn rci_runtime::Session<'a>::worker_config(&self) -> rci_runtime::WorkerConfig
+impl<'a> core::marker::Freeze for rci_runtime::Session<'a>
+impl<'a> core::marker::Send for rci_runtime::Session<'a>
+impl<'a> core::marker::Sync for rci_runtime::Session<'a>
+impl<'a> core::marker::Unpin for rci_runtime::Session<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for rci_runtime::Session<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for rci_runtime::Session<'a>
+pub struct rci_runtime::TensorId(pub usize)
+impl core::clone::Clone for rci_runtime::TensorId
+pub fn rci_runtime::TensorId::clone(&self) -> rci_runtime::TensorId
+impl core::cmp::Eq for rci_runtime::TensorId
+impl core::cmp::PartialEq for rci_runtime::TensorId
+pub fn rci_runtime::TensorId::eq(&self, other: &rci_runtime::TensorId) -> bool
+impl core::fmt::Debug for rci_runtime::TensorId
+pub fn rci_runtime::TensorId::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::TensorId
+impl core::marker::StructuralPartialEq for rci_runtime::TensorId
+impl core::marker::Freeze for rci_runtime::TensorId
+impl core::marker::Send for rci_runtime::TensorId
+impl core::marker::Sync for rci_runtime::TensorId
+impl core::marker::Unpin for rci_runtime::TensorId
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::TensorId
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::TensorId
+pub struct rci_runtime::TensorLifetime
+pub rci_runtime::TensorLifetime::live_through: usize
+pub rci_runtime::TensorLifetime::output_pinned: bool
+pub rci_runtime::TensorLifetime::produced_at: usize
+pub rci_runtime::TensorLifetime::slot: usize
+pub rci_runtime::TensorLifetime::tensor: rci_runtime::TensorId
+impl core::clone::Clone for rci_runtime::TensorLifetime
+pub fn rci_runtime::TensorLifetime::clone(&self) -> rci_runtime::TensorLifetime
+impl core::cmp::Eq for rci_runtime::TensorLifetime
+impl core::cmp::PartialEq for rci_runtime::TensorLifetime
+pub fn rci_runtime::TensorLifetime::eq(&self, other: &rci_runtime::TensorLifetime) -> bool
+impl core::fmt::Debug for rci_runtime::TensorLifetime
+pub fn rci_runtime::TensorLifetime::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_runtime::TensorLifetime
+impl core::marker::Freeze for rci_runtime::TensorLifetime
+impl core::marker::Send for rci_runtime::TensorLifetime
+impl core::marker::Sync for rci_runtime::TensorLifetime
+impl core::marker::Unpin for rci_runtime::TensorLifetime
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::TensorLifetime
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::TensorLifetime
+pub struct rci_runtime::TokenInput
+impl rci_runtime::TokenInput
+pub fn rci_runtime::TokenInput::allocation_bytes(&self) -> u64
+pub fn rci_runtime::TokenInput::as_slice(&self) -> &[u32]
+pub fn rci_runtime::TokenInput::from_vec(ids: alloc::vec::Vec<u32>, max_bytes: u64) -> core::result::Result<Self, rci_runtime::RuntimeError>
+impl core::fmt::Debug for rci_runtime::TokenInput
+pub fn rci_runtime::TokenInput::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::TokenInput
+impl core::marker::Send for rci_runtime::TokenInput
+impl core::marker::Sync for rci_runtime::TokenInput
+impl core::marker::Unpin for rci_runtime::TokenInput
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::TokenInput
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::TokenInput
+pub struct rci_runtime::TokenInputId(pub usize)
+impl core::clone::Clone for rci_runtime::TokenInputId
+pub fn rci_runtime::TokenInputId::clone(&self) -> rci_runtime::TokenInputId
+impl core::cmp::Eq for rci_runtime::TokenInputId
+impl core::cmp::PartialEq for rci_runtime::TokenInputId
+pub fn rci_runtime::TokenInputId::eq(&self, other: &rci_runtime::TokenInputId) -> bool
+impl core::fmt::Debug for rci_runtime::TokenInputId
+pub fn rci_runtime::TokenInputId::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::TokenInputId
+impl core::marker::StructuralPartialEq for rci_runtime::TokenInputId
+impl core::marker::Freeze for rci_runtime::TokenInputId
+impl core::marker::Send for rci_runtime::TokenInputId
+impl core::marker::Sync for rci_runtime::TokenInputId
+impl core::marker::Unpin for rci_runtime::TokenInputId
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::TokenInputId
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::TokenInputId
+pub struct rci_runtime::WorkerConfig
+impl rci_runtime::WorkerConfig
+pub fn rci_runtime::WorkerConfig::new(workers: usize) -> core::result::Result<Self, rci_runtime::RuntimeError>
+pub fn rci_runtime::WorkerConfig::workers(self) -> usize
+impl core::clone::Clone for rci_runtime::WorkerConfig
+pub fn rci_runtime::WorkerConfig::clone(&self) -> rci_runtime::WorkerConfig
+impl core::cmp::Eq for rci_runtime::WorkerConfig
+impl core::cmp::PartialEq for rci_runtime::WorkerConfig
+pub fn rci_runtime::WorkerConfig::eq(&self, other: &rci_runtime::WorkerConfig) -> bool
+impl core::default::Default for rci_runtime::WorkerConfig
+pub fn rci_runtime::WorkerConfig::default() -> Self
+impl core::fmt::Debug for rci_runtime::WorkerConfig
+pub fn rci_runtime::WorkerConfig::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::WorkerConfig
+impl core::marker::StructuralPartialEq for rci_runtime::WorkerConfig
+impl core::marker::Freeze for rci_runtime::WorkerConfig
+impl core::marker::Send for rci_runtime::WorkerConfig
+impl core::marker::Sync for rci_runtime::WorkerConfig
+impl core::marker::Unpin for rci_runtime::WorkerConfig
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::WorkerConfig
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::WorkerConfig
+pub struct rci_runtime::WorkerPool
+impl rci_runtime::WorkerPool
+pub fn rci_runtime::WorkerPool::admission(&self) -> rci_runtime::PayloadAdmission
+pub fn rci_runtime::WorkerPool::config(&self) -> rci_runtime::PoolConfig
+pub fn rci_runtime::WorkerPool::new(config: rci_runtime::PoolConfig) -> core::result::Result<Self, rci_runtime::PoolError>
+pub fn rci_runtime::WorkerPool::new_with_admission(config: rci_runtime::PoolConfig, options: rci_runtime::placement::WorkerOptions, admission: rci_runtime::PayloadAdmission) -> core::result::Result<Self, rci_runtime::PoolError>
+pub fn rci_runtime::WorkerPool::new_with_options(config: rci_runtime::PoolConfig, options: rci_runtime::placement::WorkerOptions) -> core::result::Result<Self, rci_runtime::PoolError>
+pub fn rci_runtime::WorkerPool::new_with_placement(config: rci_runtime::PoolConfig, placement: rci_runtime::placement::WorkerPlacement) -> core::result::Result<Self, rci_runtime::PoolError>
+pub fn rci_runtime::WorkerPool::payload_stats(&self) -> rci_runtime::PoolPayloadStats
+pub fn rci_runtime::WorkerPool::placement_plan(&self) -> &rci_runtime::placement::PlacementPlan
+pub fn rci_runtime::WorkerPool::reserved_payload_bytes(&self) -> u64
+pub fn rci_runtime::WorkerPool::try_submit(&self, plan: alloc::sync::Arc<rci_runtime::ExecutionPlan>, registry: alloc::sync::Arc<rci_kernels::registry::KernelRegistry>, inputs: alloc::vec::Vec<rci_tensor::owned::OwnedTensor<f32>>) -> core::result::Result<rci_runtime::JobHandle, rci_runtime::PoolError>
+pub fn rci_runtime::WorkerPool::try_submit_cancellable(&self, plan: alloc::sync::Arc<rci_runtime::ExecutionPlan>, registry: alloc::sync::Arc<rci_kernels::registry::KernelRegistry>, inputs: alloc::vec::Vec<rci_tensor::owned::OwnedTensor<f32>>, cancellation: rci_runtime::cancellation::CancellationToken) -> core::result::Result<rci_runtime::JobHandle, rci_runtime::PoolError>
+pub fn rci_runtime::WorkerPool::try_submit_decoder(&self, request: rci_runtime::DecoderRequest) -> core::result::Result<rci_runtime::DecoderJobHandle, alloc::boxed::Box<rci_runtime::DecoderRejection>>
+pub fn rci_runtime::WorkerPool::try_submit_with_tokens(&self, plan: alloc::sync::Arc<rci_runtime::ExecutionPlan>, registry: alloc::sync::Arc<rci_kernels::registry::KernelRegistry>, inputs: alloc::vec::Vec<rci_tensor::owned::OwnedTensor<f32>>, tokens: alloc::vec::Vec<rci_runtime::TokenInput>) -> core::result::Result<rci_runtime::JobHandle, rci_runtime::PoolError>
+pub fn rci_runtime::WorkerPool::try_submit_with_tokens_cancellable(&self, plan: alloc::sync::Arc<rci_runtime::ExecutionPlan>, registry: alloc::sync::Arc<rci_kernels::registry::KernelRegistry>, inputs: alloc::vec::Vec<rci_tensor::owned::OwnedTensor<f32>>, tokens: alloc::vec::Vec<rci_runtime::TokenInput>, cancellation: rci_runtime::cancellation::CancellationToken) -> core::result::Result<rci_runtime::JobHandle, rci_runtime::PoolError>
+pub fn rci_runtime::WorkerPool::worker_bindings(&self) -> &[rci_runtime::placement::WorkerBinding]
+pub fn rci_runtime::WorkerPool::worker_memory_policies(&self) -> &[rci_memory::numa::NumaObservation]
+impl core::ops::drop::Drop for rci_runtime::WorkerPool
+pub fn rci_runtime::WorkerPool::drop(&mut self)
+impl core::marker::Freeze for rci_runtime::WorkerPool
+impl core::marker::Send for rci_runtime::WorkerPool
+impl core::marker::Sync for rci_runtime::WorkerPool
+impl core::marker::Unpin for rci_runtime::WorkerPool
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_runtime::WorkerPool
+impl !core::panic::unwind_safe::UnwindSafe for rci_runtime::WorkerPool

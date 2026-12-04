@@ -1,0 +1,286 @@
+pub mod rci_attention
+pub mod rci_attention::blocks
+pub enum rci_attention::blocks::BlockCacheError
+pub rci_attention::blocks::BlockCacheError::Cache(rci_attention::cache::CacheError)
+pub rci_attention::blocks::BlockCacheError::Exhausted
+pub rci_attention::blocks::BlockCacheError::Exhausted::available: usize
+pub rci_attention::blocks::BlockCacheError::Exhausted::needed: usize
+pub rci_attention::blocks::BlockCacheError::InvalidTransaction
+pub rci_attention::blocks::BlockCacheError::Poisoned
+impl core::convert::From<rci_attention::AttentionError> for rci_attention::blocks::BlockCacheError
+pub fn rci_attention::blocks::BlockCacheError::from(e: rci_attention::AttentionError) -> Self
+impl core::convert::From<rci_attention::cache::CacheError> for rci_attention::blocks::BlockCacheError
+pub fn rci_attention::blocks::BlockCacheError::from(e: rci_attention::cache::CacheError) -> Self
+impl core::convert::From<rci_tensor::TensorError> for rci_attention::blocks::BlockCacheError
+pub fn rci_attention::blocks::BlockCacheError::from(e: rci_tensor::TensorError) -> Self
+impl core::error::Error for rci_attention::blocks::BlockCacheError
+pub fn rci_attention::blocks::BlockCacheError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_attention::blocks::BlockCacheError
+pub fn rci_attention::blocks::BlockCacheError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_attention::blocks::BlockCacheError
+pub fn rci_attention::blocks::BlockCacheError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_attention::blocks::BlockCacheError
+impl core::marker::Send for rci_attention::blocks::BlockCacheError
+impl core::marker::Sync for rci_attention::blocks::BlockCacheError
+impl core::marker::Unpin for rci_attention::blocks::BlockCacheError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_attention::blocks::BlockCacheError
+impl core::panic::unwind_safe::UnwindSafe for rci_attention::blocks::BlockCacheError
+pub struct rci_attention::blocks::BlockAppend<'a>
+pub rci_attention::blocks::BlockAppend::keys: rci_tensor::view::TensorView<'a, f32>
+pub rci_attention::blocks::BlockAppend::position: u32
+pub rci_attention::blocks::BlockAppend::values: rci_tensor::view::TensorView<'a, f32>
+impl<'a> core::marker::Freeze for rci_attention::blocks::BlockAppend<'a>
+impl<'a> core::marker::Send for rci_attention::blocks::BlockAppend<'a>
+impl<'a> core::marker::Sync for rci_attention::blocks::BlockAppend<'a>
+impl<'a> core::marker::Unpin for rci_attention::blocks::BlockAppend<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for rci_attention::blocks::BlockAppend<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for rci_attention::blocks::BlockAppend<'a>
+pub struct rci_attention::blocks::BlockKvCache
+impl rci_attention::blocks::BlockKvCache
+pub fn rci_attention::blocks::BlockKvCache::allocated_blocks(&self) -> usize
+pub fn rci_attention::blocks::BlockKvCache::append(&mut self, position: u32, k: &rci_tensor::view::TensorView<'_, f32>, v: &rci_tensor::view::TensorView<'_, f32>) -> core::result::Result<(), rci_attention::blocks::BlockCacheError>
+pub fn rci_attention::blocks::BlockKvCache::attend(&self, q: &rci_tensor::view::TensorView<'_, f32>, query_start: u32, scale: f32, scratch: &mut [f64], out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_attention::blocks::BlockCacheError>
+pub fn rci_attention::blocks::BlockKvCache::attend_staged(&self, q: &rci_tensor::view::TensorView<'_, f32>, query_start: u32, scale: f32, append: &rci_attention::blocks::BlockAppend<'_>, scratch: &mut [f64], out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_attention::blocks::BlockCacheError>
+pub fn rci_attention::blocks::BlockKvCache::attend_staged_with_config(&self, q: &rci_tensor::view::TensorView<'_, f32>, config: rci_attention::CausalConfig, append: &rci_attention::blocks::BlockAppend<'_>, scratch: &mut [f64], out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_attention::blocks::BlockCacheError>
+pub fn rci_attention::blocks::BlockKvCache::attend_with_config(&self, q: &rci_tensor::view::TensorView<'_, f32>, config: rci_attention::CausalConfig, scratch: &mut [f64], out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_attention::blocks::BlockCacheError>
+pub fn rci_attention::blocks::BlockKvCache::copy_committed(&self, k: &mut rci_tensor::view::TensorViewMut<'_, f32>, v: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_attention::blocks::BlockCacheError>
+pub fn rci_attention::blocks::BlockKvCache::is_empty(&self) -> bool
+pub fn rci_attention::blocks::BlockKvCache::len(&self) -> usize
+pub fn rci_attention::blocks::BlockKvCache::next_position(&self) -> u64
+pub fn rci_attention::blocks::BlockKvCache::remaining(&self) -> usize
+pub fn rci_attention::blocks::BlockKvCache::reserved_payload_bytes(&self) -> u64
+pub fn rci_attention::blocks::BlockKvCache::reset(&mut self) -> core::result::Result<(), rci_attention::blocks::BlockCacheError>
+impl core::fmt::Debug for rci_attention::blocks::BlockKvCache
+pub fn rci_attention::blocks::BlockKvCache::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::ops::drop::Drop for rci_attention::blocks::BlockKvCache
+pub fn rci_attention::blocks::BlockKvCache::drop(&mut self)
+impl core::marker::Freeze for rci_attention::blocks::BlockKvCache
+impl core::marker::Send for rci_attention::blocks::BlockKvCache
+impl core::marker::Sync for rci_attention::blocks::BlockKvCache
+impl core::marker::Unpin for rci_attention::blocks::BlockKvCache
+impl core::panic::unwind_safe::RefUnwindSafe for rci_attention::blocks::BlockKvCache
+impl core::panic::unwind_safe::UnwindSafe for rci_attention::blocks::BlockKvCache
+pub struct rci_attention::blocks::BlockReservation<'a>
+impl rci_attention::blocks::BlockReservation<'_>
+pub fn rci_attention::blocks::BlockReservation<'_>::caches(&self) -> &[rci_attention::blocks::BlockKvCache]
+pub fn rci_attention::blocks::BlockReservation<'_>::commit(self, chunks: &[rci_attention::blocks::BlockAppend<'_>]) -> core::result::Result<(), rci_attention::blocks::BlockCacheError>
+pub fn rci_attention::blocks::BlockReservation<'_>::reserved_blocks(&self) -> usize
+impl core::ops::drop::Drop for rci_attention::blocks::BlockReservation<'_>
+pub fn rci_attention::blocks::BlockReservation<'_>::drop(&mut self)
+impl<'a> core::marker::Freeze for rci_attention::blocks::BlockReservation<'a>
+impl<'a> core::marker::Send for rci_attention::blocks::BlockReservation<'a>
+impl<'a> core::marker::Sync for rci_attention::blocks::BlockReservation<'a>
+impl<'a> core::marker::Unpin for rci_attention::blocks::BlockReservation<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for rci_attention::blocks::BlockReservation<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for rci_attention::blocks::BlockReservation<'a>
+pub struct rci_attention::blocks::KvBlockConfig
+impl rci_attention::blocks::KvBlockConfig
+pub fn rci_attention::blocks::KvBlockConfig::block_tokens(&self) -> usize
+pub fn rci_attention::blocks::KvBlockConfig::blocks(&self) -> usize
+pub fn rci_attention::blocks::KvBlockConfig::heads(&self) -> usize
+pub fn rci_attention::blocks::KvBlockConfig::key_width(&self) -> usize
+pub fn rci_attention::blocks::KvBlockConfig::logical_bytes(&self) -> u64
+pub fn rci_attention::blocks::KvBlockConfig::new(blocks: usize, block_tokens: usize, heads: usize, key_width: usize, value_width: usize) -> core::result::Result<Self, rci_attention::blocks::BlockCacheError>
+pub fn rci_attention::blocks::KvBlockConfig::value_width(&self) -> usize
+impl core::clone::Clone for rci_attention::blocks::KvBlockConfig
+pub fn rci_attention::blocks::KvBlockConfig::clone(&self) -> rci_attention::blocks::KvBlockConfig
+impl core::fmt::Debug for rci_attention::blocks::KvBlockConfig
+pub fn rci_attention::blocks::KvBlockConfig::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_attention::blocks::KvBlockConfig
+impl core::marker::Freeze for rci_attention::blocks::KvBlockConfig
+impl core::marker::Send for rci_attention::blocks::KvBlockConfig
+impl core::marker::Sync for rci_attention::blocks::KvBlockConfig
+impl core::marker::Unpin for rci_attention::blocks::KvBlockConfig
+impl core::panic::unwind_safe::RefUnwindSafe for rci_attention::blocks::KvBlockConfig
+impl core::panic::unwind_safe::UnwindSafe for rci_attention::blocks::KvBlockConfig
+pub struct rci_attention::blocks::KvBlockPool(_)
+impl rci_attention::blocks::KvBlockPool
+pub fn rci_attention::blocks::KvBlockPool::allocation_id(&self) -> rci_attention::blocks::KvBlockPoolId
+pub fn rci_attention::blocks::KvBlockPool::config(&self) -> rci_attention::blocks::KvBlockConfig
+pub fn rci_attention::blocks::KvBlockPool::new(config: rci_attention::blocks::KvBlockConfig, max_payload_bytes: u64) -> core::result::Result<Self, rci_attention::blocks::BlockCacheError>
+pub fn rci_attention::blocks::KvBlockPool::new_cache(&self, capacity: usize, start: u32, context: u32) -> core::result::Result<rci_attention::blocks::BlockKvCache, rci_attention::blocks::BlockCacheError>
+pub fn rci_attention::blocks::KvBlockPool::reserve_layers<'a>(&self, caches: &'a mut [rci_attention::blocks::BlockKvCache], tokens: usize) -> core::result::Result<rci_attention::blocks::BlockReservation<'a>, rci_attention::blocks::BlockCacheError>
+pub fn rci_attention::blocks::KvBlockPool::reset_layers(&self, caches: &mut [rci_attention::blocks::BlockKvCache]) -> core::result::Result<(), rci_attention::blocks::BlockCacheError>
+pub fn rci_attention::blocks::KvBlockPool::stats(&self) -> core::result::Result<rci_attention::blocks::KvBlockStats, rci_attention::blocks::BlockCacheError>
+impl core::clone::Clone for rci_attention::blocks::KvBlockPool
+pub fn rci_attention::blocks::KvBlockPool::clone(&self) -> rci_attention::blocks::KvBlockPool
+impl core::fmt::Debug for rci_attention::blocks::KvBlockPool
+pub fn rci_attention::blocks::KvBlockPool::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_attention::blocks::KvBlockPool
+impl core::marker::Send for rci_attention::blocks::KvBlockPool
+impl core::marker::Sync for rci_attention::blocks::KvBlockPool
+impl core::marker::Unpin for rci_attention::blocks::KvBlockPool
+impl core::panic::unwind_safe::RefUnwindSafe for rci_attention::blocks::KvBlockPool
+impl core::panic::unwind_safe::UnwindSafe for rci_attention::blocks::KvBlockPool
+pub struct rci_attention::blocks::KvBlockPoolId(_)
+impl core::clone::Clone for rci_attention::blocks::KvBlockPoolId
+pub fn rci_attention::blocks::KvBlockPoolId::clone(&self) -> rci_attention::blocks::KvBlockPoolId
+impl core::cmp::Eq for rci_attention::blocks::KvBlockPoolId
+impl core::cmp::Ord for rci_attention::blocks::KvBlockPoolId
+pub fn rci_attention::blocks::KvBlockPoolId::cmp(&self, other: &rci_attention::blocks::KvBlockPoolId) -> core::cmp::Ordering
+impl core::cmp::PartialEq for rci_attention::blocks::KvBlockPoolId
+pub fn rci_attention::blocks::KvBlockPoolId::eq(&self, other: &rci_attention::blocks::KvBlockPoolId) -> bool
+impl core::cmp::PartialOrd for rci_attention::blocks::KvBlockPoolId
+pub fn rci_attention::blocks::KvBlockPoolId::partial_cmp(&self, other: &rci_attention::blocks::KvBlockPoolId) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for rci_attention::blocks::KvBlockPoolId
+pub fn rci_attention::blocks::KvBlockPoolId::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for rci_attention::blocks::KvBlockPoolId
+pub fn rci_attention::blocks::KvBlockPoolId::hash<__H: core::hash::Hasher>(&self, state: &mut __H)
+impl core::marker::Copy for rci_attention::blocks::KvBlockPoolId
+impl core::marker::StructuralPartialEq for rci_attention::blocks::KvBlockPoolId
+impl core::marker::Freeze for rci_attention::blocks::KvBlockPoolId
+impl core::marker::Send for rci_attention::blocks::KvBlockPoolId
+impl core::marker::Sync for rci_attention::blocks::KvBlockPoolId
+impl core::marker::Unpin for rci_attention::blocks::KvBlockPoolId
+impl core::panic::unwind_safe::RefUnwindSafe for rci_attention::blocks::KvBlockPoolId
+impl core::panic::unwind_safe::UnwindSafe for rci_attention::blocks::KvBlockPoolId
+pub struct rci_attention::blocks::KvBlockStats
+pub rci_attention::blocks::KvBlockStats::free_blocks: usize
+pub rci_attention::blocks::KvBlockStats::reserved_blocks: usize
+pub rci_attention::blocks::KvBlockStats::retained_payload_bytes: u64
+pub rci_attention::blocks::KvBlockStats::total_blocks: usize
+pub rci_attention::blocks::KvBlockStats::used_blocks: usize
+impl core::clone::Clone for rci_attention::blocks::KvBlockStats
+pub fn rci_attention::blocks::KvBlockStats::clone(&self) -> rci_attention::blocks::KvBlockStats
+impl core::cmp::Eq for rci_attention::blocks::KvBlockStats
+impl core::cmp::PartialEq for rci_attention::blocks::KvBlockStats
+pub fn rci_attention::blocks::KvBlockStats::eq(&self, other: &rci_attention::blocks::KvBlockStats) -> bool
+impl core::fmt::Debug for rci_attention::blocks::KvBlockStats
+pub fn rci_attention::blocks::KvBlockStats::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_attention::blocks::KvBlockStats
+impl core::marker::StructuralPartialEq for rci_attention::blocks::KvBlockStats
+impl core::marker::Freeze for rci_attention::blocks::KvBlockStats
+impl core::marker::Send for rci_attention::blocks::KvBlockStats
+impl core::marker::Sync for rci_attention::blocks::KvBlockStats
+impl core::marker::Unpin for rci_attention::blocks::KvBlockStats
+impl core::panic::unwind_safe::RefUnwindSafe for rci_attention::blocks::KvBlockStats
+impl core::panic::unwind_safe::UnwindSafe for rci_attention::blocks::KvBlockStats
+pub mod rci_attention::cache
+pub enum rci_attention::cache::CacheError
+pub rci_attention::cache::CacheError::Attention(rci_attention::AttentionError)
+pub rci_attention::cache::CacheError::CapacityExceeded
+pub rci_attention::cache::CacheError::InvalidDimensions
+pub rci_attention::cache::CacheError::PositionMismatch
+pub rci_attention::cache::CacheError::PositionMismatch::actual: u32
+pub rci_attention::cache::CacheError::PositionMismatch::expected: u32
+pub rci_attention::cache::CacheError::Tensor(rci_tensor::TensorError)
+impl core::convert::From<rci_attention::AttentionError> for rci_attention::cache::CacheError
+pub fn rci_attention::cache::CacheError::from(e: rci_attention::AttentionError) -> Self
+impl core::convert::From<rci_attention::cache::CacheError> for rci_attention::blocks::BlockCacheError
+pub fn rci_attention::blocks::BlockCacheError::from(e: rci_attention::cache::CacheError) -> Self
+impl core::convert::From<rci_tensor::TensorError> for rci_attention::cache::CacheError
+pub fn rci_attention::cache::CacheError::from(e: rci_tensor::TensorError) -> Self
+impl core::error::Error for rci_attention::cache::CacheError
+pub fn rci_attention::cache::CacheError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_attention::cache::CacheError
+pub fn rci_attention::cache::CacheError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_attention::cache::CacheError
+pub fn rci_attention::cache::CacheError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_attention::cache::CacheError
+impl core::marker::Send for rci_attention::cache::CacheError
+impl core::marker::Sync for rci_attention::cache::CacheError
+impl core::marker::Unpin for rci_attention::cache::CacheError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_attention::cache::CacheError
+impl core::panic::unwind_safe::UnwindSafe for rci_attention::cache::CacheError
+pub struct rci_attention::cache::KvCache
+impl rci_attention::cache::KvCache
+pub fn rci_attention::cache::KvCache::append(&mut self, position: u32, k: &rci_tensor::view::TensorView<'_, f32>, v: &rci_tensor::view::TensorView<'_, f32>) -> core::result::Result<(), rci_attention::cache::CacheError>
+pub fn rci_attention::cache::KvCache::attend(&self, q: &rci_tensor::view::TensorView<'_, f32>, query_start: u32, scale: f32, scratch: &mut [f64], out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_attention::cache::CacheError>
+pub fn rci_attention::cache::KvCache::attend_with_config(&self, q: &rci_tensor::view::TensorView<'_, f32>, config: rci_attention::CausalConfig, scratch: &mut [f64], out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_attention::cache::CacheError>
+pub fn rci_attention::cache::KvCache::is_empty(&self) -> bool
+pub fn rci_attention::cache::KvCache::keys(&self) -> rci_tensor::view::TensorView<'_, f32>
+pub fn rci_attention::cache::KvCache::len(&self) -> usize
+pub fn rci_attention::cache::KvCache::new(config: rci_attention::cache::KvCacheConfig, max_bytes: u64) -> core::result::Result<Self, rci_attention::cache::CacheError>
+pub fn rci_attention::cache::KvCache::next_position(&self) -> u64
+pub fn rci_attention::cache::KvCache::remaining(&self) -> usize
+pub fn rci_attention::cache::KvCache::reset(&mut self)
+pub fn rci_attention::cache::KvCache::retained_payload_bytes(&self) -> u64
+pub fn rci_attention::cache::KvCache::validate_append(&self, position: u32, k: &rci_tensor::view::TensorView<'_, f32>, v: &rci_tensor::view::TensorView<'_, f32>) -> core::result::Result<(), rci_attention::cache::CacheError>
+pub fn rci_attention::cache::KvCache::values(&self) -> rci_tensor::view::TensorView<'_, f32>
+impl core::fmt::Debug for rci_attention::cache::KvCache
+pub fn rci_attention::cache::KvCache::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_attention::cache::KvCache
+impl core::marker::Send for rci_attention::cache::KvCache
+impl core::marker::Sync for rci_attention::cache::KvCache
+impl core::marker::Unpin for rci_attention::cache::KvCache
+impl core::panic::unwind_safe::RefUnwindSafe for rci_attention::cache::KvCache
+impl core::panic::unwind_safe::UnwindSafe for rci_attention::cache::KvCache
+pub struct rci_attention::cache::KvCacheConfig
+impl rci_attention::cache::KvCacheConfig
+pub fn rci_attention::cache::KvCacheConfig::capacity(&self) -> usize
+pub fn rci_attention::cache::KvCacheConfig::logical_bytes(&self) -> u64
+pub fn rci_attention::cache::KvCacheConfig::new(capacity: usize, heads: usize, key_width: usize, value_width: usize, start: u32, context: u32) -> core::result::Result<Self, rci_attention::cache::CacheError>
+impl core::clone::Clone for rci_attention::cache::KvCacheConfig
+pub fn rci_attention::cache::KvCacheConfig::clone(&self) -> rci_attention::cache::KvCacheConfig
+impl core::fmt::Debug for rci_attention::cache::KvCacheConfig
+pub fn rci_attention::cache::KvCacheConfig::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_attention::cache::KvCacheConfig
+impl core::marker::Freeze for rci_attention::cache::KvCacheConfig
+impl core::marker::Send for rci_attention::cache::KvCacheConfig
+impl core::marker::Sync for rci_attention::cache::KvCacheConfig
+impl core::marker::Unpin for rci_attention::cache::KvCacheConfig
+impl core::panic::unwind_safe::RefUnwindSafe for rci_attention::cache::KvCacheConfig
+impl core::panic::unwind_safe::UnwindSafe for rci_attention::cache::KvCacheConfig
+pub mod rci_attention::online
+pub const rci_attention::online::KEY_TILE: usize
+pub fn rci_attention::online::causal(q: &rci_tensor::view::TensorView<'_, f32>, k: &rci_tensor::view::TensorView<'_, f32>, v: &rci_tensor::view::TensorView<'_, f32>, config: rci_attention::CausalConfig, workspace: &mut [f64], out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_attention::AttentionError>
+pub fn rci_attention::online::validate(q: &rci_tensor::view::TensorView<'_, f32>, k: &rci_tensor::view::TensorView<'_, f32>, v: &rci_tensor::view::TensorView<'_, f32>, config: rci_attention::CausalConfig, workspace_len: usize, output_shape: &rci_tensor::metadata::TensorShape) -> core::result::Result<usize, rci_attention::AttentionError>
+pub fn rci_attention::online::workspace_elements(config: rci_attention::CausalConfig, q: &rci_tensor::metadata::TensorShape, k: &rci_tensor::metadata::TensorShape, v: &rci_tensor::metadata::TensorShape, out: &rci_tensor::metadata::TensorShape) -> core::result::Result<usize, rci_attention::AttentionError>
+pub enum rci_attention::AttentionError
+pub rci_attention::AttentionError::InvalidConfig
+pub rci_attention::AttentionError::InvalidHeads
+pub rci_attention::AttentionError::InvalidShape
+pub rci_attention::AttentionError::NoVisibleKey
+pub rci_attention::AttentionError::NoVisibleKey::query: usize
+pub rci_attention::AttentionError::NonFiniteInput
+pub rci_attention::AttentionError::NonFiniteInput::index: [usize; 3]
+pub rci_attention::AttentionError::NonFiniteInput::operand: &'static str
+pub rci_attention::AttentionError::PositionOverflow
+pub rci_attention::AttentionError::WorkspaceOverflow
+pub rci_attention::AttentionError::WorkspaceTooSmall
+pub rci_attention::AttentionError::WorkspaceTooSmall::actual: usize
+pub rci_attention::AttentionError::WorkspaceTooSmall::required: usize
+impl core::clone::Clone for rci_attention::AttentionError
+pub fn rci_attention::AttentionError::clone(&self) -> rci_attention::AttentionError
+impl core::cmp::Eq for rci_attention::AttentionError
+impl core::cmp::PartialEq for rci_attention::AttentionError
+pub fn rci_attention::AttentionError::eq(&self, other: &rci_attention::AttentionError) -> bool
+impl core::convert::From<rci_attention::AttentionError> for rci_attention::blocks::BlockCacheError
+pub fn rci_attention::blocks::BlockCacheError::from(e: rci_attention::AttentionError) -> Self
+impl core::convert::From<rci_attention::AttentionError> for rci_attention::cache::CacheError
+pub fn rci_attention::cache::CacheError::from(e: rci_attention::AttentionError) -> Self
+impl core::error::Error for rci_attention::AttentionError
+impl core::fmt::Debug for rci_attention::AttentionError
+pub fn rci_attention::AttentionError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_attention::AttentionError
+pub fn rci_attention::AttentionError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_attention::AttentionError
+impl core::marker::Freeze for rci_attention::AttentionError
+impl core::marker::Send for rci_attention::AttentionError
+impl core::marker::Sync for rci_attention::AttentionError
+impl core::marker::Unpin for rci_attention::AttentionError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_attention::AttentionError
+impl core::panic::unwind_safe::UnwindSafe for rci_attention::AttentionError
+pub struct rci_attention::CausalConfig
+impl rci_attention::CausalConfig
+pub fn rci_attention::CausalConfig::context_length(&self) -> u32
+pub fn rci_attention::CausalConfig::key_start(&self) -> u32
+pub fn rci_attention::CausalConfig::new(scale: f32, query_start: u32, key_start: u32, context_length: u32) -> core::result::Result<Self, rci_attention::AttentionError>
+pub fn rci_attention::CausalConfig::query_start(&self) -> u32
+pub fn rci_attention::CausalConfig::scale(&self) -> f32
+pub fn rci_attention::CausalConfig::sliding_window(&self) -> core::option::Option<u32>
+pub fn rci_attention::CausalConfig::with_sliding_window(self, window: u32) -> core::result::Result<Self, rci_attention::AttentionError>
+pub fn rci_attention::CausalConfig::workspace_elements(&self, q: &rci_tensor::metadata::TensorShape, k: &rci_tensor::metadata::TensorShape, v: &rci_tensor::metadata::TensorShape, out: &rci_tensor::metadata::TensorShape) -> core::result::Result<usize, rci_attention::AttentionError>
+impl core::clone::Clone for rci_attention::CausalConfig
+pub fn rci_attention::CausalConfig::clone(&self) -> rci_attention::CausalConfig
+impl core::fmt::Debug for rci_attention::CausalConfig
+pub fn rci_attention::CausalConfig::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_attention::CausalConfig
+impl core::marker::Freeze for rci_attention::CausalConfig
+impl core::marker::Send for rci_attention::CausalConfig
+impl core::marker::Sync for rci_attention::CausalConfig
+impl core::marker::Unpin for rci_attention::CausalConfig
+impl core::panic::unwind_safe::RefUnwindSafe for rci_attention::CausalConfig
+impl core::panic::unwind_safe::UnwindSafe for rci_attention::CausalConfig
+pub fn rci_attention::causal(q: &rci_tensor::view::TensorView<'_, f32>, k: &rci_tensor::view::TensorView<'_, f32>, v: &rci_tensor::view::TensorView<'_, f32>, config: rci_attention::CausalConfig, workspace: &mut [f64], out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_attention::AttentionError>
+pub fn rci_attention::validate(q: &rci_tensor::view::TensorView<'_, f32>, k: &rci_tensor::view::TensorView<'_, f32>, v: &rci_tensor::view::TensorView<'_, f32>, config: rci_attention::CausalConfig, workspace_len: usize, output_shape: &rci_tensor::metadata::TensorShape) -> core::result::Result<usize, rci_attention::AttentionError>

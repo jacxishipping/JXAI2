@@ -1,0 +1,57 @@
+name: Publish qualified version 1 source SDK
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-source-release.yml'
+      - 'scripts/release/v1/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: publish-source-v1
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: publication-tools
+      - uses: actions/checkout@v4
+        with:
+          ref: bac79680ae7049f9cc230726d975fe25ef29f07e
+          fetch-depth: 0
+          path: qualified-source
+      - name: Reuse already verified prepared promotion assets
+        working-directory: qualified-source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p target/release-bac7968
+          cp ../publication-tools/scripts/release/v1/recover.py target/release-bac7968/
+          cp ../publication-tools/scripts/release/v1/publish.py target/release-bac7968/
+          python3 target/release-bac7968/recover.py
+          cd target/release-bac7968/assets
+          sha256sum --check SHA256SUMS
+      - name: Upload, verify, publish and reverify existing draft
+        working-directory: qualified-source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 target/release-bac7968/publish.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: version-1-publication
+          path: |
+            qualified-source/target/release-bac7968/publication-verification.json
+            qualified-source/target/release-bac7968/qualification.json
+            qualified-source/target/release-bac7968/prepared-promotion.json
+            qualified-source/target/release-bac7968/assets/
+          if-no-files-found: warn

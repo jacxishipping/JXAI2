@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "run_id": 47422767036,
+  "commit": "7a06950195ec0ad59d59e89c831d812b3eb908f0",
+  "workflow_conclusion": "success",
+  "platforms": {
+    "x86_64": {
+      "runner": "ubuntu-24.04",
+      "report": "checkpoint-intermediates-native-x86_64.json",
+      "sha256": "98770cdba8953e188416d641a3cb73ced1ed268d9a6c29ba71eb354d1296ed4e",
+      "cpu": "checkpoint-intermediates-native-x86_64-cpu.json",
+      "cpu_sha256": "c52152516043af950817d9a6418d9768113006132756117a407d89a24b7a91cf"
+    },
+    "aarch64": {
+      "runner": "ubuntu-24.04-arm",
+      "report": "checkpoint-intermediates-native-aarch64.json",
+      "sha256": "c6a15b70ca59c8ebbb6c6066a272ea59dd096c8b643a0d496a7af31c8eb90204",
+      "cpu": "checkpoint-intermediates-native-aarch64-cpu.json",
+      "cpu_sha256": "e24b61cf4bc6c46ef02b8711ace011b9b5291e75b1788b517a2c34a499dc447c"
+    }
+  }
+}

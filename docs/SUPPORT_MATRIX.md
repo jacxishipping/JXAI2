@@ -1,9 +1,12 @@
-# Provisional implementation and qualification matrix
+# Implementation and qualification matrix
 
 This index distinguishes executable adapters, retained formats with synthetic
-correctness coverage and individually measured checkpoints. It is **not a stable
-release guarantee**, a claim that every file with an architecture name loads,
-or a substitute for strict loading. The [executable registry](COMPATIBILITY_REGISTRY.md)
+correctness coverage and individually measured checkpoints. It defines the
+accepted version 1 supported scope under the [support contract](SUPPORT_POLICY.md).
+Tag `v1.0.0` and its attached exact-source qualification freeze this matrix and
+its stated limits; later support additions require their own qualification.
+It is not a claim that every file with an architecture name loads or a substitute
+for strict loading. The [executable registry](COMPATIBILITY_REGISTRY.md)
 now dispatches explicit adapters or verifies the seven exact identities in its
 [machine-readable catalogue](compatibility.json). Strict loaders remain the
 authority for a file's metadata, names, shapes, formats and budgets.
@@ -83,6 +86,10 @@ Recorded performance/placement examples include:
 | NUMA memory policy | [placement report](qualification/numa-memory-x86_64.json), [CI report](qualification/numa-memory-x86_64-ci.json) | [CI report](qualification/numa-memory-aarch64-ci.json) | Node-0 evidence; not verified multi-node locality or scaling |
 
 Scalar references and runtime feature/OS checks guard AVX2/NEON dispatch.
+The [baseline KVM run](BASELINE_X86.md) additionally passes actual CPU execution
+under a no-AVX profile with a deliberate AVX SIGILL check, scalar dispatch and
+360 successful tests including trained FP32 inference. This is a recorded
+hardware-accelerated virtual CPU/OS profile, not a bare-metal Westmere CPU test.
 Optional AVX-512/SVE are not promised. Trained Gemma/Qwen/Mistral independent
 reference qualification describes its recorded local x86-64 host. Native ARM64
 trained-regression evidence now exists separately for the pinned seven-file

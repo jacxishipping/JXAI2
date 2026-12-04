@@ -1,0 +1,196 @@
+{
+  "gemma3-270m-q8_0": {
+    "activation_dtype": "F32",
+    "architecture": "gemma3",
+    "attention_policy": {
+      "full_attention_interval": 6,
+      "kind": "hybrid",
+      "window": 512
+    },
+    "bos_token": 2,
+    "dimensions": {
+      "declared_context": 32768,
+      "embedding_width": 640,
+      "feed_forward_width": 2048,
+      "head_width": 256,
+      "heads": 4,
+      "kv_heads": 1,
+      "layers": 18,
+      "vocabulary": 262144
+    },
+    "eos_token": 1,
+    "file_len": 291543744,
+    "matrix_formats": [
+      "Q8_0"
+    ],
+    "normalization_dtype": "F32",
+    "policy_authority": "GGUF window 512; pinned llama.cpp 59b716523f1ba73be12a9f0f51eb4c072b7fa523 defaults interval 6 and local RoPE base 10000",
+    "sha256": "e00cf79514204dfe2f4d6943f277ffea7fd8a4c8e955b4b7a869cfc157694881",
+    "tokenizer_profile": null
+  },
+  "qwen2.5-0.5b-instruct-q8_0": {
+    "activation_dtype": "F32",
+    "architecture": "qwen2",
+    "attention_policy": {
+      "kind": "full_causal"
+    },
+    "bos_token": 151643,
+    "dimensions": {
+      "declared_context": 32768,
+      "embedding_width": 896,
+      "feed_forward_width": 4864,
+      "head_width": 64,
+      "heads": 14,
+      "kv_heads": 2,
+      "layers": 24,
+      "vocabulary": 151936
+    },
+    "eos_token": 151645,
+    "file_len": 675710816,
+    "matrix_formats": [
+      "Q8_0"
+    ],
+    "normalization_dtype": "F32",
+    "policy_authority": "GGUF dense Qwen2 metadata",
+    "sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+    "tokenizer_profile": "qwen2_bpe"
+  },
+  "stories260k-bf16": {
+    "activation_dtype": "F32",
+    "architecture": "llama",
+    "attention_policy": {
+      "kind": "full_causal"
+    },
+    "bos_token": 1,
+    "dimensions": {
+      "declared_context": 2048,
+      "embedding_width": 64,
+      "feed_forward_width": 172,
+      "head_width": 8,
+      "heads": 8,
+      "kv_heads": 4,
+      "layers": 5,
+      "vocabulary": 512
+    },
+    "eos_token": 2,
+    "file_len": 601248,
+    "matrix_formats": [
+      "BF16"
+    ],
+    "normalization_dtype": "F32",
+    "policy_authority": "GGUF conventional dense Llama metadata",
+    "sha256": "633551c4cd934c2090c88fd56a8e7b1263b1bc6e91b22e41f398a16f4245ebb0",
+    "tokenizer_profile": "llama_spm"
+  },
+  "stories260k-f32": {
+    "activation_dtype": "F32",
+    "architecture": "llama",
+    "attention_policy": {
+      "kind": "full_causal"
+    },
+    "bos_token": 1,
+    "dimensions": {
+      "declared_context": 2048,
+      "embedding_width": 64,
+      "feed_forward_width": 172,
+      "head_width": 8,
+      "heads": 8,
+      "kv_heads": 4,
+      "layers": 5,
+      "vocabulary": 512
+    },
+    "eos_token": 2,
+    "file_len": 1185376,
+    "matrix_formats": [
+      "F32"
+    ],
+    "normalization_dtype": "F32",
+    "policy_authority": "GGUF conventional dense Llama metadata",
+    "sha256": "270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d",
+    "tokenizer_profile": "llama_spm"
+  },
+  "stories260k-q4_0-f32down": {
+    "activation_dtype": "F32",
+    "architecture": "llama",
+    "attention_policy": {
+      "kind": "full_causal"
+    },
+    "bos_token": 1,
+    "dimensions": {
+      "declared_context": 2048,
+      "embedding_width": 64,
+      "feed_forward_width": 172,
+      "head_width": 8,
+      "heads": 8,
+      "kv_heads": 4,
+      "layers": 5,
+      "vocabulary": 512
+    },
+    "eos_token": 2,
+    "file_len": 370720,
+    "matrix_formats": [
+      "F32",
+      "Q4_0"
+    ],
+    "normalization_dtype": "F32",
+    "policy_authority": "GGUF conventional dense Llama metadata",
+    "sha256": "c56de803f40abc25afd6d346008a9e876a4c4150640328c07c0dc9d7bdf637c2",
+    "tokenizer_profile": "llama_spm"
+  },
+  "stories260k-q8_0-f32down": {
+    "activation_dtype": "F32",
+    "architecture": "llama",
+    "attention_policy": {
+      "kind": "full_causal"
+    },
+    "bos_token": 1,
+    "dimensions": {
+      "declared_context": 2048,
+      "embedding_width": 64,
+      "feed_forward_width": 172,
+      "head_width": 8,
+      "heads": 8,
+      "kv_heads": 4,
+      "layers": 5,
+      "vocabulary": 512
+    },
+    "eos_token": 2,
+    "file_len": 489248,
+    "matrix_formats": [
+      "F32",
+      "Q8_0"
+    ],
+    "normalization_dtype": "F32",
+    "policy_authority": "GGUF conventional dense Llama metadata",
+    "sha256": "965d20776151fb925b3fe69cf13b683b4d0747fc3825ee752cfeda423a57f38f",
+    "tokenizer_profile": "llama_spm"
+  },
+  "tinymistral-248m-q8_0": {
+    "activation_dtype": "F32",
+    "architecture": "mistral_swa",
+    "attention_policy": {
+      "kind": "sliding",
+      "window": 32
+    },
+    "bos_token": 32000,
+    "dimensions": {
+      "declared_context": 32768,
+      "embedding_width": 1024,
+      "feed_forward_width": 4096,
+      "head_width": 32,
+      "heads": 32,
+      "kv_heads": 8,
+      "layers": 12,
+      "vocabulary": 32005
+    },
+    "eos_token": 32001,
+    "file_len": 265261344,
+    "matrix_formats": [
+      "Q8_0"
+    ],
+    "normalization_dtype": "F32",
+    "policy_authority": "Locutusque/TinyMistral-248M config.json at e84fb52945d42de4f2361b6047decdc65426dc2b; absent in pinned GGUF",
+    "sha256": "dc363a8e84cd930b4ab25265ae147a2b9724381fc51d055fa05366565275ebd0",
+    "tokenizer_profile": null
+  }
+}

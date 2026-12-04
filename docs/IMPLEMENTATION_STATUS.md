@@ -1408,3 +1408,66 @@ tests pass; the C probe statically compiles and correctly rejects this AVX-capab
 host before child execution. All 25 Python tests pass. Actual KVM/guest execution
 is still pending new native CI and is not inferred from those local checks.
 See [baseline qualification](BASELINE_X86.md).
+
+## M3/M8 — Observed baseline execution and API review
+
+Baseline KVM run `47428508232` at `1bc68e8` passed 360 tests, zero failed and nine
+large-file ignores across 75 test-executable invocations. KVM was enabled/present,
+AVX actually trapped with SIGILL and automatic dispatch selected scalar. This
+qualifies the recorded hardware-accelerated virtual CPU/OS profile; it is not a
+bare-metal Westmere, CPU-errata or performance claim. Both ordinary default and
+trained native jobs also passed at `1bc68e8` in Rust run `47428508166`.
+
+Selected intermediate run `47422767036` passed all fourteen tensor comparisons,
+16,896 values per host, on native x86-64 and AArch64. Retained reports/logs identify
+each CPU and exact source/reference. A subsequent local test extension confirms
+actual GGUF v3 headers, empty caches after reset and exact repeated full-vocabulary
+logits for all seven artifacts; its new native execution remains pending.
+
+The [API review](API_REVIEW.md) records ownership, lifetime, structured error,
+exhaustive type, numerical, concurrency and semantic decisions. All thirteen
+crates have pinned Rustdoc snapshots for both target triples (4,171 lines each,
+currently identical). A new CI gate retains auto/derived traits and fails on any
+unreviewed signature/inventory change. A separate identity ledger prevents silent
+checkpoint-ID retargeting. All 27 Python policy/integrity tests and strict runtime
+Clippy pass locally. This is candidate interface review, not the final stable
+freeze/publication; M8/M9 still require exact release acceptance and artifacts.
+
+## M9 — Versioned source SDK candidate
+
+All thirteen workspace crates are prepared at 1.0.0. Only local SDK versions
+change in the root/fuzz lockfiles; every external dependency record is unchanged.
+The locked workspace check and all five runtime doctests pass locally. The
+[version 1 support contract](SUPPORT_POLICY.md) defines the tested targets/MSRV,
+source-only distribution, maintenance/compatibility policy and explicit known
+limits. The SDK guide's external document links now select the intended `v1.0.0`
+tag, which must be published and verified before claiming those URLs are live.
+
+The stable API freeze takes effect only upon accepted publication of the exact
+qualified tag. Neither a workspace version change nor the changelog is acceptance.
+Registry publishing remains disabled intentionally: this deliverable is the
+complete source workspace plus versioned API HTML and qualification artifacts,
+not independently packaged crates.io crates. Exact candidate native/safety/fuzz/
+advisory/performance/API/baseline/source-reproduction outcomes and publication
+still need to be observed. The previous API-snapshot and baseline workflows at
+`cbd00ad` passed, but do not stand in for the final versioned source checks.
+
+
+## M0–M9 accepted — version 1 source SDK published
+
+The accepted `v1.0.0` tag points to `bac79680ae7049f9cc230726d975fe25ef29f07e`.
+All eight exact-source workflows passed: both native workspace/trained jobs; both
+ASan jobs, Miri and TSan; baseline KVM; public API; advisory; parser fuzz;
+performance screening; and source reproduction. Both native hosts passed the
+all-seven-model GGUF-header/reset/repeat extension and 16,896 intermediate values.
+The published release contains source/manifest, versioned API HTML, full retained
+qualification evidence/review and checksums. All public asset bytes were downloaded
+and verified. The original roadmap exits are accepted with the documented scope.
+
+ARM performance has 45 no-regression-observed cases; x86 has 28 such cases plus
+17 inconclusive noise cases, retained as inconclusive with source-review disposition.
+The baseline is a no-AVX KVM CPU/OS profile, not historical bare metal. Multi-node
+NUMA, optional AVX-512/SVE kernels, unsupported models/tokenizers, foreign ABI,
+registry crate publishing, fused batching and serving SLAs are not claimed.
+Earlier pending/candidate entries are historical; see current milestone acceptance
+and `docs/qualification/v1.0.0-release.json` for final publication evidence.

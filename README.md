@@ -37,8 +37,12 @@ FP32 kernels, incremental decoding, chunked prefill, greedy generation and bound
 concurrent request hosting. Four strict architecture profiles cover seven exact
 qualified GGUF artifacts; retained Q4_0/Q8_0/BF16 weights use FP32 activations.
 Text support is limited to the explicitly qualified Llama/Qwen2 tokenizer profiles.
-The SDK remains provisional and unpublished, with final release qualification
-open. The repository is licensed under [Apache-2.0](LICENSE), approved by its
+The **1.0.0 source SDK is accepted and published** at tag `v1.0.0`, exact commit
+`bac79680ae7049f9cc230726d975fe25ef29f07e`. The release provides source/checksums,
+versioned API HTML and the complete qualification bundle. See the
+[publication evidence](docs/qualification/v1.0.0-release.json) and
+[support policy](docs/SUPPORT_POLICY.md).
+The repository is licensed under [Apache-2.0](LICENSE), approved by its
 owner on 2026-12-04; external assets retain their own licenses.
 See the [roadmap acceptance review](docs/MILESTONE_ACCEPTANCE.md)
 for criterion-level evidence and remaining gates.
@@ -62,7 +66,7 @@ cargo test --workspace --locked
 The toolchain is pinned in `rust-toolchain.toml`. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for all checks and the unsafe-code policy, and
 [implementation status](docs/IMPLEMENTATION_STATUS.md) for completed scope and
-next steps. See the [Llama GGUF adapter](docs/LLAMA_GGUF.md) for the experimental token-ID inference path.
+next steps. See the [Llama GGUF adapter](docs/LLAMA_GGUF.md) for the strict token-ID inference path and checkpoint-specific limits.
 The [native trained-checkpoint jobs](docs/NATIVE_CHECKPOINT_CI.md) prepare seven
 exact public artifacts and run the optional model regressions on x86-64 and ARM64.
 The [parser fuzz target](docs/PARSER_FUZZING.md) runs seeded coverage-guided

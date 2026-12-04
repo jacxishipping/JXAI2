@@ -1,0 +1,1527 @@
+{
+  "passed": 360,
+  "failed": 0,
+  "ignored": 9,
+  "isa_probe": {
+    "avx": false,
+    "fma": false,
+    "avx2": false,
+    "avx512f": false,
+    "avx_child_sigill": true
+  },
+  "hardware": {
+    "schema_version": 1,
+    "architecture": "x86_64",
+    "os": "linux",
+    "kernel_release": "6.8.0-151-generic",
+    "vendor": "GenuineIntel",
+    "model": "Westmere E56xx/L56xx/X56xx (Nehalem-C)",
+    "online_logical_cpus": 2,
+    "online_physical_cores": 2,
+    "available_parallelism": 2,
+    "features": [
+      {
+        "name": "sse2",
+        "hardware_advertised": true,
+        "process_usable": true,
+        "enabled_at_compile_time": true
+      },
+      {
+        "name": "avx",
+        "hardware_advertised": false,
+        "process_usable": false,
+        "enabled_at_compile_time": false
+      },
+      {
+        "name": "avx2",
+        "hardware_advertised": false,
+        "process_usable": false,
+        "enabled_at_compile_time": false
+      },
+      {
+        "name": "fma",
+        "hardware_advertised": false,
+        "process_usable": false,
+        "enabled_at_compile_time": false
+      },
+      {
+        "name": "avx512f",
+        "hardware_advertised": false,
+        "process_usable": false,
+        "enabled_at_compile_time": false
+      }
+    ],
+    "memory": {
+      "host_total_bytes": 2063208448,
+      "host_available_bytes": 1533714432
+    },
+    "numa_nodes": [
+      {
+        "id": 0,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "total_memory_bytes": 2063208448
+      }
+    ],
+    "caches": [
+      {
+        "level": 1,
+        "kind": "Data",
+        "size_bytes": 32768,
+        "shared_cpu_ids": [
+          0
+        ]
+      },
+      {
+        "level": 1,
+        "kind": "Data",
+        "size_bytes": 32768,
+        "shared_cpu_ids": [
+          1
+        ]
+      },
+      {
+        "level": 1,
+        "kind": "Instruction",
+        "size_bytes": 32768,
+        "shared_cpu_ids": [
+          0
+        ]
+      },
+      {
+        "level": 1,
+        "kind": "Instruction",
+        "size_bytes": 32768,
+        "shared_cpu_ids": [
+          1
+        ]
+      },
+      {
+        "level": 2,
+        "kind": "Unified",
+        "size_bytes": 4194304,
+        "shared_cpu_ids": [
+          0
+        ]
+      },
+      {
+        "level": 2,
+        "kind": "Unified",
+        "size_bytes": 4194304,
+        "shared_cpu_ids": [
+          1
+        ]
+      },
+      {
+        "level": 3,
+        "kind": "Unified",
+        "size_bytes": 16777216,
+        "shared_cpu_ids": [
+          0,
+          1
+        ]
+      }
+    ],
+    "compiled_kernels": []
+  },
+  "kernel_inspection": {
+    "compiled_kernels": [
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.add",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "add",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.multiply",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "multiply",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.scale",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "scale",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.dot",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "dot",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.gemm",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "gemm",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.gemv",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "gemv",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.rms_norm",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "rms_norm",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.embedding",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "embedding",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.silu",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "silu",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.swiglu",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "swi_glu",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.softmax",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "softmax",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.rope",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "rope",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.add_rows",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "add_rows",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.rms_norm_rows",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "rms_norm_rows",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.swiglu_rows",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "swi_glu_rows",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.reshape",
+        "layouts": "contiguous",
+        "minimum_dimensions": [],
+        "operation": "reshape",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F64",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.causal_attention",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "causal_attention",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F64",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.online_attention",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "online_attention",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": "x86_64",
+        "backend": "simd",
+        "dtype": "F32",
+        "id": "avx2.f32.add",
+        "layouts": "contiguous",
+        "minimum_dimensions": [],
+        "operation": "add",
+        "priority": 10,
+        "reduction_multiple": 1,
+        "required_features": [
+          "avx2"
+        ],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": "x86_64",
+        "backend": "simd",
+        "dtype": "F32",
+        "id": "avx2.f32.multiply",
+        "layouts": "contiguous",
+        "minimum_dimensions": [],
+        "operation": "multiply",
+        "priority": 10,
+        "reduction_multiple": 1,
+        "required_features": [
+          "avx2"
+        ],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": "x86_64",
+        "backend": "simd",
+        "dtype": "F32",
+        "id": "avx2.f32.scale",
+        "layouts": "contiguous",
+        "minimum_dimensions": [],
+        "operation": "scale",
+        "priority": 10,
+        "reduction_multiple": 1,
+        "required_features": [
+          "avx2"
+        ],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": "x86_64",
+        "backend": "simd",
+        "dtype": "F32",
+        "id": "avx2.f32.dot",
+        "layouts": "contiguous",
+        "minimum_dimensions": [],
+        "operation": "dot",
+        "priority": 10,
+        "reduction_multiple": 1,
+        "required_features": [
+          "avx2"
+        ],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": "x86_64",
+        "backend": "simd",
+        "dtype": "F32",
+        "id": "avx2.f32.gemm",
+        "layouts": "contiguous",
+        "minimum_dimensions": [],
+        "operation": "gemm",
+        "priority": 10,
+        "reduction_multiple": 1,
+        "required_features": [
+          "avx2"
+        ],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": "x86_64",
+        "backend": "simd",
+        "dtype": "F32",
+        "id": "avx2.f32.gemv",
+        "layouts": "contiguous",
+        "minimum_dimensions": [],
+        "operation": "gemv",
+        "priority": 10,
+        "reduction_multiple": 1,
+        "required_features": [
+          "avx2"
+        ],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": "x86_64",
+        "backend": "simd",
+        "dtype": "F32",
+        "id": "avx2.f32.add_rows",
+        "layouts": "contiguous",
+        "minimum_dimensions": [],
+        "operation": "add_rows",
+        "priority": 10,
+        "reduction_multiple": 1,
+        "required_features": [
+          "avx2"
+        ],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      {
+        "accepts_empty": false,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": "x86_64",
+        "backend": "simd",
+        "dtype": "F32",
+        "id": "avx2.f32.gemm_packed",
+        "layouts": "contiguous",
+        "minimum_dimensions": [
+          8,
+          64,
+          16
+        ],
+        "operation": "gemm",
+        "priority": 20,
+        "reduction_multiple": 1,
+        "required_features": [
+          "avx2"
+        ],
+        "stack_payload_bytes": 4352,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      }
+    ],
+    "execution": {
+      "candidates": [
+        {
+          "eligible": true,
+          "id": "scalar.f32.dot",
+          "rejections": []
+        },
+        {
+          "eligible": false,
+          "id": "avx2.f32.dot",
+          "rejections": [
+            {
+              "detail": "avx2",
+              "reason": "feature_not_usable"
+            }
+          ]
+        }
+      ],
+      "operation": "dot",
+      "selected": {
+        "accepts_empty": true,
+        "accumulation": "F32",
+        "alignment": 4,
+        "architecture": null,
+        "backend": "scalar",
+        "dtype": "F32",
+        "id": "scalar.f32.dot",
+        "layouts": "any_validated",
+        "minimum_dimensions": [],
+        "operation": "dot",
+        "priority": 0,
+        "reduction_multiple": 1,
+        "required_features": [],
+        "stack_payload_bytes": 0,
+        "threading": "single_threaded",
+        "workspace_bytes": 0
+      },
+      "workload": {
+        "dimensions": [
+          3
+        ],
+        "reduction_size": 3
+      },
+      "workspace_bytes": 0
+    },
+    "hardware": {
+      "architecture": "x86_64",
+      "available_parallelism": 2,
+      "caches": [
+        {
+          "kind": "Data",
+          "level": 1,
+          "shared_cpu_ids": [
+            0
+          ],
+          "size_bytes": 32768
+        },
+        {
+          "kind": "Data",
+          "level": 1,
+          "shared_cpu_ids": [
+            1
+          ],
+          "size_bytes": 32768
+        },
+        {
+          "kind": "Instruction",
+          "level": 1,
+          "shared_cpu_ids": [
+            0
+          ],
+          "size_bytes": 32768
+        },
+        {
+          "kind": "Instruction",
+          "level": 1,
+          "shared_cpu_ids": [
+            1
+          ],
+          "size_bytes": 32768
+        },
+        {
+          "kind": "Unified",
+          "level": 2,
+          "shared_cpu_ids": [
+            0
+          ],
+          "size_bytes": 4194304
+        },
+        {
+          "kind": "Unified",
+          "level": 2,
+          "shared_cpu_ids": [
+            1
+          ],
+          "size_bytes": 4194304
+        },
+        {
+          "kind": "Unified",
+          "level": 3,
+          "shared_cpu_ids": [
+            0,
+            1
+          ],
+          "size_bytes": 16777216
+        }
+      ],
+      "compiled_kernels": [
+        "scalar.f32.add",
+        "scalar.f32.multiply",
+        "scalar.f32.scale",
+        "scalar.f32.dot",
+        "scalar.f32.gemm",
+        "scalar.f32.gemv",
+        "scalar.f32.rms_norm",
+        "scalar.f32.embedding",
+        "scalar.f32.silu",
+        "scalar.f32.swiglu",
+        "scalar.f32.softmax",
+        "scalar.f32.rope",
+        "scalar.f32.add_rows",
+        "scalar.f32.rms_norm_rows",
+        "scalar.f32.swiglu_rows",
+        "scalar.f32.reshape",
+        "scalar.f32.causal_attention",
+        "scalar.f32.online_attention",
+        "avx2.f32.add",
+        "avx2.f32.multiply",
+        "avx2.f32.scale",
+        "avx2.f32.dot",
+        "avx2.f32.gemm",
+        "avx2.f32.gemv",
+        "avx2.f32.add_rows",
+        "avx2.f32.gemm_packed"
+      ],
+      "features": [
+        {
+          "enabled_at_compile_time": true,
+          "hardware_advertised": true,
+          "name": "sse2",
+          "process_usable": true
+        },
+        {
+          "enabled_at_compile_time": false,
+          "hardware_advertised": false,
+          "name": "avx",
+          "process_usable": false
+        },
+        {
+          "enabled_at_compile_time": false,
+          "hardware_advertised": false,
+          "name": "avx2",
+          "process_usable": false
+        },
+        {
+          "enabled_at_compile_time": false,
+          "hardware_advertised": false,
+          "name": "fma",
+          "process_usable": false
+        },
+        {
+          "enabled_at_compile_time": false,
+          "hardware_advertised": false,
+          "name": "avx512f",
+          "process_usable": false
+        }
+      ],
+      "kernel_release": "6.8.0-151-generic",
+      "memory": {
+        "host_available_bytes": 1533714432,
+        "host_total_bytes": 2063208448
+      },
+      "model": "Westmere E56xx/L56xx/X56xx (Nehalem-C)",
+      "numa_nodes": [
+        {
+          "cpu_ids": [
+            0,
+            1
+          ],
+          "id": 0,
+          "total_memory_bytes": 2063208448
+        }
+      ],
+      "online_logical_cpus": 2,
+      "online_physical_cores": 2,
+      "os": "linux",
+      "schema_version": 1,
+      "vendor": "GenuineIntel"
+    },
+    "scalar_value": 14.0
+  },
+  "schema_version": 1,
+  "prepared": {
+    "schema_version": 1,
+    "git_commit": "1bc68e859d009b614d72c647b76b6bcda6931df3",
+    "target": "x86_64-unknown-linux-gnu",
+    "rust_source_sha256": "2f47838cef1a4b2f5f77da15e1a1d18b0abaa8820560cc2c3c4711bce67fe8ec",
+    "qualification_inputs_sha256": {
+      "scripts/qualify_baseline_kvm.py": "8ea043d87e09a74d9ea735e4248feef15ec04af998772be415af844e3be9f605",
+      "scripts/baseline_isa_probe.c": "d0ebd3b8b460cd5804ac05fb58bce514cf8c55c5bb65abeb0ab6008b48e46b8c"
+    },
+    "rustflags": "-Ctarget-feature=+crt-static",
+    "profile_overrides": {
+      "CARGO_PROFILE_DEV_DEBUG": "0"
+    },
+    "build_commands": [
+      [
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-run",
+        "--message-format=json",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--locked"
+      ],
+      [
+        "cargo",
+        "build",
+        "--message-format=json",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--locked",
+        "-p",
+        "rci-hardware",
+        "--example",
+        "inspect-hardware"
+      ],
+      [
+        "cargo",
+        "build",
+        "--message-format=json",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--locked",
+        "-p",
+        "rci-kernels",
+        "--example",
+        "inspect-kernels"
+      ]
+    ],
+    "executables": {
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_memory-1612c9843f60c2ee": {
+        "name": "rci_memory",
+        "test": true,
+        "sha256": "98377eb424384bad32a249d6938b7c5c6049a733de9dc09465811d82fab9e59b",
+        "kinds": [
+          "lib"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/rci-bench": {
+        "name": "rci-bench",
+        "test": false,
+        "sha256": "613f1cee82c4b6868b10bb3793301cab168a93661d6008322ad29da0deed0e6e",
+        "kinds": [
+          "bin"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/session-2cd338b0dd58bb43": {
+        "name": "session",
+        "test": true,
+        "sha256": "863546eb51da582befe2a0d9161351fef737931303a73434004cfac6a9d74787",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/foundations-b9725e4ced03c825": {
+        "name": "foundations",
+        "test": true,
+        "sha256": "61907a6b93050f5c3dedbf173a440666de9485a218b2f1059fa7abeea8d98aca",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/bf16_checkpoint-6a0d53146341f4f2": {
+        "name": "bf16_checkpoint",
+        "test": true,
+        "sha256": "99206b93ce5ec3ea77641edf98dc00b59da1e4049ea72f991d6d7707e2df7be0",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/placement-afed1241aa5ba00e": {
+        "name": "placement",
+        "test": true,
+        "sha256": "ff5dc4cab0220ba6064a753a77434eff2af89ba5fe68363ecb4a4e5c37171404",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/prefill-72b3bb69d7965fea": {
+        "name": "prefill",
+        "test": true,
+        "sha256": "1ad58452db79e3426ad5b0b20fb050e279e05ad5c093b21f2454e392298d46ac",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/generation-715a876f15ab93e3": {
+        "name": "generation",
+        "test": true,
+        "sha256": "ad0b5142fb1ed7167d41ac98d43d01c2034f5c5403c55fe010aeeea21f11d56b",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_bench-c0e5ac30c67bdcd4": {
+        "name": "rci-bench",
+        "test": true,
+        "sha256": "6ae0361ee00695579e9f4324fd96d52ec27ec77f05b34327fefa83d8e560c5fd",
+        "kinds": [
+          "bin"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/qwen2_loader-4bbb136b29ba2c2d": {
+        "name": "qwen2_loader",
+        "test": true,
+        "sha256": "0cc90d8a42128952109176a7114efca9331e6b27402f7f51f11bae259ea77987",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/gemma3_loader-6f23984a9114b014": {
+        "name": "gemma3_loader",
+        "test": true,
+        "sha256": "1a99ca717208b7c13e37a73728e594d5bfa9657d78b660c76cfc4c1dc8fdaef4",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_tensor-88e060fd70beea54": {
+        "name": "rci_tensor",
+        "test": true,
+        "sha256": "1996a9c29c753ad7bd175fd55e8d74da7139ce9bb5f3375d6a3f5776977deca6",
+        "kinds": [
+          "lib"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_bench-a995efae68650c2b": {
+        "name": "rci_bench",
+        "test": true,
+        "sha256": "8cbd008a6c45e2a53e9acc3e4bc264ead5a690bc997d4f4679f2d66033447ca3",
+        "kinds": [
+          "lib"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/owned-9b4e77bacad8dde8": {
+        "name": "owned",
+        "test": true,
+        "sha256": "e511ecab9848809aedbce3d85177233bd117473883a9cfbe3e729ccd26ea3dc7",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_gguf-25fe70004917b571": {
+        "name": "rci_gguf",
+        "test": true,
+        "sha256": "cc4205a8b24b7910a8c4cc1c2face66e3a65012b3358c2fc2db8e550b4af5d75",
+        "kinds": [
+          "lib"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/parser-87109808c7b52ea9": {
+        "name": "parser",
+        "test": true,
+        "sha256": "239d68c1d18d016d6f2c9d01cc16ba3b80aee105a81f45280fe64c0202ed5d3f",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/contracts-efcd4b8c9cfee894": {
+        "name": "contracts",
+        "test": true,
+        "sha256": "4510efbf66ac73f27a91cb76900e3da917641cb092394c481fd1cc45e7d92137",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/foundation_pipeline-ef6f805b0adbccb7": {
+        "name": "foundation_pipeline",
+        "test": true,
+        "sha256": "b726682d7a3746a4554f369a47dbcb777eb7b7786547c5a511d16063b7d0d339",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/reporting-74bf8cd09a767520": {
+        "name": "reporting",
+        "test": true,
+        "sha256": "8e4d8199c0df1398c6cd5a5f869197af0c189fe5d14470c3ca22fb4c824672fe",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/quantized_decoder-658c4a05a8a79e19": {
+        "name": "quantized_decoder",
+        "test": true,
+        "sha256": "02c30746981b0e73a2ebaf04b5d1189df5088e7e13d38ff394584ac6cdc142c6",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/spm_loader-e5c6c469f82543b0": {
+        "name": "spm_loader",
+        "test": true,
+        "sha256": "2d6bdc99aa25f15a42cbb24681a3ffdb65a38c121059a2c61be9dd23295434e0",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rope_execution-6849194046dd53fc": {
+        "name": "rope_execution",
+        "test": true,
+        "sha256": "3cf148ee466b22ac4cd554d49b411a0a209eb04e7b74785f883ab63c4b621b94",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/shared_weights-a8668c0551e1771e": {
+        "name": "shared_weights",
+        "test": true,
+        "sha256": "184b4823ff35123f21d10d5abd06b6e51a741132554b7bdd77f86e639a925479",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/blocked_decoder-84c28a68d59fef03": {
+        "name": "blocked_decoder",
+        "test": true,
+        "sha256": "f67baf34a6ddd18e26f686175dbfee9490edda62447e822894ea91f7cdf96391",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/decoder_execution-795e4ecabd321ad0": {
+        "name": "decoder_execution",
+        "test": true,
+        "sha256": "0b351df601ebeafd035811691513af506e581c75eeab658e02c04698591b79f2",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/attention_execution-e01d4ed55560a37a": {
+        "name": "attention_execution",
+        "test": true,
+        "sha256": "96ff387445a8e213eafba46b62235f6a64b9f2de885643d44d50eb25862c7efa",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/spm_checkpoint-7da6b2c50fe11042": {
+        "name": "spm_checkpoint",
+        "test": true,
+        "sha256": "44203e50a9c2ce2cfb0ae2703435dff0f9919ed0a98d098e9a4e775e42ff5858",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/pool-bf683dc2d7bec06e": {
+        "name": "pool",
+        "test": true,
+        "sha256": "1c1ebc428bc7c43ade79fa96a96261605bb70c5f453f96b62593bca02810db1a",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/transformer-066b5ea0494b1ec3": {
+        "name": "transformer",
+        "test": true,
+        "sha256": "1b738651bacbc5c8d29362c5cf1c803b01f319658a21f8500ead2ae09520519e",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/cancellation-1f8a4f0554316ab8": {
+        "name": "cancellation",
+        "test": true,
+        "sha256": "4fcd81cd18b606b6fd35a11278c069ea1c44daed475fddb852533c9751556dc2",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/gemma3_checkpoint-a93fd5a475a34fac": {
+        "name": "gemma3_checkpoint",
+        "test": true,
+        "sha256": "b868442a062bffba2ea5995b7520d317bc39887dfcd79d90a349c7588e13d6b6",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/mistral_checkpoint-45880c6cb7d94b18": {
+        "name": "mistral_checkpoint",
+        "test": true,
+        "sha256": "fe524c31ec7a4d335872c29a196b3856a42d2acc879e6493e8ff0fd1df14e9ab",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/quantized_checkpoint-76f6ee6bc407d914": {
+        "name": "quantized_checkpoint",
+        "test": true,
+        "sha256": "982d9fc52ed8f96dff21a6d6fd6b38dfc0abc38d271a0fb414d6a7439df92ebd",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/incremental_decoder-fb3c622ffe60ad6a": {
+        "name": "incremental_decoder",
+        "test": true,
+        "sha256": "09d11e6093d90104578b7ad846c21d286f2562a534fbc72cfa85cd0d58f46dc3",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/mistral_loader-8b0691a392116b7f": {
+        "name": "mistral_loader",
+        "test": true,
+        "sha256": "7dc9145719543bf51e9afcc901a58117e7067e20908a18d1d9132456b58f5f19",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/batching-4aac695ccf5e9c1d": {
+        "name": "batching",
+        "test": true,
+        "sha256": "fed0eea82412da8a66490ebda8da5c95aa9d8f47ce4aef71bfbd45deb52fb258",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/llama_loader-aadbf578833e8566": {
+        "name": "llama_loader",
+        "test": true,
+        "sha256": "b2ee224874abe82101452378d6ee869b9240439f91abc65dea4c2965de9431d5",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/numa_policy-b896d05cde97fbce": {
+        "name": "numa_policy",
+        "test": true,
+        "sha256": "7c900a54ec31960139c4879d7b20f848775fddbd93f2f1909b38cb8b8176d12d",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/registry_checkpoints-b46a06a722153d83": {
+        "name": "registry_checkpoints",
+        "test": true,
+        "sha256": "c0035e6918176f6978cf8837cce73e3647728942738762907062c92343bd48d3",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/execution-096f1185553a58f9": {
+        "name": "execution",
+        "test": true,
+        "sha256": "b32de4a9e93ae356149ce02070d4f7cff826cedc8166ce3f1014fdeedc56b174",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/synthetic_graph-5a04f4c79b67a695": {
+        "name": "synthetic_graph",
+        "test": true,
+        "sha256": "2ec3f1f64f7db39b0e86b6e6117e9e0d376f441642a417abb175b5a17ebee623",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/registry-7ac33de5d25f56d3": {
+        "name": "registry",
+        "test": true,
+        "sha256": "2a72ed432bd394426bbf4a9172b4a2f69c42f5f0c13e8c4846863321aa645806",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/qwen2_checkpoint-799f95defc826d73": {
+        "name": "qwen2_checkpoint",
+        "test": true,
+        "sha256": "04ac9078125a76531c584b4dc523de3290d56f21ad287f29665dedd6cdaa9544",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/llama_checkpoint-377e4f37644b274f": {
+        "name": "llama_checkpoint",
+        "test": true,
+        "sha256": "6603fe46ee1425cb268936ce70fb58146afd159b4a768a0462bfe7470c2ae6f0",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/qwen_tokenizer_loader-355093b99c768050": {
+        "name": "qwen_tokenizer_loader",
+        "test": true,
+        "sha256": "89b2dd9015e5014437a307b149236315c5906282b28c0a30d05767184620a4ad",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/decoder_pool-17cd367e1c1d85ed": {
+        "name": "decoder_pool",
+        "test": true,
+        "sha256": "d05d1eaeec68206d144f864eafc5e559e5c2fdaece9d73d503d7adee590361dd",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/decoder_ops-736638e48caf3dc1": {
+        "name": "decoder_ops",
+        "test": true,
+        "sha256": "97846a0f84a7bea120df755fefd2de1641c2a41c5d8b7007a9b68cd1a7d89a60",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/examples/inspect-kernels": {
+        "name": "inspect-kernels",
+        "test": false,
+        "sha256": "357709e5b86f87165388c81a47059a2fc5552b847f5754db6e1e3f12e62c5d8d",
+        "kinds": [
+          "example"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rope-7c8462574a4da83f": {
+        "name": "rope",
+        "test": true,
+        "sha256": "17f1af3399c68564da37aaf76d29b8af9e704ec95b29219a7fca2addf541a017",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rows-a9b399723f973d49": {
+        "name": "rows",
+        "test": true,
+        "sha256": "7098646b82db6cd6bc33eecb44be93f45a0597ae4c518c434fe4ed6c531aac2a",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/simd-4fffd9bbb3452371": {
+        "name": "simd",
+        "test": true,
+        "sha256": "ed7b258c572e11abff4f160f03188ac012ea74733c4ab5f735a30f47bab2150b",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/packed_gemm-c5d39d9eb5a84924": {
+        "name": "packed_gemm",
+        "test": true,
+        "sha256": "d410718fa87fde6fc7b10267829b3d84b0a7f5918d3c7ba311cdcd81b38ceb27",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/scalar-1da5caf5e7574236": {
+        "name": "scalar",
+        "test": true,
+        "sha256": "ddbfabf95b9f3dcb0afed4e018116f7783caecf36c219374f744cfcb7df9c0c2",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/dispatch-db183da9ffa0b5c5": {
+        "name": "dispatch",
+        "test": true,
+        "sha256": "d2bdc056e0ddc03f82e7c15046fdbf6aab196a057fb2ad7ea059d0f0c20053d8",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/attention_dispatch-05de44ab0c34e2dc": {
+        "name": "attention_dispatch",
+        "test": true,
+        "sha256": "a67119d18a1e3713c08cbdee640b6103b21bbc0dbc364d218d88767ec80979de",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/examples/inspect-hardware": {
+        "name": "inspect-hardware",
+        "test": false,
+        "sha256": "4e281b9a8a53adcf3bba0aa1a89a5eda9a93589129d320aed5cc699fbf22ae1b",
+        "kinds": [
+          "example"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/bf16-4f584e3fda8c5c0b": {
+        "name": "bf16",
+        "test": true,
+        "sha256": "ceb72a0c81b535ab978b5cef37aa37cd0e19c850e8b3dad2b25aad618919cf3d",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_kernels-ed6c693e02b8d33c": {
+        "name": "rci_kernels",
+        "test": true,
+        "sha256": "873cf455ee5dd8e215bc4549ec5358d8c4ddde3c5e1bf30b3317209ee1be2b53",
+        "kinds": [
+          "lib"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_hardware-e1bc548a69805d2e": {
+        "name": "rci_hardware",
+        "test": true,
+        "sha256": "b67e26e3fb38514c92b68ff8877fbcc81e16ffc451360021a4520f98648df523",
+        "kinds": [
+          "lib"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/reference-b2e8996b8ca93fb3": {
+        "name": "reference",
+        "test": true,
+        "sha256": "89c3422a84767c98867a89a02d3ab2c19dbfd8aae90fad66e0ed078c407f0539",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/metadata-d649ba5e62fc39d6": {
+        "name": "metadata",
+        "test": true,
+        "sha256": "752df7a260c62a7bce21c4b338ba22f4f851ec089e8d1130a95b9ae6b77bd8e7",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/compatibility-662e860e2209886d": {
+        "name": "compatibility",
+        "test": true,
+        "sha256": "679bc85227d4b0ca1194afa790f155861b4f63ca20a024dab16f77dd0d51061b",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/contracts-e277b3ba87a3b966": {
+        "name": "contracts",
+        "test": true,
+        "sha256": "636a53164e29ee74f7a1570e54836624ca1d5c1f4e428c76b14c5bec763a499b",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_model-9d3fc29c19549cc3": {
+        "name": "rci_model",
+        "test": true,
+        "sha256": "5660d04af0ca0b0c38bafd25eb1150bc82c551465feacf73d6fd26b6c30d4596",
+        "kinds": [
+          "lib"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/qwen-092606017da2adab": {
+        "name": "qwen",
+        "test": true,
+        "sha256": "b988a336078a9942193956117976c4ba95861c27daffaea7d20f3f8a53d71d67",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_runtime-3474fae1b195e8c4": {
+        "name": "rci_runtime",
+        "test": true,
+        "sha256": "54afe8321bbfdaf41294c447e47e3f910948b1b9127c7ae2563b28bc1fe1f843",
+        "kinds": [
+          "lib"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/spm-427882bc01a26490": {
+        "name": "spm",
+        "test": true,
+        "sha256": "8cf6a26796d3174c6c3759c34b03f9d83a9caa2cedbbe46424315f1474c05e45",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_tokenizer-dc7a1ba79859b55f": {
+        "name": "rci_tokenizer",
+        "test": true,
+        "sha256": "078e56604b9c48db8ca3c46c949efe3b4530a022675ef0b3d69821646358ecdc",
+        "kinds": [
+          "lib"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/cache-113cd658f0050abd": {
+        "name": "cache",
+        "test": true,
+        "sha256": "98c8472dc7a7001857e1b9371bd51f874ad6fda7298fac652397ed62f931cad3",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/causal-6ec8f00a04d98fb4": {
+        "name": "causal",
+        "test": true,
+        "sha256": "6a75fbb0aa4df38038b3afff65e183c73a39cca8c57dbefa391a2a858881c450",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/blocks-12d683408acc28d6": {
+        "name": "blocks",
+        "test": true,
+        "sha256": "7084ce68f95ced5ff028eb89ae75b0050ea54d7b23abefaa3e282286f6ed58ab",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/sliding-4d91bf9f78e3ef02": {
+        "name": "sliding",
+        "test": true,
+        "sha256": "b2c1c28242eb8639b00bcc7148e65f9ad527458b4343c01f7c1e06e07149dcc1",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/online-16724b518832336b": {
+        "name": "online",
+        "test": true,
+        "sha256": "ff80c514f56e2dea40ec8000071a2890d13e9799ee92c32417a3f9b8949eedba",
+        "kinds": [
+          "test"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_core-4350d556099cf95d": {
+        "name": "rci_core",
+        "test": true,
+        "sha256": "f937e50b0a40d0b3a439cd317eebf2feed269f355b996dee4c007a8d2f4fab05",
+        "kinds": [
+          "lib"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_scheduler-c1d54e3c06fc13e1": {
+        "name": "rci_scheduler",
+        "test": true,
+        "sha256": "de9574ac7f0898b0bb029e19dcf821ab69093a3a839b06315cb61c653474cea2",
+        "kinds": [
+          "lib"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_quant-341152f81f21670d": {
+        "name": "rci_quant",
+        "test": true,
+        "sha256": "247d20eeb3241769aca142da02837eb7703ccb52777c661c88ea5a1ab439f498",
+        "kinds": [
+          "lib"
+        ]
+      },
+      "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/build/x86_64-unknown-linux-gnu/debug/deps/rci_attention-62b5a994c70072a3": {
+        "name": "rci_attention",
+        "test": true,
+        "sha256": "68f33f9507c553c6ec127688760cb10fa1a7a091b3d7759dd54854d175e4a49e",
+        "kinds": [
+          "lib"
+        ]
+      }
+    },
+    "expected_test_executables": 75,
+    "model_sha256": "270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d",
+    "kernel": "/home/runner/work/_temp/baseline-kernel",
+    "kernel_sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+    "initrd": "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/initrd.cpio.gz",
+    "initrd_sha256": "4a99416da1c53ca15b66092c292e95195fd6b4e44bf0f508cc173f74b366da26",
+    "source_archive_sha256": "be526c51aa1c2389bcdca7b599402fa661005c9a9214a68e1b58bcf91fadbd35",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)\nbinary: rustc\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\ncommit-date: 2025-02-17\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.0\nLLVM version: 19.1.7",
+    "preparation_script_sha256": "8ea043d87e09a74d9ea735e4248feef15ec04af998772be415af844e3be9f605",
+    "probe_source_sha256": "d0ebd3b8b460cd5804ac05fb58bce514cf8c55c5bb65abeb0ab6008b48e46b8c"
+  },
+  "invocation": [
+    "qemu-system-x86_64",
+    "-accel",
+    "kvm",
+    "-cpu",
+    "Westmere",
+    "-m",
+    "2048",
+    "-smp",
+    "2",
+    "-kernel",
+    "/home/runner/work/_temp/baseline-kernel",
+    "-initrd",
+    "/home/runner/work/JXAI2/JXAI2/target/baseline-kvm-work/initrd.cpio.gz",
+    "-append",
+    "console=ttyS0 rdinit=/init panic=-1 quiet",
+    "-display",
+    "none",
+    "-serial",
+    "stdio",
+    "-monitor",
+    "none",
+    "-no-reboot",
+    "-nic",
+    "none",
+    "-qmp",
+    "unix:/tmp/rci-kvm-4d1zl8c6/qmp.sock,server=on,wait=off",
+    "-S"
+  ],
+  "kvm": {
+    "enabled": true,
+    "present": true
+  },
+  "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)\nCopyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers",
+  "console_log_sha256": "8c7245a6ccd4e7b451bc089457d2b0bde27d40130d76e9e95a5676ee69f964b1",
+  "driver_sha256": "8ea043d87e09a74d9ea735e4248feef15ec04af998772be415af844e3be9f605",
+  "scope": "Run static GNU workspace tests in a hardware-accelerated no-AVX Linux guest.\n\nKVM is mandatory: no TCG/software fallback and no performance claim. Native\ninstructions run under a Westmere CPU profile; a child must actually SIGILL on\nAVX. This is a qualified virtual CPU/OS configuration, not a bare-metal CPU test."
+}

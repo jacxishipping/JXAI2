@@ -4,8 +4,13 @@ The original M3/test-plan baseline requirement needs more than selecting a scala
 registry on an AVX-capable host. The [new workflow](../.github/workflows/baseline-x86.yml)
 tests a Linux guest whose configured x86 CPU has no AVX/FMA/AVX2/AVX-512, while
 requiring **KVM hardware acceleration**. It cannot fall back to TCG/instruction
-emulation. Actual execution must pass before this closes a qualification gap;
-the configuration or local validator tests alone are not baseline hardware evidence.
+emulation. Run `47428508232` at `1bc68e859d009b614d72c647b76b6bcda6931df3`
+passed: **360 tests passed, zero failed, nine large-file ignores**, across 75
+test-executable invocations including the explicit trained FP32 regression.
+The [retained report/index](qualification/baseline-x86-native-ci.json) includes
+the complete compressed serial log and host CPU identity. QMP confirmed KVM
+enabled/present; the isolated AVX instruction actually trapped with SIGILL.
+This closes the baseline execution gate for the recorded CPU/OS profile.
 
 ## Evidence required from a successful run
 
@@ -98,3 +103,12 @@ Primary tool/platform contracts:
 [QEMU invocation/KVM](https://www.qemu.org/docs/master/system/invocation.html),
 [GitHub hardware-acceleration announcement](https://github.blog/changelog/2024-04-02-github-actions-hardware-accelerated-android-virtualization-now-available/),
 [hosted-runner nested-virtualization limitation](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners).
+
+
+## Accepted version 1 run
+
+The accepted source `bac7968` repeated this gate successfully in run `47434817617`:
+360 passed, zero failed, nine large-file ignores, actual KVM/SIGILL/scalar proof.
+Its complete report/console/build metadata are retained in the published
+qualification bundle indexed by [publication evidence](qualification/v1.0.0-release.json).
+The earlier `1bc68e8` evidence above remains attributed to that original run.

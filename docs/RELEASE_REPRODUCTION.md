@@ -1,7 +1,10 @@
 # Source packaging and release reproduction
 
-No stable SDK release is approved or published. This procedure prepares a
-verifiable **source snapshot**, which is a prerequisite for release artifacts,
+The 1.0.0 source SDK is accepted and published at tag `v1.0.0`, exact commit
+`bac79680ae7049f9cc230726d975fe25ef29f07e`. Its qualification bundle and
+[publication evidence](qualification/v1.0.0-release.json) establish acceptance;
+the workspace version string alone did not. This procedure prepares a verifiable **source snapshot**,
+which is a prerequisite for release artifacts,
 not a substitute for [milestone acceptance](MILESTONE_ACCEPTANCE.md), licensing,
 an API freeze or a qualified release candidate.
 
@@ -77,7 +80,9 @@ native binaries across environments.
 
 ## Publication gate
 
-Keep `publish = false` until release qualification approves the exact candidate.
+Keep `publish = false` for the source SDK: individual registry packages are not
+part of this distribution. Release qualification must approve the exact candidate
+before publishing its versioned source and documentation assets.
 The owner approved Apache-2.0 on 2026-12-04; the root `LICENSE` and all package
 metadata now record that decision. Model/dataset/reference licenses remain
 separate; source packaging grants no extra rights in those assets.
@@ -108,3 +113,17 @@ compressed evidence. That snapshot predates the owner-approved license commit;
 its original null-license manifest remains historical rather than being relabelled.
 Neither check proves the final release candidate, other platforms' build products,
 all model regressions, bitwise native binary identity or stable publication.
+
+
+## Accepted version 1 artifacts
+
+Source reproduction run `47434817441` at the accepted `bac7968` release passed
+independent duplicate packaging, checksums and extracted-source rebuild/API HTML
+generation. The downloaded archive additionally matches all 493 tracked Git
+blobs/kinds/executable modes and source fingerprint
+`dfb1a7b98acbde076080d94b2e6e7a392b88ed5db32f5d13a5365e8ba4818094`.
+The published `v1.0.0` release supplies that archive, original source manifest,
+versioned API HTML ZIP, full qualification tarball and `SHA256SUMS`. Every asset
+was downloaded from the published destination and checked byte-for-byte.
+The tagged source's pre-publication preparation notes are supplemented by its
+final release qualification bundle and publication record, not retroactively rewritten.

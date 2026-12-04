@@ -37,9 +37,11 @@ must pass differential tests against scalar references on native hardware.
 
 ## Scope and licensing
 
-The project is in its provisional SDK stage. Do not claim model or architecture
-support until its full path passes integration tests. Public interfaces remain
-provisional. On 2026-12-04 the project owner approved Apache-2.0 for the repository;
+The 1.0.0 source SDK is accepted and published. Its tag and attached qualification
+evidence define the stable scope, as described in the support policy.
+Do not claim model or architecture support until its full path passes integration
+tests. Changes follow the API/versioning policy and snapshot review gate. On 2026-12-04 the project owner approved Apache-2.0 for the repository;
 the complete text is in [LICENSE](LICENSE), and all workspace packages inherit
 that license metadata. Dependencies, model files, datasets and reference assets
-retain their own licenses. Publishing stays disabled pending release qualification.
+retain their own licenses. Registry package publishing stays disabled for the
+source SDK; versioned source/API assets require release qualification.

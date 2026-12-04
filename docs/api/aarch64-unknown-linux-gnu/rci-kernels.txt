@@ -1,0 +1,491 @@
+pub mod rci_kernels
+pub use rci_kernels::AttentionError
+pub use rci_kernels::CausalConfig
+pub mod rci_kernels::registry
+pub enum rci_kernels::registry::Backend
+pub rci_kernels::registry::Backend::Scalar
+pub rci_kernels::registry::Backend::Simd
+impl core::clone::Clone for rci_kernels::registry::Backend
+pub fn rci_kernels::registry::Backend::clone(&self) -> rci_kernels::registry::Backend
+impl core::cmp::Eq for rci_kernels::registry::Backend
+impl core::cmp::PartialEq for rci_kernels::registry::Backend
+pub fn rci_kernels::registry::Backend::eq(&self, other: &rci_kernels::registry::Backend) -> bool
+impl core::fmt::Debug for rci_kernels::registry::Backend
+pub fn rci_kernels::registry::Backend::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_kernels::registry::Backend
+impl core::marker::StructuralPartialEq for rci_kernels::registry::Backend
+impl serde_core::ser::Serialize for rci_kernels::registry::Backend
+pub fn rci_kernels::registry::Backend::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_kernels::registry::Backend
+impl core::marker::Send for rci_kernels::registry::Backend
+impl core::marker::Sync for rci_kernels::registry::Backend
+impl core::marker::Unpin for rci_kernels::registry::Backend
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::Backend
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::Backend
+pub enum rci_kernels::registry::LayoutSupport
+pub rci_kernels::registry::LayoutSupport::AnyValidated
+pub rci_kernels::registry::LayoutSupport::Contiguous
+impl core::clone::Clone for rci_kernels::registry::LayoutSupport
+pub fn rci_kernels::registry::LayoutSupport::clone(&self) -> rci_kernels::registry::LayoutSupport
+impl core::cmp::Eq for rci_kernels::registry::LayoutSupport
+impl core::cmp::PartialEq for rci_kernels::registry::LayoutSupport
+pub fn rci_kernels::registry::LayoutSupport::eq(&self, other: &rci_kernels::registry::LayoutSupport) -> bool
+impl core::fmt::Debug for rci_kernels::registry::LayoutSupport
+pub fn rci_kernels::registry::LayoutSupport::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_kernels::registry::LayoutSupport
+impl core::marker::StructuralPartialEq for rci_kernels::registry::LayoutSupport
+impl serde_core::ser::Serialize for rci_kernels::registry::LayoutSupport
+pub fn rci_kernels::registry::LayoutSupport::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_kernels::registry::LayoutSupport
+impl core::marker::Send for rci_kernels::registry::LayoutSupport
+impl core::marker::Sync for rci_kernels::registry::LayoutSupport
+impl core::marker::Unpin for rci_kernels::registry::LayoutSupport
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::LayoutSupport
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::LayoutSupport
+pub enum rci_kernels::registry::Operation
+pub rci_kernels::registry::Operation::Add
+pub rci_kernels::registry::Operation::AddRows
+pub rci_kernels::registry::Operation::CausalAttention
+pub rci_kernels::registry::Operation::Dot
+pub rci_kernels::registry::Operation::Embedding
+pub rci_kernels::registry::Operation::Gemm
+pub rci_kernels::registry::Operation::Gemv
+pub rci_kernels::registry::Operation::Multiply
+pub rci_kernels::registry::Operation::OnlineAttention
+pub rci_kernels::registry::Operation::Reshape
+pub rci_kernels::registry::Operation::RmsNorm
+pub rci_kernels::registry::Operation::RmsNormRows
+pub rci_kernels::registry::Operation::Rope
+pub rci_kernels::registry::Operation::Scale
+pub rci_kernels::registry::Operation::Silu
+pub rci_kernels::registry::Operation::Softmax
+pub rci_kernels::registry::Operation::SwiGlu
+pub rci_kernels::registry::Operation::SwiGluRows
+impl core::clone::Clone for rci_kernels::registry::Operation
+pub fn rci_kernels::registry::Operation::clone(&self) -> rci_kernels::registry::Operation
+impl core::cmp::Eq for rci_kernels::registry::Operation
+impl core::cmp::PartialEq for rci_kernels::registry::Operation
+pub fn rci_kernels::registry::Operation::eq(&self, other: &rci_kernels::registry::Operation) -> bool
+impl core::fmt::Debug for rci_kernels::registry::Operation
+pub fn rci_kernels::registry::Operation::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_kernels::registry::Operation
+impl core::marker::StructuralPartialEq for rci_kernels::registry::Operation
+impl serde_core::ser::Serialize for rci_kernels::registry::Operation
+pub fn rci_kernels::registry::Operation::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_kernels::registry::Operation
+impl core::marker::Send for rci_kernels::registry::Operation
+impl core::marker::Sync for rci_kernels::registry::Operation
+impl core::marker::Unpin for rci_kernels::registry::Operation
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::Operation
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::Operation
+pub enum rci_kernels::registry::Precision
+pub rci_kernels::registry::Precision::F32
+pub rci_kernels::registry::Precision::F64
+impl core::clone::Clone for rci_kernels::registry::Precision
+pub fn rci_kernels::registry::Precision::clone(&self) -> rci_kernels::registry::Precision
+impl core::cmp::Eq for rci_kernels::registry::Precision
+impl core::cmp::PartialEq for rci_kernels::registry::Precision
+pub fn rci_kernels::registry::Precision::eq(&self, other: &rci_kernels::registry::Precision) -> bool
+impl core::fmt::Debug for rci_kernels::registry::Precision
+pub fn rci_kernels::registry::Precision::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_kernels::registry::Precision
+impl core::marker::StructuralPartialEq for rci_kernels::registry::Precision
+impl serde_core::ser::Serialize for rci_kernels::registry::Precision
+pub fn rci_kernels::registry::Precision::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_kernels::registry::Precision
+impl core::marker::Send for rci_kernels::registry::Precision
+impl core::marker::Sync for rci_kernels::registry::Precision
+impl core::marker::Unpin for rci_kernels::registry::Precision
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::Precision
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::Precision
+pub enum rci_kernels::registry::Rejection
+pub rci_kernels::registry::Rejection::Alignment
+pub rci_kernels::registry::Rejection::Architecture
+pub rci_kernels::registry::Rejection::FeatureNotUsable(&'static str)
+pub rci_kernels::registry::Rejection::Layout
+pub rci_kernels::registry::Rejection::Shape
+pub rci_kernels::registry::Rejection::WorkspaceUnavailable
+impl core::clone::Clone for rci_kernels::registry::Rejection
+pub fn rci_kernels::registry::Rejection::clone(&self) -> rci_kernels::registry::Rejection
+impl core::cmp::Eq for rci_kernels::registry::Rejection
+impl core::cmp::PartialEq for rci_kernels::registry::Rejection
+pub fn rci_kernels::registry::Rejection::eq(&self, other: &rci_kernels::registry::Rejection) -> bool
+impl core::fmt::Debug for rci_kernels::registry::Rejection
+pub fn rci_kernels::registry::Rejection::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_kernels::registry::Rejection
+impl serde_core::ser::Serialize for rci_kernels::registry::Rejection
+pub fn rci_kernels::registry::Rejection::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_kernels::registry::Rejection
+impl core::marker::Send for rci_kernels::registry::Rejection
+impl core::marker::Sync for rci_kernels::registry::Rejection
+impl core::marker::Unpin for rci_kernels::registry::Rejection
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::Rejection
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::Rejection
+pub enum rci_kernels::registry::Request<'a, 'data>
+pub rci_kernels::registry::Request::Add
+pub rci_kernels::registry::Request::Add::a: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Add::b: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Add::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::AddRows
+pub rci_kernels::registry::Request::AddRows::a: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::AddRows::b: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::AddRows::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::CausalAttention
+pub rci_kernels::registry::Request::CausalAttention::config: rci_attention::CausalConfig
+pub rci_kernels::registry::Request::CausalAttention::k: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::CausalAttention::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::CausalAttention::q: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::CausalAttention::v: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::CausalAttention::workspace: &'a mut [f64]
+pub rci_kernels::registry::Request::Dot
+pub rci_kernels::registry::Request::Dot::a: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Dot::b: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Embedding
+pub rci_kernels::registry::Request::Embedding::ids: &'a [u32]
+pub rci_kernels::registry::Request::Embedding::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::Embedding::table: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Gemm
+pub rci_kernels::registry::Request::Gemm::a: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Gemm::b: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Gemm::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::Gemv
+pub rci_kernels::registry::Request::Gemv::a: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Gemv::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::Gemv::x: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Multiply
+pub rci_kernels::registry::Request::Multiply::a: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Multiply::b: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Multiply::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::OnlineAttention
+pub rci_kernels::registry::Request::OnlineAttention::config: rci_attention::CausalConfig
+pub rci_kernels::registry::Request::OnlineAttention::k: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::OnlineAttention::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::OnlineAttention::q: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::OnlineAttention::v: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::OnlineAttention::workspace: &'a mut [f64]
+pub rci_kernels::registry::Request::Reshape
+pub rci_kernels::registry::Request::Reshape::input: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Reshape::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::RmsNorm
+pub rci_kernels::registry::Request::RmsNorm::epsilon: f32
+pub rci_kernels::registry::Request::RmsNorm::input: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::RmsNorm::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::RmsNorm::weight: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::RmsNormRows
+pub rci_kernels::registry::Request::RmsNormRows::epsilon: f32
+pub rci_kernels::registry::Request::RmsNormRows::input: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::RmsNormRows::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::RmsNormRows::weight: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Rope
+pub rci_kernels::registry::Request::Rope::config: rci_kernels::rope::RopeConfig
+pub rci_kernels::registry::Request::Rope::input: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Rope::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::Rope::positions: rci_kernels::rope::RopePositions<'a>
+pub rci_kernels::registry::Request::Scale
+pub rci_kernels::registry::Request::Scale::factor: f32
+pub rci_kernels::registry::Request::Scale::input: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Scale::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::Silu
+pub rci_kernels::registry::Request::Silu::input: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Silu::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::Softmax
+pub rci_kernels::registry::Request::Softmax::input: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::Softmax::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::SwiGlu
+pub rci_kernels::registry::Request::SwiGlu::gate: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::SwiGlu::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::SwiGlu::up: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::SwiGluRows
+pub rci_kernels::registry::Request::SwiGluRows::gate: &'a rci_tensor::view::TensorView<'data, f32>
+pub rci_kernels::registry::Request::SwiGluRows::out: &'a mut rci_tensor::view::TensorViewMut<'data, f32>
+pub rci_kernels::registry::Request::SwiGluRows::up: &'a rci_tensor::view::TensorView<'data, f32>
+impl rci_kernels::registry::Request<'_, '_>
+pub fn rci_kernels::registry::Request<'_, '_>::operation(&self) -> rci_kernels::registry::Operation
+impl<'a, 'data> core::marker::Freeze for rci_kernels::registry::Request<'a, 'data>
+impl<'a, 'data> core::marker::Send for rci_kernels::registry::Request<'a, 'data>
+impl<'a, 'data> core::marker::Sync for rci_kernels::registry::Request<'a, 'data>
+impl<'a, 'data> core::marker::Unpin for rci_kernels::registry::Request<'a, 'data>
+impl<'a, 'data> core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::Request<'a, 'data>
+impl<'a, 'data> !core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::Request<'a, 'data>
+pub enum rci_kernels::registry::Threading
+pub rci_kernels::registry::Threading::SingleThreaded
+impl core::clone::Clone for rci_kernels::registry::Threading
+pub fn rci_kernels::registry::Threading::clone(&self) -> rci_kernels::registry::Threading
+impl core::cmp::Eq for rci_kernels::registry::Threading
+impl core::cmp::PartialEq for rci_kernels::registry::Threading
+pub fn rci_kernels::registry::Threading::eq(&self, other: &rci_kernels::registry::Threading) -> bool
+impl core::fmt::Debug for rci_kernels::registry::Threading
+pub fn rci_kernels::registry::Threading::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_kernels::registry::Threading
+impl core::marker::StructuralPartialEq for rci_kernels::registry::Threading
+impl serde_core::ser::Serialize for rci_kernels::registry::Threading
+pub fn rci_kernels::registry::Threading::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_kernels::registry::Threading
+impl core::marker::Send for rci_kernels::registry::Threading
+impl core::marker::Sync for rci_kernels::registry::Threading
+impl core::marker::Unpin for rci_kernels::registry::Threading
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::Threading
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::Threading
+pub struct rci_kernels::registry::CandidateReport
+pub rci_kernels::registry::CandidateReport::eligible: bool
+pub rci_kernels::registry::CandidateReport::id: &'static str
+pub rci_kernels::registry::CandidateReport::rejections: alloc::vec::Vec<rci_kernels::registry::Rejection>
+impl core::clone::Clone for rci_kernels::registry::CandidateReport
+pub fn rci_kernels::registry::CandidateReport::clone(&self) -> rci_kernels::registry::CandidateReport
+impl core::fmt::Debug for rci_kernels::registry::CandidateReport
+pub fn rci_kernels::registry::CandidateReport::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_kernels::registry::CandidateReport
+pub fn rci_kernels::registry::CandidateReport::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_kernels::registry::CandidateReport
+impl core::marker::Send for rci_kernels::registry::CandidateReport
+impl core::marker::Sync for rci_kernels::registry::CandidateReport
+impl core::marker::Unpin for rci_kernels::registry::CandidateReport
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::CandidateReport
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::CandidateReport
+pub struct rci_kernels::registry::DispatchResult
+pub rci_kernels::registry::DispatchResult::report: rci_kernels::registry::SelectionReport
+pub rci_kernels::registry::DispatchResult::scalar_value: core::option::Option<f32>
+impl core::fmt::Debug for rci_kernels::registry::DispatchResult
+pub fn rci_kernels::registry::DispatchResult::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_kernels::registry::DispatchResult
+impl core::marker::Send for rci_kernels::registry::DispatchResult
+impl core::marker::Sync for rci_kernels::registry::DispatchResult
+impl core::marker::Unpin for rci_kernels::registry::DispatchResult
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::DispatchResult
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::DispatchResult
+pub struct rci_kernels::registry::KernelDescriptor
+pub rci_kernels::registry::KernelDescriptor::accepts_empty: bool
+pub rci_kernels::registry::KernelDescriptor::accumulation: rci_kernels::registry::Precision
+pub rci_kernels::registry::KernelDescriptor::alignment: usize
+pub rci_kernels::registry::KernelDescriptor::architecture: core::option::Option<rci_hardware::Architecture>
+pub rci_kernels::registry::KernelDescriptor::backend: rci_kernels::registry::Backend
+pub rci_kernels::registry::KernelDescriptor::dtype: rci_kernels::registry::Precision
+pub rci_kernels::registry::KernelDescriptor::id: &'static str
+pub rci_kernels::registry::KernelDescriptor::layouts: rci_kernels::registry::LayoutSupport
+pub rci_kernels::registry::KernelDescriptor::minimum_dimensions: &'static [usize]
+pub rci_kernels::registry::KernelDescriptor::operation: rci_kernels::registry::Operation
+pub rci_kernels::registry::KernelDescriptor::priority: u32
+pub rci_kernels::registry::KernelDescriptor::reduction_multiple: usize
+pub rci_kernels::registry::KernelDescriptor::required_features: &'static [&'static str]
+pub rci_kernels::registry::KernelDescriptor::stack_payload_bytes: usize
+pub rci_kernels::registry::KernelDescriptor::threading: rci_kernels::registry::Threading
+pub rci_kernels::registry::KernelDescriptor::workspace_bytes: usize
+impl core::clone::Clone for rci_kernels::registry::KernelDescriptor
+pub fn rci_kernels::registry::KernelDescriptor::clone(&self) -> rci_kernels::registry::KernelDescriptor
+impl core::fmt::Debug for rci_kernels::registry::KernelDescriptor
+pub fn rci_kernels::registry::KernelDescriptor::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_kernels::registry::KernelDescriptor
+pub fn rci_kernels::registry::KernelDescriptor::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_kernels::registry::KernelDescriptor
+impl core::marker::Send for rci_kernels::registry::KernelDescriptor
+impl core::marker::Sync for rci_kernels::registry::KernelDescriptor
+impl core::marker::Unpin for rci_kernels::registry::KernelDescriptor
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::KernelDescriptor
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::KernelDescriptor
+pub struct rci_kernels::registry::KernelRegistry
+impl rci_kernels::registry::KernelRegistry
+pub fn rci_kernels::registry::KernelRegistry::descriptors(&self) -> impl core::iter::traits::iterator::Iterator<Item = &rci_kernels::registry::KernelDescriptor>
+pub fn rci_kernels::registry::KernelRegistry::hardware_info(&self) -> &rci_hardware::HardwareInfo
+pub fn rci_kernels::registry::KernelRegistry::new() -> Self
+pub fn rci_kernels::registry::KernelRegistry::run(&self, request: rci_kernels::registry::Request<'_, '_>) -> core::result::Result<rci_kernels::registry::DispatchResult, rci_kernels::KernelError>
+pub fn rci_kernels::registry::KernelRegistry::scalar() -> Self
+pub fn rci_kernels::registry::KernelRegistry::select(&self, request: &rci_kernels::registry::Request<'_, '_>) -> core::result::Result<rci_kernels::registry::SelectionReport, rci_kernels::KernelError>
+impl core::default::Default for rci_kernels::registry::KernelRegistry
+pub fn rci_kernels::registry::KernelRegistry::default() -> Self
+impl core::marker::Freeze for rci_kernels::registry::KernelRegistry
+impl core::marker::Send for rci_kernels::registry::KernelRegistry
+impl core::marker::Sync for rci_kernels::registry::KernelRegistry
+impl core::marker::Unpin for rci_kernels::registry::KernelRegistry
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::KernelRegistry
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::KernelRegistry
+pub struct rci_kernels::registry::SelectionReport
+pub rci_kernels::registry::SelectionReport::candidates: alloc::vec::Vec<rci_kernels::registry::CandidateReport>
+pub rci_kernels::registry::SelectionReport::operation: rci_kernels::registry::Operation
+pub rci_kernels::registry::SelectionReport::selected: rci_kernels::registry::KernelDescriptor
+pub rci_kernels::registry::SelectionReport::workload: rci_kernels::registry::Workload
+pub rci_kernels::registry::SelectionReport::workspace_bytes: usize
+impl core::clone::Clone for rci_kernels::registry::SelectionReport
+pub fn rci_kernels::registry::SelectionReport::clone(&self) -> rci_kernels::registry::SelectionReport
+impl core::fmt::Debug for rci_kernels::registry::SelectionReport
+pub fn rci_kernels::registry::SelectionReport::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_kernels::registry::SelectionReport
+pub fn rci_kernels::registry::SelectionReport::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_kernels::registry::SelectionReport
+impl core::marker::Send for rci_kernels::registry::SelectionReport
+impl core::marker::Sync for rci_kernels::registry::SelectionReport
+impl core::marker::Unpin for rci_kernels::registry::SelectionReport
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::SelectionReport
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::SelectionReport
+pub struct rci_kernels::registry::Workload
+pub rci_kernels::registry::Workload::dimensions: alloc::vec::Vec<usize>
+pub rci_kernels::registry::Workload::reduction_size: usize
+impl core::clone::Clone for rci_kernels::registry::Workload
+pub fn rci_kernels::registry::Workload::clone(&self) -> rci_kernels::registry::Workload
+impl core::fmt::Debug for rci_kernels::registry::Workload
+pub fn rci_kernels::registry::Workload::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_kernels::registry::Workload
+pub fn rci_kernels::registry::Workload::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_kernels::registry::Workload
+impl core::marker::Send for rci_kernels::registry::Workload
+impl core::marker::Sync for rci_kernels::registry::Workload
+impl core::marker::Unpin for rci_kernels::registry::Workload
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::registry::Workload
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::registry::Workload
+pub mod rci_kernels::rope
+pub enum rci_kernels::rope::RopeLayout
+pub rci_kernels::rope::RopeLayout::Interleaved
+pub rci_kernels::rope::RopeLayout::SplitHalf
+impl core::clone::Clone for rci_kernels::rope::RopeLayout
+pub fn rci_kernels::rope::RopeLayout::clone(&self) -> rci_kernels::rope::RopeLayout
+impl core::cmp::Eq for rci_kernels::rope::RopeLayout
+impl core::cmp::PartialEq for rci_kernels::rope::RopeLayout
+pub fn rci_kernels::rope::RopeLayout::eq(&self, other: &rci_kernels::rope::RopeLayout) -> bool
+impl core::fmt::Debug for rci_kernels::rope::RopeLayout
+pub fn rci_kernels::rope::RopeLayout::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_kernels::rope::RopeLayout
+impl core::marker::StructuralPartialEq for rci_kernels::rope::RopeLayout
+impl serde_core::ser::Serialize for rci_kernels::rope::RopeLayout
+pub fn rci_kernels::rope::RopeLayout::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_kernels::rope::RopeLayout
+impl core::marker::Send for rci_kernels::rope::RopeLayout
+impl core::marker::Sync for rci_kernels::rope::RopeLayout
+impl core::marker::Unpin for rci_kernels::rope::RopeLayout
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::rope::RopeLayout
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::rope::RopeLayout
+pub enum rci_kernels::rope::RopePositions<'a>
+pub rci_kernels::rope::RopePositions::Contiguous
+pub rci_kernels::rope::RopePositions::Contiguous::start: u32
+pub rci_kernels::rope::RopePositions::Explicit(&'a [u32])
+impl<'a> core::clone::Clone for rci_kernels::rope::RopePositions<'a>
+pub fn rci_kernels::rope::RopePositions<'a>::clone(&self) -> rci_kernels::rope::RopePositions<'a>
+impl<'a> core::fmt::Debug for rci_kernels::rope::RopePositions<'a>
+pub fn rci_kernels::rope::RopePositions<'a>::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Copy for rci_kernels::rope::RopePositions<'a>
+impl<'a> core::marker::Freeze for rci_kernels::rope::RopePositions<'a>
+impl<'a> core::marker::Send for rci_kernels::rope::RopePositions<'a>
+impl<'a> core::marker::Sync for rci_kernels::rope::RopePositions<'a>
+impl<'a> core::marker::Unpin for rci_kernels::rope::RopePositions<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for rci_kernels::rope::RopePositions<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for rci_kernels::rope::RopePositions<'a>
+pub struct rci_kernels::rope::RopeConfig
+impl rci_kernels::rope::RopeConfig
+pub fn rci_kernels::rope::RopeConfig::base(&self) -> f32
+pub fn rci_kernels::rope::RopeConfig::context_length(&self) -> u32
+pub fn rci_kernels::rope::RopeConfig::layout(&self) -> rci_kernels::rope::RopeLayout
+pub fn rci_kernels::rope::RopeConfig::new(rotary_width: usize, base: f32, position_scale: f32, context_length: u32, layout: rci_kernels::rope::RopeLayout) -> core::result::Result<Self, rci_kernels::KernelError>
+pub fn rci_kernels::rope::RopeConfig::position_scale(&self) -> f32
+pub fn rci_kernels::rope::RopeConfig::rotary_width(&self) -> usize
+pub fn rci_kernels::rope::RopeConfig::validate(&self, shape: &rci_tensor::metadata::TensorShape, positions: rci_kernels::rope::RopePositions<'_>) -> core::result::Result<[usize; 3], rci_kernels::KernelError>
+impl core::clone::Clone for rci_kernels::rope::RopeConfig
+pub fn rci_kernels::rope::RopeConfig::clone(&self) -> rci_kernels::rope::RopeConfig
+impl core::fmt::Debug for rci_kernels::rope::RopeConfig
+pub fn rci_kernels::rope::RopeConfig::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_kernels::rope::RopeConfig
+impl serde_core::ser::Serialize for rci_kernels::rope::RopeConfig
+pub fn rci_kernels::rope::RopeConfig::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_kernels::rope::RopeConfig
+impl core::marker::Send for rci_kernels::rope::RopeConfig
+impl core::marker::Sync for rci_kernels::rope::RopeConfig
+impl core::marker::Unpin for rci_kernels::rope::RopeConfig
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::rope::RopeConfig
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::rope::RopeConfig
+pub mod rci_kernels::rows
+pub fn rci_kernels::rows::add(a: &rci_tensor::view::TensorView<'_, f32>, b: &rci_tensor::view::TensorView<'_, f32>, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub fn rci_kernels::rows::reshape(input: &rci_tensor::view::TensorView<'_, f32>, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub fn rci_kernels::rows::rms_norm(input: &rci_tensor::view::TensorView<'_, f32>, weight: &rci_tensor::view::TensorView<'_, f32>, epsilon: f32, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub fn rci_kernels::rows::swiglu(gate: &rci_tensor::view::TensorView<'_, f32>, up: &rci_tensor::view::TensorView<'_, f32>, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub mod rci_kernels::scalar
+pub enum rci_kernels::scalar::BinaryOp
+pub rci_kernels::scalar::BinaryOp::Add
+pub rci_kernels::scalar::BinaryOp::Multiply
+impl core::clone::Clone for rci_kernels::scalar::BinaryOp
+pub fn rci_kernels::scalar::BinaryOp::clone(&self) -> rci_kernels::scalar::BinaryOp
+impl core::cmp::Eq for rci_kernels::scalar::BinaryOp
+impl core::cmp::PartialEq for rci_kernels::scalar::BinaryOp
+pub fn rci_kernels::scalar::BinaryOp::eq(&self, other: &rci_kernels::scalar::BinaryOp) -> bool
+impl core::fmt::Debug for rci_kernels::scalar::BinaryOp
+pub fn rci_kernels::scalar::BinaryOp::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_kernels::scalar::BinaryOp
+impl core::marker::StructuralPartialEq for rci_kernels::scalar::BinaryOp
+impl core::marker::Freeze for rci_kernels::scalar::BinaryOp
+impl core::marker::Send for rci_kernels::scalar::BinaryOp
+impl core::marker::Sync for rci_kernels::scalar::BinaryOp
+impl core::marker::Unpin for rci_kernels::scalar::BinaryOp
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::scalar::BinaryOp
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::scalar::BinaryOp
+pub fn rci_kernels::scalar::dot(a: &rci_tensor::view::TensorView<'_, f32>, b: &rci_tensor::view::TensorView<'_, f32>) -> core::result::Result<f32, rci_kernels::KernelError>
+pub fn rci_kernels::scalar::elementwise(operation: rci_kernels::scalar::BinaryOp, a: &rci_tensor::view::TensorView<'_, f32>, b: &rci_tensor::view::TensorView<'_, f32>, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub fn rci_kernels::scalar::embedding(table: &rci_tensor::view::TensorView<'_, f32>, ids: &[u32], out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub fn rci_kernels::scalar::gemm(a: &rci_tensor::view::TensorView<'_, f32>, b: &rci_tensor::view::TensorView<'_, f32>, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub fn rci_kernels::scalar::gemv(a: &rci_tensor::view::TensorView<'_, f32>, x: &rci_tensor::view::TensorView<'_, f32>, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub fn rci_kernels::scalar::rms_norm(input: &rci_tensor::view::TensorView<'_, f32>, weight: &rci_tensor::view::TensorView<'_, f32>, epsilon: f32, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub fn rci_kernels::scalar::rope(input: &rci_tensor::view::TensorView<'_, f32>, positions: rci_kernels::rope::RopePositions<'_>, config: rci_kernels::rope::RopeConfig, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub fn rci_kernels::scalar::scale(input: &rci_tensor::view::TensorView<'_, f32>, factor: f32, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub fn rci_kernels::scalar::silu(input: &rci_tensor::view::TensorView<'_, f32>, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub fn rci_kernels::scalar::softmax(input: &rci_tensor::view::TensorView<'_, f32>, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub fn rci_kernels::scalar::swiglu(gate: &rci_tensor::view::TensorView<'_, f32>, up: &rci_tensor::view::TensorView<'_, f32>, out: &mut rci_tensor::view::TensorViewMut<'_, f32>) -> core::result::Result<(), rci_kernels::KernelError>
+pub mod rci_kernels::simd
+pub struct rci_kernels::simd::PackedGemmProfile
+pub rci_kernels::simd::PackedGemmProfile::compute_ns: u128
+pub rci_kernels::simd::PackedGemmProfile::packing_ns: u128
+pub rci_kernels::simd::PackedGemmProfile::panels: usize
+impl core::default::Default for rci_kernels::simd::PackedGemmProfile
+pub fn rci_kernels::simd::PackedGemmProfile::default() -> rci_kernels::simd::PackedGemmProfile
+impl core::fmt::Debug for rci_kernels::simd::PackedGemmProfile
+pub fn rci_kernels::simd::PackedGemmProfile::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_kernels::simd::PackedGemmProfile
+impl core::marker::Send for rci_kernels::simd::PackedGemmProfile
+impl core::marker::Sync for rci_kernels::simd::PackedGemmProfile
+impl core::marker::Unpin for rci_kernels::simd::PackedGemmProfile
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::simd::PackedGemmProfile
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::simd::PackedGemmProfile
+pub const rci_kernels::simd::PACKED_STACK_BYTES: usize
+pub fn rci_kernels::simd::available() -> bool
+pub fn rci_kernels::simd::profile_packed(request: rci_kernels::registry::Request<'_, '_>) -> core::result::Result<rci_kernels::simd::PackedGemmProfile, rci_kernels::KernelError>
+pub fn rci_kernels::simd::run(request: rci_kernels::registry::Request<'_, '_>) -> core::result::Result<core::option::Option<f32>, rci_kernels::KernelError>
+pub fn rci_kernels::simd::run_packed(request: rci_kernels::registry::Request<'_, '_>) -> core::result::Result<core::option::Option<f32>, rci_kernels::KernelError>
+pub enum rci_kernels::KernelError
+pub rci_kernels::KernelError::AllMaskedSoftmax
+pub rci_kernels::KernelError::Attention(rci_attention::AttentionError)
+pub rci_kernels::KernelError::InvalidEmbeddingId
+pub rci_kernels::KernelError::InvalidEmbeddingId::id: u32
+pub rci_kernels::KernelError::InvalidEmbeddingId::index: usize
+pub rci_kernels::KernelError::InvalidEmbeddingId::vocabulary: usize
+pub rci_kernels::KernelError::InvalidEpsilon
+pub rci_kernels::KernelError::InvalidLayout
+pub rci_kernels::KernelError::InvalidLayout::operation: &'static str
+pub rci_kernels::KernelError::InvalidRank
+pub rci_kernels::KernelError::InvalidRank::actual: usize
+pub rci_kernels::KernelError::InvalidRank::expected: usize
+pub rci_kernels::KernelError::InvalidRank::operand: &'static str
+pub rci_kernels::KernelError::InvalidRopeConfig(&'static str)
+pub rci_kernels::KernelError::InvalidRopePosition
+pub rci_kernels::KernelError::InvalidRopePosition::context: u32
+pub rci_kernels::KernelError::InvalidRopePosition::index: usize
+pub rci_kernels::KernelError::InvalidRopePosition::position: u32
+pub rci_kernels::KernelError::InvalidSoftmaxValue
+pub rci_kernels::KernelError::InvalidSoftmaxValue::index: usize
+pub rci_kernels::KernelError::KernelUnavailable
+pub rci_kernels::KernelError::RopePositionOverflow
+pub rci_kernels::KernelError::ShapeMismatch
+pub rci_kernels::KernelError::ShapeMismatch::operation: &'static str
+impl core::clone::Clone for rci_kernels::KernelError
+pub fn rci_kernels::KernelError::clone(&self) -> rci_kernels::KernelError
+impl core::cmp::Eq for rci_kernels::KernelError
+impl core::cmp::PartialEq for rci_kernels::KernelError
+pub fn rci_kernels::KernelError::eq(&self, other: &rci_kernels::KernelError) -> bool
+impl core::convert::From<rci_attention::AttentionError> for rci_kernels::KernelError
+pub fn rci_kernels::KernelError::from(source: rci_attention::AttentionError) -> Self
+impl core::error::Error for rci_kernels::KernelError
+pub fn rci_kernels::KernelError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_kernels::KernelError
+pub fn rci_kernels::KernelError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_kernels::KernelError
+pub fn rci_kernels::KernelError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_kernels::KernelError
+impl core::marker::Freeze for rci_kernels::KernelError
+impl core::marker::Send for rci_kernels::KernelError
+impl core::marker::Sync for rci_kernels::KernelError
+impl core::marker::Unpin for rci_kernels::KernelError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_kernels::KernelError
+impl core::panic::unwind_safe::UnwindSafe for rci_kernels::KernelError

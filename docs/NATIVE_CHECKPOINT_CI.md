@@ -110,3 +110,14 @@ Both reports identify Rust source fingerprint
 This proves the listed trained-model regressions on these native hosts, including
 the longer hybrid/window transitions. It does not retroactively rerun the
 independent mathematical oracles or establish speed/quality on arbitrary CPUs.
+
+
+## Accepted version 1 source snapshot
+
+Release `v1.0.0` at `bac79680ae7049f9cc230726d975fe25ef29f07e` passed all four
+native jobs in run `47434817385`. Both hosts verified all seven exact artifacts,
+all eight trained integration harnesses, 80 shared-admission cases and 16,896
+selected intermediate values, including actual GGUF v3 headers and exact repeated
+full logits after reset. Complete raw evidence is preserved in the published
+qualification bundle; see [publication verification](qualification/v1.0.0-release.json).
+Earlier snapshots above retain their own identities rather than being relabelled.

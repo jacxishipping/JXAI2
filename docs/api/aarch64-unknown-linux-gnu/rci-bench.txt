@@ -1,0 +1,236 @@
+pub mod rci_bench
+pub enum rci_bench::BenchError
+pub rci_bench::BenchError::AllocationFailed
+pub rci_bench::BenchError::InvalidConfig(&'static str)
+pub rci_bench::BenchError::Kernel(rci_kernels::KernelError)
+pub rci_bench::BenchError::Tensor(rci_tensor::TensorError)
+pub rci_bench::BenchError::TimerResolution
+pub rci_bench::BenchError::VerificationFailed
+pub rci_bench::BenchError::VerificationFailed::actual: f32
+pub rci_bench::BenchError::VerificationFailed::expected: f64
+pub rci_bench::BenchError::VerificationFailed::index: usize
+impl core::convert::From<rci_kernels::KernelError> for rci_bench::BenchError
+pub fn rci_bench::BenchError::from(e: rci_kernels::KernelError) -> Self
+impl core::convert::From<rci_tensor::TensorError> for rci_bench::BenchError
+pub fn rci_bench::BenchError::from(e: rci_tensor::TensorError) -> Self
+impl core::error::Error for rci_bench::BenchError
+impl core::fmt::Debug for rci_bench::BenchError
+pub fn rci_bench::BenchError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_bench::BenchError
+pub fn rci_bench::BenchError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_bench::BenchError
+impl core::marker::Send for rci_bench::BenchError
+impl core::marker::Sync for rci_bench::BenchError
+impl core::marker::Unpin for rci_bench::BenchError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_bench::BenchError
+impl core::panic::unwind_safe::UnwindSafe for rci_bench::BenchError
+pub enum rci_bench::BenchOperation
+pub rci_bench::BenchOperation::Gemm
+pub rci_bench::BenchOperation::Gemv
+impl core::clone::Clone for rci_bench::BenchOperation
+pub fn rci_bench::BenchOperation::clone(&self) -> rci_bench::BenchOperation
+impl core::cmp::Eq for rci_bench::BenchOperation
+impl core::cmp::PartialEq for rci_bench::BenchOperation
+pub fn rci_bench::BenchOperation::eq(&self, other: &rci_bench::BenchOperation) -> bool
+impl core::fmt::Debug for rci_bench::BenchOperation
+pub fn rci_bench::BenchOperation::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_bench::BenchOperation
+impl core::marker::StructuralPartialEq for rci_bench::BenchOperation
+impl serde_core::ser::Serialize for rci_bench::BenchOperation
+pub fn rci_bench::BenchOperation::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_bench::BenchOperation
+impl core::marker::Send for rci_bench::BenchOperation
+impl core::marker::Sync for rci_bench::BenchOperation
+impl core::marker::Unpin for rci_bench::BenchOperation
+impl core::panic::unwind_safe::RefUnwindSafe for rci_bench::BenchOperation
+impl core::panic::unwind_safe::UnwindSafe for rci_bench::BenchOperation
+pub struct rci_bench::BenchmarkConfig
+pub rci_bench::BenchmarkConfig::k: usize
+pub rci_bench::BenchmarkConfig::m: usize
+pub rci_bench::BenchmarkConfig::max_buffer_bytes: u64
+pub rci_bench::BenchmarkConfig::measured_runs: u32
+pub rci_bench::BenchmarkConfig::n: usize
+pub rci_bench::BenchmarkConfig::operation: rci_bench::BenchOperation
+pub rci_bench::BenchmarkConfig::warmup_runs: u32
+impl rci_bench::BenchmarkConfig
+pub fn rci_bench::BenchmarkConfig::buffer_bytes(&self) -> core::result::Result<u64, rci_bench::BenchError>
+pub fn rci_bench::BenchmarkConfig::flops(&self) -> core::result::Result<u64, rci_bench::BenchError>
+pub fn rci_bench::BenchmarkConfig::validate(&self) -> core::result::Result<(), rci_bench::BenchError>
+impl core::clone::Clone for rci_bench::BenchmarkConfig
+pub fn rci_bench::BenchmarkConfig::clone(&self) -> rci_bench::BenchmarkConfig
+impl core::default::Default for rci_bench::BenchmarkConfig
+pub fn rci_bench::BenchmarkConfig::default() -> Self
+impl core::fmt::Debug for rci_bench::BenchmarkConfig
+pub fn rci_bench::BenchmarkConfig::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_bench::BenchmarkConfig
+pub fn rci_bench::BenchmarkConfig::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_bench::BenchmarkConfig
+impl core::marker::Send for rci_bench::BenchmarkConfig
+impl core::marker::Sync for rci_bench::BenchmarkConfig
+impl core::marker::Unpin for rci_bench::BenchmarkConfig
+impl core::panic::unwind_safe::RefUnwindSafe for rci_bench::BenchmarkConfig
+impl core::panic::unwind_safe::UnwindSafe for rci_bench::BenchmarkConfig
+pub struct rci_bench::BenchmarkReport
+pub rci_bench::BenchmarkReport::buffer_bytes: u64
+pub rci_bench::BenchmarkReport::build: rci_bench::BuildInfo
+pub rci_bench::BenchmarkReport::category: &'static str
+pub rci_bench::BenchmarkReport::config: rci_bench::BenchmarkConfig
+pub rci_bench::BenchmarkReport::engine: &'static str
+pub rci_bench::BenchmarkReport::engine_version: &'static str
+pub rci_bench::BenchmarkReport::environment: rci_bench::Environment
+pub rci_bench::BenchmarkReport::flops_per_run: u64
+pub rci_bench::BenchmarkReport::hardware: rci_hardware::HardwareInfo
+pub rci_bench::BenchmarkReport::input_generator: &'static str
+pub rci_bench::BenchmarkReport::input_sha256: alloc::string::String
+pub rci_bench::BenchmarkReport::measured_ns: alloc::vec::Vec<u64>
+pub rci_bench::BenchmarkReport::metrics_after: rci_bench::MetricsReport
+pub rci_bench::BenchmarkReport::metrics_before: rci_bench::MetricsReport
+pub rci_bench::BenchmarkReport::model: core::option::Option<alloc::string::String>
+pub rci_bench::BenchmarkReport::output_checksum: f64
+pub rci_bench::BenchmarkReport::preflight_kernel_runs: u32
+pub rci_bench::BenchmarkReport::reference_engine: core::option::Option<alloc::string::String>
+pub rci_bench::BenchmarkReport::schema_version: u32
+pub rci_bench::BenchmarkReport::selection: rci_kernels::registry::SelectionReport
+pub rci_bench::BenchmarkReport::statistics: rci_bench::Statistics
+pub rci_bench::BenchmarkReport::threads: u32
+pub rci_bench::BenchmarkReport::timing_scope: &'static str
+pub rci_bench::BenchmarkReport::tokens: core::option::Option<u64>
+pub rci_bench::BenchmarkReport::unix_timestamp_seconds: core::option::Option<u64>
+pub rci_bench::BenchmarkReport::verification: rci_bench::Verification
+impl core::fmt::Debug for rci_bench::BenchmarkReport
+pub fn rci_bench::BenchmarkReport::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_bench::BenchmarkReport
+pub fn rci_bench::BenchmarkReport::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_bench::BenchmarkReport
+impl core::marker::Send for rci_bench::BenchmarkReport
+impl core::marker::Sync for rci_bench::BenchmarkReport
+impl core::marker::Unpin for rci_bench::BenchmarkReport
+impl core::panic::unwind_safe::RefUnwindSafe for rci_bench::BenchmarkReport
+impl core::panic::unwind_safe::UnwindSafe for rci_bench::BenchmarkReport
+pub struct rci_bench::BenchmarkWorkload
+impl rci_bench::BenchmarkWorkload
+pub fn rci_bench::BenchmarkWorkload::input_sha256(&self) -> alloc::string::String
+pub fn rci_bench::BenchmarkWorkload::new(config: rci_bench::BenchmarkConfig) -> core::result::Result<Self, rci_bench::BenchError>
+pub fn rci_bench::BenchmarkWorkload::output_checksum(&self) -> f64
+pub fn rci_bench::BenchmarkWorkload::run(&mut self, registry: &rci_kernels::registry::KernelRegistry) -> core::result::Result<rci_kernels::registry::SelectionReport, rci_bench::BenchError>
+pub fn rci_bench::BenchmarkWorkload::run_direct(&mut self) -> core::result::Result<(), rci_bench::BenchError>
+pub fn rci_bench::BenchmarkWorkload::verify(&self) -> core::result::Result<rci_bench::Verification, rci_bench::BenchError>
+impl core::marker::Freeze for rci_bench::BenchmarkWorkload
+impl core::marker::Send for rci_bench::BenchmarkWorkload
+impl core::marker::Sync for rci_bench::BenchmarkWorkload
+impl core::marker::Unpin for rci_bench::BenchmarkWorkload
+impl core::panic::unwind_safe::RefUnwindSafe for rci_bench::BenchmarkWorkload
+impl core::panic::unwind_safe::UnwindSafe for rci_bench::BenchmarkWorkload
+pub struct rci_bench::BuildInfo
+pub rci_bench::BuildInfo::debug_assertions: bool
+pub rci_bench::BuildInfo::debug_information: &'static str
+pub rci_bench::BuildInfo::encoded_rustflags: &'static str
+pub rci_bench::BuildInfo::git_commit: &'static str
+pub rci_bench::BuildInfo::git_dirty: core::option::Option<bool>
+pub rci_bench::BuildInfo::opt_level: &'static str
+pub rci_bench::BuildInfo::profile: &'static str
+pub rci_bench::BuildInfo::profile_environment_overrides: alloc::vec::Vec<&'static str>
+pub rci_bench::BuildInfo::rustc_verbose: &'static str
+pub rci_bench::BuildInfo::source_sha256: &'static str
+pub rci_bench::BuildInfo::target: &'static str
+pub rci_bench::BuildInfo::workspace_manifest: &'static str
+impl rci_bench::BuildInfo
+pub fn rci_bench::BuildInfo::capture() -> Self
+impl core::clone::Clone for rci_bench::BuildInfo
+pub fn rci_bench::BuildInfo::clone(&self) -> rci_bench::BuildInfo
+impl core::fmt::Debug for rci_bench::BuildInfo
+pub fn rci_bench::BuildInfo::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_bench::BuildInfo
+pub fn rci_bench::BuildInfo::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_bench::BuildInfo
+impl core::marker::Send for rci_bench::BuildInfo
+impl core::marker::Sync for rci_bench::BuildInfo
+impl core::marker::Unpin for rci_bench::BuildInfo
+impl core::panic::unwind_safe::RefUnwindSafe for rci_bench::BuildInfo
+impl core::panic::unwind_safe::UnwindSafe for rci_bench::BuildInfo
+pub struct rci_bench::Environment
+pub rci_bench::Environment::command: alloc::vec::Vec<alloc::string::String>
+pub rci_bench::Environment::cpu_affinity_list: core::option::Option<alloc::string::String>
+pub rci_bench::Environment::cpu_identity_details: core::option::Option<alloc::collections::btree::map::BTreeMap<alloc::string::String, alloc::string::String>>
+pub rci_bench::Environment::cpu_temperature_celsius: core::option::Option<f64>
+pub rci_bench::Environment::current_git_commit: core::option::Option<alloc::string::String>
+pub rci_bench::Environment::current_git_dirty: core::option::Option<bool>
+pub rci_bench::Environment::governor_cpu0: core::option::Option<alloc::string::String>
+pub rci_bench::Environment::linux_distribution: core::option::Option<alloc::string::String>
+pub rci_bench::Environment::load_average: core::option::Option<alloc::string::String>
+pub rci_bench::Environment::ram_speed: core::option::Option<alloc::string::String>
+pub rci_bench::Environment::storage_model: core::option::Option<alloc::string::String>
+impl rci_bench::Environment
+pub fn rci_bench::Environment::capture() -> Self
+impl core::clone::Clone for rci_bench::Environment
+pub fn rci_bench::Environment::clone(&self) -> rci_bench::Environment
+impl core::fmt::Debug for rci_bench::Environment
+pub fn rci_bench::Environment::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_bench::Environment
+pub fn rci_bench::Environment::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_bench::Environment
+impl core::marker::Send for rci_bench::Environment
+impl core::marker::Sync for rci_bench::Environment
+impl core::marker::Unpin for rci_bench::Environment
+impl core::panic::unwind_safe::RefUnwindSafe for rci_bench::Environment
+impl core::panic::unwind_safe::UnwindSafe for rci_bench::Environment
+pub struct rci_bench::MetricsReport
+pub rci_bench::MetricsReport::major_page_faults: core::option::Option<u64>
+pub rci_bench::MetricsReport::minor_page_faults: core::option::Option<u64>
+pub rci_bench::MetricsReport::peak_resident_bytes: core::option::Option<u64>
+pub rci_bench::MetricsReport::resident_bytes: core::option::Option<u64>
+impl core::clone::Clone for rci_bench::MetricsReport
+pub fn rci_bench::MetricsReport::clone(&self) -> rci_bench::MetricsReport
+impl core::convert::From<rci_memory::metrics::MemoryMetrics> for rci_bench::MetricsReport
+pub fn rci_bench::MetricsReport::from(v: rci_memory::metrics::MemoryMetrics) -> Self
+impl core::fmt::Debug for rci_bench::MetricsReport
+pub fn rci_bench::MetricsReport::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_bench::MetricsReport
+pub fn rci_bench::MetricsReport::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_bench::MetricsReport
+impl core::marker::Send for rci_bench::MetricsReport
+impl core::marker::Sync for rci_bench::MetricsReport
+impl core::marker::Unpin for rci_bench::MetricsReport
+impl core::panic::unwind_safe::RefUnwindSafe for rci_bench::MetricsReport
+impl core::panic::unwind_safe::UnwindSafe for rci_bench::MetricsReport
+pub struct rci_bench::Statistics
+pub rci_bench::Statistics::max_ns: f64
+pub rci_bench::Statistics::mean_ns: f64
+pub rci_bench::Statistics::median_gflops: f64
+pub rci_bench::Statistics::median_ns: f64
+pub rci_bench::Statistics::min_ns: f64
+pub rci_bench::Statistics::population_stddev_ns: f64
+impl rci_bench::Statistics
+pub fn rci_bench::Statistics::from_samples(samples: &[u64], flops: u64) -> core::result::Result<Self, rci_bench::BenchError>
+impl core::clone::Clone for rci_bench::Statistics
+pub fn rci_bench::Statistics::clone(&self) -> rci_bench::Statistics
+impl core::fmt::Debug for rci_bench::Statistics
+pub fn rci_bench::Statistics::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_bench::Statistics
+pub fn rci_bench::Statistics::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_bench::Statistics
+impl core::marker::Send for rci_bench::Statistics
+impl core::marker::Sync for rci_bench::Statistics
+impl core::marker::Unpin for rci_bench::Statistics
+impl core::panic::unwind_safe::RefUnwindSafe for rci_bench::Statistics
+impl core::panic::unwind_safe::UnwindSafe for rci_bench::Statistics
+pub struct rci_bench::Verification
+pub rci_bench::Verification::absolute_floor: f64
+pub rci_bench::Verification::max_absolute_error: f64
+pub rci_bench::Verification::max_allowed_error: f64
+pub rci_bench::Verification::reference: &'static str
+pub rci_bench::Verification::status: &'static str
+impl core::clone::Clone for rci_bench::Verification
+pub fn rci_bench::Verification::clone(&self) -> rci_bench::Verification
+impl core::fmt::Debug for rci_bench::Verification
+pub fn rci_bench::Verification::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for rci_bench::Verification
+pub fn rci_bench::Verification::serialize<__S>(&self, __serializer: __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for rci_bench::Verification
+impl core::marker::Send for rci_bench::Verification
+impl core::marker::Sync for rci_bench::Verification
+impl core::marker::Unpin for rci_bench::Verification
+impl core::panic::unwind_safe::RefUnwindSafe for rci_bench::Verification
+impl core::panic::unwind_safe::UnwindSafe for rci_bench::Verification
+pub fn rci_bench::run(config: rci_bench::BenchmarkConfig) -> core::result::Result<rci_bench::BenchmarkReport, rci_bench::BenchError>
+pub fn rci_bench::run_with_registry(config: rci_bench::BenchmarkConfig, registry: &rci_kernels::registry::KernelRegistry) -> core::result::Result<rci_bench::BenchmarkReport, rci_bench::BenchError>

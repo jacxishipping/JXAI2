@@ -1,8 +1,11 @@
 # Rust API and versioning policy
 
-This is the policy for preparing the stable library, **not a declaration that
-the current 0.1.0 workspace is v1.0 stable**. Publishing remains disabled until
-release qualification is complete. The owner approved Apache-2.0 on 2026-12-04;
+The **1.0.0 source SDK is accepted and published** at tag `v1.0.0`, commit
+`bac79680ae7049f9cc230726d975fe25ef29f07e`, with exact-commit acceptance evidence.
+The reviewed public Rust source API and documented semantic contracts are frozen
+for compatible 1.x releases; a version string alone was not acceptance. Registry crate
+publishing remains disabled because distribution is the complete source SDK.
+The owner approved Apache-2.0 on 2026-12-04;
 the repository license is in `LICENSE`, separately from external asset licenses.
 The supported platform/model
 scope is the [support matrix](SUPPORT_MATRIX.md), and the consumable integration
@@ -20,9 +23,9 @@ qualified merely because compilation succeeds.
 All thirteen packages currently share one workspace version and release together.
 `rci-runtime` is the main application library. `rci-core` and `rci-scheduler` are
 reserved empty crate boundaries, not implemented facade/scheduler APIs. Public
-items in the other crates are usable Rust interfaces; their provisional status
-does not make breaking changes invisible. Do not advertise an API freeze until
-the release acceptance record approves it.
+items in the other crates are usable Rust interfaces. The [candidate API review](API_REVIEW.md)
+defines the proposed stable boundary; the release acceptance record activates
+its freeze at the published version. Reserved crates do not promise future APIs.
 
 ## Version changes
 
@@ -68,8 +71,11 @@ failure modes, not permanent residency guarantees.
 versions. Consumers must check it. A breaking field/meaning change increments
 that schema and supplies migration notes. Schema 2's `declared_context` migration
 is documented in [the registry guide](COMPATIBILITY_REGISTRY.md#catalogue-schema-2-context-provenance).
-Changing pinned checkpoint bytes/hash or adapter policy requires new numerical
-qualification, not an alias to a previously accepted artifact.
+An accepted checkpoint ID permanently identifies its exact bytes/hash and adapter
+policy. A different conversion or incompatible adapter policy requires a **new
+ID**, new numerical qualification and explicit migration notes; never retarget an
+existing ID in a compatible release. New catalogue entries can be added without
+silently widening the qualified scope of existing entries.
 
 Benchmark and qualification JSON are evidence artifacts with their own schemas,
 not a stable wire protocol for a serving API. Historical reports remain attached
@@ -78,6 +84,11 @@ to imply a newer run. Model/tokenizer/reference data licensing is separate from
 the repository license, and no SDK release relicenses those assets.
 
 ## Release review requirements
+
+The [recorded candidate API review](API_REVIEW.md) and target-specific snapshots
+cover all workspace libraries. CI rejects an unreviewed signature/inventory
+change or retargeting/removal of an accepted checkpoint ID. This complements
+semantic review; generated signatures alone cannot prove compatibility.
 
 For each proposed release: record the exact commit and source fingerprint; compare
 the public API to the last accepted version; list each incompatible change and
