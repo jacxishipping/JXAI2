@@ -1,4 +1,4 @@
-use crate::{ExecutionPlan, ExecutionStorage, RuntimeError, WorkerConfig};
+use crate::{ExecutionPlan, ExecutionStorage, RuntimeError, TokenInput, WorkerConfig};
 use rci_kernels::registry::{KernelRegistry, SelectionReport};
 use rci_tensor::OwnedTensor;
 
@@ -54,6 +54,7 @@ pub struct Session<'a> {
     plan: &'a ExecutionPlan,
     registry: &'a KernelRegistry,
     inputs: Vec<OwnedTensor<f32>>,
+    tokens: Vec<TokenInput>,
     storage: Option<ExecutionStorage>,
     state: SessionState,
     config: WorkerConfig,
@@ -68,18 +69,27 @@ impl<'a> Session<'a> {
             plan,
             registry,
             inputs: Vec::new(),
+            tokens: Vec::new(),
             storage: None,
             state: SessionState::Idle,
             config,
         }
     }
     pub fn run(&mut self, inputs: Vec<OwnedTensor<f32>>) -> Result<(), RuntimeError> {
+        self.run_with_tokens(inputs, Vec::new())
+    }
+    pub fn run_with_tokens(
+        &mut self,
+        inputs: Vec<OwnedTensor<f32>>,
+        tokens: Vec<TokenInput>,
+    ) -> Result<(), RuntimeError> {
         self.reset();
         // Set failure state before fallible execution so no previous successful
         // result survives an error. No self-referential borrows are stored.
         self.state = SessionState::Failed;
-        let storage = self.plan.execute_storage(&inputs, self.registry)?;
+        let storage = self.plan.execute_storage(&inputs, &tokens, self.registry)?;
         self.inputs = inputs;
+        self.tokens = tokens;
         self.storage = Some(storage);
         self.state = SessionState::Completed;
         Ok(())
@@ -89,7 +99,11 @@ impl<'a> Session<'a> {
     pub fn reset(&mut self) {
         self.storage = None;
         self.inputs = Vec::new();
+        self.tokens = Vec::new();
         self.state = SessionState::Idle;
+    }
+    pub fn token_inputs(&self) -> &[TokenInput] {
+        &self.tokens
     }
     pub fn worker_config(&self) -> WorkerConfig {
         self.config

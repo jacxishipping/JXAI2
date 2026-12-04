@@ -2,7 +2,8 @@
 
 `rci-tensor::OwnedTensor<T>` owns contiguous scalar storage and exposes the
 existing checked immutable/mutable views. Native types supported by the sealed
-`TensorElement` trait are accepted; runtime plans currently use FP32 exclusively.
+`TensorElement` trait are accepted; runtime tensor operands/results use FP32; separate bounded u32 token inputs are
+also supported (see below).
 Construct from a Vec with `from_vec(shape, data, max_bytes)` or allocate initialized
 storage with `filled(shape, value, max_bytes)`. Exact element count is required.
 Rank-zero scalars and empty dimensions retain the existing tensor contracts.
@@ -24,7 +25,7 @@ cycles without a scheduler. Inputs can be shared by multiple operations.
 Output IDs may repeat or refer to original inputs without copying payloads.
 Empty plans and empty output lists are valid.
 
-Available operators match all seven built-in scalar operations:
+Available operators match all twelve built-in scalar operations:
 
 | Operator | Input shapes | Inferred output |
 | --- | --- | --- |
@@ -34,11 +35,17 @@ Available operators match all seven built-in scalar operations:
 | GEMM | `[M,K]`, `[K,N]` | `[M,N]` |
 | GEMV | `[M,K]`, `[K]` | `[M]` |
 | RMSNorm | Two equal `[N]` vectors, finite positive epsilon | `[N]` |
+| Embedding | FP32 table `[V,D]`, separate token input of length T | `[T,D]` |
+| SiLU | `[N]` | `[N]` |
+| SwiGLU | Equal gate/up `[N]` vectors | `[N]` |
+| Softmax | `[N]`, finite logits and negative-infinity masks | `[N]` |
+| RoPE | `[T,H,D]`, validated config and contiguous start position | `[T,H,D]` |
 
 Compilation validates operand counts/references, infers shapes, checks storage
 arithmetic, validates outputs and bounds planned buffer storage before payload
 allocation. Rank and numerical behavior match the scalar kernel contracts;
-nonfinite inputs/factors remain allowed as documented there. Empty reductions
+nonfinite inputs/factors follow the operation-specific contracts; softmax rejects
+NaN, positive infinity and nonempty fully masked input. Empty reductions
 produce zero. Scalar Dot results are stored as an owning rank-zero FP32 tensor.
 
 `plan.execute(&inputs, &registry)` checks every supplied owning tensor's shape
@@ -58,8 +65,8 @@ previous execution state. The execution does not borrow the plan or registry.
 
 ## Resource scope and current limits
 
-Defaults allow at most 4,096 tensors, 4,096 nodes and 128 MiB of retained FP32
-payload. The output-ID count is also bounded by the tensor limit. Compilation
+Defaults allow at most 4,096 total FP32 tensors/token inputs, 4,096 nodes and 128 MiB of
+retained FP32/u32 payload. The output-ID count is also bounded by the tensor limit. Compilation
 budgets logical input bytes plus planned slot bytes after reuse. The diagnostic
 `logical_payload_bytes()` still sums every logical result before reuse and may
 exceed that budget. At execution, actual input and slot capacities count; a plan
@@ -131,10 +138,10 @@ compatibility and zero-byte slots. One generated test checks 100 deterministic
 runs each plan twice and checks disjoint lifetimes within every shared slot.
 Executable docs demonstrate
 plan construction, while compile-fail docs cover owner-view and execution-output
-lifetimes. Native ARM execution of this M1 slice awaits its next push/CI run.
+lifetimes. Native x86-64 and ARM CI passed for the earlier runtime slices.
 
-Next: tokenizer/model interfaces and the
-remaining operators for a complete synthetic transformer graph.
+Next: explicit RoPE and causal MHA/GQA attention, followed by the
+remaining integration for a complete synthetic transformer graph.
 
 ## Session lifecycle
 
@@ -289,5 +296,86 @@ abandoned handles, result/resource lifetimes and repeated pool teardown. Private
 barrier-controlled tests verify concurrent work and nonblocking queue saturation,
 drain/join behavior and panic recovery. Admission tests cover retained result
 charges, shrink/release, queue rejection rollback, input validation, zero budgets
-and atomic admission from 16 simultaneous contenders. Native ARM execution of this pool awaits
-push/CI; affinity, NUMA placement and performance qualification remain pending.
+and atomic admission from 16 simultaneous contenders. Native x86-64 and ARM CI passed for the pool commit c2901be;
+affinity, NUMA placement and performance qualification remain pending.
+
+## Typed token inputs and decoder nodes
+
+`TokenInput::from_vec(Vec<u32>, max_bytes)` owns integer IDs and bounds their
+retained Vec capacity, including unused capacity. It exposes only a shared slice
+and capacity byte count; it does not validate a vocabulary until used by an
+embedding node. No FP32 storage is reinterpreted, and no tokenizer dependency is
+introduced. Convert external `TokenId` values explicitly to their u32 IDs;
+checkpoint/tokenizer compatibility remains the caller's responsibility.
+
+`ExecutionPlan::new_with_tokens(fp32_shapes, token_lengths, nodes, outputs, limits)`
+declares fixed-length token input buffers. `TokenInputId` indexes that separate
+list; `TensorId` continues to index FP32 inputs followed by computed FP32 results.
+Token inputs do not shift computed TensorIds. An embedding node has one TensorId
+operand (the table) and `Operator::Embedding { tokens: TokenInputId(index) }`.
+Its result shape is `[token_length, table_width]`. Token IDs cannot name computed
+FP32 results, and token buffers cannot be selected as FP32 outputs.
+
+Use `plan.execute_with_tokens(&fp32_inputs, &token_inputs, &registry)` for direct
+execution, `session.run_with_tokens(fp32_inputs, token_inputs)` for an owning
+session, and `pool.try_submit_with_tokens(plan, registry, fp32_inputs, token_inputs)`
+for pool submission. The direct API also has execute_with_tokens_and_config.
+Existing methods pass no token inputs and retain their behavior for FP32-only
+plans. Calling those methods on a plan requiring tokens returns TokenInputCount.
+`token_input_length(id)` inspects a declaration; `token_inputs()` on an execution,
+session or pool result exposes retained buffers read-only.
+
+Shared preflight checks counts, FP32 shapes, token lengths, all retained input
+capacities and planned slot capacity. It checks every embedding ID against each
+table's inferred vocabulary before allocating intermediates or reserving/queueing
+pool work. This includes shared tokens used with different vocabularies, computed
+tables and zero-width embeddings. Empty sequences are valid. Token declaration
+byte arithmetic and metadata counts are bounded during compilation.
+
+Logical/planned memory totals include token bytes; actual execution and pool
+reservations include token Vec capacity. Tokens remain live with all other inputs
+through result drop or session reset. They are not scratch slots and are never
+reused as float outputs. Failed runs release tokens and partial results, as for
+FP32 input failures. Direct results borrow token buffers; session/pool results
+own them. The pool's same reservation/shrink/drop accounting covers both types.
+Other payload-budget exclusions continue to apply.
+
+SiLU, SwiGLU and softmax currently operate on rank-one vectors and use the scalar
+numerical/mask contracts in SCALAR_KERNELS.md. They do not silently flatten an
+embedding matrix or implement batched transformer blocks.
+
+```sh
+cargo run -p rci-runtime --example token-scores --locked
+```
+
+This separate synthetic fixture embeds `[4,0,4]` from a five-row, width-three
+table, projects rows onto two vectors, computes SiLU and SwiGLU scores, and
+softmaxes the scores across tokens. It reports six actual kernel selections,
+180 retained payload bytes, and probabilities approximately
+`[0.37075496, 0.25849012, 0.37075496]`. Duplicate output IDs share storage.
+These are token-scoring probabilities, not model logits or inference results.
+The existing feed-forward benchmark fixture retains its original raw product.
+
+Ten integration tests compare twelve width/token fixtures against independent
+f64 embedding/projection/activation/softmax mathematics, and cover declaration
+errors, metadata limits, token capacity/logical accounting, count/length errors,
+late invalid IDs, shared/computed tables, empty/zero-width cases, session
+reset/failure/recovery, pool rejection/result charges, one/two/four-worker parity
+and result lifetime after shared resource destruction. A failure after a completed
+SiLU node also verifies session cleanup and pool lease release on softmax errors.
+
+## RoPE plan nodes
+
+`Operator::Rope { config: RopeConfig, start_position: u32 }` takes one rank-three
+FP32 operand and preserves its shape. Compilation validates rotary width, rank
+and the contiguous position range against the config's context length, including
+empty shapes. The runtime re-exports RopeConfig and RopeLayout. Position settings
+belong to the immutable plan; different offsets currently require different plans.
+They are separate from token IDs and do not allocate a per-request position array.
+Kernel-level requests additionally support explicit nonmonotonic position slices.
+See SCALAR_KERNELS.md for layout, partial-rotation and numerical contracts.
+
+Nodes dispatch through scalar.f32.rope and participate in the same exact-shape
+buffer reuse, reports, direct/session/pool ownership and budget accounting as
+other FP32 nodes. RoPE does not create KV state or implement attention. The token
+scoring fixture still has no attention/rotary transformer block.

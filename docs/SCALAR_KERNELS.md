@@ -15,6 +15,7 @@ thread pool, specialized SIMD backend or autotuning yet. A built-in scalar regis
 | embedding | Copy checked u32-indexed table rows [vocabulary,width] to output [tokens,width] |
 | silu | Rank-one x times sigmoid(x), using sign-dependent exponential evaluation |
 | swiglu | Rank-one silu(gate) times up, with equal lengths |
+| rope | Rotate [tokens,heads,head_width] with explicit validated positions and pairing |
 | softmax | Rank-one max-subtracted softmax with finite logits and negative-infinity masks |
 | rms_norm | Rank-one output = (input / sqrt(mean(input squared) + epsilon)) times weight |
 
@@ -89,6 +90,44 @@ Eight decoder-operator tests add f64 activation/softmax comparisons, shifted and
 extreme logits, masks, invalid late IDs, zero-width tables, repeated rows,
 nonfinite activation limits, broadcast/strided views, padding, empty vectors and
 validation failures preserving output. All four new registry paths are executed
-and their reported IDs checked. The execution-plan runtime still exposes its
-original seven operators; typed token input and decoder-node integration are a
-following slice. These kernels alone do not enable transformer/model execution.
+and their reported IDs checked. Execution plans now expose all twelve operators,
+with separate bounded u32 token inputs; see RUNTIME_CORE.md. The current vector
+operators require rank one; full transformer/model execution remains pending.
+
+## Rotary position embedding
+
+`RopeConfig::new(rotary_width, base, position_scale, context_length, layout)`
+requires a positive even rotary width, finite base greater than one, finite
+positive position scale and nonzero u32 context length. Fields are private and
+read-only getters expose the validated settings. For rotary width R and pair j,
+the angle is `(position / position_scale) * base^(-2*j/R)`. This follows the
+rotation construction in [RoFormer](https://arxiv.org/abs/2104.09864); the explicit
+pair layout and simple position divisor are this implementation's API contract,
+not a claim of checkpoint-specific scaling compatibility.
+
+Inputs and outputs have equal rank-three `[tokens,heads,head_width]` shapes.
+Rotary width must not exceed head width. Interleaved pairs (2j,2j+1); SplitHalf
+pairs (j,j+R/2) within the rotary prefix. Each pair (a,b) becomes
+(a*cos-b*sin, a*sin+b*cos); trailing channels are copied unchanged.
+Frequency, angle and sin/cos use f64, then coefficients round to f32; products
+and sums use ordinary f32 arithmetic without explicit fused multiply-add.
+Nonfinite input values follow IEEE arithmetic, including infinity times zero.
+There is no scratch allocation, frequency cache, inverse mode or in-place path.
+
+`RopePositions::Explicit(&[u32])` requires exactly one position per token, with
+every position smaller than context length. Repeated/nonmonotonic positions are
+allowed. `Contiguous { start }` advances by one and validates the last position
+with checked u32 arithmetic without iterating over the range. Even an empty
+contiguous sequence requires a valid start. Position checks still run for zero
+heads. Empty token/head axes perform no writes and skip unused dimension loops.
+All configuration/shape/position checks precede output writes and selection.
+No YaRN, dynamic NTK, frequency-factor arrays, interleaved model loading or
+checkpoint conversion is implied.
+
+Six kernel tests cover independent f64 rotations across both layouts, rotary
+widths and head counts, known pairing/zero-position fixtures, norm preservation,
+partial tails, contiguous/explicit parity, extreme valid parameters/positions,
+strided broadcast inputs, output padding, invalid settings/ranges/shapes, overflow
+and empty axes. Two runtime tests cover ten repeated rotations against an
+independent combined-angle oracle, exact-shape slot reuse, session/pool parity
+and compile-time rejection of invalid shape/range/arity.

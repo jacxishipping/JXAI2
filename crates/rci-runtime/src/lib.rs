@@ -32,10 +32,14 @@ mod config;
 mod memory_plan;
 mod pool;
 mod session;
+mod tokens;
 pub use config::WorkerConfig;
 pub use memory_plan::{MemoryPlan, TensorLifetime};
 pub use pool::{JobHandle, OwnedExecution, PoolConfig, PoolError, WorkerPool};
+use rci_kernels::rope::RopePositions;
+pub use rci_kernels::rope::{RopeConfig, RopeLayout};
 pub use session::{Session, SessionState};
+pub use tokens::{TokenInput, TokenInputId};
 
 /// Index scoped to a plan: input IDs precede node-result IDs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -45,11 +49,26 @@ pub struct TensorId(pub usize);
 pub enum Operator {
     Add,
     Multiply,
-    Scale { factor: f32 },
+    Scale {
+        factor: f32,
+    },
     Dot,
     Gemm,
     Gemv,
-    RmsNorm { epsilon: f32 },
+    RmsNorm {
+        epsilon: f32,
+    },
+    /// One FP32 table operand; token IDs refer to a separate request input.
+    Embedding {
+        tokens: TokenInputId,
+    },
+    Silu,
+    SwiGlu,
+    Softmax,
+    Rope {
+        config: RopeConfig,
+        start_position: u32,
+    },
 }
 #[derive(Debug, Clone)]
 pub struct Node {
@@ -83,6 +102,9 @@ pub enum RuntimeError {
     InvalidNode { node: usize, reason: &'static str },
     InputCount { expected: usize, actual: usize },
     InputShape { index: usize },
+    TokenInputCount { expected: usize, actual: usize },
+    TokenInputLength { index: usize },
+    InvalidTokenInput { id: TokenInputId, available: usize },
     LimitExceeded(&'static str),
 }
 impl std::fmt::Display for RuntimeError {
@@ -103,6 +125,17 @@ impl std::fmt::Display for RuntimeError {
             Self::InputCount { expected, actual } => {
                 write!(f, "plan requires {expected} inputs, got {actual}")
             }
+            Self::TokenInputCount { expected, actual } => {
+                write!(f, "plan requires {expected} token inputs, got {actual}")
+            }
+            Self::TokenInputLength { index } => {
+                write!(f, "token input {index} has an incompatible length")
+            }
+            Self::InvalidTokenInput { id, available } => write!(
+                f,
+                "token input {} is unavailable; plan declares {available} token inputs",
+                id.0
+            ),
             Self::InputShape { index } => write!(f, "input {index} has an incompatible shape"),
             Self::LimitExceeded(resource) => write!(f, "plan {resource} budget exceeded"),
         }
@@ -127,6 +160,7 @@ impl From<TensorError> for RuntimeError {
 #[derive(Debug)]
 pub struct ExecutionPlan {
     input_count: usize,
+    token_lengths: Vec<usize>,
     shapes: Vec<TensorShape>,
     nodes: Vec<Node>,
     outputs: Vec<TensorId>,
@@ -140,9 +174,21 @@ impl ExecutionPlan {
         outputs: Vec<TensorId>,
         limits: PlanLimits,
     ) -> Result<Self, RuntimeError> {
+        Self::new_with_tokens(inputs, &[], nodes, outputs, limits)
+    }
+    /// Declare separate, fixed-length u32 token inputs. TensorId remains scoped
+    /// to FP32 inputs/results; TokenInputId indexes only this token-length list.
+    pub fn new_with_tokens(
+        inputs: &[TensorShape],
+        token_lengths: &[usize],
+        nodes: Vec<Node>,
+        outputs: Vec<TensorId>,
+        limits: PlanLimits,
+    ) -> Result<Self, RuntimeError> {
         let count = inputs
             .len()
-            .checked_add(nodes.len())
+            .checked_add(token_lengths.len())
+            .and_then(|count| count.checked_add(nodes.len()))
             .ok_or(RuntimeError::LimitExceeded("tensor count"))?;
         if count > limits.max_tensors || outputs.len() > limits.max_tensors {
             return Err(RuntimeError::LimitExceeded("tensor count"));
@@ -150,9 +196,24 @@ impl ExecutionPlan {
         if nodes.len() > limits.max_nodes {
             return Err(RuntimeError::LimitExceeded("node count"));
         }
+        let mut token_bytes = 0;
+        for &length in token_lengths {
+            token_bytes = add_payload(
+                token_bytes,
+                tokens::logical_bytes(length)?,
+                limits.max_payload_bytes,
+            )?;
+        }
         let mut shapes = inputs.to_vec();
         for (index, node) in nodes.iter().enumerate() {
-            let arity = if matches!(node.operator, Operator::Scale { .. }) {
+            let arity = if matches!(
+                node.operator,
+                Operator::Scale { .. }
+                    | Operator::Silu
+                    | Operator::Softmax
+                    | Operator::Rope { .. }
+                    | Operator::Embedding { .. }
+            ) {
                 1
             } else {
                 2
@@ -170,11 +231,24 @@ impl ExecutionPlan {
                     available: shapes.len(),
                 })?);
             }
-            let shape =
-                infer(node.operator, &operands).map_err(|reason| RuntimeError::InvalidNode {
+            let token_length = if let Operator::Embedding { tokens } = node.operator {
+                Some(
+                    *token_lengths
+                        .get(tokens.0)
+                        .ok_or(RuntimeError::InvalidTokenInput {
+                            id: tokens,
+                            available: token_lengths.len(),
+                        })?,
+                )
+            } else {
+                None
+            };
+            let shape = infer(node.operator, &operands, token_length).map_err(|reason| {
+                RuntimeError::InvalidNode {
                     node: index,
                     reason,
-                })?;
+                }
+            })?;
             shapes.push(shape);
         }
         for &id in &outputs {
@@ -191,15 +265,20 @@ impl ExecutionPlan {
             &nodes,
             &outputs,
             limits.max_payload_bytes,
+            token_bytes,
         )?;
         Ok(Self {
             input_count: inputs.len(),
+            token_lengths: token_lengths.to_vec(),
             shapes,
             nodes,
             outputs,
             limits,
             memory,
         })
+    }
+    pub fn token_input_length(&self, id: TokenInputId) -> Option<usize> {
+        self.token_lengths.get(id.0).copied()
     }
     pub fn tensor_shape(&self, id: TensorId) -> Option<&TensorShape> {
         self.shapes.get(id.0)
@@ -230,9 +309,28 @@ impl ExecutionPlan {
         registry: &KernelRegistry,
         config: WorkerConfig,
     ) -> Result<Execution<'a>, RuntimeError> {
+        self.execute_with_tokens_and_config(inputs, &[], registry, config)
+    }
+    /// Borrow FP32 tensors and bounded u32 token buffers for one request.
+    pub fn execute_with_tokens<'a>(
+        &self,
+        inputs: &'a [OwnedTensor<f32>],
+        tokens: &'a [TokenInput],
+        registry: &KernelRegistry,
+    ) -> Result<Execution<'a>, RuntimeError> {
+        self.execute_with_tokens_and_config(inputs, tokens, registry, WorkerConfig::default())
+    }
+    pub fn execute_with_tokens_and_config<'a>(
+        &self,
+        inputs: &'a [OwnedTensor<f32>],
+        tokens: &'a [TokenInput],
+        registry: &KernelRegistry,
+        config: WorkerConfig,
+    ) -> Result<Execution<'a>, RuntimeError> {
         Ok(Execution {
             inputs,
-            storage: self.execute_storage(inputs, registry)?,
+            tokens,
+            storage: self.execute_storage(inputs, tokens, registry)?,
             config,
         })
     }
@@ -248,11 +346,11 @@ impl ExecutionPlan {
     ) -> Session<'a> {
         Session::new(self, registry, config)
     }
-    fn execute_storage(
+    fn validate_inputs(
         &self,
         inputs: &[OwnedTensor<f32>],
-        registry: &KernelRegistry,
-    ) -> Result<ExecutionStorage, RuntimeError> {
+        tokens: &[TokenInput],
+    ) -> Result<u64, RuntimeError> {
         if inputs.len() != self.input_count {
             return Err(RuntimeError::InputCount {
                 expected: self.input_count,
@@ -270,13 +368,47 @@ impl ExecutionPlan {
                 self.limits.max_payload_bytes,
             )?;
         }
-        // Preflight planned slots against actual input capacities. Allocator
-        // rounding is checked again whenever a new slot is allocated.
+        if tokens.len() != self.token_lengths.len() {
+            return Err(RuntimeError::TokenInputCount {
+                expected: self.token_lengths.len(),
+                actual: tokens.len(),
+            });
+        }
+        for (index, input) in tokens.iter().enumerate() {
+            if input.as_slice().len() != self.token_lengths[index] {
+                return Err(RuntimeError::TokenInputLength { index });
+            }
+            retained = add_payload(
+                retained,
+                input.allocation_bytes(),
+                self.limits.max_payload_bytes,
+            )?;
+        }
+        // Table vocabulary dimensions are fixed at compilation, even for tables
+        // produced by earlier nodes. Validate every embedding ID before queueing
+        // or allocating intermediate payloads.
+        for (node, operation) in self.nodes.iter().enumerate() {
+            if let Operator::Embedding { tokens: id } = operation.operator {
+                let vocabulary = self.shapes[operation.inputs[0].0].dimensions()[0];
+                tokens[id.0]
+                    .validate_ids(vocabulary)
+                    .map_err(|source| RuntimeError::Kernel { node, source })?;
+            }
+        }
         add_payload(
             retained,
             self.memory.slot_bytes,
             self.limits.max_payload_bytes,
         )?;
+        Ok(retained)
+    }
+    fn execute_storage(
+        &self,
+        inputs: &[OwnedTensor<f32>],
+        tokens: &[TokenInput],
+        registry: &KernelRegistry,
+    ) -> Result<ExecutionStorage, RuntimeError> {
+        let mut retained = self.validate_inputs(inputs, tokens)?;
         let mut slots: Vec<Option<OwnedTensor<f32>>> =
             (0..self.memory.slot_count()).map(|_| None).collect();
         let mut reports = Vec::new();
@@ -310,6 +442,35 @@ impl ExecutionPlan {
             let b = node.inputs.get(1).map(|&id| resolve(id).view());
             let mut view = out.view_mut();
             let request = match node.operator {
+                Operator::Rope {
+                    config,
+                    start_position,
+                } => Request::Rope {
+                    input: &a,
+                    positions: RopePositions::Contiguous {
+                        start: start_position,
+                    },
+                    config,
+                    out: &mut view,
+                },
+                Operator::Embedding { tokens: id } => Request::Embedding {
+                    table: &a,
+                    ids: tokens[id.0].as_slice(),
+                    out: &mut view,
+                },
+                Operator::Silu => Request::Silu {
+                    input: &a,
+                    out: &mut view,
+                },
+                Operator::SwiGlu => Request::SwiGlu {
+                    gate: &a,
+                    up: b.as_ref().unwrap(),
+                    out: &mut view,
+                },
+                Operator::Softmax => Request::Softmax {
+                    input: &a,
+                    out: &mut view,
+                },
                 Operator::Add => Request::Add {
                     a: &a,
                     b: b.as_ref().unwrap(),
@@ -395,6 +556,7 @@ impl ExecutionPlan {
 #[derive(Debug)]
 pub struct Execution<'a> {
     inputs: &'a [OwnedTensor<f32>],
+    tokens: &'a [TokenInput],
     storage: ExecutionStorage,
     config: WorkerConfig,
 }
@@ -411,6 +573,9 @@ enum OutputLocation {
     Slot(usize),
 }
 impl Execution<'_> {
+    pub fn token_inputs(&self) -> &[TokenInput] {
+        self.tokens
+    }
     pub fn worker_config(&self) -> WorkerConfig {
         self.config
     }
@@ -444,14 +609,37 @@ fn add_payload(a: u64, b: u64, limit: u64) -> Result<u64, RuntimeError> {
         .filter(|&n| n <= limit)
         .ok_or(RuntimeError::LimitExceeded("payload bytes"))
 }
-fn infer(op: Operator, inputs: &[&TensorShape]) -> Result<TensorShape, &'static str> {
+fn infer(
+    op: Operator,
+    inputs: &[&TensorShape],
+    token_length: Option<usize>,
+) -> Result<TensorShape, &'static str> {
     let a = inputs[0].dimensions();
     let b = inputs.get(1).map(|s| s.dimensions()).unwrap_or(&[]);
     let dims = match op {
+        Operator::Rope {
+            config,
+            start_position,
+        } => {
+            config
+                .validate(
+                    inputs[0],
+                    RopePositions::Contiguous {
+                        start: start_position,
+                    },
+                )
+                .map_err(|_| "invalid RoPE shape or position range")?;
+            a.to_vec()
+        }
         Operator::Gemm if a.len() == 2 && b.len() == 2 && a[1] == b[0] => vec![a[0], b[1]],
         Operator::Gemv if a.len() == 2 && b.len() == 1 && a[1] == b[0] => vec![a[0]],
-        Operator::Scale { .. } if a.len() == 1 => a.to_vec(),
-        Operator::Add | Operator::Multiply if a.len() == 1 && a == b => a.to_vec(),
+        Operator::Embedding { .. } if a.len() == 2 => {
+            vec![token_length.expect("validated token input"), a[1]]
+        }
+        Operator::Scale { .. } | Operator::Silu | Operator::Softmax if a.len() == 1 => a.to_vec(),
+        Operator::Add | Operator::Multiply | Operator::SwiGlu if a.len() == 1 && a == b => {
+            a.to_vec()
+        }
         Operator::Dot if a.len() == 1 && a == b => vec![],
         Operator::RmsNorm { epsilon }
             if a.len() == 1 && a == b && epsilon.is_finite() && epsilon > 0. =>

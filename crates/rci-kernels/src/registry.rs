@@ -34,11 +34,18 @@ pub enum Operation {
     Silu,
     SwiGlu,
     Softmax,
+    Rope,
 }
 
 /// Typed requests prevent scalar/quantized storage reinterpretation. Construction
 /// borrows output exclusively; selection alone never writes it.
 pub enum Request<'a, 'data> {
+    Rope {
+        input: &'a TensorView<'data, f32>,
+        positions: crate::rope::RopePositions<'a>,
+        config: crate::rope::RopeConfig,
+        out: &'a mut TensorViewMut<'data, f32>,
+    },
     Embedding {
         table: &'a TensorView<'data, f32>,
         ids: &'a [u32],
@@ -96,6 +103,7 @@ pub enum Request<'a, 'data> {
 impl Request<'_, '_> {
     pub fn operation(&self) -> Operation {
         match self {
+            Self::Rope { .. } => Operation::Rope,
             Self::Embedding { .. } => Operation::Embedding,
             Self::Silu { .. } => Operation::Silu,
             Self::SwiGlu { .. } => Operation::SwiGlu,
@@ -127,7 +135,8 @@ impl Request<'_, '_> {
                 (up.metadata(), up.alignment().bytes()),
                 (out.metadata(), out.alignment().bytes()),
             ],
-            Self::Silu { input, out }
+            Self::Rope { input, out, .. }
+            | Self::Silu { input, out }
             | Self::Softmax { input, out }
             | Self::Scale { input, out, .. } => vec![
                 (input.metadata(), input.alignment().bytes()),
@@ -159,6 +168,18 @@ impl Request<'_, '_> {
             })
         };
         match self {
+            Self::Rope {
+                input,
+                positions,
+                config,
+                out,
+            } => {
+                let dims = validation::rope(input.metadata(), *positions, *config, out.metadata())?;
+                Ok(Workload {
+                    dimensions: dims.to_vec(),
+                    reduction_size: 1,
+                })
+            }
             Self::Embedding { table, ids, out } => {
                 let (tokens, width) = validation::embedding(table.metadata(), ids, out.metadata())?;
                 Ok(Workload {
@@ -349,6 +370,7 @@ impl KernelRegistry {
             (Operation::Silu, "scalar.f32.silu"),
             (Operation::SwiGlu, "scalar.f32.swiglu"),
             (Operation::Softmax, "scalar.f32.softmax"),
+            (Operation::Rope, "scalar.f32.rope"),
         ];
         let candidates: Vec<_> = operations
             .into_iter()
@@ -488,6 +510,12 @@ fn eligibility(
 
 fn execute_scalar(request: Request<'_, '_>) -> Result<Option<f32>, KernelError> {
     match request {
+        Request::Rope {
+            input,
+            positions,
+            config,
+            out,
+        } => scalar::rope(input, positions, config, out)?,
         Request::Embedding { table, ids, out } => scalar::embedding(table, ids, out)?,
         Request::Silu { input, out } => scalar::silu(input, out)?,
         Request::SwiGlu { gate, up, out } => scalar::swiglu(gate, up, out)?,

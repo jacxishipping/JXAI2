@@ -232,3 +232,54 @@ pub fn softmax(
     }
     Ok(())
 }
+
+/// Rotate the first configured channels of [tokens, heads, head_width].
+/// Frequency/angle/trigonometry use f64, then coefficients are rounded to f32;
+/// output products and sums are f32. Nonfinite input channels follow IEEE arithmetic.
+/// No scratch allocation; all shape/position checks precede output writes.
+pub fn rope(
+    input: &TensorView<'_, f32>,
+    positions: crate::rope::RopePositions<'_>,
+    config: crate::rope::RopeConfig,
+    out: &mut TensorViewMut<'_, f32>,
+) -> Result<(), KernelError> {
+    let [tokens, heads, width] =
+        validation::rope(input.metadata(), positions, config, out.metadata())?;
+    if tokens == 0 || heads == 0 {
+        return Ok(());
+    }
+    let rotary = config.rotary_width();
+    for token in 0..tokens {
+        let position = f64::from(positions.at(token)) / f64::from(config.position_scale());
+        for pair in 0..rotary / 2 {
+            let frequency = f64::from(config.base()).powf(-2.0 * pair as f64 / rotary as f64);
+            let (sin, cos) = (position * frequency).sin_cos();
+            let (sin, cos) = (sin as f32, cos as f32);
+            let (first, second) = match config.layout() {
+                crate::rope::RopeLayout::Interleaved => (2 * pair, 2 * pair + 1),
+                crate::rope::RopeLayout::SplitHalf => (pair, pair + rotary / 2),
+            };
+            for head in 0..heads {
+                let a = *input
+                    .get(&[token, head, first])
+                    .expect("validated RoPE index");
+                let b = *input
+                    .get(&[token, head, second])
+                    .expect("validated RoPE index");
+                *out.get_mut(&[token, head, first])
+                    .expect("validated RoPE output") = a * cos - b * sin;
+                *out.get_mut(&[token, head, second])
+                    .expect("validated RoPE output") = a * sin + b * cos;
+            }
+        }
+        for head in 0..heads {
+            for channel in rotary..width {
+                *out.get_mut(&[token, head, channel])
+                    .expect("validated tail output") = *input
+                    .get(&[token, head, channel])
+                    .expect("validated tail index");
+            }
+        }
+    }
+    Ok(())
+}

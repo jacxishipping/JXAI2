@@ -389,9 +389,60 @@ Criterion smoke workloads and all-target AArch64 cross-compilation passed.
 The decoder kernels in this entry remain local/uncommitted; their native ARM
 execution awaits push/CI.
 
+## M1 — Typed token inputs and decoder execution plans
+
+Added bounded owning u32 token buffers in a namespace separate from FP32 tensor
+IDs, fixed-length token declarations and embedding/SiLU/SwiGLU/softmax nodes.
+Direct execution borrows tokens; sessions and pool results own them. Existing
+FP32-only APIs delegate to the same implementation with no tokens. Shared
+preflight validates token counts/lengths, capacities and every embedding ID
+against each inferred table shape before intermediate allocation or pool
+reservation/queueing. Logical/planned/retained payload and pool leases include
+token capacity; reset, failure and result drop release it.
+
+Added a separate six-node synthetic token-scoring example with embeddings,
+projections, activations and softmax. It reports 180 retained payload bytes and
+probabilities approximately [0.37075496,0.25849012,0.37075496]. Ten integration
+tests add independent f64 comparisons across twelve width/token fixtures,
+invalid namespace/arity/shape/count/length/ID checks, capacity/metadata limits,
+shared/computed tables, empty/zero-width cases, session cleanup/recovery and pool
+admission/failure/result ownership. This is token scoring, not a transformer or
+checkpoint inference. Vector operators still require rank one. No unsafe code
+or new external dependency was added.
+
+The kernel commit f7aa898 was pushed and passed native x86-64 and AArch64 CI:
+[run 47230137284](https://github.com/jacxishipping/JXAI2/actions/runs/47230137284).
+This supersedes the preceding kernel slice's local/uncommitted and ARM-pending
+note. On 2026-12-03, pinned Rust 1.85.0 Linux x86-64 formatting, strict all-target
+Clippy, 150 tests and twelve doctests, release build, warning-free docs, six
+Criterion smoke workloads and all-target AArch64 cross-compilation passed.
+The runtime/token integration in this entry remains local/uncommitted and
+awaits its own push/native ARM CI.
+
+## M1 — Explicit rotary positions
+
+Added validated RoPE parameters with adjacent-pair and split-half layouts,
+partial rotary widths, base, position divisor and context limit. The scalar
+rank-three kernel accepts explicit integer positions or checked contiguous ranges,
+copies unrotated tails, supports validated striding and requires no scratch.
+Angles/trigonometry use f64 with f32 coefficients/products. Shape/position checks
+precede writes and registry selection. Runtime nodes use fixed contiguous
+positions, validate them at compilation and participate in buffer reuse and
+session/pool execution. The registry now has twelve actual scalar entries.
+
+Six kernel and two runtime tests add independent rotation mathematics, pairing,
+norm preservation, partial tails, explicit/contiguous parity, extreme positions,
+striding/padding, malformed configurations, position overflow, empty axes,
+ten-rotation slot reuse and direct/session/pool parity. RoPE configuration is
+explicit; no checkpoint scaling adapter, frequency cache or KV/attention state
+was added. The new runtime/token and rotary work remains local/uncommitted;
+native ARM execution awaits its push/CI. No unsafe code or dependency was added.
+On 2026-12-04, pinned Rust 1.85.0 Linux x86-64 formatting, strict all-target
+Clippy, 158 tests and twelve doctests, release build, warning-free docs and
+all-target AArch64 cross-compilation passed.
+
 ## Next work
 
-Integrate typed token inputs, embedding and activation/softmax nodes into the
-runtime, then implement explicit RoPE and causal MHA/GQA attention for a complete
-synthetic transformer graph. Actual checkpoint/tokenizer provenance and inference qualification remain
+Implement causal MHA/GQA attention, followed by batched decoder integration for
+a complete synthetic transformer graph. Actual checkpoint/tokenizer provenance and inference qualification remain
 separate. Broader isolated pool scaling remains qualification work.

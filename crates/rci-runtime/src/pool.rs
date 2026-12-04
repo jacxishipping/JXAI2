@@ -1,5 +1,5 @@
 //! Bounded request-level parallelism. Operators within each request stay serial.
-use crate::{ExecutionPlan, ExecutionStorage, RuntimeError};
+use crate::{ExecutionPlan, ExecutionStorage, RuntimeError, TokenInput};
 use rci_kernels::registry::{KernelRegistry, SelectionReport};
 use rci_tensor::OwnedTensor;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -118,37 +118,30 @@ impl WorkerPool {
         registry: Arc<KernelRegistry>,
         inputs: Vec<OwnedTensor<f32>>,
     ) -> Result<JobHandle, PoolError> {
-        // Reject inputs that cannot fit the request before retaining them in
-        // the queue. The conservative full-plan lease also covers slot rounding.
-        let mut required = plan.memory.slot_bytes;
-        if inputs.len() != plan.input_count {
-            return Err(PoolError::Execution(RuntimeError::InputCount {
-                expected: plan.input_count,
-                actual: inputs.len(),
-            }));
-        }
-        for (index, input) in inputs.iter().enumerate() {
-            if input.metadata().shape() != &plan.shapes[index] {
-                return Err(PoolError::Execution(RuntimeError::InputShape { index }));
-            }
-            required = crate::add_payload(
-                required,
-                input.allocation_bytes(),
-                plan.limits.max_payload_bytes,
-            )
+        self.try_submit_with_tokens(plan, registry, inputs, Vec::new())
+    }
+    /// Submit separate owned u32 token buffers under the same payload lease.
+    pub fn try_submit_with_tokens(
+        &self,
+        plan: Arc<ExecutionPlan>,
+        registry: Arc<KernelRegistry>,
+        inputs: Vec<OwnedTensor<f32>>,
+        tokens: Vec<TokenInput>,
+    ) -> Result<JobHandle, PoolError> {
+        plan.validate_inputs(&inputs, &tokens)
             .map_err(PoolError::Execution)?;
-        }
         let lease = Lease::acquire(Arc::clone(&self.budget), plan.limits.max_payload_bytes)?;
         let (sender, receiver) = mpsc::sync_channel(1);
         let task = Box::new(move || {
             let result = catch_request(|| {
                 let storage = plan
-                    .execute_storage(&inputs, &registry)
+                    .execute_storage(&inputs, &tokens, &registry)
                     .map_err(PoolError::Execution)?;
                 let mut lease = lease;
                 lease.shrink(storage.retained_payload_bytes);
                 Ok(OwnedExecution {
                     inputs,
+                    tokens,
                     storage,
                     _lease: lease,
                 })
@@ -236,10 +229,14 @@ impl JobHandle {
 #[derive(Debug)]
 pub struct OwnedExecution {
     inputs: Vec<OwnedTensor<f32>>,
+    tokens: Vec<TokenInput>,
     storage: ExecutionStorage,
     _lease: Lease,
 }
 impl OwnedExecution {
+    pub fn token_inputs(&self) -> &[TokenInput] {
+        &self.tokens
+    }
     pub fn output(&self, index: usize) -> Option<&OwnedTensor<f32>> {
         self.storage.output(&self.inputs, index)
     }

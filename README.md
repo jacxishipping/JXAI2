@@ -82,7 +82,7 @@ types. Quantized files are explicitly unsupported at this stage.
 memory admission; see [memory foundations](docs/MEMORY_FOUNDATIONS.md) for
 mapping safety requirements and current limits.
 
-The built-in kernel registry dispatches eleven FP32 operations to their
+The built-in kernel registry dispatches twelve FP32 operations to their
 scalar references with eligibility diagnostics. Inspect its compiled kernels
 and an executed dot product:
 
@@ -146,3 +146,13 @@ cargo run -p rci-model --example token-boundary --locked
 
 See [model/token interfaces](docs/MODEL_TOKEN_INTERFACES.md). The architecture
 registry has no executable entries; real checkpoint tokenization is pending.
+
+Execution plans also accept separate bounded u32 token inputs for embedding,
+SiLU/SwiGLU and masked softmax nodes. Run a synthetic token-scoring graph:
+
+```sh
+cargo run -p rci-runtime --example token-scores --locked
+```
+
+See [runtime contracts](docs/RUNTIME_CORE.md) for token namespaces, ownership and
+payload accounting. A complete transformer and checkpoint inference are pending.

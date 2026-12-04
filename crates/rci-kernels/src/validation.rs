@@ -106,3 +106,16 @@ pub(crate) fn softmax(
     }
     Ok((n, maximum))
 }
+
+pub(crate) fn rope(
+    input: &TensorMetadata,
+    positions: crate::rope::RopePositions<'_>,
+    config: crate::rope::RopeConfig,
+    out: &TensorMetadata,
+) -> Result<[usize; 3], KernelError> {
+    let dims = config.validate(input.shape(), positions)?;
+    if dimensions(out, 3, "out")? != dims {
+        return Err(KernelError::ShapeMismatch { operation: "rope" });
+    }
+    Ok(dims)
+}

@@ -22,6 +22,7 @@
 #![deny(unsafe_code)]
 
 pub mod registry;
+pub mod rope;
 pub mod scalar;
 mod validation;
 
@@ -36,6 +37,13 @@ pub enum KernelError {
         operation: &'static str,
     },
     InvalidEpsilon,
+    InvalidRopeConfig(&'static str),
+    InvalidRopePosition {
+        index: usize,
+        position: u32,
+        context: u32,
+    },
+    RopePositionOverflow,
     InvalidEmbeddingId {
         index: usize,
         id: u32,
@@ -75,6 +83,16 @@ impl std::fmt::Display for KernelError {
             Self::AllMaskedSoftmax => {
                 write!(f, "nonempty softmax input must contain a finite logit")
             }
+            Self::InvalidRopeConfig(reason) => write!(f, "invalid RoPE configuration: {reason}"),
+            Self::InvalidRopePosition {
+                index,
+                position,
+                context,
+            } => write!(
+                f,
+                "RoPE position {position} at index {index} exceeds context length {context}"
+            ),
+            Self::RopePositionOverflow => write!(f, "RoPE position range overflows u32"),
             Self::InvalidEpsilon => write!(f, "RMSNorm epsilon must be finite and positive"),
         }
     }

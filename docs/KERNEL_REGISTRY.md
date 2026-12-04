@@ -8,14 +8,14 @@ values to `run`. The registry module has a runnable dot-product example.
 cargo run -p rci-kernels --example inspect-kernels --locked
 ```
 
-The inspector prints detected hardware, eleven compiled scalar descriptors, and
+The inspector prints detected hardware, twelve compiled scalar descriptors, and
 the selection report from an executed dot product whose result is 14. It makes
 no SIMD or throughput claim.
 
 ## Contract
 
 Requests cover Add, Multiply, Scale, Dot, Gemm, Gemv, RmsNorm, Embedding, Silu,
-SwiGlu and Softmax. They hold
+SwiGlu, Softmax and Rope. They hold
 validated FP32 tensor views and exclusively borrow output where applicable.
 The request's operation, shapes, layouts and actual starting alignments come
 from those views, rather than caller-supplied workload summaries. Shared
@@ -90,4 +90,9 @@ cargo test -p rci-kernels --locked
 
 Eight decoder-operator tests additionally execute embedding, SiLU, SwiGLU and
 softmax, check their selected IDs, and verify invalid embedding/softmax previews
-fail without writing. The built-in registry now has eleven scalar descriptors.
+fail without writing. The built-in registry now has twelve scalar descriptors.
+
+RoPE requests carry validated RopeConfig and explicit or contiguous integer
+positions. Selection checks rank-three equal shapes, rotary width and the full
+position range before any writes. Its workload dimensions are tokens,heads,width;
+reduction size is one. The selected implementation is scalar.f32.rope.

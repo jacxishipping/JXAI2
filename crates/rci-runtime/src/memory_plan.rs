@@ -53,6 +53,7 @@ impl MemoryPlan {
         nodes: &[Node],
         outputs: &[TensorId],
         limit: u64,
+        token_bytes: u64,
     ) -> Result<Self, RuntimeError> {
         let mut ends: Vec<usize> = (0..nodes.len()).collect();
         let mut pinned = vec![false; nodes.len()];
@@ -69,8 +70,8 @@ impl MemoryPlan {
                 pinned[id - inputs] = true;
             }
         }
-        let mut logical_bytes = 0;
-        let mut input_bytes = 0;
+        let mut logical_bytes = token_bytes;
+        let mut input_bytes = token_bytes;
         for (id, shape) in shapes.iter().enumerate() {
             let bytes = bytes(shape)?;
             logical_bytes = add_payload(logical_bytes, bytes, u64::MAX)?;
