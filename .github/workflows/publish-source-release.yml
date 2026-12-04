@@ -28,18 +28,16 @@ jobs:
           ref: bac79680ae7049f9cc230726d975fe25ef29f07e
           fetch-depth: 0
           path: qualified-source
-      - name: Recover and verify the exact qualified source and evidence
+      - name: Reuse already verified prepared promotion assets
         working-directory: qualified-source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p target/release-bac7968
-          cp ../publication-tools/scripts/release/v1/* target/release-bac7968/
-          python3 target/release-bac7968/collect.py
-          python3 target/release-bac7968/prepare.py
-          python3 target/release-bac7968/verify.py
-          python3 target/release-bac7968/finalize.py
+          cp ../publication-tools/scripts/release/v1/recover.py target/release-bac7968/
+          cp ../publication-tools/scripts/release/v1/publish.py target/release-bac7968/
+          python3 target/release-bac7968/recover.py
           cd target/release-bac7968/assets
           sha256sum --check SHA256SUMS
       - name: Upload, verify, publish and reverify existing draft
@@ -54,5 +52,6 @@ jobs:
           path: |
             qualified-source/target/release-bac7968/publication-verification.json
             qualified-source/target/release-bac7968/qualification.json
+            qualified-source/target/release-bac7968/prepared-promotion.json
             qualified-source/target/release-bac7968/assets/
           if-no-files-found: warn
