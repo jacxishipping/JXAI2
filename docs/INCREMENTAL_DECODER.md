@@ -61,3 +61,8 @@ references across chunks and reset, and check payload admission. The separate
 Checkpoint tokenizer compatibility, stochastic sampling, pool integration and
 optimized compressed execution remain open.
 Bounded greedy token-ID generation is available; see [GENERATION.md](GENERATION.md).
+
+`new_with_attention(..., AttentionBackend::Online)` opts into
+[tiled online attention](ONLINE_ATTENTION.md), with `head_width + min(keys,32)`
+f64 scratch elements. The default retains the full-row reference. Reports
+identify the selected attention operation; scratch is charged to the same budget.

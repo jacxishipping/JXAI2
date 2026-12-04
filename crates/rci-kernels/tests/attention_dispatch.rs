@@ -107,3 +107,56 @@ fn invalid_attention_previews_and_runs_preserve_output_and_scratch() {
         assert!(scratch.iter().all(|&x| x == 777.));
     }
 }
+#[test]
+fn online_attention_reports_its_bounded_scratch_and_preview_preserves_storage() {
+    let q = TensorView::new(&[0.; 2], meta(&[1, 2, 1])).unwrap();
+    let k = TensorView::new(&[0.; 65], meta(&[65, 1, 1])).unwrap();
+    let v = TensorView::new(&[2.; 65], meta(&[65, 1, 1])).unwrap();
+    let registry = KernelRegistry::scalar();
+    let mut scratch = [777.; 35];
+    let mut data = [99.; 2];
+    let config = CausalConfig::new(1., 64, 0, 65).unwrap();
+    let report = registry
+        .select(&Request::OnlineAttention {
+            q: &q,
+            k: &k,
+            v: &v,
+            config,
+            workspace: &mut scratch,
+            out: &mut TensorViewMut::new(&mut data, meta(&[1, 2, 1])).unwrap(),
+        })
+        .unwrap();
+    assert_eq!(report.workspace_bytes, 33 * 8);
+    assert_eq!(report.selected.id, "scalar.f32.online_attention");
+    assert_eq!(report.selected.accumulation, Precision::F64);
+    assert_eq!(data, [99.; 2]);
+    assert_eq!(scratch, [777.; 35]);
+    registry
+        .run(Request::OnlineAttention {
+            q: &q,
+            k: &k,
+            v: &v,
+            config,
+            workspace: &mut scratch,
+            out: &mut TensorViewMut::new(&mut data, meta(&[1, 2, 1])).unwrap(),
+        })
+        .unwrap();
+    assert_eq!(data, [2.; 2]);
+    assert_eq!(scratch[33..], [777.; 2]);
+    data.fill(99.);
+    scratch.fill(777.);
+    assert!(
+        registry
+            .run(Request::OnlineAttention {
+                q: &q,
+                k: &k,
+                v: &v,
+                config,
+                workspace: &mut scratch[..32],
+                out: &mut TensorViewMut::new(&mut data, meta(&[1, 2, 1])).unwrap()
+            })
+            .is_err()
+    );
+    assert_eq!(data, [99.; 2]);
+    assert_eq!(scratch, [777.; 35]);
+}

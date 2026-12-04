@@ -228,6 +228,13 @@ pub struct IncrementalDecoder {
     persistent_bytes: u64,
     max_bytes: u64,
     registry: KernelRegistry,
+    attention: AttentionBackend,
+}
+/// Explicit opt-in; the reference backend remains the compatibility default.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AttentionBackend {
+    Reference,
+    Online,
 }
 /// Owns logits independently of decoder state; reports identify executed kernels.
 #[derive(Debug)]
@@ -254,6 +261,13 @@ pub struct QuantizedReport {
 }
 impl IncrementalDecoder {
     pub fn new(weights: DecoderWeights, max_bytes: u64) -> Result<Self, DecoderError> {
+        Self::new_with_attention(weights, max_bytes, AttentionBackend::Reference)
+    }
+    pub fn new_with_attention(
+        weights: DecoderWeights,
+        max_bytes: u64,
+        attention: AttentionBackend,
+    ) -> Result<Self, DecoderError> {
         let cfg = weights.config;
         let capacity = usize::try_from(cfg.context).map_err(|_| DecoderError::InvalidConfig)?;
         let cache_config = KvCacheConfig::new(
@@ -288,6 +302,7 @@ impl IncrementalDecoder {
             persistent_bytes: bytes,
             max_bytes,
             registry: KernelRegistry::new(),
+            attention,
         })
     }
     pub fn config(&self) -> DecoderConfig {
@@ -342,7 +357,18 @@ impl IncrementalDecoder {
             quantized_reports: Vec::new(),
         };
         // Bound scratch separately, counting actual capacity in the same step budget.
-        let mut scratch = OwnedTensor::filled(TensorShape::new(&[end])?, 0f64, run.remaining())?;
+        let scratch_elements = match self.attention {
+            AttentionBackend::Reference => end,
+            AttentionBackend::Online => cfg
+                .head_width
+                .checked_add(end.min(rci_attention::online::KEY_TILE))
+                .ok_or(DecoderError::InvalidConfig)?,
+        };
+        let mut scratch = OwnedTensor::filled(
+            TensorShape::new(&[scratch_elements])?,
+            0f64,
+            run.remaining(),
+        )?;
         run.charge(scratch.allocation_bytes())?;
         let mut residual = run.allocate(&[tokens, width])?;
         match &self.weights.tensors[0] {
@@ -373,20 +399,36 @@ impl IncrementalDecoder {
             let full_k = run.concatenate(&self.caches[layer].keys(), &k, end)?;
             let full_v = run.concatenate(&self.caches[layer].values(), &v, end)?;
             let mut attended = run.allocate(&[tokens, cfg.heads, cfg.head_width])?;
-            run.dispatch(Request::CausalAttention {
-                q: &q.view(),
-                k: &full_k.view(),
-                v: &full_v.view(),
-                config: CausalConfig::new(
-                    1. / (cfg.head_width as f32).sqrt(),
-                    self.len as u32,
-                    0,
-                    cfg.context,
-                )
-                .map_err(KernelError::from)?,
-                workspace: scratch.as_mut_slice(),
-                out: &mut attended.view_mut(),
-            })?;
+            let config = CausalConfig::new(
+                1. / (cfg.head_width as f32).sqrt(),
+                self.len as u32,
+                0,
+                cfg.context,
+            )
+            .map_err(KernelError::from)?;
+            let qv = q.view();
+            let kv = full_k.view();
+            let vv = full_v.view();
+            let mut ov = attended.view_mut();
+            let request = match self.attention {
+                AttentionBackend::Reference => Request::CausalAttention {
+                    q: &qv,
+                    k: &kv,
+                    v: &vv,
+                    config,
+                    workspace: scratch.as_mut_slice(),
+                    out: &mut ov,
+                },
+                AttentionBackend::Online => Request::OnlineAttention {
+                    q: &qv,
+                    k: &kv,
+                    v: &vv,
+                    config,
+                    workspace: scratch.as_mut_slice(),
+                    out: &mut ov,
+                },
+            };
+            run.dispatch(request)?;
             let merged = run.reshape(&attended, &[tokens, width])?;
             let projected = run.gemm(&merged, &weights[w + 4], &[tokens, width])?;
             let attention_residual = run.add(&residual, &projected)?;

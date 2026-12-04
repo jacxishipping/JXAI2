@@ -36,6 +36,7 @@ pub enum Operation {
     Softmax,
     Rope,
     CausalAttention,
+    OnlineAttention,
     AddRows,
     RmsNormRows,
     SwiGluRows,
@@ -66,6 +67,14 @@ pub enum Request<'a, 'data> {
         out: &'a mut TensorViewMut<'data, f32>,
     },
     CausalAttention {
+        q: &'a TensorView<'data, f32>,
+        k: &'a TensorView<'data, f32>,
+        v: &'a TensorView<'data, f32>,
+        config: crate::CausalConfig,
+        workspace: &'a mut [f64],
+        out: &'a mut TensorViewMut<'data, f32>,
+    },
+    OnlineAttention {
         q: &'a TensorView<'data, f32>,
         k: &'a TensorView<'data, f32>,
         v: &'a TensorView<'data, f32>,
@@ -141,6 +150,7 @@ impl Request<'_, '_> {
             Self::SwiGluRows { .. } => Operation::SwiGluRows,
             Self::Reshape { .. } => Operation::Reshape,
             Self::CausalAttention { .. } => Operation::CausalAttention,
+            Self::OnlineAttention { .. } => Operation::OnlineAttention,
             Self::Rope { .. } => Operation::Rope,
             Self::Embedding { .. } => Operation::Embedding,
             Self::Silu { .. } => Operation::Silu,
@@ -156,31 +166,44 @@ impl Request<'_, '_> {
         }
     }
     fn workspace_bytes(&self) -> Result<usize, KernelError> {
-        if let Self::CausalAttention {
-            q,
-            k,
-            v,
-            config,
-            out,
-            ..
-        } = self
-        {
-            let elements = config.workspace_elements(
+        let elements = match self {
+            Self::CausalAttention {
+                q,
+                k,
+                v,
+                config,
+                out,
+                ..
+            } => config.workspace_elements(
                 q.metadata().shape(),
                 k.metadata().shape(),
                 v.metadata().shape(),
                 out.metadata().shape(),
-            )?;
-            elements
-                .checked_mul(std::mem::size_of::<f64>())
-                .ok_or_else(|| crate::AttentionError::WorkspaceOverflow.into())
-        } else {
-            Ok(0)
-        }
+            )?,
+            Self::OnlineAttention {
+                q,
+                k,
+                v,
+                config,
+                out,
+                ..
+            } => rci_attention::online::workspace_elements(
+                *config,
+                q.metadata().shape(),
+                k.metadata().shape(),
+                v.metadata().shape(),
+                out.metadata().shape(),
+            )?,
+            _ => 0,
+        };
+        elements
+            .checked_mul(std::mem::size_of::<f64>())
+            .ok_or_else(|| crate::AttentionError::WorkspaceOverflow.into())
     }
     pub(crate) fn operands(&self) -> Vec<(&TensorMetadata, usize)> {
         match self {
-            Self::CausalAttention { q, k, v, out, .. } => vec![
+            Self::CausalAttention { q, k, v, out, .. }
+            | Self::OnlineAttention { q, k, v, out, .. } => vec![
                 (q.metadata(), q.alignment().bytes()),
                 (k.metadata(), k.alignment().bytes()),
                 (v.metadata(), v.alignment().bytes()),
@@ -303,6 +326,30 @@ impl Request<'_, '_> {
                 out,
             } => {
                 rci_attention::validate(q, k, v, *config, workspace.len(), out.metadata().shape())?;
+                let qd = q.metadata().shape().dimensions();
+                let kd = k.metadata().shape().dimensions();
+                let vd = v.metadata().shape().dimensions();
+                Ok(Workload {
+                    dimensions: vec![qd[0], kd[0], qd[1], kd[1], qd[2], vd[2]],
+                    reduction_size: qd[2],
+                })
+            }
+            Self::OnlineAttention {
+                q,
+                k,
+                v,
+                config,
+                workspace,
+                out,
+            } => {
+                rci_attention::online::validate(
+                    q,
+                    k,
+                    v,
+                    *config,
+                    workspace.len(),
+                    out.metadata().shape(),
+                )?;
                 let qd = q.metadata().shape().dimensions();
                 let kd = k.metadata().shape().dimensions();
                 let vd = v.metadata().shape().dimensions();
@@ -531,6 +578,7 @@ impl KernelRegistry {
             (Operation::SwiGluRows, "scalar.f32.swiglu_rows"),
             (Operation::Reshape, "scalar.f32.reshape"),
             (Operation::CausalAttention, "scalar.f32.causal_attention"),
+            (Operation::OnlineAttention, "scalar.f32.online_attention"),
         ];
         let mut candidates: Vec<_> = operations
             .into_iter()
@@ -540,7 +588,10 @@ impl KernelRegistry {
                     operation,
                     backend: Backend::Scalar,
                     dtype: Precision::F32,
-                    accumulation: if operation == Operation::CausalAttention {
+                    accumulation: if matches!(
+                        operation,
+                        Operation::CausalAttention | Operation::OnlineAttention
+                    ) {
                         Precision::F64
                     } else {
                         Precision::F32
@@ -756,6 +807,14 @@ fn execute_scalar(request: Request<'_, '_>) -> Result<Option<f32>, KernelError> 
             workspace,
             out,
         } => rci_attention::causal(q, k, v, config, workspace, out)?,
+        Request::OnlineAttention {
+            q,
+            k,
+            v,
+            config,
+            workspace,
+            out,
+        } => rci_attention::online::causal(q, k, v, config, workspace, out)?,
         Request::Rope {
             input,
             positions,

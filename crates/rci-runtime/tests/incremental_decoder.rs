@@ -182,3 +182,54 @@ fn weights_and_configuration_are_validated_before_state_creation() {
         Err(DecoderError::BudgetExceeded)
     ));
 }
+#[test]
+fn online_backend_matches_reference_across_long_prefill_chunks_and_reports_smaller_scratch() {
+    use rci_runtime::decoder::AttentionBackend;
+    for (heads, kvheads) in [(1, 1), (4, 2), (4, 1)] {
+        let mut cfg = config(heads, kvheads, 4, 2);
+        cfg.context = 128;
+        cfg.rope = RopeConfig::new(4, 10000., 1., 128, RopeLayout::SplitHalf).unwrap();
+        let make = |backend| {
+            let f = fixture(cfg, vec![1]);
+            IncrementalDecoder::new_with_attention(
+                DecoderWeights::new(cfg, f.inputs, BUDGET).unwrap(),
+                BUDGET,
+                backend,
+            )
+            .unwrap()
+        };
+        let ids: Vec<u32> = (0..97).map(|i| (i % 7) as u32).collect();
+        for chunks in [vec![97], vec![31, 1, 33, 32], vec![1; 97]] {
+            let mut reference = make(AttentionBackend::Reference);
+            let mut online = make(AttentionBackend::Online);
+            let mut offset = 0;
+            for count in chunks {
+                let a = reference.step(&ids[offset..offset + count]).unwrap();
+                let b = online.step(&ids[offset..offset + count]).unwrap();
+                for (a, b) in a.logits.as_slice().iter().zip(b.logits.as_slice()) {
+                    assert!((a - b).abs() <= 3e-5 * (1. + a.abs()), "{a} != {b}");
+                }
+                let reports: Vec<_> = b
+                    .reports
+                    .iter()
+                    .filter(|r| r.selected.id == "scalar.f32.online_attention")
+                    .collect();
+                assert_eq!(reports.len(), 2);
+                assert!(
+                    reports
+                        .iter()
+                        .all(|r| r.workspace_bytes == (4 + (offset + count).min(32)) * 8)
+                );
+                if offset + count > 36 {
+                    assert!(b.conservative_payload_bytes < a.conservative_payload_bytes);
+                }
+                offset += count;
+            }
+            assert!(online.step(&[7]).is_err());
+            assert_eq!(online.len(), 97);
+            online.reset();
+            assert!(online.is_empty());
+            assert!(online.step(&[1]).is_ok());
+        }
+    }
+}

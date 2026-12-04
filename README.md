@@ -82,7 +82,7 @@ types. Quantized files are explicitly unsupported at this stage.
 memory admission; see [memory foundations](docs/MEMORY_FOUNDATIONS.md) for
 mapping safety requirements and current limits.
 
-The built-in kernel registry retains seventeen scalar FP32 references and
+The built-in kernel registry retains eighteen scalar FP32 references and
 automatically selects AVX2/NEON for seven contiguous operations when usable.
 See [SIMD kernels](docs/SIMD_KERNELS.md) for tests, measurements and limits. Inspect its compiled kernels
 and an executed dot product:
@@ -185,3 +185,7 @@ compressed Q4_0/Q8_0 matrices with FP32 activations. [Tiny-checkpoint numerical
 and perplexity measurements](docs/QUANTIZED_QUALIFICATION.md) are available;
 representative quality qualification remains open. See [quantized kernels](docs/QUANTIZED_KERNELS.md).
 Quantized GGUF model loading and quality qualification remain pending.
+
+[Tiled online causal attention](docs/ONLINE_ATTENTION.md) is available as an
+explicit incremental-decoder option with bounded score scratch and local
+reference comparisons. Broader prefill optimization and qualification remain open.

@@ -1,6 +1,6 @@
 # Contiguous FP32 AVX2 and NEON kernels
 
-`KernelRegistry::new()` registers seventeen scalar references plus seven native
+`KernelRegistry::new()` registers eighteen scalar references plus seven native
 architecture SIMD candidates on x86-64 or AArch64. The optimized operations are
 Add, Multiply, Scale, Dot, GEMM, GEMV and AddRows. IDs are `avx2.f32.OP` or
 `neon.f32.OP`; successful dispatch reports establish which implementation ran.

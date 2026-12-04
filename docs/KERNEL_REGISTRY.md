@@ -92,7 +92,7 @@ cargo test -p rci-kernels --locked
 
 Eight decoder-operator tests additionally execute embedding, SiLU, SwiGLU and
 softmax, check their selected IDs, and verify invalid embedding/softmax previews
-fail without writing. The built-in registry now has seventeen scalar descriptors.
+fail without writing. The built-in registry now has eighteen scalar descriptors.
 
 RoPE requests carry validated RopeConfig and explicit or contiguous integer
 positions. Selection checks rank-three equal shapes, rotary width and the full

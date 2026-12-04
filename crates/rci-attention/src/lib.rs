@@ -4,6 +4,7 @@
 #![deny(unsafe_code)]
 
 pub mod cache;
+pub mod online;
 
 use rci_tensor::{TensorShape, TensorView, TensorViewMut};
 

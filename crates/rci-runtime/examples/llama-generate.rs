@@ -1,13 +1,13 @@
 //! Token-ID-only local GGUF demonstration; no tokenizer compatibility claim.
 use rci_runtime::{
-    decoder::IncrementalDecoder,
+    decoder::{AttentionBackend, IncrementalDecoder},
     generation::{GenerationConfig, GreedyGenerator},
     llama::{LlamaLoadOptions, load_llama},
 };
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    if !(2..=5).contains(&args.len()) {
-        return Err("usage: llama-generate MODEL.gguf TOKEN_IDS_CSV [MAX_NEW=16] [CONTEXT=128] [BUDGET_MIB=256]".into());
+    if !(2..=6).contains(&args.len()) {
+        return Err("usage: llama-generate MODEL.gguf TOKEN_IDS_CSV [MAX_NEW=16] [CONTEXT=128] [BUDGET_MIB=256] [ATTENTION=reference|online]".into());
     }
     let prompt: Vec<u32> = args[1]
         .to_str()
@@ -38,7 +38,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     )?;
     let vocabulary = loaded.weights.config().vocabulary;
     let stop_token = loaded.eos_token;
-    let mut decoder = IncrementalDecoder::new(loaded.weights, budget)?;
+    let attention_name = args
+        .get(5)
+        .map(|s| s.to_str().ok_or("attention must be UTF-8"))
+        .transpose()?
+        .unwrap_or("reference");
+    let attention = match attention_name {
+        "reference" => AttentionBackend::Reference,
+        "online" => AttentionBackend::Online,
+        _ => return Err("attention must be reference or online".into()),
+    };
+    let mut decoder = IncrementalDecoder::new_with_attention(loaded.weights, budget, attention)?;
     let prefill = decoder.step(&prompt)?;
     println!(
         "prefill_last_logits: {:?}",
