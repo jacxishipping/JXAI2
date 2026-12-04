@@ -192,3 +192,7 @@ reference comparisons. Broader prefill optimization and qualification remain ope
 
 [Chunked prefill and local model measurements](docs/CHUNKED_PREFILL.md) cover
 explicit partial-progress errors, payload bounds and pinned llama.cpp comparisons.
+
+[Cooperative request cancellation](docs/CANCELLATION.md) supports graph jobs,
+sessions, incremental decoding, chunked prefill and generation with explicit
+state-preservation and payload-release semantics.

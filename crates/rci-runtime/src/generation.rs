@@ -1,4 +1,5 @@
 //! Bounded greedy generation over explicit incremental FP32 decoder state.
+use crate::cancellation::CancellationToken;
 use crate::decoder::{DecoderError, IncrementalDecoder};
 use crate::prefill::PrefillError;
 use rci_tensor::OwnedTensor;
@@ -108,6 +109,32 @@ impl<'a> GreedyGenerator<'a> {
         let logits = decoder.prefill_chunked(prompt, chunk_tokens)?.last.logits;
         Ok(Self::from_logits(decoder, config, logits))
     }
+    /// Cancellable prompt setup, preserving the decoder on cancelled execution.
+    pub fn new_cancellable(
+        decoder: &'a mut IncrementalDecoder,
+        prompt: &[u32],
+        config: GenerationConfig,
+        cancellation: &CancellationToken,
+    ) -> Result<Self, GenerationError> {
+        Self::validate_stop(decoder, config)?;
+        let logits = decoder.step_cancellable(prompt, cancellation)?.logits;
+        Ok(Self::from_logits(decoder, config, logits))
+    }
+    /// Cancellable chunked setup; errors expose committed prompt progress.
+    pub fn new_chunked_cancellable(
+        decoder: &'a mut IncrementalDecoder,
+        prompt: &[u32],
+        config: GenerationConfig,
+        chunk_tokens: usize,
+        cancellation: &CancellationToken,
+    ) -> Result<Self, GenerationError> {
+        Self::validate_stop(decoder, config)?;
+        let logits = decoder
+            .prefill_chunked_cancellable(prompt, chunk_tokens, cancellation)?
+            .last
+            .logits;
+        Ok(Self::from_logits(decoder, config, logits))
+    }
     fn validate_stop(
         decoder: &IncrementalDecoder,
         config: GenerationConfig,
@@ -142,13 +169,30 @@ impl<'a> GreedyGenerator<'a> {
         }
     }
     pub fn next_token(&mut self) -> Result<Option<u32>, GenerationError> {
+        self.next_controlled(None)
+    }
+    /// A cancelled token step preserves pending logits, generated count and
+    /// committed cache. Retry with a fresh token (or next_token) to resume.
+    pub fn next_token_cancellable(
+        &mut self,
+        cancellation: &CancellationToken,
+    ) -> Result<Option<u32>, GenerationError> {
+        self.next_controlled(Some(cancellation))
+    }
+    fn next_controlled(
+        &mut self,
+        cancellation: Option<&CancellationToken>,
+    ) -> Result<Option<u32>, GenerationError> {
         if self.stopped.is_some() {
             return Ok(None);
         }
         let vocabulary = self.decoder.config().vocabulary;
         let row = &self.logits.as_slice()[self.logits.as_slice().len() - vocabulary..];
         let token = greedy_token(row)?;
-        let next = self.decoder.step(&[token])?;
+        let next = match cancellation {
+            Some(cancellation) => self.decoder.step_cancellable(&[token], cancellation)?,
+            None => self.decoder.step(&[token])?,
+        };
         self.logits = next.logits;
         self.generated += 1;
         if self.config.stop_token == Some(token) {

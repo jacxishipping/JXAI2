@@ -1,4 +1,5 @@
 //! Bounded request-level parallelism. Operators within each request stay serial.
+use crate::cancellation::CancellationToken;
 use crate::{ExecutionPlan, ExecutionStorage, RuntimeError, TokenInput};
 use rci_kernels::registry::{KernelRegistry, SelectionReport};
 use rci_tensor::OwnedTensor;
@@ -55,7 +56,7 @@ impl std::error::Error for PoolError {
 
 /// Fixed worker threads and a bounded FIFO channel. Submission never waits for
 /// space. Dropping the pool drains accepted requests and joins all workers; it
-/// can block until execution finishes. There is no cancellation or nested pool.
+/// can block until execution finishes. Cancellation is cooperative; no nested pool.
 /// Panics unwinding within a request become a result error; allocation aborts
 /// and panic=abort builds cannot be recovered this way.
 pub struct WorkerPool {
@@ -128,14 +129,45 @@ impl WorkerPool {
         inputs: Vec<OwnedTensor<f32>>,
         tokens: Vec<TokenInput>,
     ) -> Result<JobHandle, PoolError> {
+        self.try_submit_with_tokens_cancellable(
+            plan,
+            registry,
+            inputs,
+            tokens,
+            CancellationToken::new(),
+        )
+    }
+    pub fn try_submit_cancellable(
+        &self,
+        plan: Arc<ExecutionPlan>,
+        registry: Arc<KernelRegistry>,
+        inputs: Vec<OwnedTensor<f32>>,
+        cancellation: CancellationToken,
+    ) -> Result<JobHandle, PoolError> {
+        self.try_submit_with_tokens_cancellable(plan, registry, inputs, Vec::new(), cancellation)
+    }
+    /// Cancellation does not remove a queued task. Its payload lease is retained
+    /// until a worker dequeues and rejects it; active work checks between nodes.
+    pub fn try_submit_with_tokens_cancellable(
+        &self,
+        plan: Arc<ExecutionPlan>,
+        registry: Arc<KernelRegistry>,
+        inputs: Vec<OwnedTensor<f32>>,
+        tokens: Vec<TokenInput>,
+        cancellation: CancellationToken,
+    ) -> Result<JobHandle, PoolError> {
         plan.validate_inputs(&inputs, &tokens)
             .map_err(PoolError::Execution)?;
+        if cancellation.is_cancelled() {
+            return Err(PoolError::Execution(RuntimeError::Cancelled));
+        }
         let lease = Lease::acquire(Arc::clone(&self.budget), plan.limits.max_payload_bytes)?;
         let (sender, receiver) = mpsc::sync_channel(1);
+        let worker_cancellation = cancellation.clone();
         let task = Box::new(move || {
             let result = catch_request(|| {
                 let storage = plan
-                    .execute_storage(&inputs, &tokens, &registry)
+                    .execute_storage_cancellable(&inputs, &tokens, &registry, &worker_cancellation)
                     .map_err(PoolError::Execution)?;
                 let mut lease = lease;
                 lease.shrink(storage.retained_payload_bytes);
@@ -150,7 +182,10 @@ impl WorkerPool {
             let _ = sender.send(result);
         });
         self.enqueue(task)?;
-        Ok(JobHandle { receiver })
+        Ok(JobHandle {
+            receiver,
+            cancellation,
+        })
     }
     fn enqueue(&self, task: Task) -> Result<(), PoolError> {
         self.sender
@@ -217,8 +252,16 @@ impl Drop for WorkerPool {
 /// One request result. Dropping a handle abandons observation, not execution.
 pub struct JobHandle {
     receiver: mpsc::Receiver<Result<OwnedExecution, PoolError>>,
+    cancellation: CancellationToken,
 }
 impl JobHandle {
+    /// Signal cooperative cancellation. A result already published is preserved.
+    pub fn cancel(&self) {
+        self.cancellation.cancel();
+    }
+    pub fn cancellation_token(&self) -> CancellationToken {
+        self.cancellation.clone()
+    }
     pub fn wait(self) -> Result<OwnedExecution, PoolError> {
         self.receiver.recv().map_err(|_| PoolError::Disconnected)?
     }
@@ -255,6 +298,73 @@ impl OwnedExecution {
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    #[test]
+    fn queued_cancellation_retains_admission_until_dequeued_then_releases_all_payload() {
+        let pool = WorkerPool::new(PoolConfig {
+            workers: 1,
+            queue_capacity: 1,
+            max_payload_bytes: 32,
+        })
+        .unwrap();
+        let (started, active) = mpsc::channel();
+        let (release, wait) = mpsc::channel();
+        pool.enqueue(Box::new(move || {
+            started.send(()).unwrap();
+            wait.recv().unwrap();
+        }))
+        .unwrap();
+        active.recv_timeout(Duration::from_secs(5)).unwrap();
+        let shape = rci_tensor::TensorShape::new(&[2]).unwrap();
+        let plan = Arc::new(
+            ExecutionPlan::new(
+                &[shape.clone()],
+                vec![],
+                vec![crate::TensorId(0)],
+                crate::PlanLimits {
+                    max_payload_bytes: 16,
+                    ..Default::default()
+                },
+            )
+            .unwrap(),
+        );
+        let registry = Arc::new(KernelRegistry::new());
+        let input = || vec![OwnedTensor::from_vec(shape.clone(), vec![1., 2.], 8).unwrap()];
+        let cancelled = CancellationToken::new();
+        cancelled.cancel();
+        assert!(matches!(
+            pool.try_submit_cancellable(plan.clone(), registry.clone(), input(), cancelled),
+            Err(PoolError::Execution(RuntimeError::Cancelled))
+        ));
+        assert_eq!(pool.reserved_payload_bytes(), 0);
+        let job = pool
+            .try_submit(plan.clone(), registry.clone(), input())
+            .unwrap();
+        let token = job.cancellation_token();
+        std::thread::spawn(move || token.cancel()).join().unwrap();
+        job.cancel(); // Idempotent and shares the same flag.
+        assert_eq!(pool.reserved_payload_bytes(), 16);
+        assert!(matches!(
+            pool.try_submit(plan.clone(), registry.clone(), input()),
+            Err(PoolError::QueueFull)
+        ));
+        assert_eq!(pool.reserved_payload_bytes(), 16);
+        release.send(()).unwrap();
+        assert!(matches!(
+            job.wait(),
+            Err(PoolError::Execution(RuntimeError::Cancelled))
+        ));
+        assert_eq!(pool.reserved_payload_bytes(), 0);
+        let next = pool
+            .try_submit(plan, registry, input())
+            .unwrap()
+            .wait()
+            .unwrap();
+        assert_eq!(next.output(0).unwrap().as_slice(), [1., 2.]);
+        assert_eq!(pool.reserved_payload_bytes(), 8);
+        drop(next);
+        assert_eq!(pool.reserved_payload_bytes(), 0);
+    }
 
     #[test]
     fn queue_rejection_and_abandoned_result_release_reservations() {

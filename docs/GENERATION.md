@@ -52,3 +52,7 @@ mapping and reference acceptance remain required for the inference milestone.
 `GreedyGenerator::new_chunked` supports bounded prompt chunks. A late prefill
 failure may commit earlier chunks; `GenerationError::Prefill` reports exact
 progress. See [CHUNKED_PREFILL.md](CHUNKED_PREFILL.md) before retrying.
+
+Cancellable setup and `next_token_cancellable` preserve pending selection on
+cancelled execution. A fresh token can resume the same generation. See
+[CANCELLATION.md](CANCELLATION.md) for checkpoints and race semantics.

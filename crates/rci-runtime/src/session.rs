@@ -83,11 +83,36 @@ impl<'a> Session<'a> {
         inputs: Vec<OwnedTensor<f32>>,
         tokens: Vec<TokenInput>,
     ) -> Result<(), RuntimeError> {
+        self.run_controlled(inputs, tokens, None)
+    }
+    /// Cancelled runs enter Failed and retain no inputs, outputs or reports.
+    pub fn run_cancellable(
+        &mut self,
+        inputs: Vec<OwnedTensor<f32>>,
+        tokens: Vec<TokenInput>,
+        cancellation: &crate::cancellation::CancellationToken,
+    ) -> Result<(), RuntimeError> {
+        self.run_controlled(inputs, tokens, Some(cancellation))
+    }
+    fn run_controlled(
+        &mut self,
+        inputs: Vec<OwnedTensor<f32>>,
+        tokens: Vec<TokenInput>,
+        cancellation: Option<&crate::cancellation::CancellationToken>,
+    ) -> Result<(), RuntimeError> {
         self.reset();
         // Set failure state before fallible execution so no previous successful
         // result survives an error. No self-referential borrows are stored.
         self.state = SessionState::Failed;
-        let storage = self.plan.execute_storage(&inputs, &tokens, self.registry)?;
+        let storage = match cancellation {
+            Some(cancellation) => self.plan.execute_storage_cancellable(
+                &inputs,
+                &tokens,
+                self.registry,
+                cancellation,
+            )?,
+            None => self.plan.execute_storage(&inputs, &tokens, self.registry)?,
+        };
         self.inputs = inputs;
         self.tokens = tokens;
         self.storage = Some(storage);

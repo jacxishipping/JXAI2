@@ -120,3 +120,7 @@ Blocked/packed GEMM, shape-aware automatic choices, reduced residual/activation
 materialization, batch/variable-length scheduling and broader real-model
 profiling remain open. M5 is not fully complete. These measurements establish
 one reproducible real-model prefill workload and its tradeoffs.
+
+`prefill_chunked_cancellable` additionally polls a shared request token inside
+each chunk. Cancellation reports committed prompt progress using the same suffix
+retry contract; see [CANCELLATION.md](CANCELLATION.md).

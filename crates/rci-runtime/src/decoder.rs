@@ -1,5 +1,6 @@
 //! Explicit pre-norm decoder with FP32 activations and FP32 or compressed weights.
 use crate::RopeConfig;
+use crate::cancellation::CancellationToken;
 use rci_attention::{
     CausalConfig,
     cache::{CacheError, KvCache, KvCacheConfig},
@@ -19,6 +20,7 @@ pub enum DecoderError {
     ContextExceeded,
     EmptyChunk,
     InvalidChunkSize,
+    Cancelled,
     NonFiniteLogits,
     BudgetExceeded,
     Tensor(TensorError),
@@ -39,6 +41,7 @@ impl std::fmt::Display for DecoderError {
             Self::ContextExceeded => write!(f, "decoder context capacity exceeded"),
             Self::EmptyChunk => write!(f, "incremental decoder requires a nonempty chunk"),
             Self::InvalidChunkSize => write!(f, "prefill chunk size must be nonzero"),
+            Self::Cancelled => write!(f, "decoder request cancelled before cache commit"),
             Self::NonFiniteLogits => write!(f, "decoder produced nonfinite logits"),
             Self::BudgetExceeded => write!(f, "decoder payload budget exceeded"),
             Self::Tensor(e) => write!(f, "decoder tensor: {e}"),
@@ -353,7 +356,27 @@ impl IncrementalDecoder {
         Ok(end)
     }
     pub fn step(&mut self, ids: &[u32]) -> Result<DecodeOutput, DecoderError> {
+        self.step_controlled(ids, &mut || false)
+    }
+    /// Cooperatively cancel at allocation/operator boundaries and immediately
+    /// before cache commit. A cancelled step preserves all committed state.
+    /// Individual kernels and the final all-layer commit are not interruptible.
+    pub fn step_cancellable(
+        &mut self,
+        ids: &[u32],
+        cancellation: &CancellationToken,
+    ) -> Result<DecodeOutput, DecoderError> {
+        self.step_controlled(ids, &mut || cancellation.is_cancelled())
+    }
+    pub(crate) fn step_controlled(
+        &mut self,
+        ids: &[u32],
+        cancelled: &mut dyn FnMut() -> bool,
+    ) -> Result<DecodeOutput, DecoderError> {
         let end = self.validate_chunk(ids)?;
+        if cancelled() {
+            return Err(DecoderError::Cancelled);
+        }
         let cfg = self.weights.config;
         let (width, kv) = cfg.widths()?;
         let tokens = ids.len();
@@ -363,6 +386,7 @@ impl IncrementalDecoder {
             limit: self.max_bytes,
             reports: Vec::new(),
             quantized_reports: Vec::new(),
+            cancelled,
         };
         // Bound scratch separately, counting actual capacity in the same step budget.
         let scratch_elements = match self.attention {
@@ -386,6 +410,7 @@ impl IncrementalDecoder {
                 out: &mut residual.view_mut(),
             })?,
             DecoderWeight::Quantized(table) => {
+                run.check_cancelled()?;
                 let q = table.view();
                 q.embedding(ids, residual.as_mut_slice())?;
                 run.record_quantized(QuantizedOperation::Embedding, q, tokens);
@@ -469,6 +494,8 @@ impl IncrementalDecoder {
         for (cache, (k, v)) in self.caches.iter().zip(&staged) {
             cache.validate_append(self.len as u32, &k.view(), &v.view())?;
         }
+        // No cancellation checks after this boundary: commit all layers or none.
+        run.check_cancelled()?;
         for (cache, (k, v)) in self.caches.iter_mut().zip(&staged) {
             cache
                 .append(self.len as u32, &k.view(), &v.view())
@@ -493,8 +520,16 @@ struct Run<'a> {
     limit: u64,
     reports: Vec<SelectionReport>,
     quantized_reports: Vec<QuantizedReport>,
+    cancelled: &'a mut dyn FnMut() -> bool,
 }
 impl Run<'_> {
+    fn check_cancelled(&mut self) -> Result<(), DecoderError> {
+        if (self.cancelled)() {
+            Err(DecoderError::Cancelled)
+        } else {
+            Ok(())
+        }
+    }
     fn record_quantized(
         &mut self,
         operation: QuantizedOperation,
@@ -521,11 +556,13 @@ impl Run<'_> {
         Ok(())
     }
     fn allocate(&mut self, d: &[usize]) -> Result<OwnedTensor<f32>, DecoderError> {
+        self.check_cancelled()?;
         let out = OwnedTensor::filled(TensorShape::new(d)?, 0f32, self.remaining())?;
         self.charge(out.allocation_bytes())?;
         Ok(out)
     }
     fn dispatch(&mut self, request: Request<'_, '_>) -> Result<(), DecoderError> {
+        self.check_cancelled()?;
         self.reports.push(self.registry.run(request)?.report);
         Ok(())
     }
@@ -543,6 +580,7 @@ impl Run<'_> {
                 out: &mut out.view_mut(),
             })?,
             DecoderWeight::Quantized(b) => {
+                self.check_cancelled()?;
                 let q = b.view();
                 q.gemm(dims[0], a.as_slice(), out.as_mut_slice())?;
                 self.record_quantized(QuantizedOperation::Gemm, q, dims[0]);
@@ -623,5 +661,137 @@ impl Run<'_> {
         a.copy_from_slice(prefix);
         b.copy_from_slice(chunk.as_slice());
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod cancellation_tests {
+    use super::*;
+    fn decoder(backend: AttentionBackend) -> IncrementalDecoder {
+        let config = DecoderConfig {
+            vocabulary: 3,
+            heads: 2,
+            kv_heads: 1,
+            head_width: 2,
+            hidden_width: 6,
+            layers: 2,
+            context: 16,
+            epsilon: 1e-5,
+            rope: RopeConfig::new(2, 10000., 1., 16, crate::RopeLayout::SplitHalf).unwrap(),
+        };
+        let mut dims = vec![vec![3, 4]];
+        for _ in 0..2 {
+            dims.extend([
+                vec![4],
+                vec![4, 4],
+                vec![4, 2],
+                vec![4, 2],
+                vec![4, 4],
+                vec![4],
+                vec![4, 6],
+                vec![4, 6],
+                vec![6, 4],
+            ]);
+        }
+        dims.extend([vec![4], vec![4, 3]]);
+        let tensors = dims
+            .iter()
+            .enumerate()
+            .map(|(i, d)| {
+                let shape = TensorShape::new(d).unwrap();
+                let data = (0..shape.elements())
+                    .map(|j| {
+                        if d.len() == 1 {
+                            1.
+                        } else {
+                            ((i * 3 + j * 7) % 23) as f32 / 64. - 0.125
+                        }
+                    })
+                    .collect();
+                OwnedTensor::from_vec(shape, data, 1 << 20).unwrap()
+            })
+            .collect();
+        IncrementalDecoder::new_with_attention(
+            DecoderWeights::new(config, tensors, 1 << 20).unwrap(),
+            1 << 20,
+            backend,
+        )
+        .unwrap()
+    }
+    fn snapshot(state: &IncrementalDecoder) -> Vec<Vec<f32>> {
+        state
+            .caches
+            .iter()
+            .flat_map(|c| {
+                [
+                    c.keys().as_contiguous_slice().unwrap().to_vec(),
+                    c.values().as_contiguous_slice().unwrap().to_vec(),
+                ]
+            })
+            .collect()
+    }
+    #[test]
+    fn every_decoder_checkpoint_including_precommit_preserves_all_caches_and_allows_retry() {
+        for backend in [AttentionBackend::Reference, AttentionBackend::Online] {
+            let mut probe = decoder(backend);
+            probe.step(&[1]).unwrap();
+            let mut count = 0;
+            let expected = probe
+                .step_controlled(&[2, 0], &mut || {
+                    count += 1;
+                    false
+                })
+                .unwrap();
+            assert!(count > 50);
+            let expected_caches = snapshot(&probe);
+            for stop in 1..=count {
+                let mut state = decoder(backend);
+                state.step(&[1]).unwrap();
+                let before = snapshot(&state);
+                let retained = state.retained_payload_bytes();
+                let mut checks = 0;
+                let error = state
+                    .step_controlled(&[2, 0], &mut || {
+                        checks += 1;
+                        checks == stop
+                    })
+                    .unwrap_err();
+                assert!(matches!(error, DecoderError::Cancelled));
+                assert_eq!(checks, stop);
+                assert_eq!(state.len(), 1);
+                assert_eq!(state.retained_payload_bytes(), retained);
+                assert_eq!(snapshot(&state), before);
+                let retried = state.step(&[2, 0]).unwrap();
+                assert_eq!(retried.logits.as_slice(), expected.logits.as_slice());
+                assert_eq!(snapshot(&state), expected_caches);
+            }
+        }
+    }
+    #[test]
+    fn cancellation_during_later_prefill_chunk_reports_committed_prefix_and_suffix_retry() {
+        let mut probe = decoder(AttentionBackend::Online);
+        let mut first_checks = 0;
+        probe
+            .step_controlled(&[1, 2], &mut || {
+                first_checks += 1;
+                false
+            })
+            .unwrap();
+        let mut state = decoder(AttentionBackend::Online);
+        let mut count = 0;
+        let error = state
+            .prefill_controlled(&[1, 2, 0, 1, 2], 2, &mut || {
+                count += 1;
+                count == first_checks + 10
+            })
+            .unwrap_err();
+        assert_eq!(error.committed_tokens, 2);
+        assert!(matches!(error.source, DecoderError::Cancelled));
+        assert_eq!(state.len(), 2);
+        assert_eq!(snapshot(&state), snapshot(&probe));
+        state.prefill_chunked(&[0, 1, 2], 2).unwrap();
+        probe.prefill_chunked(&[0, 1, 2], 2).unwrap();
+        assert_eq!(snapshot(&state), snapshot(&probe));
+        assert_eq!(state.len(), 5);
     }
 }

@@ -28,6 +28,7 @@ use rci_kernels::{
 };
 use rci_tensor::{OwnedTensor, TensorError, TensorShape};
 
+pub mod cancellation;
 mod config;
 pub mod decoder;
 pub mod generation;
@@ -115,6 +116,7 @@ impl Default for PlanLimits {
 
 #[derive(Debug)]
 pub enum RuntimeError {
+    Cancelled,
     UnsupportedWorkerCount { requested: usize },
     Tensor(TensorError),
     Kernel { node: usize, source: KernelError },
@@ -130,6 +132,7 @@ pub enum RuntimeError {
 impl std::fmt::Display for RuntimeError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::Cancelled => write!(f, "runtime request cancelled before result publication"),
             Self::UnsupportedWorkerCount { requested } => write!(
                 f,
                 "requested {requested} workers; only one calling-thread worker is implemented"
@@ -362,6 +365,22 @@ impl ExecutionPlan {
     ) -> Result<Execution<'a>, RuntimeError> {
         self.execute_with_tokens_and_config(inputs, tokens, registry, WorkerConfig::default())
     }
+    /// Execute on the calling thread, checking cancellation between graph nodes.
+    /// On cancellation no partial outputs are returned; borrowed inputs survive.
+    pub fn execute_cancellable<'a>(
+        &self,
+        inputs: &'a [OwnedTensor<f32>],
+        tokens: &'a [TokenInput],
+        registry: &KernelRegistry,
+        cancellation: &cancellation::CancellationToken,
+    ) -> Result<Execution<'a>, RuntimeError> {
+        Ok(Execution {
+            inputs,
+            tokens,
+            storage: self.execute_storage_cancellable(inputs, tokens, registry, cancellation)?,
+            config: WorkerConfig::default(),
+        })
+    }
     pub fn execute_with_tokens_and_config<'a>(
         &self,
         inputs: &'a [OwnedTensor<f32>],
@@ -454,7 +473,30 @@ impl ExecutionPlan {
         tokens: &[TokenInput],
         registry: &KernelRegistry,
     ) -> Result<ExecutionStorage, RuntimeError> {
+        self.execute_storage_controlled(inputs, tokens, registry, &mut || false)
+    }
+    fn execute_storage_cancellable(
+        &self,
+        inputs: &[OwnedTensor<f32>],
+        tokens: &[TokenInput],
+        registry: &KernelRegistry,
+        cancellation: &cancellation::CancellationToken,
+    ) -> Result<ExecutionStorage, RuntimeError> {
+        self.execute_storage_controlled(inputs, tokens, registry, &mut || {
+            cancellation.is_cancelled()
+        })
+    }
+    fn execute_storage_controlled(
+        &self,
+        inputs: &[OwnedTensor<f32>],
+        tokens: &[TokenInput],
+        registry: &KernelRegistry,
+        cancelled: &mut dyn FnMut() -> bool,
+    ) -> Result<ExecutionStorage, RuntimeError> {
         let mut retained = self.validate_inputs(inputs, tokens)?;
+        if cancelled() {
+            return Err(RuntimeError::Cancelled);
+        }
         let mut workspace = OwnedTensor::filled(
             TensorShape::new(&[self.memory.workspace_elements])?,
             0f64,
@@ -475,6 +517,9 @@ impl ExecutionPlan {
             (0..self.memory.slot_count()).map(|_| None).collect();
         let mut reports = Vec::new();
         for (index, node) in self.nodes.iter().enumerate() {
+            if cancelled() {
+                return Err(RuntimeError::Cancelled);
+            }
             let slot = self.memory.lifetimes[index].slot;
             let mut out = if let Some(buffer) = slots[slot].take() {
                 buffer
@@ -609,6 +654,9 @@ impl ExecutionPlan {
             }
             slots[slot] = Some(out);
             reports.push(result.report);
+        }
+        if cancelled() {
+            return Err(RuntimeError::Cancelled);
         }
         Ok(ExecutionStorage {
             _workspace: workspace,

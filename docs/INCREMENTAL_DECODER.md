@@ -70,3 +70,7 @@ identify the selected attention operation; scratch is charged to the same budget
 `prefill_chunked` appends prompts with a bounded token chunk size and retains
 only the last chunk output. Execution failures report committed progress; see
 [chunked prefill](CHUNKED_PREFILL.md) for retry semantics and measured payload bounds.
+
+`step_cancellable` checks a shared one-way request token between operations
+and immediately before all-layer commit. A cancelled step preserves cache state;
+see [CANCELLATION.md](CANCELLATION.md).

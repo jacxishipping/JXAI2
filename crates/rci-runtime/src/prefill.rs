@@ -1,4 +1,5 @@
 //! Bounded chunked prefill, with explicit partial progress on execution failure.
+use crate::cancellation::CancellationToken;
 use crate::decoder::{DecodeOutput, DecoderError, IncrementalDecoder};
 
 #[derive(Debug)]
@@ -44,6 +45,24 @@ impl IncrementalDecoder {
         prompt: &[u32],
         chunk_tokens: usize,
     ) -> Result<PrefillOutput, PrefillError> {
+        self.prefill_controlled(prompt, chunk_tokens, &mut || false)
+    }
+    /// Cancel inside each chunk at decoder checkpoints. Earlier chunks remain
+    /// committed and are counted in PrefillError::committed_tokens.
+    pub fn prefill_chunked_cancellable(
+        &mut self,
+        prompt: &[u32],
+        chunk_tokens: usize,
+        cancellation: &CancellationToken,
+    ) -> Result<PrefillOutput, PrefillError> {
+        self.prefill_controlled(prompt, chunk_tokens, &mut || cancellation.is_cancelled())
+    }
+    pub(crate) fn prefill_controlled(
+        &mut self,
+        prompt: &[u32],
+        chunk_tokens: usize,
+        cancelled: &mut dyn FnMut() -> bool,
+    ) -> Result<PrefillOutput, PrefillError> {
         if chunk_tokens == 0 {
             return Err(PrefillError {
                 committed_tokens: 0,
@@ -61,10 +80,12 @@ impl IncrementalDecoder {
         let mut last = None;
         for chunk in prompt.chunks(chunk_tokens) {
             drop(last.take());
-            let output = self.step(chunk).map_err(|source| PrefillError {
-                committed_tokens,
-                source,
-            })?;
+            let output = self
+                .step_controlled(chunk, cancelled)
+                .map_err(|source| PrefillError {
+                    committed_tokens,
+                    source,
+                })?;
             committed_tokens += chunk.len();
             chunks += 1;
             maximum = maximum.max(output.conservative_payload_bytes);
