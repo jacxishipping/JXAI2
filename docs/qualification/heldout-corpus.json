@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "dataset": "roneneldan/TinyStories",
+  "dataset_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+  "archive_url": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStories_all_data.tar.gz",
+  "archive_bytes": 1608001638,
+  "archive_sha256": "26cf7605aca15bc4ea6fa637256400d9d01317b28ed296172b2d1dd160cd7699",
+  "archive_verification": "Complete compressed stream length and SHA256 verified locally; all 50 JSON member headers inspected. Only the first sorted JSON shard was retained. No tar paths extracted into the filesystem.",
+  "json_shards": 50,
+  "selected_member": "./data00.json",
+  "selected_bytes": 140424235,
+  "selected_sha256": "f70e719a1dc8c4a0108cf88007abaff4665716d5191759a6c93200ba71b10074",
+  "selected_stories": 100000,
+  "training_recipe_repository": "karpathy/llama2.c",
+  "training_recipe_revision": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+  "source_files": [
+    {
+      "path": "tinystories.py",
+      "url": "https://raw.githubusercontent.com/karpathy/llama2.c/350e04fe35433e6d2941dce5a1f53308f87058eb/tinystories.py",
+      "sha256": "86d38fbd5f10b77ab921858dd53fc29d8f5a52eb3a636eccb48fb0d423d44f88",
+      "observation": "PretokDataset uses the first sorted shard for non-training splits and the remaining shards for training. process_shard strips each story and encodes BOS without EOS. train_vocab uses the first ten shards, including the validation shard."
+    },
+    {
+      "path": "doc/stories260K.md",
+      "url": "https://raw.githubusercontent.com/karpathy/llama2.c/350e04fe35433e6d2941dce5a1f53308f87058eb/doc/stories260K.md",
+      "sha256": "aff94a9a6ad3e539bd7e474fab0dbf8330563899008d619ab0c614769f34a09b",
+      "observation": "Published stories260K recipe specifies the custom 512-token vocabulary and 64-wide, five-layer, eight-query/four-KV-head model."
+    }
+  ],
+  "limitations": [
+    "Author-designated holdout for weight training under the published recipe; cannot independently establish every historical checkpoint training input.",
+    "Tokenizer vocabulary training includes the designated validation shard in the source recipe.",
+    "Exact and semantic duplicates across train/validation shards have not been excluded.",
+    "The separate TinyStories-valid.txt file is not substituted for the shard actually designated by this checkpoint's published recipe.",
+    "Raw dataset text remains outside the repository; reports retain source indices, hashes and aggregate/document metrics."
+  ]
+}

@@ -71,5 +71,8 @@ compressed projections and embeddings against expanded weights, including tied
 output, mixed storage, chunking and reset. Direct compressed scalar operations
 are reported separately from the FP32 registry. [Tiny checkpoint comparisons
 and toy-corpus perplexity](QUANTIZED_QUALIFICATION.md) are recorded. Optimized
-quantized dispatch, representative held-out quality and task measurements remain open.
+quantized dispatch and broader model/downstream task measurements remain open.
+[Held-out tiny-checkpoint quality](HELDOUT_QUALITY.md) now has a pinned
+author-designated validation-shard sample, paired degradation measurements and
+documented tokenizer-training/sampling limitations.
 M4 is not yet fully qualified.

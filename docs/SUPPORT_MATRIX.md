@@ -91,11 +91,14 @@ compilers, or repeats the independent reference environment on ARM64.
 
 ## Remaining acceptance
 
-Representative held-out quality/perplexity, broader model/type combinations,
+Broader model/task quality, broader model/type combinations,
 optimized compressed execution, broad per-CPU performance, steady-state thread
 scaling/tail latency and multi-node NUMA locality remain open. Deduplicated
 weight/slab admission is enforced within and across explicitly joined pools;
-see [decoder hosting](DECODER_POOL.md) for limits and qualification. Full
+see [decoder hosting](DECODER_POOL.md) for limits and qualification. The
+[tiny-checkpoint validation-shard evaluation](HELDOUT_QUALITY.md) measures
+FP32/Q4_0/Q8_0/BF16 degradation on 128 sampled stories and documents its scope.
+Full
 stress/unsafe audit and API/release review also remain open. [Parser fuzzing](PARSER_FUZZING.md)
 now has bounded local and CI AddressSanitizer campaigns, while broader fuzz
 targets and safety qualification remain open. The [locked dependency advisory

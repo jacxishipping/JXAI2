@@ -57,7 +57,12 @@ This corpus is small and intentionally simple. Its overlap with model training
 is unknown. Q8's slightly lower score is not evidence that quantization improves
 general quality. Representative held-out perplexity and downstream task quality
 remain open, as do larger checkpoints and broader formats. M4 is not fully
-qualified by this smoke measurement.
+qualified by this smoke measurement. A subsequent
+[designated-validation-shard evaluation](HELDOUT_QUALITY.md) now adds 128
+deterministically selected stories and 32,439 targets per format, paired document
+uncertainty intervals and explicit split/tokenizer-training provenance. It
+measures quality on the supported tiny checkpoint; larger-model and downstream
+task qualification remain separate.
 
 ## Reproduction
 

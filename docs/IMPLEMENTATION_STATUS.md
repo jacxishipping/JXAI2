@@ -1236,13 +1236,41 @@ three corpus-preparation integrity tests. The committed local admission report
 captures the final Rust source and executable hashes; its exact/short caps and
 logit checks passed on all four tiny storage formats.
 
+## M4 — Designated validation-shard quality measurement
+
+The prior four-story smoke corpus now has a distinct, larger quality evaluation:
+128 output-independent index-hash-selected stories from the checkpoint author's
+designated weight-training validation shard, 32,439 next-token targets per format,
+and paired document-bootstrap uncertainty. Complete archive and selected shard
+identities are pinned and verified; the first sorted shard has 100,000 stories.
+The author source/recipe revision and file hashes document the split. Tokenizer
+vocabulary training includes this shard in that recipe, and historical training
+inputs or inter-shard duplicates cannot be independently excluded.
+
+All selected full tokenizations match the pinned native reference exactly.
+Teacher-forced prefix/context-256 perplexity is 3.407366 for FP32, 3.748878 for
+Q4_0 + FP32 down, 3.408540 for Q8_0 + FP32 down and 3.407104 for BF16. Q4_0's
+paired perplexity ratio is 1.100227 (95% document-bootstrap interval
+1.093177–1.107112); Q8_0's is 1.000344 (1.000060–1.000655). BF16's interval
+includes one. Reports retain document indices/hashes, token counts, losses,
+target accuracy, greedy agreement and complete tool/source provenance.
+
+Seven new integrity/statistical-method tests plus three existing download tests
+pass. The new scripts stream/verify the archive, retain only the selected shard,
+reject corrupt cached data, use fixed sampling/scoring/bootstrap rules and reject
+changed qualification inputs. Raw dataset stories remain outside the repository.
+See [held-out quality](HELDOUT_QUALITY.md) for reproduction and limitations. These
+measurements address quality degradation for the named tiny formats, not full
+shard/document loss, the author's training-loss reproduction, arbitrary models or
+downstream semantic task qualification.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
 formal milestone review/release qualification remains. M2 has a verified
 stories260K FP32 token-ID checkpoint path and reference demonstration; formal
 release acceptance and broader tokenizer compatibility remain open. M3 performance
-coverage, M4 representative quality qualification, M5 prefill optimization, remaining
+coverage, broader M4 model/task quality qualification, M5 prefill optimization, remaining
 M6 concurrency/NUMA/batching, formal M7 compatibility review, M8 qualification and M9 stable
 release remain open per ROADMAP.md. Existing request-pool/admission foundations
 do not complete the later concurrency milestone. Performance/quality/release
@@ -1252,7 +1280,7 @@ criteria require actual evidence and cannot be inferred from implemented code.
 
 Continue multi-node NUMA qualification and model-storage locality,
 per-CPU kernel tuning and broader steady-state
-thread-scaling/tail-latency qualification. Representative quantization quality, broader native hardware performance,
+thread-scaling/tail-latency qualification. Broader quantization task/model quality, native hardware performance,
 additional architecture/checkpoint mappings and tokenizer compatibility remain
 tracked. Batch formation and cooperative cancellation do not satisfy these gates.
 License, support policy and hardware qualification remain explicit release inputs.

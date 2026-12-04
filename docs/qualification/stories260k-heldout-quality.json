@@ -1,0 +1,5178 @@
+{
+  "schema_version": 1,
+  "measured_at_utc": "2026-12-04T19:02:12.894982+00:00",
+  "rust_source_sha256": "003afc660d59dde4a642c1d2f8d4dd1f04ac17147a23093dc2a89db4b75f1c29",
+  "rust_git_commit": "65a1b91fcafa10f26baf4d13ea12f2a05c4141dc",
+  "rust_git_dirty": true,
+  "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)\nbinary: rustc\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\ncommit-date: 2025-02-17\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.0\nLLVM version: 19.1.7",
+  "machine": "x86_64",
+  "input_sha256": {
+    "/home/agent/workspace/JXAI2/target/qualification-models/registry-files.json": "98bc96701db7958de594fab6fe93ff05678be55c668456f7db481c53a62bff09",
+    "/home/agent/workspace/JXAI2/target/release/examples/llama-logits": "91aed9e3c862039c3861e0263c1b4edb15561b6f42321dea214b9c46ca51830d",
+    "/home/agent/workspace/JXAI2/target/release/examples/llama-tokenize": "e6d3a9157c763cec25aad18ae0343e5d09a95b08d9a19f41088348e59249d21a",
+    "/tmp/jxai2-tokenizer-reference": "63157c10ff9ded0916d557ec88ac5b58c6eacc76b7180153281589c6f82fce4f",
+    "/home/agent/workspace/JXAI2/docs/compatibility.json": "463331de446287ffa4abe3013992d88a4682459bb6571818ebc761e0a50319d8",
+    "/home/agent/workspace/JXAI2/crates/rci-tokenizer/tests/fixtures/stories260k-spm.json": "2c398e6e07d25d2a540ebf92f05b3d7624884e5691370948e1bbd84824edf9a8",
+    "/home/agent/workspace/JXAI2/docs/qualification/heldout-corpus.json": "fd4baff98483bb460621c95f41dcfa0958951ad6e3ac8fbe7656ebf62173d9ad",
+    "/home/agent/workspace/JXAI2/scripts/qualify_heldout_quality.py": "e7bbca1ff0aea1bb6540c3ef9ae08b937f2baa79e34619aa1135e8afa914b035",
+    "/home/agent/workspace/JXAI2/scripts/prepare_quality_corpus.py": "6d2dbff10f0dff12b279fed7b9636d26b842e9d227275a475180af63f65345fe",
+    "/home/agent/workspace/JXAI2/scripts/qualify_quantized_llama.py": "0fb8cded7aa1eb4306bdba5691b2e21af142345e452d466c1ad90aedd7e23198",
+    "/home/agent/workspace/JXAI2/scripts/qualify_llama.py": "00582dc5bbb2105f30ebe5681ccd4c5bf3c4ac4ec9a2a1a06d2af6cb519d4c33",
+    "/home/agent/workspace/JXAI2/scripts/generate_spm_fixtures.py": "b8fe80c34f12f695a11d9c7dab8c85e982507d6cf5dae4dfecf31b5ec166cd88",
+    "/home/agent/workspace/JXAI2/scripts/test_heldout_quality.py": "5c7fda969d00e3a8c1c4b98a0eff563f930e6e005bd75250251c1039d9f7cd53",
+    "/tmp/jxai2-models/stories260K.gguf": "270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d",
+    "/tmp/jxai2-quant-qualification/stories260K-Q4_0-f32down.gguf": "c56de803f40abc25afd6d346008a9e876a4c4150640328c07c0dc9d7bdf637c2",
+    "/tmp/jxai2-quant-qualification/stories260K-Q8_0-f32down.gguf": "965d20776151fb925b3fe69cf13b683b4d0747fc3825ee752cfeda423a57f38f",
+    "/tmp/jxai2-bf16-qualification/stories260K-BF16.gguf": "633551c4cd934c2090c88fd56a8e7b1263b1bc6e91b22e41f398a16f4245ebb0"
+  },
+  "reference_revision": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+  "reference_libraries": {
+    "libllama.so.1": "7595b2337ce2401cec9b493d5e5458eae50acb4c3dedf1b0504ef3079769ccfd",
+    "libggml.so.1": "1f8fd61dee758140ed2e249eb44a461ba0424813033e5fef8c54c6736f01ddf4",
+    "libggml-base.so.1": "b7cfe467afdb90aced39e5ecf05725ce356bbb6c513b4222e5ab815d9a2d8784",
+    "libggml-cpu.so.1": "5d78e0c737bd4d79380b4efc8fdba81c43709abf4c34053b696733e8aa955919"
+  },
+  "dataset_shard_sha256": "f70e719a1dc8c4a0108cf88007abaff4665716d5191759a6c93200ba71b10074",
+  "available_stories": 100000,
+  "documents": [
+    {
+      "shard_index": 911,
+      "stripped_text_sha256": "3b2be62d59b20f330ffbf94a463ecf8b1feaa7c85d8d4c163825682bd5e793db",
+      "complete_token_count": 681,
+      "used_token_count": 257,
+      "used_ids_sha256": "60c5b5d8558d1324ee06248916d93063835fdfc37be4c1f82d1893d4254a039e"
+    },
+    {
+      "shard_index": 2116,
+      "stripped_text_sha256": "4f7068495814e76f61940ea62b15575d74c7f720b22a3c4b0c068075b3da564a",
+      "complete_token_count": 474,
+      "used_token_count": 257,
+      "used_ids_sha256": "b931b0799e610b0693bca8da86a0a97953109162b2ccc1c355cd3b1b54f8d40f"
+    },
+    {
+      "shard_index": 2305,
+      "stripped_text_sha256": "b85489c1190fdcba33ad56dde31a631aacb9ef5e36f0a1cdf46c41ad5cc54834",
+      "complete_token_count": 249,
+      "used_token_count": 249,
+      "used_ids_sha256": "ce294249ef642fc307ba05451843ffe9deece5e5a9539980cf1064077a844758"
+    },
+    {
+      "shard_index": 2526,
+      "stripped_text_sha256": "dcd66a93a4f5cbcbda2f6eff153508b697da2ec791d17be60eb4fadf06a01a8e",
+      "complete_token_count": 305,
+      "used_token_count": 257,
+      "used_ids_sha256": "84bfa395d6ebec594394964908322563703e9c57fdcfd91f7c253664a7a0cc35"
+    },
+    {
+      "shard_index": 3707,
+      "stripped_text_sha256": "23bea8d82c573e02f2f6053f855a306fcd24051c1ebd438a148ed568b6274f28",
+      "complete_token_count": 273,
+      "used_token_count": 257,
+      "used_ids_sha256": "f167f16cfbe9c73cb0091049801e2b3c84acc7e70ad8da12e625c85281635f50"
+    },
+    {
+      "shard_index": 4742,
+      "stripped_text_sha256": "cdecee870d6145b5fbc10192eada2d46c16fabda9b132f5f32a0fe6d590801a8",
+      "complete_token_count": 697,
+      "used_token_count": 257,
+      "used_ids_sha256": "6b11660cb2bef0c7676ab35cefc025dec99578704eab8430b6d79c2daef6b637"
+    },
+    {
+      "shard_index": 5018,
+      "stripped_text_sha256": "83abe9c66aa9a894097199a165fb3102c2088d56382374e97c15199863da94ef",
+      "complete_token_count": 340,
+      "used_token_count": 257,
+      "used_ids_sha256": "9f86bd330d4e58cfa4194dfbe5ed37166aa712a6ed124ce065ae32e68a0e86fc"
+    },
+    {
+      "shard_index": 5020,
+      "stripped_text_sha256": "4aaf259bbc332ecd4e60c778a516a2dd5f983b99e9da7b53e0f0cf2b6f6834f4",
+      "complete_token_count": 292,
+      "used_token_count": 257,
+      "used_ids_sha256": "0ba4cf8b39b9644e279c7e43dc8dc46da9a7e9656c4176cac00fb868fbfadce4"
+    },
+    {
+      "shard_index": 6151,
+      "stripped_text_sha256": "d5b0fd12ff67a6cd255e740f4cfe54a3c4ff3f676bfc305ac8c7446660451dce",
+      "complete_token_count": 305,
+      "used_token_count": 257,
+      "used_ids_sha256": "562c34585fb815c1dbd19f00675dec5db5e4df440221f85c7d917668f6aa4f02"
+    },
+    {
+      "shard_index": 6477,
+      "stripped_text_sha256": "d7c403a6413874ac25acff4b11b775251af24515ad948918d9d5ee40cb20bc06",
+      "complete_token_count": 372,
+      "used_token_count": 257,
+      "used_ids_sha256": "df48327298a1d24a17264261a1660754bb9528b9973a7f09017998cb00b4341a"
+    },
+    {
+      "shard_index": 8564,
+      "stripped_text_sha256": "e4aaba4798fcb0d20fa0e6754b93f93b6d4e3211f824381ee989f4eaf35f94e8",
+      "complete_token_count": 485,
+      "used_token_count": 257,
+      "used_ids_sha256": "2f051f0a7dd89715f8b75c661a857caf692025919c1cc56ba237a8af68ac3908"
+    },
+    {
+      "shard_index": 10046,
+      "stripped_text_sha256": "3a0d4387a1dd0bbbb8e2cda44325c3fa12c8fde11a09a375f4b0cf7738fb0cee",
+      "complete_token_count": 419,
+      "used_token_count": 257,
+      "used_ids_sha256": "7b69c55bfd6fa5421c22e245244fdf715f0e52fc54a2c3c7721fdfe8d18ffcf8"
+    },
+    {
+      "shard_index": 11349,
+      "stripped_text_sha256": "48e3c1619f945f7233a0c6c7f1a5ac773aa0d978df81bdfc7bc2dc447072394c",
+      "complete_token_count": 350,
+      "used_token_count": 257,
+      "used_ids_sha256": "1ba126a5f16c532d60ea62424efad0f3cc5ccf94b3acb578d915bbe6f15eb973"
+    },
+    {
+      "shard_index": 11991,
+      "stripped_text_sha256": "413d8237be438e58051ad73e2208190e9468be987a9cc3ceaf2a31f61b8fabc2",
+      "complete_token_count": 362,
+      "used_token_count": 257,
+      "used_ids_sha256": "10e5f5c574bc9d4a4e4bb6d505233b88258e22065c727d8592f507987fd0a848"
+    },
+    {
+      "shard_index": 12667,
+      "stripped_text_sha256": "f255b4c98cb3ec123f84bd785e8d55de1625efc65db4373d8698204c677dd044",
+      "complete_token_count": 323,
+      "used_token_count": 257,
+      "used_ids_sha256": "b12a0f0950f52561ee3615d502c8830d25dbfd0678d277315815ddb9681e1a84"
+    },
+    {
+      "shard_index": 13230,
+      "stripped_text_sha256": "62dc4164ed28988c1cc646e5c56d6dad01a937c3b1259ebe31a0c77f50487d14",
+      "complete_token_count": 464,
+      "used_token_count": 257,
+      "used_ids_sha256": "717c4745c90b80fc9494ba2612b82db7d2507aec73abf8c760b11bef5e9e0be4"
+    },
+    {
+      "shard_index": 13837,
+      "stripped_text_sha256": "08a05027e46d7b354e441377a79c7f86bdcf43bee538833c781963fc1fe45e74",
+      "complete_token_count": 393,
+      "used_token_count": 257,
+      "used_ids_sha256": "ecf28160db042cbd9cb7428c1ccc1e3f28c7e56e44fc380432fe8ac99d161609"
+    },
+    {
+      "shard_index": 13888,
+      "stripped_text_sha256": "9446d70565778d3612c0fedef34309d8ada1d065deda619b3f0ba495c42ed6f7",
+      "complete_token_count": 390,
+      "used_token_count": 257,
+      "used_ids_sha256": "a8d1b90a40c54ab26eb2d6d00ad85b2a86378e680729889b9068f62252126762"
+    },
+    {
+      "shard_index": 14563,
+      "stripped_text_sha256": "c2b0ccd28d61459a5b9be8351415d27e9d02c19e7be5c90b0d35e36252f17fcb",
+      "complete_token_count": 411,
+      "used_token_count": 257,
+      "used_ids_sha256": "a1f5b14a03076654a62c19d01de114a7cb64ce87e504edb4a1c0c0f6199183cc"
+    },
+    {
+      "shard_index": 16319,
+      "stripped_text_sha256": "af0c8b866e775a1f5401fdd8e5bcaaf59243f8916e9b35f36458c02465387e3b",
+      "complete_token_count": 308,
+      "used_token_count": 257,
+      "used_ids_sha256": "01c8d4acd018af038f2b37b2bebac51cc62bf9a34093554b4f0df727a45d7198"
+    },
+    {
+      "shard_index": 17050,
+      "stripped_text_sha256": "19989a3cd142b7631e65131de0ef7f4ff9eeb574099bc88172e9d07c409f5067",
+      "complete_token_count": 439,
+      "used_token_count": 257,
+      "used_ids_sha256": "ae65195232e49722d9962f89e1e116d70639ff80752b579dabf4cddc21b1f2ef"
+    },
+    {
+      "shard_index": 17157,
+      "stripped_text_sha256": "eb593ff304263db87d750f61207548eb0c5d2c247bc96cae32fb56a5a0ec6c7a",
+      "complete_token_count": 431,
+      "used_token_count": 257,
+      "used_ids_sha256": "482aac5dc40ce306df4710517cbf02c9896dd4615691f0d954187b402d8685a8"
+    },
+    {
+      "shard_index": 17429,
+      "stripped_text_sha256": "db645454ea9bf26f3d9c610458759319208048b95fcde62bd52d443d7c8ea058",
+      "complete_token_count": 522,
+      "used_token_count": 257,
+      "used_ids_sha256": "f3410e7384c8554d05c6d71662f68ddfc3bcb6e23db134e57c24ce379f41b165"
+    },
+    {
+      "shard_index": 19723,
+      "stripped_text_sha256": "08308c83298dcf65a6bba5df9107756e2ca5b0e83219a6e4c1b716b763aa9a12",
+      "complete_token_count": 392,
+      "used_token_count": 257,
+      "used_ids_sha256": "85a31b50ef1208bd465b36e1fa86cc66d082efe0c22526e1e6b6ebc5c11089fc"
+    },
+    {
+      "shard_index": 20140,
+      "stripped_text_sha256": "c9f72322d93309e6bf04b9cca55bd6881cd89f20b17cd7c511b4f39cb64fe239",
+      "complete_token_count": 451,
+      "used_token_count": 257,
+      "used_ids_sha256": "fc2694ec2c444de167ed27f2be848e2758f926aeb9d89b8f5d911c050f17c189"
+    },
+    {
+      "shard_index": 20212,
+      "stripped_text_sha256": "908e4077efda38c2e8e41d18b84b51d80f2c8ed7a81caca5036385b558cce7af",
+      "complete_token_count": 262,
+      "used_token_count": 257,
+      "used_ids_sha256": "39199df64bf7db4e38fa174a1f86216648fa17e56b779a0af6edcd4f3e3f0634"
+    },
+    {
+      "shard_index": 20604,
+      "stripped_text_sha256": "9596c425b56d8a23bc0fc36cbeb61e84d9eae0a15108682bed45aebc5b17c0f1",
+      "complete_token_count": 370,
+      "used_token_count": 257,
+      "used_ids_sha256": "051d18d59445470c0268250dfa2959c5936a1a22f431e20735153546d9e0bdbb"
+    },
+    {
+      "shard_index": 21617,
+      "stripped_text_sha256": "686229d6540ac10c8bf714b53de1f9d6d9a707f3fb3ded4735e17a93764d3941",
+      "complete_token_count": 368,
+      "used_token_count": 257,
+      "used_ids_sha256": "4fc7f70f0df25e0a7f5fb9ba11a108902dd2778397907223e9812183bc44ad04"
+    },
+    {
+      "shard_index": 21680,
+      "stripped_text_sha256": "04c5ec3ea7111b5464bee8eee939d15c0350b7b4c8bdb2e193cd9d704a3e8f13",
+      "complete_token_count": 315,
+      "used_token_count": 257,
+      "used_ids_sha256": "449839e3fd37b98777e074e7c1893d00820af2b7b8031f241376ae9b75ebaf8e"
+    },
+    {
+      "shard_index": 22384,
+      "stripped_text_sha256": "3c9c023c334899366fce75deac88d3736a841e7297d92ab7822e462466a15a17",
+      "complete_token_count": 466,
+      "used_token_count": 257,
+      "used_ids_sha256": "59fabfb3011fbf1d88e2c05a8b9fd1bf38b5011ed49cfd74e355d8c57e7c8d5e"
+    },
+    {
+      "shard_index": 22724,
+      "stripped_text_sha256": "548a732864e675b6f4624ff4299088cbb666c9ee382cecfbdee6b66d6ee64126",
+      "complete_token_count": 437,
+      "used_token_count": 257,
+      "used_ids_sha256": "df16b4f6a5dd0949c0e46745d5149b9e4eced5bfa7d9c00c31825d50f1a1176b"
+    },
+    {
+      "shard_index": 23453,
+      "stripped_text_sha256": "44cde6b0c7e5819b7491a88892589307b547c0aa50751d8a0d3816935475fe7c",
+      "complete_token_count": 313,
+      "used_token_count": 257,
+      "used_ids_sha256": "abf3529362d23fed980438674f3f1ea32a5fe8fb5527f69f5918363b6c8b7d56"
+    },
+    {
+      "shard_index": 23842,
+      "stripped_text_sha256": "b526b72fe0207ce983e0cb02e0a631917e7e24b30ce75de188bcec1183859111",
+      "complete_token_count": 380,
+      "used_token_count": 257,
+      "used_ids_sha256": "15244de6a51ad8842db4108cb0d3c79ae950bc36463947aa7039db13cf93aa2b"
+    },
+    {
+      "shard_index": 23863,
+      "stripped_text_sha256": "0e2450e67338a536b4736c85a2e28e4e64d42364157f104349b6ae9e5c24bc63",
+      "complete_token_count": 240,
+      "used_token_count": 240,
+      "used_ids_sha256": "d157766511e1ccf5b26565863754fa75aeae4c8e69530184b7efcf932b26274f"
+    },
+    {
+      "shard_index": 24095,
+      "stripped_text_sha256": "60b3f34af804b84d82c8c793dd9971bc6a576cd00b6939e13ae5d0ea3d003991",
+      "complete_token_count": 318,
+      "used_token_count": 257,
+      "used_ids_sha256": "6982195d182296c6014085aa0d9f3e3b2ef654f34bac5630e4125ca6c1a9a0ad"
+    },
+    {
+      "shard_index": 24688,
+      "stripped_text_sha256": "f6c414539814fac39d968ddea5c7bcc08fb2be56fbb9746cef88f743cd677c8d",
+      "complete_token_count": 337,
+      "used_token_count": 257,
+      "used_ids_sha256": "7bd171909dddf7088c45b50296814190bc73a9ffe4f2da259722a1c9df69d823"
+    },
+    {
+      "shard_index": 25380,
+      "stripped_text_sha256": "2e72619ecb4af72197818d429c70662db30c0cfb6cc414a383eeb0dc5bdbf0f6",
+      "complete_token_count": 336,
+      "used_token_count": 257,
+      "used_ids_sha256": "7b2a434c823d4223495fd1945a6a0c95a1e11bfe2824437266148350b3979ccb"
+    },
+    {
+      "shard_index": 25886,
+      "stripped_text_sha256": "962fa733493f2efc53adb41656da711e10bf214c46c0bae8102dfcbab8a4b554",
+      "complete_token_count": 291,
+      "used_token_count": 257,
+      "used_ids_sha256": "f57d7bf45cae8c4e51e0c3147f48bb4baa0ac09de79113b444a7ef7fa3fd0c6f"
+    },
+    {
+      "shard_index": 26232,
+      "stripped_text_sha256": "8bce39554b4aad1ce76df6dbc12660251b1bc3678727cecbbc29dc9f34d2def5",
+      "complete_token_count": 363,
+      "used_token_count": 257,
+      "used_ids_sha256": "276b048f9c8ef3cc4a30068d00f7759b623bf241a866fbffbecdbc8ec508efab"
+    },
+    {
+      "shard_index": 26271,
+      "stripped_text_sha256": "b0b2e218d31594c29b92f7fc0b8bc97effcc7f029b5fb3c6217a5f48a1b0c5db",
+      "complete_token_count": 345,
+      "used_token_count": 257,
+      "used_ids_sha256": "ee54c9e7cd26b66153c25fc5bb2c1e6698b9069833968d67533ec88eda890227"
+    },
+    {
+      "shard_index": 27749,
+      "stripped_text_sha256": "96b2868096dccea7fdf3b5f48ca586d7448403f644a97961eca25b4a6b63c14b",
+      "complete_token_count": 350,
+      "used_token_count": 257,
+      "used_ids_sha256": "50793e7a0c2a318ffde560c64deb6213d67b0fa3104413b3d87e4ae26073e232"
+    },
+    {
+      "shard_index": 28687,
+      "stripped_text_sha256": "bb2c6f099fd908c1d01bc24827d5f67685a5fce5709059a8c34921af15a6ccb7",
+      "complete_token_count": 295,
+      "used_token_count": 257,
+      "used_ids_sha256": "8525e7864c0b425d769f9216d2be13a7a8113cd08c42761710f6e0e583b47804"
+    },
+    {
+      "shard_index": 30058,
+      "stripped_text_sha256": "f264db5200bdf3ed762839efa8dd695a07411789fc71060893b46c68bafd323c",
+      "complete_token_count": 320,
+      "used_token_count": 257,
+      "used_ids_sha256": "bd18cba992a2f3a5348656aa9f30ccf59fe4e0f3c107a105b33b594a9e8606c8"
+    },
+    {
+      "shard_index": 30905,
+      "stripped_text_sha256": "74d7dfaebb1b1d8224be60810d74c7db195e6265172ec969975fea6fabc093e4",
+      "complete_token_count": 316,
+      "used_token_count": 257,
+      "used_ids_sha256": "918c21651b2cd46d25621443287f70825fa7124251232584ca932290c1510f64"
+    },
+    {
+      "shard_index": 31200,
+      "stripped_text_sha256": "45c0ea42d0f939e0d554a807d950db32fedcf27292d9d272e85b3c48f1f77b32",
+      "complete_token_count": 357,
+      "used_token_count": 257,
+      "used_ids_sha256": "b933c74ef0d03219133c2d65bde7c282e810be3d23bf7004e39c4e0b54afeebd"
+    },
+    {
+      "shard_index": 32103,
+      "stripped_text_sha256": "b21824b7e38b91b7f71b72be07c7e6748c732aff469da6417e32f1490413f787",
+      "complete_token_count": 275,
+      "used_token_count": 257,
+      "used_ids_sha256": "5c4ba4ea32865a6047873296d2cf4ce7e390bfc2e2d698f60749a732d5f00ae2"
+    },
+    {
+      "shard_index": 32270,
+      "stripped_text_sha256": "d30218fdce0687c58682eebbed43db7d42e34f32a4f9b9d4780cb6542ed54b31",
+      "complete_token_count": 317,
+      "used_token_count": 257,
+      "used_ids_sha256": "cfe24400d92139ec20bbc7d371d746fe34326973a02e57475b368bf2822ce959"
+    },
+    {
+      "shard_index": 32455,
+      "stripped_text_sha256": "7349fb28c98407534651b4855a0249a79d54b16ded9319406852d8c433053182",
+      "complete_token_count": 423,
+      "used_token_count": 257,
+      "used_ids_sha256": "78f9ac07e97fd9fa1f087a3ebfef19396ab5963261e1346a717f05227b3a1d28"
+    },
+    {
+      "shard_index": 33205,
+      "stripped_text_sha256": "996d170c5d368726fe2867995ab4cf79c403d5bb77f2e18869c49c63d8999bfc",
+      "complete_token_count": 228,
+      "used_token_count": 228,
+      "used_ids_sha256": "7d52bb841824f97345976d5edf3b64e30e2a02ffd4c8213dc835217d68325811"
+    },
+    {
+      "shard_index": 33483,
+      "stripped_text_sha256": "173bf91b4628089ffc3aaf08943f95485e86573efd5a0d8b4f552c113a78191b",
+      "complete_token_count": 354,
+      "used_token_count": 257,
+      "used_ids_sha256": "c2f65b26a02f420b2128f6b2f7b7b8c004e0c3657e973ac73fe853c6708d4708"
+    },
+    {
+      "shard_index": 34132,
+      "stripped_text_sha256": "91599f02413665d70cc2e3abce710a4305cf32d4a363f7d77949bb656451f13e",
+      "complete_token_count": 274,
+      "used_token_count": 257,
+      "used_ids_sha256": "7225ac9ae71b26518b406ee44bbc77a6d9a780ef3c4b4eb72054f2c26b9f4a3f"
+    },
+    {
+      "shard_index": 36658,
+      "stripped_text_sha256": "9fad4e9bba63ac529daff88e42c890f85f7329803fcfc757140a7bdab3df59a6",
+      "complete_token_count": 285,
+      "used_token_count": 257,
+      "used_ids_sha256": "da42af59d380ee44714885f13e1cc95dbd88d536697cec4d11d66f7d9cb688e0"
+    },
+    {
+      "shard_index": 36782,
+      "stripped_text_sha256": "c2f3031394f9f16acb0d74a5faedd50e8158570b15a5fc266c396a7561686e27",
+      "complete_token_count": 336,
+      "used_token_count": 257,
+      "used_ids_sha256": "4591794f0c78475864980c7337fb802e2be00fac42ede24d6b28f283a429ac90"
+    },
+    {
+      "shard_index": 38217,
+      "stripped_text_sha256": "c2a0bb7a234527c3599beea4e65f532794d28a102582dad87a493bb755643c9a",
+      "complete_token_count": 324,
+      "used_token_count": 257,
+      "used_ids_sha256": "4423d243497b1779c41f28ebe1ea4ebee0cc11626434452b68654d17af52d498"
+    },
+    {
+      "shard_index": 38232,
+      "stripped_text_sha256": "eb800bef9b9eec9fd07bb36cf5a66105a981e6c3de395db649df763e7335b343",
+      "complete_token_count": 399,
+      "used_token_count": 257,
+      "used_ids_sha256": "67edf81cce69442295a26574524e4d9c7b79e58b5ecb2e52bf4170981bcc5947"
+    },
+    {
+      "shard_index": 39365,
+      "stripped_text_sha256": "6ae59d43e2af8e8abc1b158dc0a95ae8465a066a802bcd2bab632fdbd7b3c38f",
+      "complete_token_count": 375,
+      "used_token_count": 257,
+      "used_ids_sha256": "a434f9689be3f2da31a48a8cf80573b64ac95c87f8ec4c61095af93a41cceb50"
+    },
+    {
+      "shard_index": 40302,
+      "stripped_text_sha256": "b66c8ec192461bd00e804312b25339b4f569609cdfb87ea396a54f56d891fa0f",
+      "complete_token_count": 1414,
+      "used_token_count": 257,
+      "used_ids_sha256": "bff559e890803ec1fa2df99b385c1ae2ca0cb9bd431d4e4828200d6832723064"
+    },
+    {
+      "shard_index": 40617,
+      "stripped_text_sha256": "584a8ecf1a13cf8a044de1090a8b3c6262a475c09e14d13681f91b234772419b",
+      "complete_token_count": 266,
+      "used_token_count": 257,
+      "used_ids_sha256": "ec256a8ca8c1fa74644ce35fb829cf8c5a583ae45144b7b9dc8bfc37c67a9f41"
+    },
+    {
+      "shard_index": 40896,
+      "stripped_text_sha256": "e0b377a22f62e9203368ceddd31217133237ad6c20e32c9cd1f358b3e007c881",
+      "complete_token_count": 367,
+      "used_token_count": 257,
+      "used_ids_sha256": "9dd1269494977ab97cc8672b2bc2afa2e015e5894aac2f9804e2da0648c0499e"
+    },
+    {
+      "shard_index": 40946,
+      "stripped_text_sha256": "22aee36441d57b272def8c3b6e188101245fe56ccc40499a68a0a815b93979f6",
+      "complete_token_count": 419,
+      "used_token_count": 257,
+      "used_ids_sha256": "80f8635b7137da9ebe305c6f337a133ad881b50a373e5c30109044d65d74a6c1"
+    },
+    {
+      "shard_index": 42555,
+      "stripped_text_sha256": "19086b7a055bdcaf5b720bbf4e5b3a662c565963bd767563c3c7e75d78eb5973",
+      "complete_token_count": 269,
+      "used_token_count": 257,
+      "used_ids_sha256": "c66dac5d84ae1c4039552d3d1c47be7b248e1ae1fca0bae106cd5ad1345cd4ae"
+    },
+    {
+      "shard_index": 42564,
+      "stripped_text_sha256": "0422161a81ef2c3848049a932a6fe0e2af47f00261fe76557847946aa1aeb25f",
+      "complete_token_count": 665,
+      "used_token_count": 257,
+      "used_ids_sha256": "4b6f967bf6a6cdeb6663e19bbac96b87dfae9c33a1fba06db9b67e28ee4969a2"
+    },
+    {
+      "shard_index": 42938,
+      "stripped_text_sha256": "b95a3af251de26efd85fcfc61d169d12c8be42a575c30ee089696979e486818a",
+      "complete_token_count": 441,
+      "used_token_count": 257,
+      "used_ids_sha256": "21a43c01183e6ad5f4afc54e16d4eaa731c2c69a3bb78f52adb30b6c68469cfe"
+    },
+    {
+      "shard_index": 44700,
+      "stripped_text_sha256": "999407c05b3773f6ef75b34241e85ea9c53eff67b389aabd568f79efb8bed435",
+      "complete_token_count": 264,
+      "used_token_count": 257,
+      "used_ids_sha256": "0a869e253d91ba447082593516a9d3b2b6259c6db5f1c9567524060d9d6a1640"
+    },
+    {
+      "shard_index": 44962,
+      "stripped_text_sha256": "eb4a0456fb2224768d0d39a561a48c6b5a4fc44361fc2abf026a5cf124bb511c",
+      "complete_token_count": 382,
+      "used_token_count": 257,
+      "used_ids_sha256": "640c2d3c7c3c9de2b467774211076624743f00fb613e967ea754a99264219925"
+    },
+    {
+      "shard_index": 47203,
+      "stripped_text_sha256": "4869b1f53c946cd506b5c8604e16d64cebf82891a471d6b227ffa75ab7b8831f",
+      "complete_token_count": 293,
+      "used_token_count": 257,
+      "used_ids_sha256": "893eaecd72a8912669b203cadd1b7449475ee32195e27fef95d0bdcebcb0fc0e"
+    },
+    {
+      "shard_index": 47240,
+      "stripped_text_sha256": "c0abc0ebc367072d19e3a604c3a668954859a02a76dfb988290f52d75751e50e",
+      "complete_token_count": 240,
+      "used_token_count": 240,
+      "used_ids_sha256": "b75bf75ca9e211b39db0e304e0afb88585b19b2411e6d11afa170bfe572e2b53"
+    },
+    {
+      "shard_index": 48028,
+      "stripped_text_sha256": "d1961707768351d5b5d2203fb4118a2b5ef29b74204938b986c021bd7f6de3c3",
+      "complete_token_count": 344,
+      "used_token_count": 257,
+      "used_ids_sha256": "ad3c80c9eb4fba190d1cdf257694d9be1cf73f27dae398bee5e54171d6217bc2"
+    },
+    {
+      "shard_index": 48305,
+      "stripped_text_sha256": "d551e2890f677926def1dc05e92c648dc0ad6acbc2a409d9152f3de78b71f52c",
+      "complete_token_count": 402,
+      "used_token_count": 257,
+      "used_ids_sha256": "d84a61ce2f0b140d8026ca5a42cb32e8bbd5bd0c59d63bfba28685271a39714b"
+    },
+    {
+      "shard_index": 48599,
+      "stripped_text_sha256": "cc9882352564d3ac796287bb3a1e42bd6eafdbaf4f8ed5733cca7b930e16798d",
+      "complete_token_count": 388,
+      "used_token_count": 257,
+      "used_ids_sha256": "a8e9340cbba1789a023a12254116026e0429947fc2359646dd81ec619abf8b17"
+    },
+    {
+      "shard_index": 48793,
+      "stripped_text_sha256": "73894d9fb518264851e5fe74bc91c3f2cc90c14944ccc68a84fe6be50d10bcd0",
+      "complete_token_count": 375,
+      "used_token_count": 257,
+      "used_ids_sha256": "35f0d17c8001d935977189d82942332ec16437181fee56bb0f2eca4fa62092cc"
+    },
+    {
+      "shard_index": 49989,
+      "stripped_text_sha256": "ea11fed57d6be955128d4cbbf416e8785b50597915d45cf4eebfb49341a737de",
+      "complete_token_count": 314,
+      "used_token_count": 257,
+      "used_ids_sha256": "072e84f677b287118fb00f8cbc5e1d539b267dece31abf91f2a323d4c799b073"
+    },
+    {
+      "shard_index": 50434,
+      "stripped_text_sha256": "b3d62c975a57fe01806aba20c0f499ce7ccbe3f41d4c13ca37554c315d9bdb10",
+      "complete_token_count": 346,
+      "used_token_count": 257,
+      "used_ids_sha256": "fe06ea50e243ecf39e343e9ac8eb55c4094886bd8c0424fe08326c2928896144"
+    },
+    {
+      "shard_index": 50588,
+      "stripped_text_sha256": "29aa37781ab222876964d214b918352d412020875ec1220ed833a1086aa6162d",
+      "complete_token_count": 337,
+      "used_token_count": 257,
+      "used_ids_sha256": "b1522ae418e15acc154cc9520be31702adbf6b1b147d4a8ebd2baf8c92bb0fd1"
+    },
+    {
+      "shard_index": 51806,
+      "stripped_text_sha256": "5182e95555cd267de81646a96c059699d8724b5d6ac17d5a29c78b1f710047e6",
+      "complete_token_count": 408,
+      "used_token_count": 257,
+      "used_ids_sha256": "22d5d9bb5df6e4db844c9482ce75f646219f43297b713202d7ee1f1c1a44af83"
+    },
+    {
+      "shard_index": 51831,
+      "stripped_text_sha256": "ac0728edfa412e4affb9a1de72589bdc0ed02dabf7a680ac7797f9836b3bc712",
+      "complete_token_count": 446,
+      "used_token_count": 257,
+      "used_ids_sha256": "0cd2c9f153ea7633627a4717d74823186b922aad1cdcdd6268461145563d02c5"
+    },
+    {
+      "shard_index": 51943,
+      "stripped_text_sha256": "466439a7fa79d3fc9f50749ac82e8ee800218f2fe1d4310e62c83b8252e295c7",
+      "complete_token_count": 241,
+      "used_token_count": 241,
+      "used_ids_sha256": "5488fa7c2f6d954ceaac9a6edba81a6d1e2c2193378df730d5ccbd53d6600d6e"
+    },
+    {
+      "shard_index": 52078,
+      "stripped_text_sha256": "e3b4bbc47a6cb42d1b8801aea057c3f9b89ad8709afec78e49c227b7ece4d889",
+      "complete_token_count": 403,
+      "used_token_count": 257,
+      "used_ids_sha256": "ffb4414c96fc82b7f166948ad28dad5782b4ce624f2e343f65ecb18023a29394"
+    },
+    {
+      "shard_index": 52951,
+      "stripped_text_sha256": "5e63419ad14d763eb6b808170b7ef9b438addab4dd3384592301660bd35caeae",
+      "complete_token_count": 384,
+      "used_token_count": 257,
+      "used_ids_sha256": "2374905e0a275e7d75713238646b93278813b4d45fa9d65db1e5292ad1e3544c"
+    },
+    {
+      "shard_index": 53025,
+      "stripped_text_sha256": "a27a6de8776c1ef4713a6cb0c363b7a9d851a41c761dcfa9dbb6959fade53b6b",
+      "complete_token_count": 269,
+      "used_token_count": 257,
+      "used_ids_sha256": "087a4a0feed251582019cd3a6f821932297e728e5fa16e0a6c13d00f55076777"
+    },
+    {
+      "shard_index": 54889,
+      "stripped_text_sha256": "cfa78cbfc11840950abfc1d2f69702db840653cf8349d3660a2f50a27a2e33af",
+      "complete_token_count": 403,
+      "used_token_count": 257,
+      "used_ids_sha256": "f64f933789060fe936562957992bb402d8ce3a9e2848f5a81914c034313c2bde"
+    },
+    {
+      "shard_index": 55377,
+      "stripped_text_sha256": "1d58d223e51edd7be6062d9dfd48f04cb01a52135883cb90d95a5dcd3d5daa61",
+      "complete_token_count": 199,
+      "used_token_count": 199,
+      "used_ids_sha256": "123e7cc84a41e9b2c49978873faf83feef41a201e481250a143893f2c87a71ab"
+    },
+    {
+      "shard_index": 56011,
+      "stripped_text_sha256": "89c6a21789b77cec4f48a49ba3cb16d0bfcc3e1c93690cb9fe7490e37cfc5c82",
+      "complete_token_count": 294,
+      "used_token_count": 257,
+      "used_ids_sha256": "6efe12dc7d1e0d35122d03c9aba8cd3d4fb6ea9191c8dfe84486658f9258d694"
+    },
+    {
+      "shard_index": 56816,
+      "stripped_text_sha256": "44de94adad55c050bd3dc278aacaaa8bbfdde4be1f9503abf459614b66bc8ad6",
+      "complete_token_count": 372,
+      "used_token_count": 257,
+      "used_ids_sha256": "f82d93f189d63d2f76888c6307a489abd055dd28dcf8dae1579aaa6e05dda59b"
+    },
+    {
+      "shard_index": 58248,
+      "stripped_text_sha256": "7516cac2cc2365c6fc0e04ecbfa817a109344cba914b813399bd790f981fc07f",
+      "complete_token_count": 865,
+      "used_token_count": 257,
+      "used_ids_sha256": "d81d4eb266523e68f3cecc4c03c709e943391b7f466c7742cc756a1a56bbeff1"
+    },
+    {
+      "shard_index": 58293,
+      "stripped_text_sha256": "648046d1d862eb781bc6328a52045e1ac69376ecf57092021ddb690422d5ae4f",
+      "complete_token_count": 397,
+      "used_token_count": 257,
+      "used_ids_sha256": "e457841d9d1d4949391fa0371ad3376911701433cfdeb8a8e279f4ea8ada748c"
+    },
+    {
+      "shard_index": 60792,
+      "stripped_text_sha256": "608d129129e6a7deb235650bd8ee5acc0dd8522407b3f1f99d851db4fbb5725f",
+      "complete_token_count": 323,
+      "used_token_count": 257,
+      "used_ids_sha256": "4acce0c012f11f5e040079ed8de3236d014808633b5b45fce96ec06b9c870491"
+    },
+    {
+      "shard_index": 60923,
+      "stripped_text_sha256": "e8d9b6234c24887711178d4487d489113e329aa02fd7da7671028f1b47ab2096",
+      "complete_token_count": 216,
+      "used_token_count": 216,
+      "used_ids_sha256": "886e232a51ce850f968a2529cc780fbef980e89ccfde4b2c1238dde28336cb77"
+    },
+    {
+      "shard_index": 61748,
+      "stripped_text_sha256": "50423a481adc1f780b9d7133ed9e10bfd8a737eb694f084596d09675b8b7ddab",
+      "complete_token_count": 266,
+      "used_token_count": 257,
+      "used_ids_sha256": "221f6538c5d112f17e1df5ce60ed91844f480a03d2f7ecd69f8c8e856125fec3"
+    },
+    {
+      "shard_index": 61977,
+      "stripped_text_sha256": "9d77c06608d59e87862dd041b12616d3ee35f1461173c75f6b32014f545daa60",
+      "complete_token_count": 351,
+      "used_token_count": 257,
+      "used_ids_sha256": "0791d252e7fb2147ee1c3a00bbfc7ca4504d96bdc3bafd5c37bf52a9a6da1902"
+    },
+    {
+      "shard_index": 62801,
+      "stripped_text_sha256": "ac2a8fcf595d0f44a58be34b9b6ce5ec2581a6079b000fe46eb1b125f7afef2d",
+      "complete_token_count": 308,
+      "used_token_count": 257,
+      "used_ids_sha256": "7a75709f942eb5b58cfd26837cc57714b8141501fa8ad2414ab5e2b910e292c8"
+    },
+    {
+      "shard_index": 63831,
+      "stripped_text_sha256": "ec15f5d98e9dc43c61ab8499132d8dae9d6172926b4fdaa51904dff906f6d430",
+      "complete_token_count": 391,
+      "used_token_count": 257,
+      "used_ids_sha256": "aac534e764d07429cf4c6d6d78ef5bd2f7d17ab90c6c59f2429415d8ffe7b29c"
+    },
+    {
+      "shard_index": 63878,
+      "stripped_text_sha256": "08905dc8b656e46dc63791bf0ecd16a41d5114efa1a8a2197e234680123c7bb5",
+      "complete_token_count": 225,
+      "used_token_count": 225,
+      "used_ids_sha256": "3831f40d725cc9c4a282da82ef0934709f03adf88fac9d0f6c7a698ff9a4394f"
+    },
+    {
+      "shard_index": 64608,
+      "stripped_text_sha256": "a3f3eb0ce908564430c23a6c39fb2239911e7dcb44e0d80f471a456095c2e7ac",
+      "complete_token_count": 225,
+      "used_token_count": 225,
+      "used_ids_sha256": "13bbe77d6b91eb5b33f017a2ddf11484d9602c4a10159147e8533b239e9eebdc"
+    },
+    {
+      "shard_index": 65360,
+      "stripped_text_sha256": "606b8a6c86cbb416fff92e47362a0f21379a3974a8a1d2ccc46927958cd1e3cc",
+      "complete_token_count": 545,
+      "used_token_count": 257,
+      "used_ids_sha256": "2adb2dd78e4b788a0b9f46ffdef26031b39e46d4310c8f035600d90ddd30b0d9"
+    },
+    {
+      "shard_index": 66849,
+      "stripped_text_sha256": "3ad3fbd426ba143583bd43596e142b93fbedd9eefe34d9cf10028428f4d25b46",
+      "complete_token_count": 185,
+      "used_token_count": 185,
+      "used_ids_sha256": "2b1b5b7e72666a93919eb2e5f1bce19d8f4f8779b36e1c044e10d419bd6cf9b1"
+    },
+    {
+      "shard_index": 69163,
+      "stripped_text_sha256": "3bbe8c4fab19a651a7967a6986a028ab0c2b6db3b27a569fb488c86398203eab",
+      "complete_token_count": 402,
+      "used_token_count": 257,
+      "used_ids_sha256": "694294ffde0a114125d8547183284d76d089c32ce1759ec49fea397865bd5c43"
+    },
+    {
+      "shard_index": 70027,
+      "stripped_text_sha256": "729c0615f69586ec4ce43dbab5d8e88020eab427c67757574c2d5102b33a721f",
+      "complete_token_count": 300,
+      "used_token_count": 257,
+      "used_ids_sha256": "28052841734a2be16156ef21d8ca63250c20fc64e472b36613b135b0915115c3"
+    },
+    {
+      "shard_index": 70641,
+      "stripped_text_sha256": "765355fc8a6aeb3c28957ecae0e33ad33cbaa51c1678d1bd2dd66a60fa046b76",
+      "complete_token_count": 290,
+      "used_token_count": 257,
+      "used_ids_sha256": "f530bb53fa9345745e4405cc9750dc1d3d63064b44dce0c5db399cf0ce42d1ca"
+    },
+    {
+      "shard_index": 74137,
+      "stripped_text_sha256": "eea094d00098ab29b1b310c353f3991a99b01ab2e608429de2dd7ae6aec497a4",
+      "complete_token_count": 407,
+      "used_token_count": 257,
+      "used_ids_sha256": "1428406d1e6a51ba2108fc8632972a56cd604f7dcc0672db3cbf5764f36ea084"
+    },
+    {
+      "shard_index": 74336,
+      "stripped_text_sha256": "9d2cbb748fd056014f8ab11ed8b170d20696bc46b9017c22a5a066232f675bef",
+      "complete_token_count": 297,
+      "used_token_count": 257,
+      "used_ids_sha256": "39e9ab1820e7ff88bbdf8ae1db4f82be1672d7cb83d97d2f39e63d2cd7945a6a"
+    },
+    {
+      "shard_index": 75646,
+      "stripped_text_sha256": "fc00dbb0e31435734d040f01a5972eb1685af2c6d3ad523be2334ada4c7ced65",
+      "complete_token_count": 369,
+      "used_token_count": 257,
+      "used_ids_sha256": "7bd59a84ed1e6184cbe886a0146bb79099e3b927a07af3c7637d7e7dedfe1363"
+    },
+    {
+      "shard_index": 75904,
+      "stripped_text_sha256": "853a141f02af9a026debd013d8ff81e0ca0638afedb695c5e2ffaa2532136163",
+      "complete_token_count": 457,
+      "used_token_count": 257,
+      "used_ids_sha256": "8d4809ee7e526d93bb3ce323a8f03688f36db89221ef04ec06fda9f188fc1064"
+    },
+    {
+      "shard_index": 76695,
+      "stripped_text_sha256": "e4d65771867fe9073c9774f29e68c4a0e9ffbf1bfcbee9312c4f987627df272a",
+      "complete_token_count": 360,
+      "used_token_count": 257,
+      "used_ids_sha256": "ab4444c8971f49874a0864361a71279071dc19b61a1ba46545ed8d1872a0faef"
+    },
+    {
+      "shard_index": 78620,
+      "stripped_text_sha256": "be6097fe105886c1383cb8741c286b2a4ea58f6a6b9f15fdcf6e6ced94f8e10d",
+      "complete_token_count": 280,
+      "used_token_count": 257,
+      "used_ids_sha256": "fe7999f990b6c0863ea9715779e430f2212dad749c51af87bcc7187f884510e0"
+    },
+    {
+      "shard_index": 78712,
+      "stripped_text_sha256": "5c2b81f5a93d2a47a5b6051404c713db1a25b3ff3ad5629f08c51b12a87ff42e",
+      "complete_token_count": 259,
+      "used_token_count": 257,
+      "used_ids_sha256": "6b3fdd6ea5f6cc896a57b57bfa8420b23356b0b9912b706816f27cbea3e29d15"
+    },
+    {
+      "shard_index": 79220,
+      "stripped_text_sha256": "ac1cf5907ffe7c5ddbeae817bb041d73c319cc1ef50084406245fba65a9edd7c",
+      "complete_token_count": 366,
+      "used_token_count": 257,
+      "used_ids_sha256": "c0aeb2830e1b03a41a48ef5e2da8f70971f1dcdab367449ae3ed8b2988b9b329"
+    },
+    {
+      "shard_index": 79615,
+      "stripped_text_sha256": "94b05eee75c30168f79c591641e88b8fc196c15953259a083b2803f7b29ab105",
+      "complete_token_count": 381,
+      "used_token_count": 257,
+      "used_ids_sha256": "d0cf45faefacbb9aacca4e519311de9ee3ab2563dd1232691db4df33e6420290"
+    },
+    {
+      "shard_index": 80010,
+      "stripped_text_sha256": "da7c4e9383d9dae35b180ab037549749553833861a468b5a839bd4ab4f92687e",
+      "complete_token_count": 447,
+      "used_token_count": 257,
+      "used_ids_sha256": "b6ec648a7aea40bd0fa76cb143524b6241fe9117c3d6edd308689d8b40db162c"
+    },
+    {
+      "shard_index": 81969,
+      "stripped_text_sha256": "ec7a5b25412e8ee3f14fba0c7eb3b6695b47798e6c1ce0c22eca497ea0ccf55b",
+      "complete_token_count": 413,
+      "used_token_count": 257,
+      "used_ids_sha256": "54bda522775c8aab53fb144bfcff11fcc8b3f7e6f46ebd7daccae5c6e32be5c8"
+    },
+    {
+      "shard_index": 82322,
+      "stripped_text_sha256": "6536b37396e0eb27a2cc602bded11b3ffd7b9b285111b9b28b3d50cc6478e3ec",
+      "complete_token_count": 373,
+      "used_token_count": 257,
+      "used_ids_sha256": "c28c5a56bd9f0fa53e59c8f3d4c2a6f16c5d29eb6aabd65c383dda9accfe3890"
+    },
+    {
+      "shard_index": 82579,
+      "stripped_text_sha256": "58848da836265db040ae028be8b3671f893ae3fa7963d161e3f7928cf1bbaf08",
+      "complete_token_count": 308,
+      "used_token_count": 257,
+      "used_ids_sha256": "05f04959564fd2036cdd043c1286b203c90c9a00c411a9fb1b1cc74440dff423"
+    },
+    {
+      "shard_index": 82841,
+      "stripped_text_sha256": "2cc4df9bfa74e5dc9853cda7f73a5b692aeadfc5b1f759c6a08acb7b08d48de0",
+      "complete_token_count": 468,
+      "used_token_count": 257,
+      "used_ids_sha256": "9b8c5c069d0da93c962bc951b4b8feb1f18f78fa914357805c653885eee35fb1"
+    },
+    {
+      "shard_index": 85211,
+      "stripped_text_sha256": "7f9e6aea5c3daf754ff94747808c6f8e0261010a3c4ee3d5bbf131a8fb6f2be1",
+      "complete_token_count": 349,
+      "used_token_count": 257,
+      "used_ids_sha256": "fd2df6d019e256a73963112128dd854d6461c6786d6b7a4f67d50d42b5eb0d59"
+    },
+    {
+      "shard_index": 85832,
+      "stripped_text_sha256": "7de370aff073aa0fdca4107bd3b11ab2756c1a90942fa8278ecee7178f4b03d9",
+      "complete_token_count": 353,
+      "used_token_count": 257,
+      "used_ids_sha256": "cc9710679de0e6c7783b8a2a851cf926a007e966b9079a5c54712acae3a81e21"
+    },
+    {
+      "shard_index": 88270,
+      "stripped_text_sha256": "2448c806b0927d78ac4fea24f5852a596c916dec9c9183df7f689acfac143e16",
+      "complete_token_count": 295,
+      "used_token_count": 257,
+      "used_ids_sha256": "2b3bde1d4f77e0106006c8a1612d7d858846fbaac6f2942950837926c9803fd1"
+    },
+    {
+      "shard_index": 88295,
+      "stripped_text_sha256": "8d17de0d6578e206dcd28a70aa947976b8d24bdab9aa8b6c1c28c4cafad000db",
+      "complete_token_count": 794,
+      "used_token_count": 257,
+      "used_ids_sha256": "3fe5922cfa2289d950460f5f283739150083aa78e84d745b7f8bda1daa5ec1d2"
+    },
+    {
+      "shard_index": 90055,
+      "stripped_text_sha256": "4ed477e7d73113a726a9d24bdcadc38fde6a2a96d8a44269b6811f847507e255",
+      "complete_token_count": 360,
+      "used_token_count": 257,
+      "used_ids_sha256": "01f778d89ebd417b035868dd9e69055882be3f9eea492b6ac2c87bb3f08ed1ea"
+    },
+    {
+      "shard_index": 91548,
+      "stripped_text_sha256": "60aa27ca3dce65d8d4e50ed5bbd0f22158269cf66e4e6a5677d9d0803bac96bb",
+      "complete_token_count": 430,
+      "used_token_count": 257,
+      "used_ids_sha256": "092684927caf7d3ad6f701e51972213ff2d00209a066f2be250ab25a51c4d0ab"
+    },
+    {
+      "shard_index": 92236,
+      "stripped_text_sha256": "99e6e2f2ee14603e5b359506942c2402c5a88a0aed0ad4dfe8da651c5bbb4669",
+      "complete_token_count": 361,
+      "used_token_count": 257,
+      "used_ids_sha256": "186784d763491a4a8830c92d41d5e5ce2dc59a15c1a1ecfd034916c889da232b"
+    },
+    {
+      "shard_index": 93047,
+      "stripped_text_sha256": "f2fd3da5da7883d7a467a6d38b23dc63d4f5bc4d8f42293c4b2ac59b66c5f701",
+      "complete_token_count": 373,
+      "used_token_count": 257,
+      "used_ids_sha256": "7f05893f3da7b9fd585a4226f42fd83b7b2cd65cdc5631d94d81d8843836863b"
+    },
+    {
+      "shard_index": 94285,
+      "stripped_text_sha256": "6c408155bca787cbf0771e52806e0afbba087127af284f6a4050651ea16b613b",
+      "complete_token_count": 383,
+      "used_token_count": 257,
+      "used_ids_sha256": "9458076601cfc030ac85431cdcf0ab73b2b0d215be6cce7d39240cf929488cad"
+    },
+    {
+      "shard_index": 94357,
+      "stripped_text_sha256": "d932f67cad62bdd097a9f662512f120feed6d98759da3539f5d946bf4c2dad20",
+      "complete_token_count": 447,
+      "used_token_count": 257,
+      "used_ids_sha256": "4162bf81f8564b7fa6f262489bc820c8351755a36ab217a7a1eca249c19bb5ce"
+    },
+    {
+      "shard_index": 94637,
+      "stripped_text_sha256": "d6b4bc7701e93d027d21cda46e21f950644cb814a5d7f7720e91374e00f1aec1",
+      "complete_token_count": 345,
+      "used_token_count": 257,
+      "used_ids_sha256": "8dbfd4bf362449fa5674f8324f252de59dc996d008ad2e077c2e549d4c74559c"
+    },
+    {
+      "shard_index": 95724,
+      "stripped_text_sha256": "c509795d22c02d95fd091b2969f63e024617b23d432519f32313743c94fe7536",
+      "complete_token_count": 408,
+      "used_token_count": 257,
+      "used_ids_sha256": "cbf85a71228b267ffce15eebd29a14038ec9ff84392e6d2414162c105827de75"
+    },
+    {
+      "shard_index": 95881,
+      "stripped_text_sha256": "8b1d9c4913fc3586e441cf892a71af8b666ff46de7e265c126e201a5791a13e3",
+      "complete_token_count": 335,
+      "used_token_count": 257,
+      "used_ids_sha256": "86272ec5ed51104e3ccc360fa9dc1344183c5852b60f77afc1bf18572f1c9c50"
+    },
+    {
+      "shard_index": 96974,
+      "stripped_text_sha256": "d6a7f04ec32fa3ddd80c7dcc05ac7dde1870a1f22889c713e4eab75be3cd78fe",
+      "complete_token_count": 833,
+      "used_token_count": 257,
+      "used_ids_sha256": "19cba41e2a4f248c816dcd810038a3ba293db5e2f58ece706d076954a8918592"
+    },
+    {
+      "shard_index": 98058,
+      "stripped_text_sha256": "dbcfbeab0b039ddef2ddd8b6332e44058e6294ae62f7e7b20650050843ef31ca",
+      "complete_token_count": 250,
+      "used_token_count": 250,
+      "used_ids_sha256": "7d305d1a9055f538217c21d327842f1f8c73090155dbbda8d7fa67935d353182"
+    }
+  ],
+  "dataset_provenance": {
+    "schema_version": 1,
+    "dataset": "roneneldan/TinyStories",
+    "dataset_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+    "archive_url": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStories_all_data.tar.gz",
+    "archive_bytes": 1608001638,
+    "archive_sha256": "26cf7605aca15bc4ea6fa637256400d9d01317b28ed296172b2d1dd160cd7699",
+    "archive_verification": "Complete compressed stream length and SHA256 verified locally; all 50 JSON member headers inspected. Only the first sorted JSON shard was retained. No tar paths extracted into the filesystem.",
+    "json_shards": 50,
+    "selected_member": "./data00.json",
+    "selected_bytes": 140424235,
+    "selected_sha256": "f70e719a1dc8c4a0108cf88007abaff4665716d5191759a6c93200ba71b10074",
+    "selected_stories": 100000,
+    "training_recipe_repository": "karpathy/llama2.c",
+    "training_recipe_revision": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+    "source_files": [
+      {
+        "path": "tinystories.py",
+        "url": "https://raw.githubusercontent.com/karpathy/llama2.c/350e04fe35433e6d2941dce5a1f53308f87058eb/tinystories.py",
+        "sha256": "86d38fbd5f10b77ab921858dd53fc29d8f5a52eb3a636eccb48fb0d423d44f88",
+        "observation": "PretokDataset uses the first sorted shard for non-training splits and the remaining shards for training. process_shard strips each story and encodes BOS without EOS. train_vocab uses the first ten shards, including the validation shard."
+      },
+      {
+        "path": "doc/stories260K.md",
+        "url": "https://raw.githubusercontent.com/karpathy/llama2.c/350e04fe35433e6d2941dce5a1f53308f87058eb/doc/stories260K.md",
+        "sha256": "aff94a9a6ad3e539bd7e474fab0dbf8330563899008d619ab0c614769f34a09b",
+        "observation": "Published stories260K recipe specifies the custom 512-token vocabulary and 64-wide, five-layer, eight-query/four-KV-head model."
+      }
+    ],
+    "limitations": [
+      "Author-designated holdout for weight training under the published recipe; cannot independently establish every historical checkpoint training input.",
+      "Tokenizer vocabulary training includes the designated validation shard in the source recipe.",
+      "Exact and semantic duplicates across train/validation shards have not been excluded.",
+      "The separate TinyStories-valid.txt file is not substituted for the shard actually designated by this checkpoint's published recipe.",
+      "Raw dataset text remains outside the repository; reports retain source indices, hashes and aggregate/document metrics."
+    ]
+  },
+  "sampling": {
+    "documents": 128,
+    "seed": "JXAI2-M4-heldout-v1",
+    "method": "smallest SHA256(seed UTF8 + index u64 little-endian), then shard order"
+  },
+  "scoring": {
+    "max_next_token_targets": 256,
+    "bos": true,
+    "eos": false,
+    "cross_document_context": false,
+    "tokenizer_reference_exact": true,
+    "document_bootstrap_resamples": 2000,
+    "bootstrap_seed": "JXAI2-M4-heldout-v1-bootstrap",
+    "interval": "nearest-rank percentile 2.5/97.5"
+  },
+  "scope": "Public author-designated held-out weight-training shard, pinned source recipe and archive. Tokenizer vocabulary training includes this shard in the published recipe; checkpoint history and semantic duplicates cannot be independently ruled out. Truncated story prefixes, 128 deterministic stories, four tiny formats on this host. Not full-shard perplexity, published-author validation-loss reproduction, downstream reasoning quality, or broad model qualification.",
+  "results": {
+    "stories260k-f32": {
+      "model_sha256": "270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d",
+      "summary": {
+        "predicted_tokens": 32439,
+        "mean_nll": 1.2259396643784066,
+        "perplexity": 3.4073663597546506,
+        "perplexity_95pct_document_bootstrap": [
+          3.2903038914097356,
+          3.5449351637090656
+        ],
+        "mean_nll_delta_to_fp32": 0.0,
+        "perplexity_ratio_to_fp32": 1.0,
+        "ratio_95pct_paired_document_bootstrap": [
+          1.0,
+          1.0
+        ],
+        "next_token_accuracy": 0.6610253090415857,
+        "greedy_agreement_with_fp32": 1.0,
+        "mean_total_variation_to_fp32": 0.0
+      },
+      "documents": [
+        {
+          "shard_index": 911,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 316.99321796497594,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 2116,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 300.43359746991644,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 2305,
+          "predicted_tokens": 248,
+          "negative_log_likelihood": 259.10967457314206,
+          "correct_next_tokens": 179,
+          "greedy_agreement_tokens": 248,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 2526,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 284.6550250376925,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 3707,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 261.71098043543464,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 4742,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 693.0163497485842,
+          "correct_next_tokens": 103,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 5018,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 327.7807267266312,
+          "correct_next_tokens": 162,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 5020,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 319.20523042727274,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 6151,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 268.7974529167644,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 6477,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 278.6864208266968,
+          "correct_next_tokens": 175,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 8564,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 432.81201778880256,
+          "correct_next_tokens": 144,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 10046,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 314.53968411649043,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 11349,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 269.78246136911963,
+          "correct_next_tokens": 176,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 11991,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 326.0762265214203,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 12667,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 288.0426062487744,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 13230,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 375.0710034446644,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 13837,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 323.3609858108782,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 13888,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 308.3407184374864,
+          "correct_next_tokens": 175,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 14563,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 219.3343211745614,
+          "correct_next_tokens": 195,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 16319,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 262.16132270850545,
+          "correct_next_tokens": 180,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 17050,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 300.7418929272946,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 17157,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 315.1079572909766,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 17429,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 238.26732392198306,
+          "correct_next_tokens": 193,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 19723,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 260.2636367247869,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 20140,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 268.67794874852024,
+          "correct_next_tokens": 182,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 20212,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 369.75248472871664,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 20604,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 288.1048174228419,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 21617,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 329.10200752410526,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 21680,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 354.7821827643776,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 22384,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 403.7808857323501,
+          "correct_next_tokens": 153,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 22724,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 334.0677392345281,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 23453,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 351.3185977341808,
+          "correct_next_tokens": 154,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 23842,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 252.2074221439209,
+          "correct_next_tokens": 183,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 23863,
+          "predicted_tokens": 239,
+          "negative_log_likelihood": 288.5263569997247,
+          "correct_next_tokens": 147,
+          "greedy_agreement_tokens": 239,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 24095,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 324.685597391988,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 24688,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 331.73913380660866,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 25380,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 263.88012978228363,
+          "correct_next_tokens": 182,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 25886,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 350.0381939778866,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 26232,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 343.1057603129307,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 26271,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 283.86460089898503,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 27749,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 276.84900564407627,
+          "correct_next_tokens": 181,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 28687,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 302.1325490911665,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 30058,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 216.97938751889168,
+          "correct_next_tokens": 195,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 30905,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 273.6231917826539,
+          "correct_next_tokens": 182,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 31200,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 282.3793365293759,
+          "correct_next_tokens": 180,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 32103,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 281.1986160530339,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 32270,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 299.93590913770777,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 32455,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 363.97052480256065,
+          "correct_next_tokens": 155,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 33205,
+          "predicted_tokens": 227,
+          "negative_log_likelihood": 281.15492060877716,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 227,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 33483,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 307.8726441914609,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 34132,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 248.65763949817082,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 36658,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 298.04716990672694,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 36782,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 316.9015685419092,
+          "correct_next_tokens": 176,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 38217,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 350.2603448251058,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 38232,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 330.84286850955743,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 39365,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 279.7289017193051,
+          "correct_next_tokens": 181,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 40302,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 355.36004377817255,
+          "correct_next_tokens": 159,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 40617,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 279.4989242318324,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 40896,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 282.02596695336075,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 40946,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 298.6394122634836,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 42555,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 284.7999968987783,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 42564,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 363.54552874052484,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 42938,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 356.94497328319187,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 44700,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 309.4376195585974,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 44962,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 312.3206955977106,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 47203,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 306.24275214903696,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 47240,
+          "predicted_tokens": 239,
+          "negative_log_likelihood": 294.80545119885136,
+          "correct_next_tokens": 154,
+          "greedy_agreement_tokens": 239,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 48028,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 248.60025124282137,
+          "correct_next_tokens": 179,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 48305,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 322.36167087954965,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 48599,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 302.8041453791339,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 48793,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 246.667428927611,
+          "correct_next_tokens": 187,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 49989,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 375.0485125069476,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 50434,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 263.3848863542766,
+          "correct_next_tokens": 179,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 50588,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 291.50733427254534,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 51806,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 281.28364937327717,
+          "correct_next_tokens": 176,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 51831,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 279.11333623556726,
+          "correct_next_tokens": 184,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 51943,
+          "predicted_tokens": 240,
+          "negative_log_likelihood": 334.5192559620395,
+          "correct_next_tokens": 144,
+          "greedy_agreement_tokens": 240,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 52078,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 322.4096768342002,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 52951,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 267.7472799142819,
+          "correct_next_tokens": 182,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 53025,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 247.2110095628613,
+          "correct_next_tokens": 183,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 54889,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 294.1010722280072,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 55377,
+          "predicted_tokens": 198,
+          "negative_log_likelihood": 203.2576541464338,
+          "correct_next_tokens": 135,
+          "greedy_agreement_tokens": 198,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 56011,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 347.41238306286795,
+          "correct_next_tokens": 158,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 56816,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 356.92182430162575,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 58248,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 355.54932468573946,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 58293,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 212.36081018971032,
+          "correct_next_tokens": 196,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 60792,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 348.7214962427962,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 60923,
+          "predicted_tokens": 215,
+          "negative_log_likelihood": 243.13285841756942,
+          "correct_next_tokens": 146,
+          "greedy_agreement_tokens": 215,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 61748,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 299.71800643391845,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 61977,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 265.3909954371628,
+          "correct_next_tokens": 185,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 62801,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 231.43845898432696,
+          "correct_next_tokens": 192,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 63831,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 318.42859318837947,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 63878,
+          "predicted_tokens": 224,
+          "negative_log_likelihood": 224.29148552599324,
+          "correct_next_tokens": 151,
+          "greedy_agreement_tokens": 224,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 64608,
+          "predicted_tokens": 224,
+          "negative_log_likelihood": 285.6846849661614,
+          "correct_next_tokens": 141,
+          "greedy_agreement_tokens": 224,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 65360,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 374.6591491300815,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 66849,
+          "predicted_tokens": 184,
+          "negative_log_likelihood": 160.09788133202449,
+          "correct_next_tokens": 138,
+          "greedy_agreement_tokens": 184,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 69163,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 339.8212511531863,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 70027,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 267.60271334650565,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 70641,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 327.9595101211581,
+          "correct_next_tokens": 166,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 74137,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 369.4375528071684,
+          "correct_next_tokens": 148,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 74336,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 331.6992332922253,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 75646,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 336.67851267694823,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 75904,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 369.37026169206996,
+          "correct_next_tokens": 156,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 76695,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 324.9329645507048,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 78620,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 358.2180879178075,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 78712,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 350.78291554341945,
+          "correct_next_tokens": 160,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 79220,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 319.64264548066336,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 79615,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 336.8440711047561,
+          "correct_next_tokens": 159,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 80010,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 318.81234600852343,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 81969,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 427.6608055862529,
+          "correct_next_tokens": 141,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 82322,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 341.1678230442203,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 82579,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 334.23168185773125,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 82841,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 353.12962121935647,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 85211,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 339.65633529043464,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 85832,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 364.01854332196035,
+          "correct_next_tokens": 154,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 88270,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 265.4748467140186,
+          "correct_next_tokens": 187,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 88295,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 398.86569544148716,
+          "correct_next_tokens": 151,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 90055,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 340.26538886599155,
+          "correct_next_tokens": 156,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 91548,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 306.86350201567546,
+          "correct_next_tokens": 161,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 92236,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 338.6783691523199,
+          "correct_next_tokens": 158,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 93047,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 343.91963707029936,
+          "correct_next_tokens": 155,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 94285,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 223.927890035548,
+          "correct_next_tokens": 191,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 94357,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 304.69952863948305,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 94637,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 323.90852912146323,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 95724,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 282.35014769230435,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 95881,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 331.07861679891704,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 96974,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 362.7202755866247,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.0
+        },
+        {
+          "shard_index": 98058,
+          "predicted_tokens": 249,
+          "negative_log_likelihood": 293.9317170731743,
+          "correct_next_tokens": 161,
+          "greedy_agreement_tokens": 249,
+          "total_variation_sum": 0.0
+        }
+      ]
+    },
+    "stories260k-q4_0-f32down": {
+      "model_sha256": "c56de803f40abc25afd6d346008a9e876a4c4150640328c07c0dc9d7bdf637c2",
+      "summary": {
+        "predicted_tokens": 32439,
+        "mean_nll": 1.3214565020283844,
+        "perplexity": 3.7488776506620014,
+        "perplexity_95pct_document_bootstrap": [
+          3.6176096757904626,
+          3.903823584125166
+        ],
+        "mean_nll_delta_to_fp32": 0.09551683764997772,
+        "perplexity_ratio_to_fp32": 1.100227347120942,
+        "ratio_95pct_paired_document_bootstrap": [
+          1.0931769714264006,
+          1.1071116959860854
+        ],
+        "next_token_accuracy": 0.6357162674558402,
+        "greedy_agreement_with_fp32": 0.8472209377601035,
+        "mean_total_variation_to_fp32": 0.1290414327014241
+      },
+      "documents": [
+        {
+          "shard_index": 911,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 347.4110865934485,
+          "correct_next_tokens": 160,
+          "greedy_agreement_tokens": 212,
+          "total_variation_sum": 35.2269449923364
+        },
+        {
+          "shard_index": 2116,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 327.0168640909784,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 226,
+          "total_variation_sum": 33.927757260897316
+        },
+        {
+          "shard_index": 2305,
+          "predicted_tokens": 248,
+          "negative_log_likelihood": 282.00964653956146,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 213,
+          "total_variation_sum": 33.25114302193351
+        },
+        {
+          "shard_index": 2526,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 316.175524954425,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 205,
+          "total_variation_sum": 31.63495501236292
+        },
+        {
+          "shard_index": 3707,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 285.95392196321836,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 222,
+          "total_variation_sum": 28.931138844240696
+        },
+        {
+          "shard_index": 4742,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 726.9753057037976,
+          "correct_next_tokens": 98,
+          "greedy_agreement_tokens": 206,
+          "total_variation_sum": 45.475836905524474
+        },
+        {
+          "shard_index": 5018,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 364.0720322244793,
+          "correct_next_tokens": 158,
+          "greedy_agreement_tokens": 213,
+          "total_variation_sum": 38.72817501151571
+        },
+        {
+          "shard_index": 5020,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 334.0920367943435,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 218,
+          "total_variation_sum": 33.69525267848388
+        },
+        {
+          "shard_index": 6151,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 296.097273083499,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 231,
+          "total_variation_sum": 31.932968461442925
+        },
+        {
+          "shard_index": 6477,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 308.19110725610324,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 225,
+          "total_variation_sum": 31.358375058047123
+        },
+        {
+          "shard_index": 8564,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 439.73063237539884,
+          "correct_next_tokens": 141,
+          "greedy_agreement_tokens": 196,
+          "total_variation_sum": 40.96863414514225
+        },
+        {
+          "shard_index": 10046,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 340.78504984637704,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 226,
+          "total_variation_sum": 30.68960448235164
+        },
+        {
+          "shard_index": 11349,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 302.4145463791253,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 221,
+          "total_variation_sum": 31.825030862643363
+        },
+        {
+          "shard_index": 11991,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 356.7966802906038,
+          "correct_next_tokens": 156,
+          "greedy_agreement_tokens": 224,
+          "total_variation_sum": 31.057628049003714
+        },
+        {
+          "shard_index": 12667,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 308.25431778369665,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 216,
+          "total_variation_sum": 30.777602626846885
+        },
+        {
+          "shard_index": 13230,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 399.65186472179806,
+          "correct_next_tokens": 156,
+          "greedy_agreement_tokens": 210,
+          "total_variation_sum": 36.5940215865119
+        },
+        {
+          "shard_index": 13837,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 346.4667105391307,
+          "correct_next_tokens": 161,
+          "greedy_agreement_tokens": 208,
+          "total_variation_sum": 32.340770634185425
+        },
+        {
+          "shard_index": 13888,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 347.91112151564283,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 220,
+          "total_variation_sum": 35.24518471288725
+        },
+        {
+          "shard_index": 14563,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 251.61783776830927,
+          "correct_next_tokens": 182,
+          "greedy_agreement_tokens": 216,
+          "total_variation_sum": 34.01507132006303
+        },
+        {
+          "shard_index": 16319,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 299.19852397431305,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 227,
+          "total_variation_sum": 32.30633732043787
+        },
+        {
+          "shard_index": 17050,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 325.32809229795134,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 223,
+          "total_variation_sum": 31.342967054732597
+        },
+        {
+          "shard_index": 17157,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 332.1328794444469,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 215,
+          "total_variation_sum": 32.08045634684204
+        },
+        {
+          "shard_index": 17429,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 257.4946519068339,
+          "correct_next_tokens": 180,
+          "greedy_agreement_tokens": 218,
+          "total_variation_sum": 31.709245592208962
+        },
+        {
+          "shard_index": 19723,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 285.5801026752058,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 217,
+          "total_variation_sum": 28.583452218463382
+        },
+        {
+          "shard_index": 20140,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 298.0368922998361,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 224,
+          "total_variation_sum": 32.205676943025196
+        },
+        {
+          "shard_index": 20212,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 372.9994032912128,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 219,
+          "total_variation_sum": 35.03378428012844
+        },
+        {
+          "shard_index": 20604,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 319.51917447599754,
+          "correct_next_tokens": 162,
+          "greedy_agreement_tokens": 210,
+          "total_variation_sum": 33.66005141971906
+        },
+        {
+          "shard_index": 21617,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 357.83661687017195,
+          "correct_next_tokens": 158,
+          "greedy_agreement_tokens": 216,
+          "total_variation_sum": 31.867132765846044
+        },
+        {
+          "shard_index": 21680,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 368.86172327294554,
+          "correct_next_tokens": 153,
+          "greedy_agreement_tokens": 217,
+          "total_variation_sum": 32.0580302244968
+        },
+        {
+          "shard_index": 22384,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 417.819795959702,
+          "correct_next_tokens": 147,
+          "greedy_agreement_tokens": 221,
+          "total_variation_sum": 35.66351573303247
+        },
+        {
+          "shard_index": 22724,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 355.21546354887977,
+          "correct_next_tokens": 155,
+          "greedy_agreement_tokens": 216,
+          "total_variation_sum": 33.807981980131565
+        },
+        {
+          "shard_index": 23453,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 372.11219170521724,
+          "correct_next_tokens": 142,
+          "greedy_agreement_tokens": 222,
+          "total_variation_sum": 36.64294375471871
+        },
+        {
+          "shard_index": 23842,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 283.5445669877335,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 217,
+          "total_variation_sum": 32.906980169927905
+        },
+        {
+          "shard_index": 23863,
+          "predicted_tokens": 239,
+          "negative_log_likelihood": 305.9725433955438,
+          "correct_next_tokens": 145,
+          "greedy_agreement_tokens": 202,
+          "total_variation_sum": 31.94932211164596
+        },
+        {
+          "shard_index": 24095,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 347.1013653612847,
+          "correct_next_tokens": 160,
+          "greedy_agreement_tokens": 221,
+          "total_variation_sum": 31.339104780973724
+        },
+        {
+          "shard_index": 24688,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 348.1083649679405,
+          "correct_next_tokens": 155,
+          "greedy_agreement_tokens": 215,
+          "total_variation_sum": 35.718048045298225
+        },
+        {
+          "shard_index": 25380,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 290.460922273645,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 212,
+          "total_variation_sum": 31.203022464103007
+        },
+        {
+          "shard_index": 25886,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 377.1487493932493,
+          "correct_next_tokens": 150,
+          "greedy_agreement_tokens": 214,
+          "total_variation_sum": 34.36994077524394
+        },
+        {
+          "shard_index": 26232,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 346.8935542262465,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 220,
+          "total_variation_sum": 33.84818689749807
+        },
+        {
+          "shard_index": 26271,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 301.850101136549,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 218,
+          "total_variation_sum": 31.401120660887027
+        },
+        {
+          "shard_index": 27749,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 304.59309469292015,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 217,
+          "total_variation_sum": 29.7770603184126
+        },
+        {
+          "shard_index": 28687,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 319.4602609660355,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 216,
+          "total_variation_sum": 31.919401823186178
+        },
+        {
+          "shard_index": 30058,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 244.23606482677553,
+          "correct_next_tokens": 190,
+          "greedy_agreement_tokens": 223,
+          "total_variation_sum": 28.66739404577828
+        },
+        {
+          "shard_index": 30905,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 300.9949599189283,
+          "correct_next_tokens": 176,
+          "greedy_agreement_tokens": 225,
+          "total_variation_sum": 32.955930074851445
+        },
+        {
+          "shard_index": 31200,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 301.36780457574537,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 228,
+          "total_variation_sum": 29.321359462224724
+        },
+        {
+          "shard_index": 32103,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 317.64153890402815,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 218,
+          "total_variation_sum": 34.24710111043889
+        },
+        {
+          "shard_index": 32270,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 317.66180608815927,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 219,
+          "total_variation_sum": 32.485644382730804
+        },
+        {
+          "shard_index": 32455,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 400.91901523614376,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 217,
+          "total_variation_sum": 34.99402370840368
+        },
+        {
+          "shard_index": 33205,
+          "predicted_tokens": 227,
+          "negative_log_likelihood": 301.5057858993252,
+          "correct_next_tokens": 145,
+          "greedy_agreement_tokens": 198,
+          "total_variation_sum": 24.825667952276863
+        },
+        {
+          "shard_index": 33483,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 330.08915876286494,
+          "correct_next_tokens": 158,
+          "greedy_agreement_tokens": 215,
+          "total_variation_sum": 33.41819359452266
+        },
+        {
+          "shard_index": 34132,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 262.9627481901165,
+          "correct_next_tokens": 176,
+          "greedy_agreement_tokens": 211,
+          "total_variation_sum": 30.07539754170285
+        },
+        {
+          "shard_index": 36658,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 329.5407809492567,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 205,
+          "total_variation_sum": 38.09342410230332
+        },
+        {
+          "shard_index": 36782,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 342.22529952378846,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 228,
+          "total_variation_sum": 28.441567892101563
+        },
+        {
+          "shard_index": 38217,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 361.4910020994379,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 228,
+          "total_variation_sum": 32.91958360849448
+        },
+        {
+          "shard_index": 38232,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 360.1802974550202,
+          "correct_next_tokens": 154,
+          "greedy_agreement_tokens": 207,
+          "total_variation_sum": 34.67737009759894
+        },
+        {
+          "shard_index": 39365,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 294.4337935115326,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 224,
+          "total_variation_sum": 28.400180674251775
+        },
+        {
+          "shard_index": 40302,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 386.14266999049494,
+          "correct_next_tokens": 153,
+          "greedy_agreement_tokens": 203,
+          "total_variation_sum": 37.23743194920877
+        },
+        {
+          "shard_index": 40617,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 300.0786292941949,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 227,
+          "total_variation_sum": 32.154639391805816
+        },
+        {
+          "shard_index": 40896,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 312.91731771623137,
+          "correct_next_tokens": 158,
+          "greedy_agreement_tokens": 217,
+          "total_variation_sum": 32.53728278876719
+        },
+        {
+          "shard_index": 40946,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 316.2254346708613,
+          "correct_next_tokens": 159,
+          "greedy_agreement_tokens": 214,
+          "total_variation_sum": 31.526734415860936
+        },
+        {
+          "shard_index": 42555,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 302.8134554056829,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 223,
+          "total_variation_sum": 28.90826424804354
+        },
+        {
+          "shard_index": 42564,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 386.7633752174923,
+          "correct_next_tokens": 141,
+          "greedy_agreement_tokens": 204,
+          "total_variation_sum": 39.536098110787506
+        },
+        {
+          "shard_index": 42938,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 374.82391888242574,
+          "correct_next_tokens": 161,
+          "greedy_agreement_tokens": 218,
+          "total_variation_sum": 33.642385205638696
+        },
+        {
+          "shard_index": 44700,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 332.89071710705974,
+          "correct_next_tokens": 161,
+          "greedy_agreement_tokens": 215,
+          "total_variation_sum": 32.72750970460609
+        },
+        {
+          "shard_index": 44962,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 327.5459804166609,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 218,
+          "total_variation_sum": 33.28462480453523
+        },
+        {
+          "shard_index": 47203,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 349.6470859102051,
+          "correct_next_tokens": 159,
+          "greedy_agreement_tokens": 215,
+          "total_variation_sum": 34.75131968370472
+        },
+        {
+          "shard_index": 47240,
+          "predicted_tokens": 239,
+          "negative_log_likelihood": 322.479772212976,
+          "correct_next_tokens": 144,
+          "greedy_agreement_tokens": 199,
+          "total_variation_sum": 33.356509043016416
+        },
+        {
+          "shard_index": 48028,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 277.37435892376476,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 210,
+          "total_variation_sum": 32.324239532985445
+        },
+        {
+          "shard_index": 48305,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 350.14900125961964,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 221,
+          "total_variation_sum": 32.24435553480961
+        },
+        {
+          "shard_index": 48599,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 324.08322678464987,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 210,
+          "total_variation_sum": 31.39625444530322
+        },
+        {
+          "shard_index": 48793,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 264.60144701466754,
+          "correct_next_tokens": 183,
+          "greedy_agreement_tokens": 232,
+          "total_variation_sum": 26.267930664480872
+        },
+        {
+          "shard_index": 49989,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 410.11332502047065,
+          "correct_next_tokens": 153,
+          "greedy_agreement_tokens": 210,
+          "total_variation_sum": 37.0047294704202
+        },
+        {
+          "shard_index": 50434,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 291.543531910174,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 219,
+          "total_variation_sum": 28.27305206378871
+        },
+        {
+          "shard_index": 50588,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 310.2499646363964,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 224,
+          "total_variation_sum": 30.837000150915497
+        },
+        {
+          "shard_index": 51806,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 315.7643922575985,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 208,
+          "total_variation_sum": 32.7663647348505
+        },
+        {
+          "shard_index": 51831,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 298.98897349354553,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 229,
+          "total_variation_sum": 27.059413472214747
+        },
+        {
+          "shard_index": 51943,
+          "predicted_tokens": 240,
+          "negative_log_likelihood": 363.2776700805378,
+          "correct_next_tokens": 139,
+          "greedy_agreement_tokens": 204,
+          "total_variation_sum": 31.2061490251484
+        },
+        {
+          "shard_index": 52078,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 354.53603096515735,
+          "correct_next_tokens": 161,
+          "greedy_agreement_tokens": 208,
+          "total_variation_sum": 34.351984016790034
+        },
+        {
+          "shard_index": 52951,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 284.15131412966525,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 231,
+          "total_variation_sum": 28.798090234286782
+        },
+        {
+          "shard_index": 53025,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 270.638545496186,
+          "correct_next_tokens": 179,
+          "greedy_agreement_tokens": 232,
+          "total_variation_sum": 27.59652481889665
+        },
+        {
+          "shard_index": 54889,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 306.6737137661702,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 224,
+          "total_variation_sum": 29.555286355647656
+        },
+        {
+          "shard_index": 55377,
+          "predicted_tokens": 198,
+          "negative_log_likelihood": 216.75830980635286,
+          "correct_next_tokens": 139,
+          "greedy_agreement_tokens": 176,
+          "total_variation_sum": 24.70744632870345
+        },
+        {
+          "shard_index": 56011,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 395.94403842295935,
+          "correct_next_tokens": 146,
+          "greedy_agreement_tokens": 208,
+          "total_variation_sum": 36.02367595257623
+        },
+        {
+          "shard_index": 56816,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 396.00344506493906,
+          "correct_next_tokens": 146,
+          "greedy_agreement_tokens": 214,
+          "total_variation_sum": 35.568213896024695
+        },
+        {
+          "shard_index": 58248,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 395.148815118407,
+          "correct_next_tokens": 149,
+          "greedy_agreement_tokens": 215,
+          "total_variation_sum": 38.973159819877864
+        },
+        {
+          "shard_index": 58293,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 235.63345519452292,
+          "correct_next_tokens": 189,
+          "greedy_agreement_tokens": 221,
+          "total_variation_sum": 27.325180172064027
+        },
+        {
+          "shard_index": 60792,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 370.4068310477313,
+          "correct_next_tokens": 149,
+          "greedy_agreement_tokens": 211,
+          "total_variation_sum": 36.253959324040046
+        },
+        {
+          "shard_index": 60923,
+          "predicted_tokens": 215,
+          "negative_log_likelihood": 272.81683031001035,
+          "correct_next_tokens": 142,
+          "greedy_agreement_tokens": 173,
+          "total_variation_sum": 30.52612234921479
+        },
+        {
+          "shard_index": 61748,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 332.6252884799883,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 217,
+          "total_variation_sum": 32.74709411007743
+        },
+        {
+          "shard_index": 61977,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 282.0210709519405,
+          "correct_next_tokens": 180,
+          "greedy_agreement_tokens": 226,
+          "total_variation_sum": 28.804483880997452
+        },
+        {
+          "shard_index": 62801,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 253.03741338227726,
+          "correct_next_tokens": 190,
+          "greedy_agreement_tokens": 234,
+          "total_variation_sum": 27.011862528614582
+        },
+        {
+          "shard_index": 63831,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 328.12776655810825,
+          "correct_next_tokens": 166,
+          "greedy_agreement_tokens": 220,
+          "total_variation_sum": 30.89401084974125
+        },
+        {
+          "shard_index": 63878,
+          "predicted_tokens": 224,
+          "negative_log_likelihood": 241.36689786068388,
+          "correct_next_tokens": 146,
+          "greedy_agreement_tokens": 188,
+          "total_variation_sum": 28.95747048368526
+        },
+        {
+          "shard_index": 64608,
+          "predicted_tokens": 224,
+          "negative_log_likelihood": 316.2302942529327,
+          "correct_next_tokens": 135,
+          "greedy_agreement_tokens": 197,
+          "total_variation_sum": 28.742585782514414
+        },
+        {
+          "shard_index": 65360,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 392.2589838622453,
+          "correct_next_tokens": 151,
+          "greedy_agreement_tokens": 217,
+          "total_variation_sum": 34.14556184769558
+        },
+        {
+          "shard_index": 66849,
+          "predicted_tokens": 184,
+          "negative_log_likelihood": 175.94513515823854,
+          "correct_next_tokens": 133,
+          "greedy_agreement_tokens": 158,
+          "total_variation_sum": 18.703983445268367
+        },
+        {
+          "shard_index": 69163,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 369.261061689662,
+          "correct_next_tokens": 156,
+          "greedy_agreement_tokens": 212,
+          "total_variation_sum": 31.336496806815806
+        },
+        {
+          "shard_index": 70027,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 282.17608390199905,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 219,
+          "total_variation_sum": 29.997157280598497
+        },
+        {
+          "shard_index": 70641,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 355.73481158647746,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 225,
+          "total_variation_sum": 32.27612151201376
+        },
+        {
+          "shard_index": 74137,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 406.2479077818132,
+          "correct_next_tokens": 147,
+          "greedy_agreement_tokens": 205,
+          "total_variation_sum": 40.91300894279771
+        },
+        {
+          "shard_index": 74336,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 365.6655161840078,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 222,
+          "total_variation_sum": 33.84133993157559
+        },
+        {
+          "shard_index": 75646,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 376.5342735832137,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 205,
+          "total_variation_sum": 39.002630027864534
+        },
+        {
+          "shard_index": 75904,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 387.88048523452693,
+          "correct_next_tokens": 146,
+          "greedy_agreement_tokens": 208,
+          "total_variation_sum": 35.358854804685706
+        },
+        {
+          "shard_index": 76695,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 345.3962556823726,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 222,
+          "total_variation_sum": 30.4141468293703
+        },
+        {
+          "shard_index": 78620,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 395.9129319716411,
+          "correct_next_tokens": 149,
+          "greedy_agreement_tokens": 213,
+          "total_variation_sum": 35.7146676198811
+        },
+        {
+          "shard_index": 78712,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 349.10904718640035,
+          "correct_next_tokens": 162,
+          "greedy_agreement_tokens": 210,
+          "total_variation_sum": 32.28084245113763
+        },
+        {
+          "shard_index": 79220,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 336.8920281513733,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 219,
+          "total_variation_sum": 27.533620040203626
+        },
+        {
+          "shard_index": 79615,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 365.2244091984545,
+          "correct_next_tokens": 154,
+          "greedy_agreement_tokens": 212,
+          "total_variation_sum": 32.41149570709188
+        },
+        {
+          "shard_index": 80010,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 342.84014332486606,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 224,
+          "total_variation_sum": 31.01949337507829
+        },
+        {
+          "shard_index": 81969,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 458.7611412043137,
+          "correct_next_tokens": 125,
+          "greedy_agreement_tokens": 195,
+          "total_variation_sum": 39.09935650158903
+        },
+        {
+          "shard_index": 82322,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 385.61651046032586,
+          "correct_next_tokens": 150,
+          "greedy_agreement_tokens": 213,
+          "total_variation_sum": 36.51311288011122
+        },
+        {
+          "shard_index": 82579,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 349.1787755126211,
+          "correct_next_tokens": 161,
+          "greedy_agreement_tokens": 220,
+          "total_variation_sum": 35.59877947622676
+        },
+        {
+          "shard_index": 82841,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 381.68147659917634,
+          "correct_next_tokens": 153,
+          "greedy_agreement_tokens": 211,
+          "total_variation_sum": 33.785685994965014
+        },
+        {
+          "shard_index": 85211,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 353.5255005263865,
+          "correct_next_tokens": 162,
+          "greedy_agreement_tokens": 217,
+          "total_variation_sum": 35.746537553991566
+        },
+        {
+          "shard_index": 85832,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 397.9889468562542,
+          "correct_next_tokens": 138,
+          "greedy_agreement_tokens": 202,
+          "total_variation_sum": 37.632182039519776
+        },
+        {
+          "shard_index": 88270,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 273.876243429592,
+          "correct_next_tokens": 187,
+          "greedy_agreement_tokens": 215,
+          "total_variation_sum": 28.96478784854662
+        },
+        {
+          "shard_index": 88295,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 440.668625083328,
+          "correct_next_tokens": 130,
+          "greedy_agreement_tokens": 193,
+          "total_variation_sum": 41.338262048738784
+        },
+        {
+          "shard_index": 90055,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 348.46057525645125,
+          "correct_next_tokens": 159,
+          "greedy_agreement_tokens": 216,
+          "total_variation_sum": 33.33820029331197
+        },
+        {
+          "shard_index": 91548,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 320.5504740602873,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 213,
+          "total_variation_sum": 34.80329228035147
+        },
+        {
+          "shard_index": 92236,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 351.13820364524855,
+          "correct_next_tokens": 162,
+          "greedy_agreement_tokens": 216,
+          "total_variation_sum": 34.793006638912196
+        },
+        {
+          "shard_index": 93047,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 370.77803817980146,
+          "correct_next_tokens": 153,
+          "greedy_agreement_tokens": 215,
+          "total_variation_sum": 35.501799515947084
+        },
+        {
+          "shard_index": 94285,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 248.23767969376112,
+          "correct_next_tokens": 190,
+          "greedy_agreement_tokens": 228,
+          "total_variation_sum": 26.894185614449118
+        },
+        {
+          "shard_index": 94357,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 334.35157322102475,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 217,
+          "total_variation_sum": 32.98439882711231
+        },
+        {
+          "shard_index": 94637,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 345.64068923503675,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 215,
+          "total_variation_sum": 31.47529497227423
+        },
+        {
+          "shard_index": 95724,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 289.92725256597635,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 227,
+          "total_variation_sum": 29.38454851872233
+        },
+        {
+          "shard_index": 95881,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 363.86861326467914,
+          "correct_next_tokens": 155,
+          "greedy_agreement_tokens": 208,
+          "total_variation_sum": 35.693066224473384
+        },
+        {
+          "shard_index": 96974,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 390.2720689297497,
+          "correct_next_tokens": 148,
+          "greedy_agreement_tokens": 211,
+          "total_variation_sum": 38.04046133056106
+        },
+        {
+          "shard_index": 98058,
+          "predicted_tokens": 249,
+          "negative_log_likelihood": 310.3890465747948,
+          "correct_next_tokens": 153,
+          "greedy_agreement_tokens": 214,
+          "total_variation_sum": 30.966519279908326
+        }
+      ]
+    },
+    "stories260k-q8_0-f32down": {
+      "model_sha256": "965d20776151fb925b3fe69cf13b683b4d0747fc3825ee752cfeda423a57f38f",
+      "summary": {
+        "predicted_tokens": 32439,
+        "mean_nll": 1.2262840133761235,
+        "perplexity": 3.4085398849850086,
+        "perplexity_95pct_document_bootstrap": [
+          3.291637662086171,
+          3.5465711830935804
+        ],
+        "mean_nll_delta_to_fp32": 0.00034434899771684465,
+        "perplexity_ratio_to_fp32": 1.0003444082926387,
+        "ratio_95pct_paired_document_bootstrap": [
+          1.0000597170130667,
+          1.000655377226976
+        ],
+        "next_token_accuracy": 0.6605012484971793,
+        "greedy_agreement_with_fp32": 0.9905360831098369,
+        "mean_total_variation_to_fp32": 0.007458846122153971
+      },
+      "documents": [
+        {
+          "shard_index": 911,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 316.9711305440175,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 2.1902396801168407
+        },
+        {
+          "shard_index": 2116,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 300.7721240942517,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.937700536861463
+        },
+        {
+          "shard_index": 2305,
+          "predicted_tokens": 248,
+          "negative_log_likelihood": 259.1966326713708,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 245,
+          "total_variation_sum": 1.771934265733283
+        },
+        {
+          "shard_index": 2526,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 284.7338455127105,
+          "correct_next_tokens": 179,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 1.817274791235154
+        },
+        {
+          "shard_index": 3707,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 262.1316826044169,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.6226024684719658
+        },
+        {
+          "shard_index": 4742,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 693.7312148686235,
+          "correct_next_tokens": 103,
+          "greedy_agreement_tokens": 250,
+          "total_variation_sum": 3.0266289947316825
+        },
+        {
+          "shard_index": 5018,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 328.9009164934463,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 2.086625477293962
+        },
+        {
+          "shard_index": 5020,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 320.0981918449553,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 2.019422797484688
+        },
+        {
+          "shard_index": 6151,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 268.2249695903324,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.8664752087608651
+        },
+        {
+          "shard_index": 6477,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 278.3900131992662,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.8381164755677326
+        },
+        {
+          "shard_index": 8564,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 432.1345967731869,
+          "correct_next_tokens": 141,
+          "greedy_agreement_tokens": 250,
+          "total_variation_sum": 2.297861963637518
+        },
+        {
+          "shard_index": 10046,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 314.57660588289406,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.8084752580442542
+        },
+        {
+          "shard_index": 11349,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 270.0484514601199,
+          "correct_next_tokens": 176,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 1.6435559227109118
+        },
+        {
+          "shard_index": 11991,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 326.0138230371346,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.9271972311016485
+        },
+        {
+          "shard_index": 12667,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 288.55531707254397,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 1.9035767408118656
+        },
+        {
+          "shard_index": 13230,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 374.7555289294416,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 1.979310943715726
+        },
+        {
+          "shard_index": 13837,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 323.37964849996195,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 2.122658176851202
+        },
+        {
+          "shard_index": 13888,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 308.0606695414857,
+          "correct_next_tokens": 176,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 2.16414920074557
+        },
+        {
+          "shard_index": 14563,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 219.32816208329217,
+          "correct_next_tokens": 195,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 1.6679203621930596
+        },
+        {
+          "shard_index": 16319,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 262.0242549552539,
+          "correct_next_tokens": 180,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.8051454057693814
+        },
+        {
+          "shard_index": 17050,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 300.9169437896973,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.699633958039649
+        },
+        {
+          "shard_index": 17157,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 315.51241764066873,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.6846931892593593
+        },
+        {
+          "shard_index": 17429,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 238.7934936300533,
+          "correct_next_tokens": 191,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.5674181587471776
+        },
+        {
+          "shard_index": 19723,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 260.2762744076056,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.7900589388992674
+        },
+        {
+          "shard_index": 20140,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 269.005521443088,
+          "correct_next_tokens": 181,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.6362742782825057
+        },
+        {
+          "shard_index": 20212,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 369.70716941034095,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 251,
+          "total_variation_sum": 2.074893862910475
+        },
+        {
+          "shard_index": 20604,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 287.2954182487226,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.9652021157132844
+        },
+        {
+          "shard_index": 21617,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 329.1316757410133,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 1.9349315947578645
+        },
+        {
+          "shard_index": 21680,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 355.58992271558225,
+          "correct_next_tokens": 156,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.8272726393170713
+        },
+        {
+          "shard_index": 22384,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 403.8595675475331,
+          "correct_next_tokens": 153,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.9492460215582144
+        },
+        {
+          "shard_index": 22724,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 334.19918765716693,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 2.081524415810728
+        },
+        {
+          "shard_index": 23453,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 350.8547087157883,
+          "correct_next_tokens": 155,
+          "greedy_agreement_tokens": 251,
+          "total_variation_sum": 1.9721383377846036
+        },
+        {
+          "shard_index": 23842,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 252.01570123864485,
+          "correct_next_tokens": 183,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.6725254841992967
+        },
+        {
+          "shard_index": 23863,
+          "predicted_tokens": 239,
+          "negative_log_likelihood": 287.59613924689694,
+          "correct_next_tokens": 149,
+          "greedy_agreement_tokens": 235,
+          "total_variation_sum": 1.7858807443411924
+        },
+        {
+          "shard_index": 24095,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 324.5150209801731,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.8721675222796013
+        },
+        {
+          "shard_index": 24688,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 331.1377070574635,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 2.22161517446126
+        },
+        {
+          "shard_index": 25380,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 264.10503875822235,
+          "correct_next_tokens": 182,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 1.6442199398531203
+        },
+        {
+          "shard_index": 25886,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 350.4742296591479,
+          "correct_next_tokens": 158,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.988852824892746
+        },
+        {
+          "shard_index": 26232,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 342.9322609785064,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.9139189810567254
+        },
+        {
+          "shard_index": 26271,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 283.0979783263812,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.6997706384930584
+        },
+        {
+          "shard_index": 27749,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 276.48433717228943,
+          "correct_next_tokens": 183,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 1.722718919015041
+        },
+        {
+          "shard_index": 28687,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 302.45812852675937,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.8617116025533584
+        },
+        {
+          "shard_index": 30058,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 216.82937669564092,
+          "correct_next_tokens": 196,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.716052312646566
+        },
+        {
+          "shard_index": 30905,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 273.75795014980224,
+          "correct_next_tokens": 182,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 1.8831194901603978
+        },
+        {
+          "shard_index": 31200,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 282.39771476622707,
+          "correct_next_tokens": 180,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.8358259035160374
+        },
+        {
+          "shard_index": 32103,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 281.7147939934392,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.9855210439221236
+        },
+        {
+          "shard_index": 32270,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 299.59934380708984,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 1.9074683562291208
+        },
+        {
+          "shard_index": 32455,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 364.98055957274755,
+          "correct_next_tokens": 155,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 2.1104893277411274
+        },
+        {
+          "shard_index": 33205,
+          "predicted_tokens": 227,
+          "negative_log_likelihood": 281.0404226577501,
+          "correct_next_tokens": 147,
+          "greedy_agreement_tokens": 221,
+          "total_variation_sum": 1.5664135094838205
+        },
+        {
+          "shard_index": 33483,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 308.2312247056656,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 2.075240570820213
+        },
+        {
+          "shard_index": 34132,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 248.51528595948264,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 1.790271635555692
+        },
+        {
+          "shard_index": 36658,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 298.65510645313464,
+          "correct_next_tokens": 166,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 2.065413991631483
+        },
+        {
+          "shard_index": 36782,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 316.36524617136735,
+          "correct_next_tokens": 176,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.7237395087329053
+        },
+        {
+          "shard_index": 38217,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 350.6475789155851,
+          "correct_next_tokens": 162,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.917929029523519
+        },
+        {
+          "shard_index": 38232,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 331.0836653480863,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.982533114990998
+        },
+        {
+          "shard_index": 39365,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 279.9917105073109,
+          "correct_next_tokens": 183,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.7755731703074176
+        },
+        {
+          "shard_index": 40302,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 355.5905217729779,
+          "correct_next_tokens": 160,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 2.0127110225503677
+        },
+        {
+          "shard_index": 40617,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 279.3631182618526,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.8867865255666272
+        },
+        {
+          "shard_index": 40896,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 281.8647686282511,
+          "correct_next_tokens": 175,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.9050758528205527
+        },
+        {
+          "shard_index": 40946,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 298.31405455553147,
+          "correct_next_tokens": 166,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.7715628345667023
+        },
+        {
+          "shard_index": 42555,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 285.18985064498366,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.7270818327994497
+        },
+        {
+          "shard_index": 42564,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 363.91350277714287,
+          "correct_next_tokens": 154,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 2.1533886245017615
+        },
+        {
+          "shard_index": 42938,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 357.46819286359323,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.9356055559014165
+        },
+        {
+          "shard_index": 44700,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 309.29278751673525,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.7609610472598307
+        },
+        {
+          "shard_index": 44962,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 312.65876612524505,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.922391956529892
+        },
+        {
+          "shard_index": 47203,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 306.3798648557001,
+          "correct_next_tokens": 166,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 2.0987957734431095
+        },
+        {
+          "shard_index": 47240,
+          "predicted_tokens": 239,
+          "negative_log_likelihood": 295.5062050993864,
+          "correct_next_tokens": 155,
+          "greedy_agreement_tokens": 236,
+          "total_variation_sum": 1.8876561716895452
+        },
+        {
+          "shard_index": 48028,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 248.95394392375965,
+          "correct_next_tokens": 180,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.7231701947617342
+        },
+        {
+          "shard_index": 48305,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 322.1577219471348,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 1.9890252123842727
+        },
+        {
+          "shard_index": 48599,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 303.0715930922159,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 1.7830043246992187
+        },
+        {
+          "shard_index": 48793,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 247.19528147388894,
+          "correct_next_tokens": 186,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.6108062721832421
+        },
+        {
+          "shard_index": 49989,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 375.5783229177344,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 2.184028365406409
+        },
+        {
+          "shard_index": 50434,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 263.7671148952581,
+          "correct_next_tokens": 180,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.671184078405492
+        },
+        {
+          "shard_index": 50588,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 291.33504024816506,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.8240091496712223
+        },
+        {
+          "shard_index": 51806,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 281.6297489086927,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 251,
+          "total_variation_sum": 1.9419824606215366
+        },
+        {
+          "shard_index": 51831,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 279.6734621523324,
+          "correct_next_tokens": 183,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.5981378790028369
+        },
+        {
+          "shard_index": 51943,
+          "predicted_tokens": 240,
+          "negative_log_likelihood": 334.5955082518916,
+          "correct_next_tokens": 146,
+          "greedy_agreement_tokens": 236,
+          "total_variation_sum": 1.7964782651134796
+        },
+        {
+          "shard_index": 52078,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 322.1615309705993,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.873462518289469
+        },
+        {
+          "shard_index": 52951,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 267.8171704476654,
+          "correct_next_tokens": 182,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 1.7429300363076758
+        },
+        {
+          "shard_index": 53025,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 247.1612118810547,
+          "correct_next_tokens": 183,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.607665638535943
+        },
+        {
+          "shard_index": 54889,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 294.15886873837036,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.8194129190403685
+        },
+        {
+          "shard_index": 55377,
+          "predicted_tokens": 198,
+          "negative_log_likelihood": 203.47458108957687,
+          "correct_next_tokens": 134,
+          "greedy_agreement_tokens": 197,
+          "total_variation_sum": 1.3745459379844374
+        },
+        {
+          "shard_index": 56011,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 346.887028604577,
+          "correct_next_tokens": 158,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.934690938300192
+        },
+        {
+          "shard_index": 56816,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 356.5309798578468,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.967633236121062
+        },
+        {
+          "shard_index": 58248,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 355.1356372716748,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 2.147397601331646
+        },
+        {
+          "shard_index": 58293,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 211.7188901356979,
+          "correct_next_tokens": 197,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.647543696930929
+        },
+        {
+          "shard_index": 60792,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 348.8974210466528,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 2.2935648066632472
+        },
+        {
+          "shard_index": 60923,
+          "predicted_tokens": 215,
+          "negative_log_likelihood": 243.41509251751248,
+          "correct_next_tokens": 146,
+          "greedy_agreement_tokens": 212,
+          "total_variation_sum": 1.7458444066503298
+        },
+        {
+          "shard_index": 61748,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 299.7317056224879,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.7767771743819685
+        },
+        {
+          "shard_index": 61977,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 265.24964334549077,
+          "correct_next_tokens": 186,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.6055790410962083
+        },
+        {
+          "shard_index": 62801,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 231.98184302577798,
+          "correct_next_tokens": 192,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.631833380413285
+        },
+        {
+          "shard_index": 63831,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 319.1298114018116,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.8300672965182392
+        },
+        {
+          "shard_index": 63878,
+          "predicted_tokens": 224,
+          "negative_log_likelihood": 223.98974474130733,
+          "correct_next_tokens": 150,
+          "greedy_agreement_tokens": 223,
+          "total_variation_sum": 1.53629427155114
+        },
+        {
+          "shard_index": 64608,
+          "predicted_tokens": 224,
+          "negative_log_likelihood": 285.44681633775537,
+          "correct_next_tokens": 141,
+          "greedy_agreement_tokens": 222,
+          "total_variation_sum": 1.688118237478861
+        },
+        {
+          "shard_index": 65360,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 374.9063487973117,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 2.0769898241040043
+        },
+        {
+          "shard_index": 66849,
+          "predicted_tokens": 184,
+          "negative_log_likelihood": 160.37397906724755,
+          "correct_next_tokens": 138,
+          "greedy_agreement_tokens": 184,
+          "total_variation_sum": 1.1587573308767825
+        },
+        {
+          "shard_index": 69163,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 340.37780155244155,
+          "correct_next_tokens": 156,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 1.9264271341879207
+        },
+        {
+          "shard_index": 70027,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 267.7907663296754,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.696180666848469
+        },
+        {
+          "shard_index": 70641,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 328.40520451068744,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.786558030442364
+        },
+        {
+          "shard_index": 74137,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 368.37295834482296,
+          "correct_next_tokens": 149,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 2.1248854630737704
+        },
+        {
+          "shard_index": 74336,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 331.5418549657485,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.9103363178659836
+        },
+        {
+          "shard_index": 75646,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 336.75843777836803,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 249,
+          "total_variation_sum": 2.2476655758096693
+        },
+        {
+          "shard_index": 75904,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 369.60823796581565,
+          "correct_next_tokens": 155,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.9754546733512648
+        },
+        {
+          "shard_index": 76695,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 324.5922409351371,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 2.0851717787939097
+        },
+        {
+          "shard_index": 78620,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 359.20448624381635,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 2.0431464046420147
+        },
+        {
+          "shard_index": 78712,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 350.31578536131684,
+          "correct_next_tokens": 161,
+          "greedy_agreement_tokens": 251,
+          "total_variation_sum": 1.8966602526133032
+        },
+        {
+          "shard_index": 79220,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 319.58832051791035,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.6815621223968422
+        },
+        {
+          "shard_index": 79615,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 336.8968950218777,
+          "correct_next_tokens": 160,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 2.0648242951124485
+        },
+        {
+          "shard_index": 80010,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 319.11381893990807,
+          "correct_next_tokens": 175,
+          "greedy_agreement_tokens": 251,
+          "total_variation_sum": 2.030193561275975
+        },
+        {
+          "shard_index": 81969,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 427.7754735712588,
+          "correct_next_tokens": 140,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 2.4050418605747947
+        },
+        {
+          "shard_index": 82322,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 340.78826603315184,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 2.0538860212008108
+        },
+        {
+          "shard_index": 82579,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 334.0208126785353,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.915963195674421
+        },
+        {
+          "shard_index": 82841,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 353.50098042930904,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 1.908863365615094
+        },
+        {
+          "shard_index": 85211,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 340.4373052190878,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.9488714998949472
+        },
+        {
+          "shard_index": 85832,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 364.8172331775799,
+          "correct_next_tokens": 151,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 2.104433604397432
+        },
+        {
+          "shard_index": 88270,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 265.4395957480907,
+          "correct_next_tokens": 186,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.6545042233560983
+        },
+        {
+          "shard_index": 88295,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 398.8092595256713,
+          "correct_next_tokens": 147,
+          "greedy_agreement_tokens": 250,
+          "total_variation_sum": 2.2049029234288993
+        },
+        {
+          "shard_index": 90055,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 340.4848310632109,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.9933080250096866
+        },
+        {
+          "shard_index": 91548,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 307.4834689059064,
+          "correct_next_tokens": 160,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 2.255881514951994
+        },
+        {
+          "shard_index": 92236,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 338.375994797765,
+          "correct_next_tokens": 158,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 2.0125922010276427
+        },
+        {
+          "shard_index": 93047,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 343.90802996389147,
+          "correct_next_tokens": 154,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.9688671058987934
+        },
+        {
+          "shard_index": 94285,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 223.860749361881,
+          "correct_next_tokens": 192,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 1.6339613630951566
+        },
+        {
+          "shard_index": 94357,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 304.6472809033826,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 250,
+          "total_variation_sum": 1.8489986684099418
+        },
+        {
+          "shard_index": 94637,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 323.75385938839014,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.901956480634893
+        },
+        {
+          "shard_index": 95724,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 282.9102156530867,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 1.794434726249853
+        },
+        {
+          "shard_index": 95881,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 331.25833487619036,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 2.0667061566143583
+        },
+        {
+          "shard_index": 96974,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 362.06208990334426,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 2.0323227844605904
+        },
+        {
+          "shard_index": 98058,
+          "predicted_tokens": 249,
+          "negative_log_likelihood": 295.062242174142,
+          "correct_next_tokens": 161,
+          "greedy_agreement_tokens": 248,
+          "total_variation_sum": 1.7408634578630455
+        }
+      ]
+    },
+    "stories260k-bf16": {
+      "model_sha256": "633551c4cd934c2090c88fd56a8e7b1263b1bc6e91b22e41f398a16f4245ebb0",
+      "summary": {
+        "predicted_tokens": 32439,
+        "mean_nll": 1.225862622355573,
+        "perplexity": 3.4071038594696668,
+        "perplexity_95pct_document_bootstrap": [
+          3.290120581527986,
+          3.544539059280057
+        ],
+        "mean_nll_delta_to_fp32": -7.704202283359359e-05,
+        "perplexity_ratio_to_fp32": 0.9999229609448268,
+        "ratio_95pct_paired_document_bootstrap": [
+          0.999786743185517,
+          1.000040356995027
+        ],
+        "next_token_accuracy": 0.6609636548598908,
+        "greedy_agreement_with_fp32": 0.9960233052806806,
+        "mean_total_variation_to_fp32": 0.002843718277621443
+      },
+      "documents": [
+        {
+          "shard_index": 911,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 316.97099698128955,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7936831230644207
+        },
+        {
+          "shard_index": 2116,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 300.14924856257994,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7058353271036207
+        },
+        {
+          "shard_index": 2305,
+          "predicted_tokens": 248,
+          "negative_log_likelihood": 259.2814537213367,
+          "correct_next_tokens": 179,
+          "greedy_agreement_tokens": 247,
+          "total_variation_sum": 0.6824475888524989
+        },
+        {
+          "shard_index": 2526,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 284.6524914781629,
+          "correct_next_tokens": 176,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6639893669342979
+        },
+        {
+          "shard_index": 3707,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 261.6940003496797,
+          "correct_next_tokens": 176,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.615938609018674
+        },
+        {
+          "shard_index": 4742,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 691.7157640314484,
+          "correct_next_tokens": 103,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 1.0606910332647137
+        },
+        {
+          "shard_index": 5018,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 327.787157573031,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7450399816612556
+        },
+        {
+          "shard_index": 5020,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 319.1755596994988,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7318315077454914
+        },
+        {
+          "shard_index": 6151,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 268.76611275783637,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7314372758609967
+        },
+        {
+          "shard_index": 6477,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 278.6402003210646,
+          "correct_next_tokens": 175,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7314696439862279
+        },
+        {
+          "shard_index": 8564,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 432.9181759506443,
+          "correct_next_tokens": 144,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.8192006985723177
+        },
+        {
+          "shard_index": 10046,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 314.5518069645846,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7510449303785199
+        },
+        {
+          "shard_index": 11349,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 270.00932735579323,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.7102901063488686
+        },
+        {
+          "shard_index": 11991,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 326.1402775389407,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.7398211487539889
+        },
+        {
+          "shard_index": 12667,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 287.99081010760784,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7636167838281782
+        },
+        {
+          "shard_index": 13230,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 375.0563631348164,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.7839686384753463
+        },
+        {
+          "shard_index": 13837,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 323.4785265290226,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.7743241502895052
+        },
+        {
+          "shard_index": 13888,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 308.4802245454038,
+          "correct_next_tokens": 175,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7157418291329596
+        },
+        {
+          "shard_index": 14563,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 219.3650976051498,
+          "correct_next_tokens": 195,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6514878647732412
+        },
+        {
+          "shard_index": 16319,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 262.03964737889584,
+          "correct_next_tokens": 180,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6674462486788229
+        },
+        {
+          "shard_index": 17050,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 300.76362764694386,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 0.7004137940695001
+        },
+        {
+          "shard_index": 17157,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 315.21693237948136,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.6882744795593464
+        },
+        {
+          "shard_index": 17429,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 238.16297029559547,
+          "correct_next_tokens": 193,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.5496016448599534
+        },
+        {
+          "shard_index": 19723,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 260.2860578335547,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6878764766074564
+        },
+        {
+          "shard_index": 20140,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 268.68094218123827,
+          "correct_next_tokens": 181,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6470546732841281
+        },
+        {
+          "shard_index": 20212,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 369.9062642503211,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7636207862152492
+        },
+        {
+          "shard_index": 20604,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 288.290176755643,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6888797135163938
+        },
+        {
+          "shard_index": 21617,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 329.06226123093893,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7591960088994946
+        },
+        {
+          "shard_index": 21680,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 354.6185044007985,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7328923680902215
+        },
+        {
+          "shard_index": 22384,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 403.6706334738214,
+          "correct_next_tokens": 153,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.725325948876443
+        },
+        {
+          "shard_index": 22724,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 334.12491577654805,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.8247032216485763
+        },
+        {
+          "shard_index": 23453,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 351.2705800685389,
+          "correct_next_tokens": 154,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7357086175777732
+        },
+        {
+          "shard_index": 23842,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 252.2186834144229,
+          "correct_next_tokens": 183,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6718892836712661
+        },
+        {
+          "shard_index": 23863,
+          "predicted_tokens": 239,
+          "negative_log_likelihood": 288.61000640045756,
+          "correct_next_tokens": 147,
+          "greedy_agreement_tokens": 239,
+          "total_variation_sum": 0.7199490434599134
+        },
+        {
+          "shard_index": 24095,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 325.0142991285987,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.8311586780181921
+        },
+        {
+          "shard_index": 24688,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 331.75963238851807,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.791832737423474
+        },
+        {
+          "shard_index": 25380,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 263.82533242854834,
+          "correct_next_tokens": 183,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.584259479510747
+        },
+        {
+          "shard_index": 25886,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 349.84316331473065,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7321685400368789
+        },
+        {
+          "shard_index": 26232,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 343.10781809193855,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.716085006047156
+        },
+        {
+          "shard_index": 26271,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 283.48023427818487,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.7559424612248832
+        },
+        {
+          "shard_index": 27749,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 277.0567262056317,
+          "correct_next_tokens": 180,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6831928724569701
+        },
+        {
+          "shard_index": 28687,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 302.1771057710476,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7325466057677926
+        },
+        {
+          "shard_index": 30058,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 216.81763269624312,
+          "correct_next_tokens": 194,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6506041346173173
+        },
+        {
+          "shard_index": 30905,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 273.51607652924685,
+          "correct_next_tokens": 182,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7814777815196193
+        },
+        {
+          "shard_index": 31200,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 282.50611408970764,
+          "correct_next_tokens": 180,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 0.6746936693582047
+        },
+        {
+          "shard_index": 32103,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 281.2994868275478,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.760688574013057
+        },
+        {
+          "shard_index": 32270,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 299.8751918289494,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7943229673568998
+        },
+        {
+          "shard_index": 32455,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 364.27778747114075,
+          "correct_next_tokens": 155,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7922426540376791
+        },
+        {
+          "shard_index": 33205,
+          "predicted_tokens": 227,
+          "negative_log_likelihood": 281.1957815962061,
+          "correct_next_tokens": 151,
+          "greedy_agreement_tokens": 226,
+          "total_variation_sum": 0.5760156112946435
+        },
+        {
+          "shard_index": 33483,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 307.96150365036925,
+          "correct_next_tokens": 168,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.7770844713074623
+        },
+        {
+          "shard_index": 34132,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 248.29241960799794,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.6976968487834605
+        },
+        {
+          "shard_index": 36658,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 298.0630278625533,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7477948810518116
+        },
+        {
+          "shard_index": 36782,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 316.91650820716063,
+          "correct_next_tokens": 176,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6883749234689293
+        },
+        {
+          "shard_index": 38217,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 350.15830759409414,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7261210456159516
+        },
+        {
+          "shard_index": 38232,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 330.87425798648906,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7724084838262866
+        },
+        {
+          "shard_index": 39365,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 279.5325185777808,
+          "correct_next_tokens": 181,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6557490337336883
+        },
+        {
+          "shard_index": 40302,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 355.3090429603519,
+          "correct_next_tokens": 159,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7815584679354289
+        },
+        {
+          "shard_index": 40617,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 279.5224510464325,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6870027839571266
+        },
+        {
+          "shard_index": 40896,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 282.1788889431942,
+          "correct_next_tokens": 175,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.6779803445734902
+        },
+        {
+          "shard_index": 40946,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 298.4619995121179,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7099645989533337
+        },
+        {
+          "shard_index": 42555,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 284.7618068582207,
+          "correct_next_tokens": 179,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.6412434335872091
+        },
+        {
+          "shard_index": 42564,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 363.639237101684,
+          "correct_next_tokens": 153,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 0.8805742246671006
+        },
+        {
+          "shard_index": 42938,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 356.7994782723692,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 0.7410533813032097
+        },
+        {
+          "shard_index": 44700,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 309.27190195930626,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6639670709933184
+        },
+        {
+          "shard_index": 44962,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 312.15341715377184,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6306858394253648
+        },
+        {
+          "shard_index": 47203,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 306.0455635113154,
+          "correct_next_tokens": 165,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 0.7701229016036044
+        },
+        {
+          "shard_index": 47240,
+          "predicted_tokens": 239,
+          "negative_log_likelihood": 294.7381355631997,
+          "correct_next_tokens": 156,
+          "greedy_agreement_tokens": 237,
+          "total_variation_sum": 0.7615380139014012
+        },
+        {
+          "shard_index": 48028,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 248.63802653419083,
+          "correct_next_tokens": 179,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6965513119677946
+        },
+        {
+          "shard_index": 48305,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 322.37986573062966,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.7348197037372212
+        },
+        {
+          "shard_index": 48599,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 302.66257578750754,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 0.6994757689590292
+        },
+        {
+          "shard_index": 48793,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 246.6252539461501,
+          "correct_next_tokens": 187,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6557433655126644
+        },
+        {
+          "shard_index": 49989,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 374.9178754645725,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7939452624558931
+        },
+        {
+          "shard_index": 50434,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 263.48217442737683,
+          "correct_next_tokens": 179,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6812913046106708
+        },
+        {
+          "shard_index": 50588,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 291.3619058132492,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7694304831071153
+        },
+        {
+          "shard_index": 51806,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 280.96713803156035,
+          "correct_next_tokens": 175,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.7459340429901261
+        },
+        {
+          "shard_index": 51831,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 278.99498062919866,
+          "correct_next_tokens": 184,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6161452151468849
+        },
+        {
+          "shard_index": 51943,
+          "predicted_tokens": 240,
+          "negative_log_likelihood": 334.2622991199145,
+          "correct_next_tokens": 144,
+          "greedy_agreement_tokens": 237,
+          "total_variation_sum": 0.6802658914498964
+        },
+        {
+          "shard_index": 52078,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 322.49268759687817,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6936668880859561
+        },
+        {
+          "shard_index": 52951,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 267.95126518623186,
+          "correct_next_tokens": 182,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6306691019806901
+        },
+        {
+          "shard_index": 53025,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 247.05753564515808,
+          "correct_next_tokens": 183,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6016904842522885
+        },
+        {
+          "shard_index": 54889,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 294.07288993074064,
+          "correct_next_tokens": 178,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.7306365565541686
+        },
+        {
+          "shard_index": 55377,
+          "predicted_tokens": 198,
+          "negative_log_likelihood": 203.3270973489796,
+          "correct_next_tokens": 135,
+          "greedy_agreement_tokens": 198,
+          "total_variation_sum": 0.5567723546249204
+        },
+        {
+          "shard_index": 56011,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 347.4517560917541,
+          "correct_next_tokens": 158,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7741339496131057
+        },
+        {
+          "shard_index": 56816,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 356.8112594541543,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7422205460111949
+        },
+        {
+          "shard_index": 58248,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 355.30220823070124,
+          "correct_next_tokens": 163,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.88288465627239
+        },
+        {
+          "shard_index": 58293,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 212.38399071100685,
+          "correct_next_tokens": 197,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6526065324159869
+        },
+        {
+          "shard_index": 60792,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 348.5894539883194,
+          "correct_next_tokens": 151,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.8119869159413106
+        },
+        {
+          "shard_index": 60923,
+          "predicted_tokens": 215,
+          "negative_log_likelihood": 243.22267305694447,
+          "correct_next_tokens": 146,
+          "greedy_agreement_tokens": 215,
+          "total_variation_sum": 0.6092706539465299
+        },
+        {
+          "shard_index": 61748,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 299.76181729419216,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6825766129324425
+        },
+        {
+          "shard_index": 61977,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 265.4387677098351,
+          "correct_next_tokens": 185,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6026660689647122
+        },
+        {
+          "shard_index": 62801,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 231.34701956470647,
+          "correct_next_tokens": 192,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6048335428619522
+        },
+        {
+          "shard_index": 63831,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 317.99414904534166,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7215327258551503
+        },
+        {
+          "shard_index": 63878,
+          "predicted_tokens": 224,
+          "negative_log_likelihood": 224.36040816989504,
+          "correct_next_tokens": 151,
+          "greedy_agreement_tokens": 223,
+          "total_variation_sum": 0.570690863553325
+        },
+        {
+          "shard_index": 64608,
+          "predicted_tokens": 224,
+          "negative_log_likelihood": 285.51577456421506,
+          "correct_next_tokens": 141,
+          "greedy_agreement_tokens": 224,
+          "total_variation_sum": 0.6016414952523564
+        },
+        {
+          "shard_index": 65360,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 374.9330891978129,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 0.7911846651912604
+        },
+        {
+          "shard_index": 66849,
+          "predicted_tokens": 184,
+          "negative_log_likelihood": 160.06934105023595,
+          "correct_next_tokens": 138,
+          "greedy_agreement_tokens": 184,
+          "total_variation_sum": 0.4384510108387633
+        },
+        {
+          "shard_index": 69163,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 339.68591985324736,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7708010461172233
+        },
+        {
+          "shard_index": 70027,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 267.5297121721398,
+          "correct_next_tokens": 176,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 0.6354526009720479
+        },
+        {
+          "shard_index": 70641,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 327.8601041382232,
+          "correct_next_tokens": 166,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7133352041407229
+        },
+        {
+          "shard_index": 74137,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 369.6084287853569,
+          "correct_next_tokens": 148,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.9027934856730967
+        },
+        {
+          "shard_index": 74336,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 331.7715603775024,
+          "correct_next_tokens": 173,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6716218290967912
+        },
+        {
+          "shard_index": 75646,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 336.8978834813293,
+          "correct_next_tokens": 164,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.8039028310407411
+        },
+        {
+          "shard_index": 75904,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 369.31449123174156,
+          "correct_next_tokens": 156,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7159477084509726
+        },
+        {
+          "shard_index": 76695,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 325.0675537662124,
+          "correct_next_tokens": 177,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6932527552591354
+        },
+        {
+          "shard_index": 78620,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 358.2277333484693,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7256408108608428
+        },
+        {
+          "shard_index": 78712,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 350.60003396961804,
+          "correct_next_tokens": 160,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.7555915253422628
+        },
+        {
+          "shard_index": 79220,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 319.31544696683,
+          "correct_next_tokens": 171,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6675181149657947
+        },
+        {
+          "shard_index": 79615,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 336.87083685983913,
+          "correct_next_tokens": 159,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7666511432286828
+        },
+        {
+          "shard_index": 80010,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 318.81521743599905,
+          "correct_next_tokens": 172,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6667422792794239
+        },
+        {
+          "shard_index": 81969,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 427.81617338162783,
+          "correct_next_tokens": 141,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.9144376804631683
+        },
+        {
+          "shard_index": 82322,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 341.10400687648695,
+          "correct_next_tokens": 166,
+          "greedy_agreement_tokens": 252,
+          "total_variation_sum": 0.8821207080079931
+        },
+        {
+          "shard_index": 82579,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 334.4376116183841,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.8131893334173229
+        },
+        {
+          "shard_index": 82841,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 353.20949939924,
+          "correct_next_tokens": 169,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.7704689849741299
+        },
+        {
+          "shard_index": 85211,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 339.61349056542844,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 0.6760589588591397
+        },
+        {
+          "shard_index": 85832,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 363.84257033922944,
+          "correct_next_tokens": 154,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.8214273156652856
+        },
+        {
+          "shard_index": 88270,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 265.5612960350385,
+          "correct_next_tokens": 187,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.6882995138524957
+        },
+        {
+          "shard_index": 88295,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 398.9373984415223,
+          "correct_next_tokens": 151,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.8401295964195928
+        },
+        {
+          "shard_index": 90055,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 340.56066862344255,
+          "correct_next_tokens": 156,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7625788474804917
+        },
+        {
+          "shard_index": 91548,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 306.8302466646508,
+          "correct_next_tokens": 161,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7617362130141028
+        },
+        {
+          "shard_index": 92236,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 338.88769161149827,
+          "correct_next_tokens": 158,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7155061876029839
+        },
+        {
+          "shard_index": 93047,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 344.07270692187717,
+          "correct_next_tokens": 152,
+          "greedy_agreement_tokens": 253,
+          "total_variation_sum": 0.8024853878151904
+        },
+        {
+          "shard_index": 94285,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 223.9372237962707,
+          "correct_next_tokens": 192,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.648274597547415
+        },
+        {
+          "shard_index": 94357,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 304.7064783151309,
+          "correct_next_tokens": 167,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.7059710155959905
+        },
+        {
+          "shard_index": 94637,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 323.95240536549903,
+          "correct_next_tokens": 170,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6866831753031667
+        },
+        {
+          "shard_index": 95724,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 282.1421409197917,
+          "correct_next_tokens": 174,
+          "greedy_agreement_tokens": 255,
+          "total_variation_sum": 0.6723453172216731
+        },
+        {
+          "shard_index": 95881,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 331.1210484430583,
+          "correct_next_tokens": 157,
+          "greedy_agreement_tokens": 256,
+          "total_variation_sum": 0.7459757915407004
+        },
+        {
+          "shard_index": 96974,
+          "predicted_tokens": 256,
+          "negative_log_likelihood": 362.8076825085833,
+          "correct_next_tokens": 156,
+          "greedy_agreement_tokens": 254,
+          "total_variation_sum": 0.7730094535795391
+        },
+        {
+          "shard_index": 98058,
+          "predicted_tokens": 249,
+          "negative_log_likelihood": 294.0984173479757,
+          "correct_next_tokens": 161,
+          "greedy_agreement_tokens": 249,
+          "total_variation_sum": 0.7008653814567054
+        }
+      ]
+    }
+  }
+}
