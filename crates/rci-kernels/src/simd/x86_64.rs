@@ -107,3 +107,60 @@ pub(super) unsafe fn gemm(a: &[f32], b: &[f32], out: &mut [f32], m: usize, k: us
         }
     }
 }
+
+#[target_feature(enable = "avx2")]
+pub(super) unsafe fn gemm_packed_tile(
+    a: &[f32],
+    b: &[f32],
+    sums: &mut [f32],
+    tile: super::PackedTile,
+) {
+    // SAFETY: the checked wrapper supplies 1..=4 rows, 1..=64 depth,
+    // row+rows<=M, start+depth<=K and a validated M*K input. B contains
+    // 64*(2*LANES) floats; sums contains 4*(2*LANES) exclusive floats.
+    // Each guarded row reads only valid A elements; vector offsets stay in
+    // their packed/sum allocations. Unaligned loads/stores accept f32
+    // alignment, CPU usability precedes entry, and no pointer escapes.
+    unsafe {
+        let mut c00 = _mm256_loadu_ps(sums.as_ptr());
+        let mut c01 = _mm256_loadu_ps(sums.as_ptr().add(LANES));
+        let mut c10 = _mm256_loadu_ps(sums.as_ptr().add(2 * LANES));
+        let mut c11 = _mm256_loadu_ps(sums.as_ptr().add(3 * LANES));
+        let mut c20 = _mm256_loadu_ps(sums.as_ptr().add(4 * LANES));
+        let mut c21 = _mm256_loadu_ps(sums.as_ptr().add(5 * LANES));
+        let mut c30 = _mm256_loadu_ps(sums.as_ptr().add(6 * LANES));
+        let mut c31 = _mm256_loadu_ps(sums.as_ptr().add(7 * LANES));
+        for p in 0..tile.depth {
+            let b0 = _mm256_loadu_ps(b.as_ptr().add(p * 2 * LANES));
+            let b1 = _mm256_loadu_ps(b.as_ptr().add((p * 2 + 1) * LANES));
+            if tile.rows > 0 {
+                let av = _mm256_set1_ps(a[tile.row * tile.k + tile.start + p]);
+                c00 = _mm256_add_ps(c00, _mm256_mul_ps(av, b0));
+                c01 = _mm256_add_ps(c01, _mm256_mul_ps(av, b1));
+            }
+            if tile.rows > 1 {
+                let av = _mm256_set1_ps(a[(tile.row + 1) * tile.k + tile.start + p]);
+                c10 = _mm256_add_ps(c10, _mm256_mul_ps(av, b0));
+                c11 = _mm256_add_ps(c11, _mm256_mul_ps(av, b1));
+            }
+            if tile.rows > 2 {
+                let av = _mm256_set1_ps(a[(tile.row + 2) * tile.k + tile.start + p]);
+                c20 = _mm256_add_ps(c20, _mm256_mul_ps(av, b0));
+                c21 = _mm256_add_ps(c21, _mm256_mul_ps(av, b1));
+            }
+            if tile.rows > 3 {
+                let av = _mm256_set1_ps(a[(tile.row + 3) * tile.k + tile.start + p]);
+                c30 = _mm256_add_ps(c30, _mm256_mul_ps(av, b0));
+                c31 = _mm256_add_ps(c31, _mm256_mul_ps(av, b1));
+            }
+        }
+        _mm256_storeu_ps(sums.as_mut_ptr(), c00);
+        _mm256_storeu_ps(sums.as_mut_ptr().add(LANES), c01);
+        _mm256_storeu_ps(sums.as_mut_ptr().add(2 * LANES), c10);
+        _mm256_storeu_ps(sums.as_mut_ptr().add(3 * LANES), c11);
+        _mm256_storeu_ps(sums.as_mut_ptr().add(4 * LANES), c20);
+        _mm256_storeu_ps(sums.as_mut_ptr().add(5 * LANES), c21);
+        _mm256_storeu_ps(sums.as_mut_ptr().add(6 * LANES), c30);
+        _mm256_storeu_ps(sums.as_mut_ptr().add(7 * LANES), c31);
+    }
+}

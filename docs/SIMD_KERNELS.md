@@ -1,6 +1,6 @@
 # Contiguous FP32 AVX2 and NEON kernels
 
-`KernelRegistry::new()` registers eighteen scalar references plus seven native
+`KernelRegistry::new()` registers eighteen scalar references plus eight native
 architecture SIMD candidates on x86-64 or AArch64. The optimized operations are
 Add, Multiply, Scale, Dot, GEMM, GEMV and AddRows. IDs are `avx2.f32.OP` or
 `neon.f32.OP`; successful dispatch reports establish which implementation ran.
@@ -14,7 +14,7 @@ Vector tails are handled explicitly, including every length from zero upward.
 Matrices retain `[M,K] * [K,N]` and `[M,K] * [K]` conventions. GEMM vectorizes
 across N, preserving increasing K accumulation order and separate multiply/add;
 GEMV and Dot use independent FP32 lane accumulators followed by a lane sum.
-Their reduction order differs from the scalar reference, so cancellation and
+GEMV and Dot reduction order differs from the scalar reference, so cancellation and
 overflow results need not match bit-for-bit. Finite differential tests use an
 absolute forward-error allowance proportional to K and sum of absolute products.
 Elementwise operations and GEMM match scalar results exactly in the exercised
@@ -34,7 +34,7 @@ Each unsafe block records feature, bounds, alignment, aliasing, pointer lifetime
 and threading assumptions. Slices originate in checked tensor views; mutable
 outputs cannot alias inputs in safe callers. Chunk guards prove every vector
 load/store stays in an allocation. No pointers escape, no shared mutable state
-is introduced, and functions allocate no payload. The outer safe entry point
+is introduced, and functions allocate no heap payload. Packed GEMM uses bounded stack arrays. The outer safe entry point
 checks all semantic preconditions. This is an author review, not an independent
 unsafe audit. Miri/sanitizer execution and native non-AVX x86 hardware checks have
 not run; test-only capability removal verifies the built-in fallback path.
@@ -46,7 +46,8 @@ and automatic/forced-scalar selection. A registry unit test removes usability
 from actual compiled candidates and proves scalar fallback without execution.
 Full transformer and incremental/reference tests exercise the automatic path.
 The optional stories260K greedy regression passes on this AVX2 host. AArch64
-all-target cross-compilation passes; native NEON tests await ARM CI/hardware.
+all-target cross-compilation passes. Native NEON correctness tests pass in ARM64 CI
+(including run `47269170371` for commit `f4c70d5`).
 
 ## Reproducible local measurements
 
@@ -79,6 +80,9 @@ On the recorded AMD EPYC Linux x86-64 host, medians in nanoseconds were:
 | GEMV | 512,512,1 | 589,630 | 24,040 | 24.5× |
 | GEMV | 31,65,1 | 4,860 | 410 | 11.9× |
 
-M3 acceptance remains open pending native ARM evidence and review. SIMD RMSNorm,
-RoPE and nonlinear operator paths, optional AVX-512/SVE, packing/tiled GEMM,
+The eighth candidate is packed GEMM with shape-aware selection; see
+[PACKED_GEMM.md](PACKED_GEMM.md) for arithmetic, stack bounds and measurements.
+
+M3 acceptance remains open pending broader performance evidence and review. SIMD RMSNorm,
+RoPE and nonlinear operator paths, optional AVX-512/SVE,
 shape tuning and whole-model performance work are separate remaining slices.

@@ -738,6 +738,29 @@ and limitations are documented; no universal speedup or concurrent throughput
 claim is made. Shared weights, worker hosting, fused batches and affinity/NUMA
 still require implementation and qualification.
 
+## M3/M5 — Packed SIMD GEMM and shape-aware dispatch
+
+Added per-call B-panel packing and four-row AVX2/NEON microkernels, preserving
+increasing-K separate multiply/add arithmetic. Automatic selection requires
+contiguous FP32 inputs, usable CPU features and M>=8, K>=64, N>=16. Tiny shapes
+retain the original SIMD candidate. Explicit packing arrays consume 4,352 bytes
+on x86-64 or 2,176 bytes on AArch64; no heap packing payload or caller workspace
+is required. Descriptor fields expose shape minima and stack payload. These new
+public descriptor fields extend the provisional pre-1.0 API.
+
+Five new tests include 693 offset/guard/tail shapes, IEEE values, validation before
+writes, dispatch boundaries and exact scalar comparisons. Local validation passed
+284 workspace tests/doctests (two optional checkpoint tests excluded by default),
+strict all-target Clippy, AArch64 cross-checks and warning-free documentation.
+The two optional checkpoint regressions passed separately. Microbenchmarks retain
+original, packed and automatic scopes, all samples and separate packing-phase
+diagnostics. Real-model reports verify all final logits against the previous
+committed implementation and pinned optimized llama.cpp probability checks.
+See [PACKED_GEMM.md](PACKED_GEMM.md) for reproducible reports and timing limits.
+Native ARM performance measurements are collected by CI; broader per-CPU tuning
+and acceptance remain open. The preceding block-decoder commit `f4c70d5` passed
+native x86-64/ARM64 CI (run `47269170371`).
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
@@ -752,9 +775,9 @@ criteria require actual evidence and cannot be inferred from implemented code.
 
 ## Next work
 
-Continue blocked/packed GEMM and shape-aware selection, shared-weight incremental
-session scheduling, then measure thread scaling and concurrent tail
-latency. Representative quantization quality, broader native hardware performance,
+Continue native packed-GEMM performance qualification and per-CPU tuning,
+shared-weight incremental session scheduling, then measure thread scaling and
+concurrent tail latency. Representative quantization quality, broader native hardware performance,
 additional architecture/checkpoint mappings and tokenizer compatibility remain
 tracked. Batch formation and cooperative cancellation do not satisfy these gates.
 License, support policy and hardware qualification remain explicit release inputs.

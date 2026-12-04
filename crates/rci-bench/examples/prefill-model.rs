@@ -92,6 +92,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 let peak = preflight.max_step_payload_bytes;
                 let chunks = preflight.chunks;
+                let selected_kernel_ids: Vec<_> = preflight
+                    .last
+                    .reports
+                    .iter()
+                    .map(|r| r.selected.id)
+                    .collect();
+                let max_kernel_stack_payload_bytes = preflight
+                    .last
+                    .reports
+                    .iter()
+                    .map(|r| r.selected.stack_payload_bytes)
+                    .max()
+                    .unwrap_or(0);
                 drop(preflight);
                 let mut samples = Vec::new();
                 let mut checksum = 0.;
@@ -113,6 +126,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 sorted.sort_unstable();
                 let median = (sorted[4] as f64 + sorted[5] as f64) / 2.;
                 cases.push(serde_json::json!({"tokens":tokens,"prompt":prompt,"attention":name,"block_tokens":block_tokens,"chunk_tokens":chunk,"chunks":chunks,
+                    "last_chunk_selected_kernel_ids":selected_kernel_ids,"last_chunk_max_kernel_stack_payload_bytes":max_kernel_stack_payload_bytes,
                     "weight_payload_bytes":weight_payload,"persistent_payload_bytes":persistent,"max_step_payload_bytes":peak,
                     "measured_ns":samples,"median_ns":median,"tokens_per_second":tokens as f64*1e9/median,
                     "last_logits":row,"last_logits_checksum":checksum,"max_last_logits_error_to_full_reference":max_error}));
@@ -126,7 +140,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "model_sha256":model_sha256,"build":BuildInfo::capture(),"environment":Environment::capture(),"hardware":HardwareInfo::detect(),
         "warmup_runs_per_case":2,"measured_runs_per_case":10,
         "timing_scope":"Single-thread decoder prefill including input validation, temporary/lease metadata allocation, prefix copies for contiguous backends, kernels, all-layer cache commit and final output construction. Block-backed online attention reads committed blocks and staged K/V directly. Excludes model loading, decoder construction, cache reset, preflight/reference verification, checksum and output drop. Returns only final-chunk logits; full prefill computes all prompt logits. Fixed case order, no affinity.",
-        "payload_scope":"Owned weight/cache capacities plus maximum conservative cumulative per-step temporary payload; excludes metadata, allocator overhead and OS RSS.",
+        "payload_scope":"Owned weight/cache capacities plus maximum conservative cumulative per-step temporary payload; excludes metadata, allocator overhead, internal kernel stack and OS RSS. Explicit maximum kernel stack payload for the final chunk is reported separately; compiler frame/spill overhead is excluded.",
         "prompt_scope":"Synthetic repeated token-ID workload, BOS 1 then a repeated 16-ID sequence; no tokenizer or language-quality measurement.","cases":cases}))?
     );
     Ok(())

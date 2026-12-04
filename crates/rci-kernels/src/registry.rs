@@ -483,9 +483,13 @@ pub struct KernelDescriptor {
     pub alignment: usize,
     /// One means unrestricted; zero is invalid and ineligible.
     pub reduction_multiple: usize,
+    /// Per-axis lower bounds on Workload dimensions; empty means unrestricted.
+    pub minimum_dimensions: &'static [usize],
     pub accepts_empty: bool,
     /// Fixed candidate scratch minimum; request-dependent scratch is reported separately.
     pub workspace_bytes: usize,
+    /// Explicit internal stack payload; excludes compiler frame/spill overhead.
+    pub stack_payload_bytes: usize,
     pub threading: Threading,
     /// Highest priority wins, followed by lexicographically smallest ID.
     pub priority: u32,
@@ -605,8 +609,10 @@ impl KernelRegistry {
                     },
                     alignment: 4,
                     reduction_multiple: 1,
+                    minimum_dimensions: &[],
                     accepts_empty: true,
                     workspace_bytes: 0,
+                    stack_payload_bytes: 0,
                     threading: Threading::SingleThreaded,
                     priority: 0,
                 },
@@ -662,14 +668,45 @@ impl KernelRegistry {
                             layouts: LayoutSupport::Contiguous,
                             alignment: 4,
                             reduction_multiple: 1,
+                            minimum_dimensions: &[],
                             accepts_empty: true,
                             workspace_bytes: 0,
+                            stack_payload_bytes: 0,
                             threading: Threading::SingleThreaded,
                             priority: 10,
                         },
                         execute: crate::simd::run,
                     });
                 }
+                candidates.push(Candidate {
+                    descriptor: KernelDescriptor {
+                        id: if prefix == "avx2.f32" {
+                            "avx2.f32.gemm_packed"
+                        } else {
+                            "neon.f32.gemm_packed"
+                        },
+                        operation: Operation::Gemm,
+                        backend: Backend::Simd,
+                        dtype: Precision::F32,
+                        accumulation: Precision::F32,
+                        architecture: Some(architecture),
+                        required_features: if feature == "avx2" {
+                            &["avx2"]
+                        } else {
+                            &["neon"]
+                        },
+                        layouts: LayoutSupport::Contiguous,
+                        alignment: 4,
+                        reduction_multiple: 1,
+                        minimum_dimensions: &[8, 64, 16],
+                        accepts_empty: false,
+                        workspace_bytes: 0,
+                        stack_payload_bytes: crate::simd::PACKED_STACK_BYTES,
+                        threading: Threading::SingleThreaded,
+                        priority: 20,
+                    },
+                    execute: crate::simd::run_packed,
+                });
             }
         }
         let mut hardware = HardwareInfo::detect();
@@ -777,6 +814,11 @@ fn eligibility(
     if d.reduction_multiple == 0
         || workload.reduction_size % d.reduction_multiple != 0
         || (!d.accepts_empty && operands.iter().any(|(m, _)| m.shape().is_empty()))
+        || d.minimum_dimensions.len() > workload.dimensions.len()
+        || d.minimum_dimensions
+            .iter()
+            .zip(&workload.dimensions)
+            .any(|(minimum, actual)| actual < minimum)
     {
         failures.push(Rejection::Shape);
     }

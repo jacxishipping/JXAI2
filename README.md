@@ -205,3 +205,6 @@ tests for variable-length workloads.
 ownership, recycling and direct block-backed online attention.
 [Block-backed decoding](docs/BLOCK_DECODER.md) adds all-layer leases, shared-pool
 admission and staged attention without full-prefix copies.
+
+[Packed SIMD GEMM](docs/PACKED_GEMM.md) adds four-row weight reuse, bounded
+stack packing and shape-aware selection, with kernel and local-model measurements.

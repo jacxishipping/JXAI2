@@ -189,7 +189,7 @@ fn automatic_dispatch_selects_only_usable_compiled_backends_and_scalar_can_be_fo
     assert_eq!(
         registry.descriptors().count(),
         if cfg!(any(target_arch = "x86_64", target_arch = "aarch64")) {
-            25
+            26
         } else {
             18
         }
