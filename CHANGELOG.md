@@ -1,10 +1,11 @@
 # Changelog
 
-## 1.0.0 candidate — pending exact-source qualification/publication
+## 1.0.0 — 2026-12-04
 
-The first stable source SDK candidate implements the original M0–M9 technical
-scope. Acceptance and publication remain mandatory; this entry does not claim
-that either has already happened.
+The first stable source SDK is accepted and published at tag `v1.0.0`, commit
+`bac79680ae7049f9cc230726d975fe25ef29f07e`. The original M0–M9 scope is accepted
+with the documented support/measurement limits. See the immutable release
+qualification bundle and [publication evidence](docs/qualification/v1.0.0-release.json).
 
 - Checked tensor ownership/views, bounded GGUF parsing, memory planning and graph
   execution; scalar reference kernels and guarded x86 AVX2/ARM NEON FP32 dispatch.

@@ -77,7 +77,9 @@ then repeats the prompt and requires exact equality of **all** vocabulary logits
 with the first run. This checks repeatability within that decoder/configuration,
 not bit equality across CPUs or different kernels. The
 [local extension result](qualification/checkpoint-reset-repeat-local.json) passed
-all seven files; subsequent native CI must execute this extension separately.
+all seven files. Both native hosts subsequently passed the extension in the
+accepted release run `47434817385`; the published version 1 qualification bundle
+retains their complete reference/test logs and source identities.
 
 ## Reproduce
 

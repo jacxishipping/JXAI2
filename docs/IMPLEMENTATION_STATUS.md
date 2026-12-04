@@ -1451,3 +1451,23 @@ not independently packaged crates.io crates. Exact candidate native/safety/fuzz/
 advisory/performance/API/baseline/source-reproduction outcomes and publication
 still need to be observed. The previous API-snapshot and baseline workflows at
 `cbd00ad` passed, but do not stand in for the final versioned source checks.
+
+
+## M0–M9 accepted — version 1 source SDK published
+
+The accepted `v1.0.0` tag points to `bac79680ae7049f9cc230726d975fe25ef29f07e`.
+All eight exact-source workflows passed: both native workspace/trained jobs; both
+ASan jobs, Miri and TSan; baseline KVM; public API; advisory; parser fuzz;
+performance screening; and source reproduction. Both native hosts passed the
+all-seven-model GGUF-header/reset/repeat extension and 16,896 intermediate values.
+The published release contains source/manifest, versioned API HTML, full retained
+qualification evidence/review and checksums. All public asset bytes were downloaded
+and verified. The original roadmap exits are accepted with the documented scope.
+
+ARM performance has 45 no-regression-observed cases; x86 has 28 such cases plus
+17 inconclusive noise cases, retained as inconclusive with source-review disposition.
+The baseline is a no-AVX KVM CPU/OS profile, not historical bare metal. Multi-node
+NUMA, optional AVX-512/SVE kernels, unsupported models/tokenizers, foreign ABI,
+registry crate publishing, fused batching and serving SLAs are not claimed.
+Earlier pending/candidate entries are historical; see current milestone acceptance
+and `docs/qualification/v1.0.0-release.json` for final publication evidence.

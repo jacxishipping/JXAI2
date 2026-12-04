@@ -1,8 +1,9 @@
 # Rust API and versioning policy
 
-The workspace version is **1.0.0, prepared for release qualification**. The stable
-contract takes effect only when tag `v1.0.0` is published with acceptance evidence
-for its exact commit; a version string alone is not acceptance. Registry crate
+The **1.0.0 source SDK is accepted and published** at tag `v1.0.0`, commit
+`bac79680ae7049f9cc230726d975fe25ef29f07e`, with exact-commit acceptance evidence.
+The reviewed public Rust source API and documented semantic contracts are frozen
+for compatible 1.x releases; a version string alone was not acceptance. Registry crate
 publishing remains disabled because distribution is the complete source SDK.
 The owner approved Apache-2.0 on 2026-12-04;
 the repository license is in `LICENSE`, separately from external asset licenses.

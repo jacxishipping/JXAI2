@@ -37,11 +37,10 @@ must pass differential tests against scalar references on native hardware.
 
 ## Scope and licensing
 
-The workspace is prepared for 1.0.0 source SDK qualification. Stable acceptance
-requires its published tag and evidence, as described in the support policy.
+The 1.0.0 source SDK is accepted and published. Its tag and attached qualification
+evidence define the stable scope, as described in the support policy.
 Do not claim model or architecture support until its full path passes integration
-tests. After acceptance, changes follow the API/versioning policy and snapshot
-review gate. On 2026-12-04 the project owner approved Apache-2.0 for the repository;
+tests. Changes follow the API/versioning policy and snapshot review gate. On 2026-12-04 the project owner approved Apache-2.0 for the repository;
 the complete text is in [LICENSE](LICENSE), and all workspace packages inherit
 that license metadata. Dependencies, model files, datasets and reference assets
 retain their own licenses. Registry package publishing stays disabled for the

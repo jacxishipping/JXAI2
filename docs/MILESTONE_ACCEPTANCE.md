@@ -8,12 +8,26 @@ It does not expand each milestone into arbitrary additional models/CPUs, and it
 does not treat future work mentioned in historical slice reports as proof that
 the original criterion is unmet.
 
-The latest fully observed Rust/native-checkpoint snapshot is
+The earlier review-stage Rust/native-checkpoint snapshot was
 `1bc68e859d009b614d72c647b76b6bcda6931df3`, Rust run `47428508166` (four successful
 jobs). Memory-safety run `47422767356` at its Rust-source-equivalent predecessor
 `7a06950195ec0ad59d59e89c831d812b3eb908f0` passed all four jobs. Those are exact
 snapshots, not automatic acceptance of later edits. Historical JSON reports
 remain attributed to their own recorded source/binary/model/tool identities.
+
+**Accepted release:** `v1.0.0`, source commit
+`bac79680ae7049f9cc230726d975fe25ef29f07e`. All original M0–M9 exits are accepted
+for the explicit supported source SDK, with the conditional/unsupported scopes
+below retained. [Publication evidence](qualification/v1.0.0-release.json) records
+the verified published assets. The release qualification tarball retains full
+exact-source CI/artifacts/review and the AT-001–025 acceptance mapping.
+
+The final candidate passed Rust `47434817385` (both default and both trained
+native jobs), safety `47434817513` (two ASan, Miri, TSan), baseline CPU
+`47434817617`, API `47434817466`, advisory `47434817583`, parser fuzz
+`47434817464`, performance screen `47434817534` and source reproduction
+`47434817441`. Workflow success is not a performance pass for its 17 inconclusive
+x86 cases; the source-review disposition preserves that distinction.
 
 ## M0: foundation
 
@@ -76,8 +90,10 @@ qualification, not a bare-metal historical processor or performance measurement.
 AVX-512/SVE variants were optional where compiler/hardware allow. They are not
 implemented or claimed in the support matrix; the production compiler is pinned
 to 1.85. Feature discovery is not evidence of a compiled kernel. Hardware with
-those features still uses qualified AVX2/NEON/scalar paths. No SVE-capable native
-qualification host is recorded.
+those features still uses qualified AVX2/NEON/scalar paths. The accepted native ARM
+profile reports SVE/SVE2 process usability and the x86
+profile reports usable AVX-512. Existing NEON/AVX2/scalar paths were exercised on
+those capable hosts; optional SVE/AVX-512 implementations remain absent.
 
 ## M4: quantization
 
@@ -150,17 +166,17 @@ quantized compute is scalar with FP32 activations; there is no advertised
 optimized quantized-activation kernel. Actual training context is not inferred
 from the file-declared context metadata.
 
-## M8: qualification — open
+## M8: qualification — accepted
 
 | Original work/exit | Current evidence or action |
 |---|---|
-| Native x86-64/ARM validation; RC CI | Both native default and trained-checkpoint suites pass at the exact snapshot above. A final release-candidate snapshot/acceptance is still required |
+| Native x86-64/ARM validation; RC CI | Both native default and trained-checkpoint suites pass at the exact snapshot above. Accepted release `bac7968` passed all four native jobs in run `47434817385` |
 | Correctness/parser fuzz/stress | Workspace fixtures/property/concurrency tests and bounded local/CI [parser ASan campaigns](PARSER_FUZZING.md); these are finite campaigns, not proof over all inputs |
 | Memory/concurrency qualification | Shared-admission native evidence, failure/cancellation/ownership tests and both native sanitizer jobs |
 | Reproducible benchmarks/CPP comparisons | Named kernel/prefill/concurrency reports listed in M3/M5/M6 |
-| Performance regression tracking | [Native same-host tracking](PERFORMANCE_TRACKING.md), retained reports and explicit investigation/inconclusive outcomes; changed-path inconclusive measurements still need release disposition |
+| Performance regression tracking | [Native same-host tracking](PERFORMANCE_TRACKING.md), retained reports and explicit investigation/inconclusive outcomes; candidate ARM: 45 no-regression-observed cases; x86: 28 such cases and 17 retained inconclusive noise cases. Explicit source-review disposition is in the release qualification bundle; no blanket performance pass is claimed |
 | Unsafe audit | [Focused author review](MEMORY_SAFETY.md), complete explicit local production-site inventory, Miri and native ASan evidence. Not an independent or complete dependency audit |
-| API review/docs | [Recorded interface/semantic review](API_REVIEW.md), both-target all-crate snapshots and CI gate; context-provenance defect corrected in schema 2; integration guide/versioning policy. Stable freeze still requires candidate acceptance |
+| API review/docs | [Recorded interface/semantic review](API_REVIEW.md), both-target all-crate snapshots and CI gate; context-provenance defect corrected in schema 2; integration guide/versioning policy. Freeze activated by accepted `v1.0.0` publication |
 | No known critical defects | No critical finding reported by these bounded checks/review. This is not an exhaustive safety proof or automatic release approval |
 | Support matrix | [Implemented/qualified profiles and known limitations](SUPPORT_MATRIX.md) |
 
@@ -175,7 +191,8 @@ separate reports, CPU identities and complete logs. It is selected
 intermediate evidence, not a complete layer trace or a replacement for the
 existing full-output/continuation reports. A subsequent local extension verifies
 actual GGUF v3 headers, reset-to-zero cache lengths and exact repeat full-logit
-equality for all seven artifacts; its native execution awaits the next CI run.
+equality for all seven artifacts; both native hosts passed this extension in the
+accepted release run `47434817385`.
 
 A separate local [ThreadSanitizer campaign](MEMORY_SAFETY.md#threadsanitizer-scope)
 passes 37 native pool/decoder/block tests with rebuilt instrumented std. Native
@@ -184,20 +201,21 @@ and Miri. The pinned compiler explicitly
 rejects UBSan's `undefined` option; the diagnostic is retained as an unsupported
 check, not passing undefined-behavior coverage.
 
-## M9: stable library — open
+## M9: stable library — accepted
 
 | Original work/exit | Current evidence or action |
 |---|---|
-| Stable public API/freeze | Workspace prepared as 1.0.0 candidate; [API review](API_REVIEW.md) records the proposed boundary. Acceptance/freeze requires exact-source release qualification and publication |
-| API documentation | Warning-denying generated Rustdoc, SDK guide compiled as a doctest; published versioned API HTML still required |
-| Support configurations and limitations | Matrix/catalogue plus adapter/quality/memory/concurrency documents; [version 1 support contract](SUPPORT_POLICY.md) defines distribution, maintenance and limitations, effective upon accepted publication |
+| Stable public API/freeze | Accepted 1.0.0 source API; [API review](API_REVIEW.md), all 26 unchanged target/crate snapshots and published exact-source qualification establish the freeze |
+| API documentation | Warning-denying generated Rustdoc, SDK guide compiled as a doctest; versioned API HTML is published in the accepted `v1.0.0` release asset |
+| Support configurations and limitations | Matrix/catalogue plus adapter/quality/memory/concurrency documents; [version 1 support contract](SUPPORT_POLICY.md) defines distribution, maintenance and limitations, effective for accepted `v1.0.0` publication |
 | Semantic versioning policy | [API policy](API_POLICY.md), including source API versus ABI, exhaustive enums/struct fields, MSRV and independent JSON schema |
 | Examples/integration guide | Working native examples and compile-checked [SDK guide](INTEGRATION_GUIDE.md) |
-| Artifacts/reproducible instructions | [Verified source packaging/rebuild procedure](RELEASE_REPRODUCTION.md) and CI are implemented; actual candidate execution, final artifacts/checksums and publication remain required |
-| Release qualification complete | M8 disposition, exact release commit, freeze and publication not yet complete; repository license approved separately |
+| Artifacts/reproducible instructions | [Verified source packaging/rebuild procedure](RELEASE_REPRODUCTION.md) and CI are implemented; candidate `bac7968` passed source reproduction `47434817441`; archive/manifest/API HTML/qualification/checksums are published and independently downloaded/verified |
+| Release qualification complete | All eight exact-source workflows passed; API freeze and verified publication complete at `v1.0.0`, commit `bac7968`; Apache-2.0 approved separately |
 
 The owner approved Apache-2.0 on 2026-12-04. The root license text and all package
-metadata record that decision. `publish = false` remains intentional pending
-release qualification. Do not add external model data to a release under the
-repository license, claim published stable crates/docs/artifacts, or mark the
-overall roadmap complete from this review.
+metadata record that decision. `publish = false` remains intentional for
+source-only distribution. No external model data is bundled or relicensed.
+Individual registry crates are not published; versioned source/API/qualification
+assets are. The original roadmap is accepted for this explicit supported scope,
+with conditional multi-node and optional ISA limitations preserved.

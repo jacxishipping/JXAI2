@@ -66,3 +66,13 @@ the numerical tests pass. The tool does not prove semantic compatibility, inspec
 function bodies/default values, evaluate every feature combination, guarantee
 binary ABI, or replace review of documented side effects. Its output is tied to
 the exact pinned compiler/renderer; tool upgrades require an isolated review.
+
+
+## Stable freeze activation
+
+Accepted `v1.0.0` publication at `bac79680ae7049f9cc230726d975fe25ef29f07e`
+activates the reviewed Rust source API and semantic contracts. Exact-source CI
+regenerated all 26 target/crate snapshots without a signature change, verified
+the checkpoint identity ledger and published versioned API HTML. The release
+qualification bundle and publication record retain the complete decisions and
+limits. The initial snapshot manifest remains attributed to its original capture.

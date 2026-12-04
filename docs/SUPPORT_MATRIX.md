@@ -2,8 +2,9 @@
 
 This index distinguishes executable adapters, retained formats with synthetic
 correctness coverage and individually measured checkpoints. It defines the
-version 1 supported scope when the exact source release is accepted under the
-[support contract](SUPPORT_POLICY.md); until then it is candidate qualification.
+accepted version 1 supported scope under the [support contract](SUPPORT_POLICY.md).
+Tag `v1.0.0` and its attached exact-source qualification freeze this matrix and
+its stated limits; later support additions require their own qualification.
 It is not a claim that every file with an architecture name loads or a substitute
 for strict loading. The [executable registry](COMPATIBILITY_REGISTRY.md)
 now dispatches explicit adapters or verifies the seven exact identities in its

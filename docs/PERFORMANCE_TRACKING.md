@@ -125,3 +125,17 @@ the existing [packed-GEMM model comparison](PACKED_GEMM.md),
 their own workload/scope limitations. No stable performance SLA, isolated host,
 fixed frequency, broader model/type coverage or independent hardware replication
 is claimed by a green screen.
+
+
+## Version 1 acceptance disposition
+
+Exact source `bac7968` passed workflow `47434817534` against parent `cbd00ad`.
+Independent recomputation from every raw invocation reproduces all 45 case
+decisions on each host: ARM has 45 no-regression-observed cases; x86 has 28 such
+cases and 17 inconclusive noise cases. **Those 17 remain inconclusive.** No Rust
+implementation changed between these revisions; only the SDK guide/version/release
+metadata changed. The source release is accepted without a new speed or universal
+no-regression claim, with no repeatable-regression trigger observed. The published
+qualification bundle retains the raw data and explicit source-review disposition;
+see [publication evidence](qualification/v1.0.0-release.json). The original named
+optimization/llama.cpp reports remain separately scoped historical measurements.
