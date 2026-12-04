@@ -649,12 +649,43 @@ cross-compilation passed. Original scalar Criterion smoke workloads also passed.
 The optional real-checkpoint regression passed with automatic AVX2 selection.
 New SIMD/quantization changes remain local/uncommitted.
 
+## M4–M6 — Subsequent verified slices (2026-12-04)
+
+The earlier per-slice entries above record the state at their original checks.
+Subsequent pushed changes added owning Q4_0/Q8_0 GGUF decoding without full-model
+FP32 expansion, pinned-checkpoint numerical and smoke-corpus perplexity
+comparisons, bounded online attention, and resumable chunked prefill.
+See [QUANTIZED_QUALIFICATION.md](QUANTIZED_QUALIFICATION.md),
+[ONLINE_ATTENTION.md](ONLINE_ATTENTION.md) and
+[CHUNKED_PREFILL.md](CHUNKED_PREFILL.md) for artifacts, reproduction and limits.
+Pinned optimized llama.cpp comparisons now cover the tiny local model's
+prefill workloads, with timing-scope differences reported explicitly.
+
+Cooperative cancellation preserves all-layer decoder commits, generation pending
+state and explicit chunked-prefill progress; cancelled graph/session/pool work
+has checked cleanup and reservation semantics. Commit `d0b6ac9` passed CI on both
+native x86-64 and ARM64 runners (run `47264744306`). Both optional FP32 and
+quantized checkpoint regressions passed locally. This supplies native NEON
+correctness evidence, but not ARM performance measurements or a full hardware
+qualification matrix. See [CANCELLATION.md](CANCELLATION.md).
+
+Bounded batch formation now groups caller-owned requests by compatibility and
+power-of-two length bucket, anchors on the oldest live request, limits padded
+tokens and queued payload estimates, and returns cancelled/rejected ownership
+explicitly. Variable-length graphs execute through the existing bounded pool
+and match direct results. This is batch scheduling, not fused multi-sequence
+model execution. See [BATCHING.md](BATCHING.md). Local validation passed 262
+workspace tests/doctests (two checkpoint tests intentionally ignored by default),
+strict all-target Clippy, formatting, warning-free docs and all-target AArch64
+cross-checks.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
 formal milestone review/release qualification remains. M2 has a verified
 stories260K FP32 token-ID checkpoint path and reference demonstration; formal
-release acceptance and broader tokenizer compatibility remain open. M3 SIMD, M4 quantization, M5 prefill optimization, remaining
+release acceptance and broader tokenizer compatibility remain open. M3 performance
+coverage, M4 representative quality qualification, M5 prefill optimization, remaining
 M6 concurrency/NUMA/batching, M7 compatibility, M8 qualification and M9 stable
 release remain open per ROADMAP.md. Existing request-pool/admission foundations
 do not complete the later concurrency milestone. Performance/quality/release
@@ -662,7 +693,9 @@ criteria require actual evidence and cannot be inferred from implemented code.
 
 ## Next work
 
-Continue remaining M3 native ARM qualification and vector operations, and
-M4 quantized decoding/execution without full-model FP32 expansion. The first local FP32 checkpoint/reference slice is
-now demonstrated; additional tokenizer and checkpoint mappings remain tracked.
+Continue blocked/packed GEMM and shape-aware selection, block KV ownership and
+incremental session scheduling, then measure thread scaling and concurrent tail
+latency. Representative quantization quality, broader native hardware performance,
+additional architecture/checkpoint mappings and tokenizer compatibility remain
+tracked. Batch formation and cooperative cancellation do not satisfy these gates.
 License, support policy and hardware qualification remain explicit release inputs.

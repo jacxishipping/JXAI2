@@ -73,8 +73,10 @@ observation and does not implicitly cancel. Pool drop still drains and joins
 accepted jobs; it has no timeout and does not automatically cancel them.
 
 Graph worker pools do not yet host owning incremental decoder sessions. This
-slice does not introduce dynamic batching, block KV allocation, affinity/NUMA
-placement or an async scheduler. M6 remains incomplete.
+slice does not introduce block KV allocation, affinity/NUMA placement or an async
+scheduler. [Bounded batch formation](BATCHING.md) can prune queued cancellations
+and carry tokens into worker-pool jobs; it does not fuse model execution.
+M6 remains incomplete.
 
 ## Verification
 

@@ -28,6 +28,7 @@ use rci_kernels::{
 };
 use rci_tensor::{OwnedTensor, TensorError, TensorShape};
 
+pub mod batching;
 pub mod cancellation;
 mod config;
 pub mod decoder;

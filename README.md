@@ -184,7 +184,7 @@ available in `rci-quant`. The GGUF loader and incremental decoder also execute
 compressed Q4_0/Q8_0 matrices with FP32 activations. [Tiny-checkpoint numerical
 and perplexity measurements](docs/QUANTIZED_QUALIFICATION.md) are available;
 representative quality qualification remains open. See [quantized kernels](docs/QUANTIZED_KERNELS.md).
-Quantized GGUF model loading and quality qualification remain pending.
+Broader quantized checkpoint and representative quality qualification remain pending.
 
 [Tiled online causal attention](docs/ONLINE_ATTENTION.md) is available as an
 explicit incremental-decoder option with bounded score scratch and local
@@ -196,3 +196,7 @@ explicit partial-progress errors, payload bounds and pinned llama.cpp comparison
 [Cooperative request cancellation](docs/CANCELLATION.md) supports graph jobs,
 sessions, incremental decoding, chunked prefill and generation with explicit
 state-preservation and payload-release semantics.
+
+[Bounded batch formation](docs/BATCHING.md) groups compatible requests by length,
+with oldest-first fairness, explicit admission limits and worker-pool integration
+tests for variable-length workloads.
