@@ -15,6 +15,7 @@ use rci_kernels::{
 };
 use rci_quant::{OwnedQuantMatrix, QuantError, QuantFormat};
 use rci_tensor::{OwnedTensor, TensorError, TensorShape};
+use std::sync::Arc;
 
 #[derive(Debug)]
 pub enum DecoderError {
@@ -233,13 +234,13 @@ impl DecoderWeights {
     }
 }
 
-/// One sequence, owning immutable weights and fixed-capacity caches. step()
+/// One sequence, sharing immutable weights and owning fixed-capacity caches. step()
 /// stages every layer's K/V and commits only after finite final logits and all
 /// append checks succeed. Any returned error preserves previous length/cache.
 /// Optional shared block storage uses all-layer leases and direct staged online
-/// attention. No worker-pool hosting, stochastic sampling or shared weights.
+/// attention. No worker-pool hosting or stochastic sampling.
 pub struct IncrementalDecoder {
-    weights: DecoderWeights,
+    weights: Arc<DecoderWeights>,
     caches: Vec<KvCache>,
     blocks: Option<BlockState>,
     len: usize,
@@ -300,6 +301,19 @@ impl IncrementalDecoder {
         max_bytes: u64,
         attention: AttentionBackend,
     ) -> Result<Self, DecoderError> {
+        Self::new_shared_with_attention(Arc::new(weights), max_bytes, attention)
+    }
+    /// Share validated immutable weights while keeping sequence caches private.
+    /// Admission conservatively charges the full weight payload to each decoder;
+    /// shared allocations must not be counted repeatedly as physical memory.
+    pub fn new_shared(weights: Arc<DecoderWeights>, max_bytes: u64) -> Result<Self, DecoderError> {
+        Self::new_shared_with_attention(weights, max_bytes, AttentionBackend::Reference)
+    }
+    pub fn new_shared_with_attention(
+        weights: Arc<DecoderWeights>,
+        max_bytes: u64,
+        attention: AttentionBackend,
+    ) -> Result<Self, DecoderError> {
         let cfg = weights.config;
         let capacity = usize::try_from(cfg.context).map_err(|_| DecoderError::InvalidConfig)?;
         let cache_config = KvCacheConfig::new(
@@ -345,6 +359,14 @@ impl IncrementalDecoder {
         max_bytes: u64,
         block_tokens: usize,
     ) -> Result<Self, DecoderError> {
+        Self::new_shared_with_blocks(Arc::new(weights), max_bytes, block_tokens)
+    }
+    /// Share weights with a private, fully charged block slab.
+    pub fn new_shared_with_blocks(
+        weights: Arc<DecoderWeights>,
+        max_bytes: u64,
+        block_tokens: usize,
+    ) -> Result<Self, DecoderError> {
         if block_tokens == 0 {
             return Err(DecoderError::InvalidConfig);
         }
@@ -364,13 +386,22 @@ impl IncrementalDecoder {
             .checked_sub(weights.bytes)
             .ok_or(DecoderError::BudgetExceeded)?;
         let pool = KvBlockPool::new(config, budget)?;
-        Self::new_with_block_pool(weights, max_bytes, pool)
+        Self::new_shared_with_block_pool(weights, max_bytes, pool)
     }
     /// Shared slab admission is enforced by all-layer leases at each step.
     /// This decoder conservatively charges the *whole* slab plus its own weights;
     /// callers must not sum decoder budgets as distinct shared allocations.
     pub fn new_with_block_pool(
         weights: DecoderWeights,
+        max_bytes: u64,
+        pool: KvBlockPool,
+    ) -> Result<Self, DecoderError> {
+        Self::new_shared_with_block_pool(Arc::new(weights), max_bytes, pool)
+    }
+    /// Share both immutable weights and a lazily acquired block pool. Each
+    /// decoder still charges the entire weights and slab conservatively.
+    pub fn new_shared_with_block_pool(
+        weights: Arc<DecoderWeights>,
         max_bytes: u64,
         pool: KvBlockPool,
     ) -> Result<Self, DecoderError> {
@@ -404,6 +435,10 @@ impl IncrementalDecoder {
             registry: KernelRegistry::new(),
             attention: AttentionBackend::Online,
         })
+    }
+    /// Clone the ownership handle without copying validated tensor payloads.
+    pub fn shared_weights(&self) -> Arc<DecoderWeights> {
+        Arc::clone(&self.weights)
     }
     pub fn config(&self) -> DecoderConfig {
         self.weights.config

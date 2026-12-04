@@ -175,3 +175,37 @@ fn compressed_weights_execute_with_block_staging_and_identify_both_direct_paths(
         }
     }
 }
+
+#[test]
+fn compressed_weight_payload_is_shared_between_independent_decoders() {
+    use std::sync::Arc;
+    for format in [QuantFormat::Q4_0, QuantFormat::Q8_0] {
+        for mixed in [false, true] {
+            let (compressed, _) = weights(format, mixed);
+            let shared = Arc::new(compressed);
+            let mut first = IncrementalDecoder::new_shared(shared.clone(), BUDGET).unwrap();
+            let mut second =
+                IncrementalDecoder::new_shared_with_blocks(shared.clone(), BUDGET, 3).unwrap();
+            assert!(Arc::ptr_eq(
+                &first.shared_weights(),
+                &second.shared_weights()
+            ));
+            assert_eq!(Arc::strong_count(&shared), 3);
+            let expected = first.step(&[1, 4, 2]).unwrap();
+            let actual = second.step(&[1, 4, 2]).unwrap();
+            for (a, b) in actual
+                .logits
+                .as_slice()
+                .iter()
+                .zip(expected.logits.as_slice())
+            {
+                assert!((a - b).abs() <= 3e-5 * (1. + b.abs()));
+            }
+            first.reset().unwrap();
+            drop(first);
+            drop(shared);
+            assert_eq!(second.len(), 3);
+            assert!(!second.step(&[6]).unwrap().quantized_reports.is_empty());
+        }
+    }
+}

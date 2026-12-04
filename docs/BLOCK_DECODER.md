@@ -68,8 +68,9 @@ implicitly for block availability.
 Each decoder conservatively charges the **whole shared slab** to its own budget.
 Summing decoder budgets would therefore double-count shared storage. Use the
 pool's `retained_payload_bytes` once for aggregate slab accounting, plus each
-decoder's separate owned weights and active/output memory. Weights remain owned
-per decoder; this API does not introduce shared-weight model sessions.
+decoder's private allocations and active/output memory. The explicit
+`new_shared_with_block_pool` constructor can also share immutable weights; count
+each weight owner once. See [SHARED_WEIGHTS.md](SHARED_WEIGHTS.md).
 
 `block_cache_stats()` returns `None` for contiguous storage and shared pool
 metrics for block storage. `reserved_blocks` counts in-flight layer leases;
@@ -176,7 +177,8 @@ python3 scripts/compare_prefill.py --rust-report rust-prefill.json \
   --output reference-prefill.json
 ```
 
-M5/M6 remain open for blocked/packed GEMM, shape selection, shared-weight worker
+Packed GEMM/shape selection and shared weight ownership are now implemented in
+separate documented slices. M5/M6 remain open for shared-weight worker
 hosting, fused multi-sequence execution, affinity/NUMA placement and measured
 thread scaling/concurrent tail latency. The slab mutex still serializes attention
 and this slice supplies no multi-request throughput claim.

@@ -757,9 +757,33 @@ original, packed and automatic scopes, all samples and separate packing-phase
 diagnostics. Real-model reports verify all final logits against the previous
 committed implementation and pinned optimized llama.cpp probability checks.
 See [PACKED_GEMM.md](PACKED_GEMM.md) for reproducible reports and timing limits.
-Native ARM performance measurements are collected by CI; broader per-CPU tuning
-and acceptance remain open. The preceding block-decoder commit `f4c70d5` passed
+Native x86-64/ARM64 CI run `47301080029` passed for `ae34c5e`; raw
+measurements show packed improvement on all nine selected benchmark shapes on
+both runners. ARM processor-model attribution remains unavailable in that first
+report; subsequent CI artifacts include lscpu. Broader per-CPU tuning and
+acceptance remain open. The preceding block-decoder commit `f4c70d5` passed
 native x86-64/ARM64 CI (run `47269170371`).
+
+## M6 — Shared immutable decoder weights
+
+Added Arc-backed ownership with four explicit shared-weight constructors for
+reference/online contiguous caches and private/shared block slabs. Existing
+owning signatures remain available. Sequence state, cancellation, reset and
+cache ownership remain independent. Conservative per-decoder admission still
+charges complete weights/slabs; aggregate physical allocation counts must
+deduplicate shared owners. This does not introduce global session admission.
+See [SHARED_WEIGHTS.md](SHARED_WEIGHTS.md) for API examples and accounting.
+
+Three new tests exercise concurrent distinct prompts across all storage modes,
+exact-budget rejection/cleanup, reset and ownership lifetimes. A fourth covers
+Q4_0/Q8_0/mixed payload sharing. Local validation passed 288 workspace tests and
+doctests plus both optional pinned checkpoint regressions, strict Clippy,
+AArch64 cross-checks, warning-free docs and formatting. Real-model reports
+compare groups of 1/2/4 independently loaded and shared weight owners with exact
+logits. Four FP32 sessions retain 2,481,920 weight-plus-KV payload bytes rather
+than 5,995,520; private KV capacities remain unchanged. This is retained payload,
+not RSS or concurrency throughput. Worker hosting and shared global admission
+remain open alongside thread-scaling/tail-latency and affinity/NUMA evidence.
 
 ## Remaining milestone acceptance
 
@@ -776,7 +800,7 @@ criteria require actual evidence and cannot be inferred from implemented code.
 ## Next work
 
 Continue native packed-GEMM performance qualification and per-CPU tuning,
-shared-weight incremental session scheduling, then measure thread scaling and
+worker hosting/global admission for shared-weight sessions, then measure thread scaling and
 concurrent tail latency. Representative quantization quality, broader native hardware performance,
 additional architecture/checkpoint mappings and tokenizer compatibility remain
 tracked. Batch formation and cooperative cancellation do not satisfy these gates.

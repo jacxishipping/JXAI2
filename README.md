@@ -208,3 +208,7 @@ admission and staged attention without full-prefix copies.
 
 [Packed SIMD GEMM](docs/PACKED_GEMM.md) adds four-row weight reuse, bounded
 stack packing and shape-aware selection, with kernel and local-model measurements.
+
+[Shared decoder weights](docs/SHARED_WEIGHTS.md) adds explicit Arc-backed model
+ownership across independent sequences, with conservative admission and real
+FP32/Q4_0/Q8_0 retained-payload reports.

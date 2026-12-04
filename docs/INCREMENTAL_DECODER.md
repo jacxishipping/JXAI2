@@ -20,7 +20,7 @@ It checks every shape and finite value and bounds actual retained tensor capacit
 Normalization weights must be FP32. Every compressed input width must contain
 complete 32-element blocks. Compressed bytes remain owned and immutable.
 
-`IncrementalDecoder` owns weights and one K/V cache per layer,
+`IncrementalDecoder` shares immutable weights through Arc and owns one K/V cache per layer,
 starting at position zero. `step(&[u32])` requires a nonempty chunk that fits the
 remaining context and vocabulary. It runs embedding, normalization, projections,
 RoPE at the current absolute position, causal grouped attention over committed
@@ -80,3 +80,7 @@ only the last chunk output. Execution failures report committed progress; see
 `step_cancellable` checks a shared one-way request token between operations
 and immediately before all-layer commit. A cancelled step preserves cache state;
 see [CANCELLATION.md](CANCELLATION.md).
+
+Explicit shared-weight constructors and ownership/accounting examples are in
+[SHARED_WEIGHTS.md](SHARED_WEIGHTS.md). Existing owning constructor signatures
+remain available; admission still charges the full weight payload per decoder.
