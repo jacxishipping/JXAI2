@@ -63,7 +63,7 @@ fn chunk_sizes_and_existing_prefix_match_full_last_logits_and_generation() {
             assert_eq!(state.len(), 67);
             assert_eq!(state.layer_cache_len(1), Some(67));
             drop(output);
-            state.reset();
+            state.reset().unwrap();
             let options = GenerationConfig {
                 max_new_tokens: 4,
                 stop_token: None,

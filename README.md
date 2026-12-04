@@ -202,5 +202,6 @@ with oldest-first fairness, explicit admission limits and worker-pool integratio
 tests for variable-length workloads.
 
 [Shared block KV storage](docs/BLOCK_KV.md) provides bounded per-sequence block
-ownership, recycling and direct block-backed online attention. Incremental
-decoder integration remains open.
+ownership, recycling and direct block-backed online attention.
+[Block-backed decoding](docs/BLOCK_DECODER.md) adds all-layer leases, shared-pool
+admission and staged attention without full-prefix copies.

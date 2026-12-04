@@ -20,7 +20,7 @@ It checks every shape and finite value and bounds actual retained tensor capacit
 Normalization weights must be FP32. Every compressed input width must contain
 complete 32-element blocks. Compressed bytes remain owned and immutable.
 
-`IncrementalDecoder` owns weights and one fixed-capacity K/V cache per layer,
+`IncrementalDecoder` owns weights and one K/V cache per layer,
 starting at position zero. `step(&[u32])` requires a nonempty chunk that fits the
 remaining context and vocabulary. It runs embedding, normalization, projections,
 RoPE at the current absolute position, causal grouped attention over committed
@@ -36,9 +36,12 @@ conservative payload byte count. `quantized_reports` separately records direct
 scalar compressed operations (format, operation and dimensions); `reports`
 contains only FP32 registry selections. Each vector preserves its own execution
 order; together they are not a single ordered trace. This adds a field to the
-provisional pre-1.0 output API. Prefix concatenation copies are direct tensor
-copies and do not generate kernel reports. `reset` zeroes caches, restores
-position zero and retains allocated cache capacity and immutable weights.
+provisional pre-1.0 output API. `block_attention_reports` records direct staged
+block attention separately. Prefix concatenation copies are direct tensor
+copies and do not generate kernel reports. `reset()` now returns
+`Result<(),DecoderError>`: it zeroes caches, restores position zero and retains
+slab allocation and immutable weights, returning block slots for reuse. A
+poisoned block pool preserves all layers/length and returns an error.
 
 The decoder byte limit covers owned weights, all full-capacity caches and actual
 capacities of every FP32 temporary plus f64 attention scratch allocated during a
@@ -46,8 +49,11 @@ step. Temporaries are charged cumulatively even after they drop, so this is a
 conservative upper bound rather than a peak-memory reuse planner. Metadata,
 reports, allocator overhead, borrowed input IDs and previously returned outputs
 owned by the caller are excluded. This is not process RAM accounting or a worker
-pool lease. Caches are contiguous; each step copies old prefixes into attention
-inputs. There is no block allocator, eviction or optimized cached attention yet.
+pool lease. Default caches are contiguous; each step copies old prefixes into
+attention inputs. [Block-backed decoding](BLOCK_DECODER.md) is an explicit option
+that removes those copies using all-layer leases and staged online attention.
+It conservatively charges the entire slab, including a shared slab, to the
+decoder budget. There is no eviction or sliding-window implementation.
 
 Five integration tests cover 64 combinations of MHA/GQA/MQA, head width, depth
 and chunk partitioning against full-sequence logits (the graph itself has an

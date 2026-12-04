@@ -39,9 +39,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .take(tokens)
             .collect();
         let mut reference = None::<Vec<f32>>;
-        for (backend, name) in [
-            (AttentionBackend::Reference, "reference"),
-            (AttentionBackend::Online, "online"),
+        for (backend, name, block_tokens) in [
+            (AttentionBackend::Reference, "reference", None),
+            (AttentionBackend::Online, "online", None),
+            (AttentionBackend::Online, "online-blocks16", Some(16)),
         ] {
             for chunk in [tokens, 16] {
                 // Avoid duplicate full/chunk cases at 16 tokens.
@@ -64,11 +65,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 )?;
                 let vocabulary = loaded.weights.config().vocabulary;
                 let weight_payload = loaded.weights.retained_payload_bytes();
-                let mut decoder = IncrementalDecoder::new_with_attention(
-                    loaded.weights,
-                    256 * 1024 * 1024,
-                    backend,
-                )?;
+                let mut decoder = if let Some(block_tokens) = block_tokens {
+                    IncrementalDecoder::new_with_blocks(
+                        loaded.weights,
+                        256 * 1024 * 1024,
+                        block_tokens,
+                    )?
+                } else {
+                    IncrementalDecoder::new_with_attention(
+                        loaded.weights,
+                        256 * 1024 * 1024,
+                        backend,
+                    )?
+                };
                 let persistent = decoder.retained_payload_bytes();
                 let preflight = decoder.prefill_chunked(&prompt, chunk)?;
                 let logits = preflight.last.logits.as_slice();
@@ -87,7 +96,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let mut samples = Vec::new();
                 let mut checksum = 0.;
                 for iteration in 0..12 {
-                    decoder.reset();
+                    decoder.reset()?;
                     let begin = Instant::now();
                     let output = decoder.prefill_chunked(black_box(&prompt), chunk)?;
                     let elapsed = u64::try_from(begin.elapsed().as_nanos())?;
@@ -103,7 +112,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let mut sorted = samples.clone();
                 sorted.sort_unstable();
                 let median = (sorted[4] as f64 + sorted[5] as f64) / 2.;
-                cases.push(serde_json::json!({"tokens":tokens,"prompt":prompt,"attention":name,"chunk_tokens":chunk,"chunks":chunks,
+                cases.push(serde_json::json!({"tokens":tokens,"prompt":prompt,"attention":name,"block_tokens":block_tokens,"chunk_tokens":chunk,"chunks":chunks,
                     "weight_payload_bytes":weight_payload,"persistent_payload_bytes":persistent,"max_step_payload_bytes":peak,
                     "measured_ns":samples,"median_ns":median,"tokens_per_second":tokens as f64*1e9/median,
                     "last_logits":row,"last_logits_checksum":checksum,"max_last_logits_error_to_full_reference":max_error}));
@@ -116,7 +125,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "unix_timestamp_seconds":SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs(),
         "model_sha256":model_sha256,"build":BuildInfo::capture(),"environment":Environment::capture(),"hardware":HardwareInfo::detect(),
         "warmup_runs_per_case":2,"measured_runs_per_case":10,
-        "timing_scope":"Single-thread decoder prefill including input validation, temporary allocation, prefix copies, kernels, cache commit and final output construction. Excludes model loading, decoder construction, cache reset, preflight/reference verification, checksum and output drop. Returns only final-chunk logits; full prefill computes all prompt logits. Fixed case order, no affinity.",
+        "timing_scope":"Single-thread decoder prefill including input validation, temporary/lease metadata allocation, prefix copies for contiguous backends, kernels, all-layer cache commit and final output construction. Block-backed online attention reads committed blocks and staged K/V directly. Excludes model loading, decoder construction, cache reset, preflight/reference verification, checksum and output drop. Returns only final-chunk logits; full prefill computes all prompt logits. Fixed case order, no affinity.",
         "payload_scope":"Owned weight/cache capacities plus maximum conservative cumulative per-step temporary payload; excludes metadata, allocator overhead and OS RSS.",
         "prompt_scope":"Synthetic repeated token-ID workload, BOS 1 then a repeated 16-ID sequence; no tokenizer or language-quality measurement.","cases":cases}))?
     );

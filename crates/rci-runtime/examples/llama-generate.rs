@@ -7,7 +7,7 @@ use rci_runtime::{
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     if !(2..=7).contains(&args.len()) {
-        return Err("usage: llama-generate MODEL.gguf TOKEN_IDS_CSV [MAX_NEW=16] [CONTEXT=128] [BUDGET_MIB=256] [ATTENTION=reference|online] [CHUNK_TOKENS=prompt_length]".into());
+        return Err("usage: llama-generate MODEL.gguf TOKEN_IDS_CSV [MAX_NEW=16] [CONTEXT=128] [BUDGET_MIB=256] [ATTENTION=reference|online|blocks16] [CHUNK_TOKENS=prompt_length]".into());
     }
     let prompt: Vec<u32> = args[1]
         .to_str()
@@ -46,17 +46,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let attention = match attention_name {
         "reference" => AttentionBackend::Reference,
         "online" => AttentionBackend::Online,
-        _ => return Err("attention must be reference or online".into()),
+        "blocks16" => AttentionBackend::Online,
+        _ => return Err("attention must be reference, online or blocks16".into()),
     };
-    let mut decoder = IncrementalDecoder::new_with_attention(loaded.weights, budget, attention)?;
+    let mut decoder = if attention_name == "blocks16" {
+        IncrementalDecoder::new_with_blocks(loaded.weights, budget, 16)?
+    } else {
+        IncrementalDecoder::new_with_attention(loaded.weights, budget, attention)?
+    };
     let chunk_tokens = parse(6, prompt.len())?;
     let prefill = decoder.prefill_chunked(&prompt, chunk_tokens)?;
+    println!(
+        "block_attention_operations_in_last_chunk: {}",
+        prefill.last.block_attention_reports.len()
+    );
     println!(
         "prefill_last_logits: {:?}",
         &prefill.last.logits.as_slice()[prefill.last.logits.as_slice().len() - vocabulary..]
     );
     drop(prefill);
-    decoder.reset();
+    decoder.reset()?;
     let mut generator = GreedyGenerator::new_chunked(
         &mut decoder,
         &prompt,

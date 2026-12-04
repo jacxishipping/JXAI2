@@ -1,0 +1,1576 @@
+--- a/crates/rci-attention/src/blocks.rs
++++ b/crates/rci-attention/src/blocks.rs
+@@ -26,6 +26,7 @@
+     Cache(CacheError),
+     Exhausted { needed: usize, available: usize },
+     Poisoned,
++    InvalidTransaction,
+ }
+ impl std::fmt::Display for BlockCacheError {
+     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+@@ -36,6 +37,7 @@
+                 "KV pool needs {needed} additional blocks, has {available}"
+             ),
+             Self::Poisoned => f.write_str("KV block pool lock poisoned"),
++            Self::InvalidTransaction => f.write_str("KV transaction requires synchronized caches from one pool and matching staged chunks"),
+         }
+     }
+ }
+@@ -114,6 +116,15 @@
+     pub fn block_tokens(&self) -> usize {
+         self.block_tokens
+     }
++    pub fn heads(&self) -> usize {
++        self.heads
++    }
++    pub fn key_width(&self) -> usize {
++        self.key_width
++    }
++    pub fn value_width(&self) -> usize {
++        self.value_width
++    }
+ }
+ 
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+@@ -121,6 +132,8 @@
+     pub total_blocks: usize,
+     pub free_blocks: usize,
+     pub used_blocks: usize,
++    /// Blocks leased to in-flight multi-layer transactions, included in used.
++    pub reserved_blocks: usize,
+     /// Actual K+V slab capacities, including currently free blocks.
+     pub retained_payload_bytes: u64,
+ }
+@@ -129,6 +142,7 @@
+     keys: OwnedTensor<f32>,
+     values: OwnedTensor<f32>,
+     free: Vec<usize>,
++    reserved: usize,
+ }
+ #[derive(Debug)]
+ struct Shared {
+@@ -141,6 +155,9 @@
+ #[derive(Debug, Clone)]
+ pub struct KvBlockPool(Arc<Shared>);
+ impl KvBlockPool {
++    pub fn config(&self) -> KvBlockConfig {
++        self.0.config
++    }
+     pub fn new(config: KvBlockConfig, max_payload_bytes: u64) -> Result<Self, BlockCacheError> {
+         if config.logical_bytes > max_payload_bytes {
+             return Err(TensorError::AllocationLimit {
+@@ -163,7 +180,12 @@
+         free.extend((0..config.blocks).rev());
+         Ok(Self(Arc::new(Shared {
+             config,
+-            storage: Mutex::new(Storage { keys, values, free }),
++            storage: Mutex::new(Storage {
++                keys,
++                values,
++                free,
++                reserved: 0,
++            }),
+         })))
+     }
+     fn lock(&self) -> Result<MutexGuard<'_, Storage>, BlockCacheError> {
+@@ -175,6 +197,7 @@
+             total_blocks: self.0.config.blocks,
+             free_blocks: storage.free.len(),
+             used_blocks: self.0.config.blocks - storage.free.len(),
++            reserved_blocks: storage.reserved,
+             retained_payload_bytes: storage.keys.allocation_bytes()
+                 + storage.values.allocation_bytes(),
+         })
+@@ -214,6 +237,154 @@
+             len: 0,
+         })
+     }
++    /// Lease all additional blocks for a synchronized layer group up front.
++    /// The returned guard exclusively borrows the caches. Drop/error returns
++    /// the lease without changing any committed cache; commit transfers it.
++    ///
++    /// ```
++    /// use rci_attention::blocks::{BlockAppend, KvBlockConfig, KvBlockPool};
++    /// use rci_tensor::{OwnedTensor, TensorShape};
++    /// let cfg = KvBlockConfig::new(4, 2, 1, 1, 1)?;
++    /// let pool = KvBlockPool::new(cfg, cfg.logical_bytes())?;
++    /// let mut layers = [pool.new_cache(4, 0, 4)?, pool.new_cache(4, 0, 4)?];
++    /// let data = OwnedTensor::from_vec(TensorShape::new(&[1, 1, 1])?, vec![3f32], 4)?;
++    /// let lease = pool.reserve_layers(&mut layers, 1)?;
++    /// assert_eq!(pool.stats()?.reserved_blocks, 2);
++    /// lease.commit(&[
++    ///     BlockAppend { position: 0, keys: data.view(), values: data.view() },
++    ///     BlockAppend { position: 0, keys: data.view(), values: data.view() },
++    /// ])?;
++    /// assert!(layers.iter().all(|c| c.len() == 1));
++    /// assert_eq!(pool.stats()?.reserved_blocks, 0);
++    /// # Ok::<(), Box<dyn std::error::Error>>(())
++    /// ```
++    pub fn reserve_layers<'a>(
++        &self,
++        caches: &'a mut [BlockKvCache],
++        tokens: usize,
++    ) -> Result<BlockReservation<'a>, BlockCacheError> {
++        let first = caches.first().ok_or(BlockCacheError::InvalidTransaction)?;
++        let mut counts = Vec::new();
++        counts
++            .try_reserve_exact(caches.len())
++            .map_err(|_| TensorError::AllocationFailed)?;
++        let mut total = 0usize;
++        for cache in caches.iter() {
++            if !Arc::ptr_eq(&self.0, &cache.pool.0)
++                || cache.len != first.len
++                || cache.start != first.start
++                || cache.capacity != first.capacity
++                || cache.context != first.context
++            {
++                return Err(BlockCacheError::InvalidTransaction);
++            }
++            if tokens > cache.remaining() {
++                return Err(CacheError::CapacityExceeded.into());
++            }
++            let count =
++                (cache.len + tokens).div_ceil(self.0.config.block_tokens) - cache.blocks.len();
++            total = total
++                .checked_add(count)
++                .ok_or(CacheError::CapacityExceeded)?;
++            counts.push(count);
++        }
++        let mut storage = self.lock()?;
++        if total > storage.free.len() {
++            return Err(BlockCacheError::Exhausted {
++                needed: total,
++                available: storage.free.len(),
++            });
++        }
++        let mut blocks = Vec::new();
++        blocks
++            .try_reserve_exact(total)
++            .map_err(|_| TensorError::AllocationFailed)?;
++        for _ in 0..total {
++            blocks.push(storage.free.pop().expect("checked lease"));
++        }
++        storage.reserved += total;
++        Ok(BlockReservation {
++            pool: self.clone(),
++            caches,
++            counts,
++            blocks,
++            tokens,
++        })
++    }
++    /// Reset a layer group under one lock; a poisoned/wrong pool changes none.
++    pub fn reset_layers(&self, caches: &mut [BlockKvCache]) -> Result<(), BlockCacheError> {
++        if caches.iter().any(|c| !Arc::ptr_eq(&self.0, &c.pool.0)) {
++            return Err(BlockCacheError::InvalidTransaction);
++        }
++        let mut storage = self.lock()?;
++        for cache in caches {
++            release(&mut storage, self.0.config, &mut cache.blocks);
++            cache.len = 0;
++        }
++        Ok(())
++    }
++}
++
++/// A staged, uncommitted contiguous-in-position chunk. Views may be strided.
++pub struct BlockAppend<'a> {
++    pub position: u32,
++    pub keys: TensorView<'a, f32>,
++    pub values: TensorView<'a, f32>,
++}
++pub struct BlockReservation<'a> {
++    pool: KvBlockPool,
++    caches: &'a mut [BlockKvCache],
++    counts: Vec<usize>,
++    blocks: Vec<usize>,
++    tokens: usize,
++}
++impl BlockReservation<'_> {
++    pub fn caches(&self) -> &[BlockKvCache] {
++        self.caches
++    }
++    pub fn reserved_blocks(&self) -> usize {
++        self.blocks.len()
++    }
++    /// Validate every layer before writing any payload. A failure consumes and
++    /// releases the lease, preserving every committed cache and old tail block.
++    /// No cancellation checks or fallible work occur inside the final commit.
++    pub fn commit(mut self, chunks: &[BlockAppend<'_>]) -> Result<(), BlockCacheError> {
++        if chunks.len() != self.caches.len() {
++            return Err(BlockCacheError::InvalidTransaction);
++        }
++        for (cache, chunk) in self.caches.iter().zip(chunks) {
++            let tokens = cache.validate_append(chunk.position, &chunk.keys, &chunk.values)?;
++            if tokens != self.tokens {
++                return Err(BlockCacheError::InvalidTransaction);
++            }
++        }
++        let mut storage = self.pool.lock()?;
++        for ((cache, &count), chunk) in self.caches.iter_mut().zip(&self.counts).zip(chunks) {
++            for _ in 0..count {
++                cache
++                    .blocks
++                    .push(self.blocks.pop().expect("reserved layer block count"));
++                storage.reserved -= 1;
++            }
++            cache.write(&mut storage, &chunk.keys, &chunk.values);
++        }
++        Ok(())
++    }
++}
++impl Drop for BlockReservation<'_> {
++    fn drop(&mut self) {
++        if self.blocks.is_empty() {
++            return;
++        }
++        let mut storage = self
++            .pool
++            .0
++            .storage
++            .lock()
++            .unwrap_or_else(|e| e.into_inner());
++        storage.reserved -= self.blocks.len();
++        release(&mut storage, self.pool.0.config, &mut self.blocks);
++    }
+ }
+ 
+ /// One sequence and one layer. No cloning, prefix sharing, eviction or sliding
+@@ -255,6 +426,31 @@
+         k: &TensorView<'_, f32>,
+         v: &TensorView<'_, f32>,
+     ) -> Result<(), BlockCacheError> {
++        let tokens = self.validate_append(position, k, v)?;
++        let config = self.pool.0.config;
++        let needed = (self.len + tokens).div_ceil(config.block_tokens) - self.blocks.len();
++        // Clone the handle so a mutable cache borrow does not overlap its lock.
++        let pool = self.pool.clone();
++        let mut storage = pool.lock()?;
++        if needed > storage.free.len() {
++            return Err(BlockCacheError::Exhausted {
++                needed,
++                available: storage.free.len(),
++            });
++        }
++        for _ in 0..needed {
++            self.blocks
++                .push(storage.free.pop().expect("checked free blocks"));
++        }
++        self.write(&mut storage, k, v);
++        Ok(())
++    }
++    fn validate_append(
++        &self,
++        position: u32,
++        k: &TensorView<'_, f32>,
++        v: &TensorView<'_, f32>,
++    ) -> Result<usize, BlockCacheError> {
+         let config = self.pool.0.config;
+         let kd = k.metadata().shape().dimensions();
+         let vd = v.metadata().shape().dimensions();
+@@ -277,20 +473,11 @@
+         }
+         crate::finite(k, "k")?;
+         crate::finite(v, "v")?;
+-        let needed = (self.len + kd[0]).div_ceil(config.block_tokens) - self.blocks.len();
+-        let mut storage = self.pool.lock()?;
+-        if needed > storage.free.len() {
+-            return Err(BlockCacheError::Exhausted {
+-                needed,
+-                available: storage.free.len(),
+-            });
+-        }
+-        // All validation and allocation finished. Table/free-list capacities
+-        // were reserved at construction, so no fallible work follows this point.
+-        for _ in 0..needed {
+-            self.blocks
+-                .push(storage.free.pop().expect("checked free blocks"));
+-        }
++        Ok(kd[0])
++    }
++    fn write(&mut self, storage: &mut Storage, k: &TensorView<'_, f32>, v: &TensorView<'_, f32>) {
++        let config = self.pool.0.config;
++        let kd = k.metadata().shape().dimensions();
+         for t in 0..kd[0] {
+             let s = self.len + t;
+             let slot = self.blocks[s / config.block_tokens] * config.block_tokens
+@@ -308,7 +495,6 @@
+             }
+         }
+         self.len += kd[0];
+-        Ok(())
+     }
+     /// Copy the committed prefix into caller storage for diagnostics/export.
+     /// Both destination shapes and the pool lock validate before either write.
+@@ -351,13 +537,39 @@
+         scratch: &mut [f64],
+         out: &mut TensorViewMut<'_, f32>,
+     ) -> Result<(), BlockCacheError> {
++        let config = CausalConfig::new(scale, query_start, self.start, self.context)?;
++        self.attend_combined(q, config, None, scratch, out)
++    }
++    /// Attend committed blocks followed by staged K/V without copying or
++    /// committing the staged chunk. Invalid stages preserve output and scratch.
++    pub fn attend_staged(
++        &self,
++        q: &TensorView<'_, f32>,
++        query_start: u32,
++        scale: f32,
++        append: &BlockAppend<'_>,
++        scratch: &mut [f64],
++        out: &mut TensorViewMut<'_, f32>,
++    ) -> Result<(), BlockCacheError> {
++        self.validate_append(append.position, &append.keys, &append.values)?;
++        let config = CausalConfig::new(scale, query_start, self.start, self.context)?;
++        self.attend_combined(q, config, Some(append), scratch, out)
++    }
++    fn attend_combined(
++        &self,
++        q: &TensorView<'_, f32>,
++        config: CausalConfig,
++        append: Option<&BlockAppend<'_>>,
++        scratch: &mut [f64],
++        out: &mut TensorViewMut<'_, f32>,
++    ) -> Result<(), BlockCacheError> {
+         let dimensions = self.pool.0.config;
+-        let config = CausalConfig::new(scale, query_start, self.start, self.context)?;
++        let tokens = self.len + append.map_or(0, |a| a.keys.metadata().shape().dimensions()[0]);
+         let required = online::workspace_elements(
+             config,
+             q.metadata().shape(),
+-            &TensorShape::new(&[self.len, dimensions.heads, dimensions.key_width])?,
+-            &TensorShape::new(&[self.len, dimensions.heads, dimensions.value_width])?,
++            &TensorShape::new(&[tokens, dimensions.heads, dimensions.key_width])?,
++            &TensorShape::new(&[tokens, dimensions.heads, dimensions.value_width])?,
+             out.metadata().shape(),
+         )?;
+         if scratch.len() < required {
+@@ -369,6 +581,8 @@
+         }
+         crate::finite(q, "q")?;
+         let storage = self.pool.lock()?;
++        let staged_keys = append.and_then(|a| a.keys.as_contiguous_slice());
++        let staged_values = append.and_then(|a| a.values.as_contiguous_slice());
+         let slot = |s: usize, h: usize| {
+             (self.blocks[s / dimensions.block_tokens] * dimensions.block_tokens
+                 + s % dimensions.block_tokens)
+@@ -379,11 +593,47 @@
+         online::compute(
+             q,
+             online::Source {
+-                tokens: self.len,
++                tokens,
+                 heads: dimensions.heads,
+                 value_width: dimensions.value_width,
+-                key: |s, h, c| storage.keys.as_slice()[slot(s, h) * dimensions.key_width + c],
+-                value: |s, h, c| storage.values.as_slice()[slot(s, h) * dimensions.value_width + c],
++                key: |s, h, c| {
++                    if s < self.len {
++                        storage.keys.as_slice()[slot(s, h) * dimensions.key_width + c]
++                    } else {
++                        staged_keys.map_or_else(
++                            || {
++                                *append
++                                    .expect("validated staged range")
++                                    .keys
++                                    .get(&[s - self.len, h, c])
++                                    .unwrap()
++                            },
++                            |x| {
++                                x[((s - self.len) * dimensions.heads + h) * dimensions.key_width
++                                    + c]
++                            },
++                        )
++                    }
++                },
++                value: |s, h, c| {
++                    if s < self.len {
++                        storage.values.as_slice()[slot(s, h) * dimensions.value_width + c]
++                    } else {
++                        staged_values.map_or_else(
++                            || {
++                                *append
++                                    .expect("validated staged range")
++                                    .values
++                                    .get(&[s - self.len, h, c])
++                                    .unwrap()
++                            },
++                            |x| {
++                                x[((s - self.len) * dimensions.heads + h) * dimensions.value_width
++                                    + c]
++                            },
++                        )
++                    }
++                },
+             },
+             config,
+             scratch,
+--- a/crates/rci-attention/tests/blocks.rs
++++ b/crates/rci-attention/tests/blocks.rs
+@@ -1,6 +1,6 @@
+ use rci_attention::{
+     CausalConfig,
+-    blocks::{BlockCacheError, BlockKvCache, KvBlockConfig, KvBlockPool},
++    blocks::{BlockAppend, BlockCacheError, BlockKvCache, KvBlockConfig, KvBlockPool},
+     cache::CacheError,
+     causal, online,
+ };
+@@ -390,3 +390,215 @@
+         .unwrap();
+     assert_eq!(snapshot(&cache, 1, 2, 1), (vec![1., 2.], vec![3.]));
+ }
++
++#[test]
++fn layer_leases_exclude_competitors_and_roll_back_on_drop_or_late_invalid_commit() {
++    let cfg = KvBlockConfig::new(4, 2, 1, 1, 1).unwrap();
++    let pool = KvBlockPool::new(cfg, cfg.logical_bytes()).unwrap();
++    let mut caches = (0..2)
++        .map(|_| pool.new_cache(4, 0, 4).unwrap())
++        .collect::<Vec<_>>();
++    for (i, c) in caches.iter_mut().enumerate() {
++        c.append(
++            0,
++            &view(&[i as f32], &[1, 1, 1]),
++            &view(&[10. + i as f32], &[1, 1, 1]),
++        )
++        .unwrap();
++    }
++    let before = caches
++        .iter()
++        .map(|c| snapshot(c, 1, 1, 1))
++        .collect::<Vec<_>>();
++    let stats = pool.stats().unwrap();
++    let mut competitor = pool.new_cache(4, 0, 4).unwrap();
++    {
++        let lease = pool.reserve_layers(&mut caches, 2).unwrap();
++        assert_eq!(lease.reserved_blocks(), 2);
++        assert_eq!(pool.stats().unwrap().reserved_blocks, 2);
++        assert_eq!(pool.stats().unwrap().free_blocks, 0);
++        assert_eq!(
++            lease
++                .caches()
++                .iter()
++                .map(|c| snapshot(c, 1, 1, 1))
++                .collect::<Vec<_>>(),
++            before
++        );
++        assert!(matches!(
++            competitor.append(0, &view(&[1.], &[1, 1, 1]), &view(&[2.], &[1, 1, 1])),
++            Err(BlockCacheError::Exhausted { .. })
++        ));
++    }
++    assert_eq!(pool.stats().unwrap(), stats);
++    let lease = pool.reserve_layers(&mut caches, 2).unwrap();
++    let good = [3., 4.];
++    let bad = [3., f32::NAN];
++    assert!(
++        lease
++            .commit(&[
++                BlockAppend {
++                    position: 1,
++                    keys: view(&good, &[2, 1, 1]),
++                    values: view(&good, &[2, 1, 1])
++                },
++                BlockAppend {
++                    position: 1,
++                    keys: view(&bad, &[2, 1, 1]),
++                    values: view(&good, &[2, 1, 1])
++                },
++            ])
++            .is_err()
++    );
++    assert_eq!(pool.stats().unwrap(), stats);
++    assert_eq!(
++        caches
++            .iter()
++            .map(|c| snapshot(c, 1, 1, 1))
++            .collect::<Vec<_>>(),
++        before
++    );
++    let lease = pool.reserve_layers(&mut caches, 2).unwrap();
++    lease
++        .commit(&[
++            BlockAppend {
++                position: 1,
++                keys: view(&good, &[2, 1, 1]),
++                values: view(&good, &[2, 1, 1]),
++            },
++            BlockAppend {
++                position: 1,
++                keys: view(&good, &[2, 1, 1]),
++                values: view(&good, &[2, 1, 1]),
++            },
++        ])
++        .unwrap();
++    assert_eq!(pool.stats().unwrap().reserved_blocks, 0);
++    assert_eq!(pool.stats().unwrap().used_blocks, 4);
++    for (i, c) in caches.iter().enumerate() {
++        assert_eq!(
++            snapshot(c, 1, 1, 1),
++            (vec![i as f32, 3., 4.], vec![10. + i as f32, 3., 4.])
++        );
++    }
++    pool.reset_layers(&mut caches).unwrap();
++    assert_eq!(pool.stats().unwrap().free_blocks, 4);
++    assert!(caches.iter().all(BlockKvCache::is_empty));
++}
++
++#[test]
++fn invalid_transactions_and_staged_attention_preserve_cache_and_lease_counts() {
++    let cfg = KvBlockConfig::new(4, 2, 1, 1, 1).unwrap();
++    let pool = KvBlockPool::new(cfg, cfg.logical_bytes()).unwrap();
++    let other = KvBlockPool::new(cfg, cfg.logical_bytes()).unwrap();
++    let mut foreign = [other.new_cache(4, 0, 4).unwrap()];
++    assert!(matches!(
++        pool.reserve_layers(&mut foreign, 1),
++        Err(BlockCacheError::InvalidTransaction)
++    ));
++    assert!(matches!(
++        pool.reset_layers(&mut foreign),
++        Err(BlockCacheError::InvalidTransaction)
++    ));
++    assert!(matches!(
++        pool.reserve_layers(&mut [], 1),
++        Err(BlockCacheError::InvalidTransaction)
++    ));
++    let mut caches = [
++        pool.new_cache(4, 0, 4).unwrap(),
++        pool.new_cache(4, 0, 4).unwrap(),
++    ];
++    let stats = pool.stats().unwrap();
++    assert!(matches!(
++        pool.reserve_layers(&mut caches, 5),
++        Err(BlockCacheError::Cache(CacheError::CapacityExceeded))
++    ));
++    let lease = pool.reserve_layers(&mut caches, 1).unwrap();
++    assert!(matches!(
++        lease.commit(&[]),
++        Err(BlockCacheError::InvalidTransaction)
++    ));
++    assert_eq!(pool.stats().unwrap(), stats);
++    let lease = pool.reserve_layers(&mut caches, 1).unwrap();
++    let chunk = || BlockAppend {
++        position: 0,
++        keys: view(&[1., 2.], &[2, 1, 1]),
++        values: view(&[3., 4.], &[2, 1, 1]),
++    };
++    assert!(matches!(
++        lease.commit(&[chunk(), chunk()]),
++        Err(BlockCacheError::InvalidTransaction)
++    ));
++    assert_eq!(pool.stats().unwrap(), stats);
++    caches[0]
++        .append(0, &view(&[1.], &[1, 1, 1]), &view(&[2.], &[1, 1, 1]))
++        .unwrap();
++    assert!(matches!(
++        pool.reserve_layers(&mut caches, 1),
++        Err(BlockCacheError::InvalidTransaction)
++    ));
++    let before = snapshot(&caches[0], 1, 1, 1);
++    let stage = BlockAppend {
++        position: 1,
++        keys: view(&[3., 4.], &[2, 1, 1]),
++        values: view(&[5., 6.], &[2, 1, 1]),
++    };
++    let q = view(&[1., 2.], &[2, 1, 1]);
++    let mut actual = [0.; 2];
++    caches[0]
++        .attend_staged(
++            &q,
++            1,
++            0.5,
++            &stage,
++            &mut [0.; 4],
++            &mut output(&mut actual, &[2, 1, 1]),
++        )
++        .unwrap();
++    let mut expected = [0.; 2];
++    online::causal(
++        &q,
++        &view(&[1., 3., 4.], &[3, 1, 1]),
++        &view(&[2., 5., 6.], &[3, 1, 1]),
++        CausalConfig::new(0.5, 1, 0, 4).unwrap(),
++        &mut [0.; 4],
++        &mut output(&mut expected, &[2, 1, 1]),
++    )
++    .unwrap();
++    assert_eq!(actual, expected);
++    assert_eq!(snapshot(&caches[0], 1, 1, 1), before);
++    assert_eq!(caches[0].len(), 1);
++}
++
++#[test]
++fn concurrent_layer_leases_hold_disjoint_blocks_and_drop_releases_every_lease() {
++    let cfg = KvBlockConfig::new(4, 2, 1, 1, 1).unwrap();
++    let pool = KvBlockPool::new(cfg, cfg.logical_bytes()).unwrap();
++    let barrier = Arc::new(Barrier::new(3));
++    let threads = (0..2)
++        .map(|_| {
++            let pool = pool.clone();
++            let barrier = Arc::clone(&barrier);
++            std::thread::spawn(move || {
++                let mut layers = [
++                    pool.new_cache(4, 0, 4).unwrap(),
++                    pool.new_cache(4, 0, 4).unwrap(),
++                ];
++                let lease = pool.reserve_layers(&mut layers, 1).unwrap();
++                barrier.wait();
++                barrier.wait();
++                drop(lease);
++                assert!(layers.iter().all(BlockKvCache::is_empty));
++            })
++        })
++        .collect::<Vec<_>>();
++    barrier.wait();
++    assert_eq!(pool.stats().unwrap().reserved_blocks, 4);
++    assert_eq!(pool.stats().unwrap().free_blocks, 0);
++    barrier.wait();
++    for t in threads {
++        t.join().unwrap();
++    }
++    assert_eq!(pool.stats().unwrap().reserved_blocks, 0);
++    assert_eq!(pool.stats().unwrap().free_blocks, 4);
++}
+--- a/crates/rci-bench/examples/prefill-model.rs
++++ b/crates/rci-bench/examples/prefill-model.rs
+@@ -39,9 +39,10 @@
+             .take(tokens)
+             .collect();
+         let mut reference = None::<Vec<f32>>;
+-        for (backend, name) in [
+-            (AttentionBackend::Reference, "reference"),
+-            (AttentionBackend::Online, "online"),
++        for (backend, name, block_tokens) in [
++            (AttentionBackend::Reference, "reference", None),
++            (AttentionBackend::Online, "online", None),
++            (AttentionBackend::Online, "online-blocks16", Some(16)),
+         ] {
+             for chunk in [tokens, 16] {
+                 // Avoid duplicate full/chunk cases at 16 tokens.
+@@ -64,11 +65,19 @@
+                 )?;
+                 let vocabulary = loaded.weights.config().vocabulary;
+                 let weight_payload = loaded.weights.retained_payload_bytes();
+-                let mut decoder = IncrementalDecoder::new_with_attention(
+-                    loaded.weights,
+-                    256 * 1024 * 1024,
+-                    backend,
+-                )?;
++                let mut decoder = if let Some(block_tokens) = block_tokens {
++                    IncrementalDecoder::new_with_blocks(
++                        loaded.weights,
++                        256 * 1024 * 1024,
++                        block_tokens,
++                    )?
++                } else {
++                    IncrementalDecoder::new_with_attention(
++                        loaded.weights,
++                        256 * 1024 * 1024,
++                        backend,
++                    )?
++                };
+                 let persistent = decoder.retained_payload_bytes();
+                 let preflight = decoder.prefill_chunked(&prompt, chunk)?;
+                 let logits = preflight.last.logits.as_slice();
+@@ -87,7 +96,7 @@
+                 let mut samples = Vec::new();
+                 let mut checksum = 0.;
+                 for iteration in 0..12 {
+-                    decoder.reset();
++                    decoder.reset()?;
+                     let begin = Instant::now();
+                     let output = decoder.prefill_chunked(black_box(&prompt), chunk)?;
+                     let elapsed = u64::try_from(begin.elapsed().as_nanos())?;
+@@ -103,7 +112,7 @@
+                 let mut sorted = samples.clone();
+                 sorted.sort_unstable();
+                 let median = (sorted[4] as f64 + sorted[5] as f64) / 2.;
+-                cases.push(serde_json::json!({"tokens":tokens,"prompt":prompt,"attention":name,"chunk_tokens":chunk,"chunks":chunks,
++                cases.push(serde_json::json!({"tokens":tokens,"prompt":prompt,"attention":name,"block_tokens":block_tokens,"chunk_tokens":chunk,"chunks":chunks,
+                     "weight_payload_bytes":weight_payload,"persistent_payload_bytes":persistent,"max_step_payload_bytes":peak,
+                     "measured_ns":samples,"median_ns":median,"tokens_per_second":tokens as f64*1e9/median,
+                     "last_logits":row,"last_logits_checksum":checksum,"max_last_logits_error_to_full_reference":max_error}));
+@@ -116,7 +125,7 @@
+         "unix_timestamp_seconds":SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs(),
+         "model_sha256":model_sha256,"build":BuildInfo::capture(),"environment":Environment::capture(),"hardware":HardwareInfo::detect(),
+         "warmup_runs_per_case":2,"measured_runs_per_case":10,
+-        "timing_scope":"Single-thread decoder prefill including input validation, temporary allocation, prefix copies, kernels, cache commit and final output construction. Excludes model loading, decoder construction, cache reset, preflight/reference verification, checksum and output drop. Returns only final-chunk logits; full prefill computes all prompt logits. Fixed case order, no affinity.",
++        "timing_scope":"Single-thread decoder prefill including input validation, temporary/lease metadata allocation, prefix copies for contiguous backends, kernels, all-layer cache commit and final output construction. Block-backed online attention reads committed blocks and staged K/V directly. Excludes model loading, decoder construction, cache reset, preflight/reference verification, checksum and output drop. Returns only final-chunk logits; full prefill computes all prompt logits. Fixed case order, no affinity.",
+         "payload_scope":"Owned weight/cache capacities plus maximum conservative cumulative per-step temporary payload; excludes metadata, allocator overhead and OS RSS.",
+         "prompt_scope":"Synthetic repeated token-ID workload, BOS 1 then a repeated 16-ID sequence; no tokenizer or language-quality measurement.","cases":cases}))?
+     );
+--- a/crates/rci-runtime/examples/incremental-transformer.rs
++++ b/crates/rci-runtime/examples/incremental-transformer.rs
+@@ -46,7 +46,7 @@
+         decoder.len(),
+         decoder.retained_payload_bytes()
+     );
+-    decoder.reset();
++    decoder.reset()?;
+     assert!(decoder.is_empty());
+     let mut generation = GreedyGenerator::new(
+         &mut decoder,
+--- a/crates/rci-runtime/examples/llama-generate.rs
++++ b/crates/rci-runtime/examples/llama-generate.rs
+@@ -7,7 +7,7 @@
+ fn main() -> Result<(), Box<dyn std::error::Error>> {
+     let args: Vec<_> = std::env::args_os().skip(1).collect();
+     if !(2..=7).contains(&args.len()) {
+-        return Err("usage: llama-generate MODEL.gguf TOKEN_IDS_CSV [MAX_NEW=16] [CONTEXT=128] [BUDGET_MIB=256] [ATTENTION=reference|online] [CHUNK_TOKENS=prompt_length]".into());
++        return Err("usage: llama-generate MODEL.gguf TOKEN_IDS_CSV [MAX_NEW=16] [CONTEXT=128] [BUDGET_MIB=256] [ATTENTION=reference|online|blocks16] [CHUNK_TOKENS=prompt_length]".into());
+     }
+     let prompt: Vec<u32> = args[1]
+         .to_str()
+@@ -46,17 +46,26 @@
+     let attention = match attention_name {
+         "reference" => AttentionBackend::Reference,
+         "online" => AttentionBackend::Online,
+-        _ => return Err("attention must be reference or online".into()),
++        "blocks16" => AttentionBackend::Online,
++        _ => return Err("attention must be reference, online or blocks16".into()),
+     };
+-    let mut decoder = IncrementalDecoder::new_with_attention(loaded.weights, budget, attention)?;
++    let mut decoder = if attention_name == "blocks16" {
++        IncrementalDecoder::new_with_blocks(loaded.weights, budget, 16)?
++    } else {
++        IncrementalDecoder::new_with_attention(loaded.weights, budget, attention)?
++    };
+     let chunk_tokens = parse(6, prompt.len())?;
+     let prefill = decoder.prefill_chunked(&prompt, chunk_tokens)?;
++    println!(
++        "block_attention_operations_in_last_chunk: {}",
++        prefill.last.block_attention_reports.len()
++    );
+     println!(
+         "prefill_last_logits: {:?}",
+         &prefill.last.logits.as_slice()[prefill.last.logits.as_slice().len() - vocabulary..]
+     );
+     drop(prefill);
+-    decoder.reset();
++    decoder.reset()?;
+     let mut generator = GreedyGenerator::new_chunked(
+         &mut decoder,
+         &prompt,
+--- a/crates/rci-runtime/src/decoder.rs
++++ b/crates/rci-runtime/src/decoder.rs
+@@ -3,6 +3,9 @@
+ use crate::cancellation::CancellationToken;
+ use rci_attention::{
+     CausalConfig,
++    blocks::{
++        BlockAppend, BlockCacheError, BlockKvCache, KvBlockConfig, KvBlockPool, KvBlockStats,
++    },
+     cache::{CacheError, KvCache, KvCacheConfig},
+ };
+ use rci_kernels::{
+@@ -27,6 +30,7 @@
+     Kernel(KernelError),
+     Cache(CacheError),
+     Quant(QuantError),
++    BlockCache(BlockCacheError),
+ }
+ impl std::fmt::Display for DecoderError {
+     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+@@ -48,6 +52,7 @@
+             Self::Kernel(e) => write!(f, "decoder kernel: {e}"),
+             Self::Cache(e) => write!(f, "decoder cache: {e}"),
+             Self::Quant(e) => write!(f, "decoder compressed weight: {e}"),
++            Self::BlockCache(e) => write!(f, "decoder block cache: {e}"),
+         }
+     }
+ }
+@@ -58,6 +63,7 @@
+             Self::Kernel(e) => Some(e),
+             Self::Cache(e) => Some(e),
+             Self::Quant(e) => Some(e),
++            Self::BlockCache(e) => Some(e),
+             _ => None,
+         }
+     }
+@@ -80,6 +86,11 @@
+ impl From<QuantError> for DecoderError {
+     fn from(e: QuantError) -> Self {
+         Self::Quant(e)
++    }
++}
++impl From<BlockCacheError> for DecoderError {
++    fn from(e: BlockCacheError) -> Self {
++        Self::BlockCache(e)
+     }
+ }
+ 
+@@ -225,15 +236,21 @@
+ /// One sequence, owning immutable weights and fixed-capacity caches. step()
+ /// stages every layer's K/V and commits only after finite final logits and all
+ /// append checks succeed. Any returned error preserves previous length/cache.
+-/// No pool integration, stochastic sampling or shared-weight accounting.
++/// Optional shared block storage uses all-layer leases and direct staged online
++/// attention. No worker-pool hosting, stochastic sampling or shared weights.
+ pub struct IncrementalDecoder {
+     weights: DecoderWeights,
+     caches: Vec<KvCache>,
++    blocks: Option<BlockState>,
+     len: usize,
+     persistent_bytes: u64,
+     max_bytes: u64,
+     registry: KernelRegistry,
+     attention: AttentionBackend,
++}
++struct BlockState {
++    pool: KvBlockPool,
++    caches: Vec<BlockKvCache>,
+ }
+ /// Explicit opt-in; the reference backend remains the compatibility default.
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+@@ -248,8 +265,18 @@
+     pub reports: Vec<SelectionReport>,
+     /// Direct scalar compressed operations, outside the FP32 kernel registry.
+     pub quantized_reports: Vec<QuantizedReport>,
++    /// Direct block/staged online attention, outside the tensor-view registry.
++    pub block_attention_reports: Vec<BlockAttentionReport>,
+     pub start_position: usize,
+     pub conservative_payload_bytes: u64,
++}
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub struct BlockAttentionReport {
++    pub query_tokens: usize,
++    pub key_tokens: usize,
++    pub query_heads: usize,
++    pub kv_heads: usize,
++    pub head_width: usize,
+ }
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ pub enum QuantizedOperation {
+@@ -303,6 +330,7 @@
+         Ok(Self {
+             weights,
+             caches,
++            blocks: None,
+             len: 0,
+             persistent_bytes: bytes,
+             max_bytes,
+@@ -310,6 +338,73 @@
+             attention,
+         })
+     }
++    /// Explicit block-backed online attention with a private slab covering all
++    /// layers at full context. Actual slab capacity is charged to this decoder.
++    pub fn new_with_blocks(
++        weights: DecoderWeights,
++        max_bytes: u64,
++        block_tokens: usize,
++    ) -> Result<Self, DecoderError> {
++        if block_tokens == 0 {
++            return Err(DecoderError::InvalidConfig);
++        }
++        let cfg = weights.config;
++        let blocks = (cfg.context as usize)
++            .div_ceil(block_tokens)
++            .checked_mul(cfg.layers)
++            .ok_or(DecoderError::InvalidConfig)?;
++        let config = KvBlockConfig::new(
++            blocks,
++            block_tokens,
++            cfg.kv_heads,
++            cfg.head_width,
++            cfg.head_width,
++        )?;
++        let budget = max_bytes
++            .checked_sub(weights.bytes)
++            .ok_or(DecoderError::BudgetExceeded)?;
++        let pool = KvBlockPool::new(config, budget)?;
++        Self::new_with_block_pool(weights, max_bytes, pool)
++    }
++    /// Shared slab admission is enforced by all-layer leases at each step.
++    /// This decoder conservatively charges the *whole* slab plus its own weights;
++    /// callers must not sum decoder budgets as distinct shared allocations.
++    pub fn new_with_block_pool(
++        weights: DecoderWeights,
++        max_bytes: u64,
++        pool: KvBlockPool,
++    ) -> Result<Self, DecoderError> {
++        let cfg = weights.config;
++        let config = pool.config();
++        if config.heads() != cfg.kv_heads
++            || config.key_width() != cfg.head_width
++            || config.value_width() != cfg.head_width
++        {
++            return Err(DecoderError::InvalidConfig);
++        }
++        let bytes = weights
++            .bytes
++            .checked_add(pool.stats()?.retained_payload_bytes)
++            .filter(|&n| n <= max_bytes)
++            .ok_or(DecoderError::BudgetExceeded)?;
++        let mut caches = Vec::new();
++        caches
++            .try_reserve_exact(cfg.layers)
++            .map_err(|_| TensorError::AllocationFailed)?;
++        for _ in 0..cfg.layers {
++            caches.push(pool.new_cache(cfg.context as usize, 0, cfg.context)?);
++        }
++        Ok(Self {
++            weights,
++            caches: Vec::new(),
++            blocks: Some(BlockState { pool, caches }),
++            len: 0,
++            persistent_bytes: bytes,
++            max_bytes,
++            registry: KernelRegistry::new(),
++            attention: AttentionBackend::Online,
++        })
++    }
+     pub fn config(&self) -> DecoderConfig {
+         self.weights.config
+     }
+@@ -323,14 +418,29 @@
+         self.persistent_bytes
+     }
+     pub fn layer_cache_len(&self, layer: usize) -> Option<usize> {
+-        self.caches.get(layer).map(KvCache::len)
+-    }
+-    /// Clear sequence payload while preserving weights and allocated cache capacity.
+-    pub fn reset(&mut self) {
++        match &self.blocks {
++            Some(blocks) => blocks.caches.get(layer).map(BlockKvCache::len),
++            None => self.caches.get(layer).map(KvCache::len),
++        }
++    }
++    pub fn block_cache_stats(&self) -> Result<Option<KvBlockStats>, DecoderError> {
++        self.blocks
++            .as_ref()
++            .map(|b| b.pool.stats().map_err(DecoderError::from))
++            .transpose()
++    }
++    /// Clear sequence payload while preserving weights and slab allocation.
++    /// Block caches return their blocks for reuse. A poisoned block pool returns
++    /// an error without resetting any layer or changing the sequence length.
++    pub fn reset(&mut self) -> Result<(), DecoderError> {
++        if let Some(blocks) = &mut self.blocks {
++            blocks.pool.reset_layers(&mut blocks.caches)?;
++        }
+         for cache in &mut self.caches {
+             cache.reset();
+         }
+         self.len = 0;
++        Ok(())
+     }
+     pub(crate) fn validate_chunk(&self, ids: &[u32]) -> Result<usize, DecoderError> {
+         let cfg = self.weights.config;
+@@ -380,6 +490,12 @@
+         let cfg = self.weights.config;
+         let (width, kv) = cfg.widths()?;
+         let tokens = ids.len();
++        let pool = self.blocks.as_ref().map(|b| b.pool.clone());
++        let reservation = match (&pool, &mut self.blocks) {
++            (Some(pool), Some(blocks)) => Some(pool.reserve_layers(&mut blocks.caches, tokens)?),
++            _ => None,
++        };
++        let mut block_attention_reports = Vec::new();
+         let mut run = Run {
+             registry: &self.registry,
+             bytes: self.persistent_bytes,
+@@ -429,39 +545,62 @@
+             let v = run.reshape(&v, &[tokens, cfg.kv_heads, cfg.head_width])?;
+             let q = run.rope(&q, cfg.rope, self.len as u32)?;
+             let k = run.rope(&k, cfg.rope, self.len as u32)?;
+-            let full_k = run.concatenate(&self.caches[layer].keys(), &k, end)?;
+-            let full_v = run.concatenate(&self.caches[layer].values(), &v, end)?;
+             let mut attended = run.allocate(&[tokens, cfg.heads, cfg.head_width])?;
+-            let config = CausalConfig::new(
+-                1. / (cfg.head_width as f32).sqrt(),
+-                self.len as u32,
+-                0,
+-                cfg.context,
+-            )
+-            .map_err(KernelError::from)?;
+-            let qv = q.view();
+-            let kv = full_k.view();
+-            let vv = full_v.view();
+-            let mut ov = attended.view_mut();
+-            let request = match self.attention {
+-                AttentionBackend::Reference => Request::CausalAttention {
+-                    q: &qv,
+-                    k: &kv,
+-                    v: &vv,
+-                    config,
+-                    workspace: scratch.as_mut_slice(),
+-                    out: &mut ov,
+-                },
+-                AttentionBackend::Online => Request::OnlineAttention {
+-                    q: &qv,
+-                    k: &kv,
+-                    v: &vv,
+-                    config,
+-                    workspace: scratch.as_mut_slice(),
+-                    out: &mut ov,
+-                },
+-            };
+-            run.dispatch(request)?;
++            if let Some(reservation) = &reservation {
++                run.check_cancelled()?;
++                reservation.caches()[layer].attend_staged(
++                    &q.view(),
++                    self.len as u32,
++                    1. / (cfg.head_width as f32).sqrt(),
++                    &BlockAppend {
++                        position: self.len as u32,
++                        keys: k.view(),
++                        values: v.view(),
++                    },
++                    scratch.as_mut_slice(),
++                    &mut attended.view_mut(),
++                )?;
++                block_attention_reports.push(BlockAttentionReport {
++                    query_tokens: tokens,
++                    key_tokens: end,
++                    query_heads: cfg.heads,
++                    kv_heads: cfg.kv_heads,
++                    head_width: cfg.head_width,
++                });
++            } else {
++                let full_k = run.concatenate(&self.caches[layer].keys(), &k, end)?;
++                let full_v = run.concatenate(&self.caches[layer].values(), &v, end)?;
++                let config = CausalConfig::new(
++                    1. / (cfg.head_width as f32).sqrt(),
++                    self.len as u32,
++                    0,
++                    cfg.context,
++                )
++                .map_err(KernelError::from)?;
++                let qv = q.view();
++                let kv = full_k.view();
++                let vv = full_v.view();
++                let mut ov = attended.view_mut();
++                let request = match self.attention {
++                    AttentionBackend::Reference => Request::CausalAttention {
++                        q: &qv,
++                        k: &kv,
++                        v: &vv,
++                        config,
++                        workspace: scratch.as_mut_slice(),
++                        out: &mut ov,
++                    },
++                    AttentionBackend::Online => Request::OnlineAttention {
++                        q: &qv,
++                        k: &kv,
++                        v: &vv,
++                        config,
++                        workspace: scratch.as_mut_slice(),
++                        out: &mut ov,
++                    },
++                };
++                run.dispatch(request)?;
++            }
+             let merged = run.reshape(&attended, &[tokens, width])?;
+             let projected = run.gemm(&merged, &weights[w + 4], &[tokens, width])?;
+             let attention_residual = run.add(&residual, &projected)?;
+@@ -496,10 +635,23 @@
+         }
+         // No cancellation checks after this boundary: commit all layers or none.
+         run.check_cancelled()?;
+-        for (cache, (k, v)) in self.caches.iter_mut().zip(&staged) {
+-            cache
+-                .append(self.len as u32, &k.view(), &v.view())
+-                .expect("all staged cache appends validated before commit");
++        if let Some(reservation) = reservation {
++            let mut chunks = Vec::new();
++            chunks
++                .try_reserve_exact(staged.len())
++                .map_err(|_| TensorError::AllocationFailed)?;
++            chunks.extend(staged.iter().map(|(k, v)| BlockAppend {
++                position: self.len as u32,
++                keys: k.view(),
++                values: v.view(),
++            }));
++            reservation.commit(&chunks)?;
++        } else {
++            for (cache, (k, v)) in self.caches.iter_mut().zip(&staged) {
++                cache
++                    .append(self.len as u32, &k.view(), &v.view())
++                    .expect("all staged cache appends validated before commit");
++            }
+         }
+         let start_position = self.len;
+         self.len = end;
+@@ -507,6 +659,7 @@
+             logits,
+             reports: run.reports,
+             quantized_reports: run.quantized_reports,
++            block_attention_reports,
+             start_position,
+             conservative_payload_bytes: run.bytes,
+         })
+@@ -668,6 +821,9 @@
+ mod cancellation_tests {
+     use super::*;
+     fn decoder(backend: AttentionBackend) -> IncrementalDecoder {
++        decoder_with_storage(backend, false)
++    }
++    fn decoder_with_storage(backend: AttentionBackend, blocked: bool) -> IncrementalDecoder {
+         let config = DecoderConfig {
+             vocabulary: 3,
+             heads: 2,
+@@ -711,14 +867,29 @@
+                 OwnedTensor::from_vec(shape, data, 1 << 20).unwrap()
+             })
+             .collect();
+-        IncrementalDecoder::new_with_attention(
+-            DecoderWeights::new(config, tensors, 1 << 20).unwrap(),
+-            1 << 20,
+-            backend,
+-        )
+-        .unwrap()
++        let weights = DecoderWeights::new(config, tensors, 1 << 20).unwrap();
++        if blocked {
++            IncrementalDecoder::new_with_blocks(weights, 1 << 20, 2).unwrap()
++        } else {
++            IncrementalDecoder::new_with_attention(weights, 1 << 20, backend).unwrap()
++        }
+     }
+     fn snapshot(state: &IncrementalDecoder) -> Vec<Vec<f32>> {
++        if let Some(blocks) = &state.blocks {
++            let cfg = state.config();
++            return blocks
++                .caches
++                .iter()
++                .flat_map(|c| {
++                    let shape = TensorShape::new(&[c.len(), cfg.kv_heads, cfg.head_width]).unwrap();
++                    let mut k = OwnedTensor::filled(shape.clone(), 0f32, 1 << 20).unwrap();
++                    let mut v = OwnedTensor::filled(shape, 0f32, 1 << 20).unwrap();
++                    c.copy_committed(&mut k.view_mut(), &mut v.view_mut())
++                        .unwrap();
++                    [k.as_slice().to_vec(), v.as_slice().to_vec()]
++                })
++                .collect();
++        }
+         state
+             .caches
+             .iter()
+@@ -732,8 +903,12 @@
+     }
+     #[test]
+     fn every_decoder_checkpoint_including_precommit_preserves_all_caches_and_allows_retry() {
+-        for backend in [AttentionBackend::Reference, AttentionBackend::Online] {
+-            let mut probe = decoder(backend);
++        for (backend, blocked) in [
++            (AttentionBackend::Reference, false),
++            (AttentionBackend::Online, false),
++            (AttentionBackend::Online, true),
++        ] {
++            let mut probe = decoder_with_storage(backend, blocked);
+             probe.step(&[1]).unwrap();
+             let mut count = 0;
+             let expected = probe
+@@ -745,10 +920,11 @@
+             assert!(count > 50);
+             let expected_caches = snapshot(&probe);
+             for stop in 1..=count {
+-                let mut state = decoder(backend);
++                let mut state = decoder_with_storage(backend, blocked);
+                 state.step(&[1]).unwrap();
+                 let before = snapshot(&state);
+                 let retained = state.retained_payload_bytes();
++                let stats = state.block_cache_stats().unwrap();
+                 let mut checks = 0;
+                 let error = state
+                     .step_controlled(&[2, 0], &mut || {
+@@ -761,11 +937,33 @@
+                 assert_eq!(state.len(), 1);
+                 assert_eq!(state.retained_payload_bytes(), retained);
+                 assert_eq!(snapshot(&state), before);
++                assert_eq!(state.block_cache_stats().unwrap(), stats);
+                 let retried = state.step(&[2, 0]).unwrap();
+                 assert_eq!(retried.logits.as_slice(), expected.logits.as_slice());
+                 assert_eq!(snapshot(&state), expected_caches);
+             }
+         }
++    }
++    #[test]
++    fn late_temporary_budget_failure_returns_all_layer_block_leases_and_allows_retry() {
++        let mut oracle = decoder_with_storage(AttentionBackend::Online, true);
++        oracle.step(&[1]).unwrap();
++        let expected = oracle.step(&[2, 0]).unwrap();
++        let mut state = decoder_with_storage(AttentionBackend::Online, true);
++        state.step(&[1]).unwrap();
++        let before = snapshot(&state);
++        let stats = state.block_cache_stats().unwrap();
++        state.max_bytes = expected.conservative_payload_bytes - 1;
++        assert!(state.step(&[2, 0]).is_err());
++        assert_eq!(state.len(), 1);
++        assert_eq!(snapshot(&state), before);
++        assert_eq!(state.block_cache_stats().unwrap(), stats);
++        state.max_bytes = 1 << 20;
++        assert_eq!(
++            state.step(&[2, 0]).unwrap().logits.as_slice(),
++            expected.logits.as_slice()
++        );
++        assert_eq!(snapshot(&state), snapshot(&oracle));
+     }
+     #[test]
+     fn cancellation_during_later_prefill_chunk_reports_committed_prefix_and_suffix_retry() {
+--- /dev/null
++++ b/crates/rci-runtime/tests/blocked_decoder.rs
+@@ -0,0 +1,194 @@
++#[path = "../examples/support/transformer.rs"]
++#[allow(dead_code)]
++mod transformer;
++use rci_attention::blocks::{BlockCacheError, KvBlockConfig, KvBlockPool};
++use rci_runtime::{
++    RopeConfig, RopeLayout,
++    cancellation::CancellationToken,
++    decoder::{AttentionBackend, DecoderConfig, DecoderError, DecoderWeights, IncrementalDecoder},
++    generation::{GenerationConfig, GreedyGenerator},
++};
++const BUDGET: u64 = 8 * 1024 * 1024;
++fn config(heads: usize, kv_heads: usize, layers: usize, context: u32) -> DecoderConfig {
++    DecoderConfig {
++        vocabulary: 7,
++        heads,
++        kv_heads,
++        head_width: 2,
++        hidden_width: heads * 2 + 3,
++        layers,
++        context,
++        epsilon: 1e-5,
++        rope: RopeConfig::new(2, 10000., 1., context, RopeLayout::SplitHalf).unwrap(),
++    }
++}
++fn weights(cfg: DecoderConfig) -> DecoderWeights {
++    let f = transformer::fixture(
++        cfg.heads,
++        cfg.kv_heads,
++        cfg.head_width,
++        cfg.hidden_width,
++        cfg.layers,
++        vec![1],
++    )
++    .unwrap();
++    DecoderWeights::new(cfg, f.inputs, BUDGET).unwrap()
++}
++fn online(cfg: DecoderConfig) -> IncrementalDecoder {
++    IncrementalDecoder::new_with_attention(weights(cfg), BUDGET, AttentionBackend::Online).unwrap()
++}
++
++#[test]
++fn block_decoder_matches_contiguous_logits_reports_and_reduces_prefix_payload() {
++    for (heads, kv_heads) in [(1, 1), (4, 4), (4, 2), (4, 1)] {
++        for layers in [1, 3] {
++            let cfg = config(heads, kv_heads, layers, 32);
++            for block_tokens in [1, 3, 16] {
++                for chunks in [vec![5], vec![1; 5], vec![2, 3]] {
++                    let mut a =
++                        IncrementalDecoder::new_with_blocks(weights(cfg), BUDGET, block_tokens)
++                            .unwrap();
++                    let mut b = online(cfg);
++                    let ids = [1, 4, 2, 6, 0];
++                    let mut offset = 0;
++                    for count in chunks {
++                        let out = a.step(&ids[offset..offset + count]).unwrap();
++                        let expected = b.step(&ids[offset..offset + count]).unwrap();
++                        assert_eq!(out.logits.as_slice(), expected.logits.as_slice());
++                        assert_eq!(out.block_attention_reports.len(), layers);
++                        assert_eq!(
++                            out.reports.len() + out.block_attention_reports.len(),
++                            expected.reports.len()
++                        );
++                        offset += count;
++                        for report in out.block_attention_reports {
++                            assert_eq!(
++                                (
++                                    report.query_tokens,
++                                    report.key_tokens,
++                                    report.query_heads,
++                                    report.kv_heads,
++                                    report.head_width
++                                ),
++                                (count, offset, heads, kv_heads, 2)
++                            );
++                        }
++                        let actual_temp =
++                            out.conservative_payload_bytes - a.retained_payload_bytes();
++                        let expected_temp =
++                            expected.conservative_payload_bytes - b.retained_payload_bytes();
++                        assert_eq!(
++                            expected_temp - actual_temp,
++                            (2 * offset * kv_heads * 2 * 4 * layers) as u64
++                        );
++                        let stats = a.block_cache_stats().unwrap().unwrap();
++                        assert_eq!(stats.used_blocks, offset.div_ceil(block_tokens) * layers);
++                        assert_eq!(stats.reserved_blocks, 0);
++                        assert_eq!(a.layer_cache_len(layers), None);
++                    }
++                    let persistent = a.retained_payload_bytes();
++                    a.reset().unwrap();
++                    b.reset().unwrap();
++                    assert_eq!(a.block_cache_stats().unwrap().unwrap().used_blocks, 0);
++                    assert_eq!(a.retained_payload_bytes(), persistent);
++                    assert_eq!(
++                        a.step(&ids).unwrap().logits.as_slice(),
++                        b.step(&ids).unwrap().logits.as_slice()
++                    );
++                }
++            }
++        }
++    }
++}
++
++#[test]
++fn shared_pool_exhaustion_preserves_both_decoders_and_other_reset_enables_retry() {
++    let cfg = config(2, 1, 2, 32);
++    let pc = KvBlockConfig::new(16, 2, 1, 2, 2).unwrap();
++    let pool = KvBlockPool::new(pc, pc.logical_bytes()).unwrap();
++    let mut a =
++        IncrementalDecoder::new_with_block_pool(weights(cfg), BUDGET, pool.clone()).unwrap();
++    let mut b =
++        IncrementalDecoder::new_with_block_pool(weights(cfg), BUDGET, pool.clone()).unwrap();
++    let mut expected = online(cfg);
++    let prompt = [1, 4, 2, 6, 0, 1, 4, 2];
++    assert_eq!(
++        a.step(&prompt).unwrap().logits.as_slice(),
++        expected.step(&prompt).unwrap().logits.as_slice()
++    );
++    b.step(&[6; 8]).unwrap();
++    let before = pool.stats().unwrap();
++    assert_eq!(before.free_blocks, 0);
++    assert!(matches!(
++        a.step(&[1]),
++        Err(DecoderError::BlockCache(BlockCacheError::Exhausted {
++            needed: 2,
++            available: 0
++        }))
++    ));
++    assert_eq!(pool.stats().unwrap(), before);
++    assert_eq!((a.len(), b.len()), (8, 8));
++    for layer in 0..2 {
++        assert_eq!(a.layer_cache_len(layer), Some(8));
++        assert_eq!(b.layer_cache_len(layer), Some(8));
++    }
++    let token = CancellationToken::new();
++    token.cancel();
++    assert!(matches!(
++        a.step_cancellable(&[1], &token),
++        Err(DecoderError::Cancelled)
++    ));
++    assert_eq!(pool.stats().unwrap(), before);
++    b.reset().unwrap();
++    assert_eq!(
++        a.step(&[1]).unwrap().logits.as_slice(),
++        expected.step(&[1]).unwrap().logits.as_slice()
++    );
++    assert_eq!(pool.stats().unwrap().reserved_blocks, 0);
++    drop(a);
++    assert_eq!(pool.stats().unwrap().free_blocks, 16);
++    b.step(&prompt).unwrap();
++}
++
++#[test]
++fn long_chunked_prefill_generation_and_constructor_admission_are_explicit() {
++    let cfg = config(4, 1, 2, 128);
++    assert!(IncrementalDecoder::new_with_blocks(weights(cfg), BUDGET, 0).is_err());
++    assert!(IncrementalDecoder::new_with_blocks(weights(cfg), 1, 16).is_err());
++    let pc = KvBlockConfig::new(16, 16, 2, 2, 2).unwrap();
++    let pool = KvBlockPool::new(pc, pc.logical_bytes()).unwrap();
++    assert!(matches!(
++        IncrementalDecoder::new_with_block_pool(weights(cfg), BUDGET, pool),
++        Err(DecoderError::InvalidConfig)
++    ));
++    let mut a = IncrementalDecoder::new_with_blocks(weights(cfg), BUDGET, 3).unwrap();
++    let mut b = online(cfg);
++    let ids = (0..97).map(|i| (i % 7) as u32).collect::<Vec<_>>();
++    let actual = a.prefill_chunked(&ids, 17).unwrap();
++    let expected = b.prefill_chunked(&ids, 17).unwrap();
++    assert_eq!(
++        actual.last.logits.as_slice(),
++        expected.last.logits.as_slice()
++    );
++    assert_eq!(actual.chunks, 6);
++    assert_eq!(a.len(), 97);
++    let before = a.block_cache_stats().unwrap();
++    assert!(a.prefill_chunked(&[1, 7], 1).is_err());
++    assert_eq!(a.block_cache_stats().unwrap(), before);
++    a.reset().unwrap();
++    b.reset().unwrap();
++    let gc = GenerationConfig {
++        max_new_tokens: 12,
++        stop_token: None,
++    };
++    let mut ga = GreedyGenerator::new_chunked(&mut a, &ids, gc, 17).unwrap();
++    let mut gb = GreedyGenerator::new_chunked(&mut b, &ids, gc, 17).unwrap();
++    let token = CancellationToken::new();
++    token.cancel();
++    assert!(ga.next_token_cancellable(&token).is_err());
++    for _ in 0..13 {
++        assert_eq!(ga.next_token().unwrap(), gb.next_token().unwrap());
++    }
++    assert_eq!(ga.cached_tokens(), 109);
++    assert_eq!(ga.stop_reason(), gb.stop_reason());
++}
+--- a/crates/rci-runtime/tests/generation.rs
++++ b/crates/rci-runtime/tests/generation.rs
+@@ -116,7 +116,7 @@
+     assert_eq!(generation.stop_reason(), Some(StopReason::ContextFull));
+     assert_eq!(generation.next_token().unwrap(), None);
+     drop(generation);
+-    state.reset();
++    state.reset().unwrap();
+     let mut generation = GreedyGenerator::new(&mut state, &[1], options(0, None)).unwrap();
+     assert_eq!(generation.stop_reason(), Some(StopReason::TokenLimit));
+     assert_eq!(generation.next_token().unwrap(), None);
+--- a/crates/rci-runtime/tests/incremental_decoder.rs
++++ b/crates/rci-runtime/tests/incremental_decoder.rs
+@@ -75,7 +75,7 @@
+                         }
+                         assert_eq!(state.retained_payload_bytes(), retained);
+                     }
+-                    state.reset();
++                    state.reset().unwrap();
+                     assert!(state.is_empty());
+                     for layer in 0..layers {
+                         assert_eq!(state.layer_cache_len(layer), Some(0));
+@@ -227,7 +227,7 @@
+             }
+             assert!(online.step(&[7]).is_err());
+             assert_eq!(online.len(), 97);
+-            online.reset();
++            online.reset().unwrap();
+             assert!(online.is_empty());
+             assert!(online.step(&[1]).is_ok());
+         }
+--- a/crates/rci-runtime/tests/llama_checkpoint.rs
++++ b/crates/rci-runtime/tests/llama_checkpoint.rs
+@@ -30,7 +30,11 @@
+         ),
+     ];
+     for chunk_tokens in [1, 2, 16] {
+-        for backend in [AttentionBackend::Reference, AttentionBackend::Online] {
++        for (backend, blocked) in [
++            (AttentionBackend::Reference, false),
++            (AttentionBackend::Online, false),
++            (AttentionBackend::Online, true),
++        ] {
+             for &(prompt, expected) in cases {
+                 let mut reader = std::io::BufReader::new(std::fs::File::open(&path).unwrap());
+                 let loaded = load_llama_f32(
+@@ -43,11 +47,15 @@
+                 .unwrap();
+                 assert_eq!(loaded.weights.config().layers, 5);
+                 assert_eq!(loaded.weights.config().vocabulary, 512);
+-                let mut decoder = IncrementalDecoder::new_with_attention(
+-                    loaded.weights,
+-                    256 * 1024 * 1024,
+-                    backend,
+-                )
++                let mut decoder = if blocked {
++                    IncrementalDecoder::new_with_blocks(loaded.weights, 256 * 1024 * 1024, 3)
++                } else {
++                    IncrementalDecoder::new_with_attention(
++                        loaded.weights,
++                        256 * 1024 * 1024,
++                        backend,
++                    )
++                }
+                 .unwrap();
+                 let mut generation = GreedyGenerator::new_chunked(
+                     &mut decoder,
+--- a/crates/rci-runtime/tests/prefill.rs
++++ b/crates/rci-runtime/tests/prefill.rs
+@@ -63,7 +63,7 @@
+             assert_eq!(state.len(), 67);
+             assert_eq!(state.layer_cache_len(1), Some(67));
+             drop(output);
+-            state.reset();
++            state.reset().unwrap();
+             let options = GenerationConfig {
+                 max_new_tokens: 4,
+                 stop_token: None,
+--- a/crates/rci-runtime/tests/quantized_checkpoint.rs
++++ b/crates/rci-runtime/tests/quantized_checkpoint.rs
+@@ -66,7 +66,11 @@
+         ),
+     ];
+     for chunk_tokens in [1, 2, 16] {
+-        for backend in [AttentionBackend::Reference, AttentionBackend::Online] {
++        for (backend, blocked) in [
++            (AttentionBackend::Reference, false),
++            (AttentionBackend::Online, false),
++            (AttentionBackend::Online, true),
++        ] {
+             for (format, prompts) in cases {
+                 let path = root.join(format!("stories260K-{format}-f32down.gguf"));
+                 let mut reader = std::io::BufReader::new(std::fs::File::open(path).unwrap());
+@@ -84,14 +88,18 @@
+                     loaded.weights.retained_payload_bytes(),
+                     if *format == "Q4_0" { 356320 } else { 474848 }
+                 );
+-                let mut decoder = IncrementalDecoder::new_with_attention(
+-                    loaded.weights,
+-                    256 * 1024 * 1024,
+-                    backend,
+-                )
++                let mut decoder = if blocked {
++                    IncrementalDecoder::new_with_blocks(loaded.weights, 256 * 1024 * 1024, 3)
++                } else {
++                    IncrementalDecoder::new_with_attention(
++                        loaded.weights,
++                        256 * 1024 * 1024,
++                        backend,
++                    )
++                }
+                 .unwrap();
+                 for (prompt, expected) in *prompts {
+-                    decoder.reset();
++                    decoder.reset().unwrap();
+                     let mut generation = GreedyGenerator::new_chunked(
+                         &mut decoder,
+                         prompt,
+--- a/crates/rci-runtime/tests/quantized_decoder.rs
++++ b/crates/rci-runtime/tests/quantized_decoder.rs
+@@ -123,8 +123,8 @@
+                 assert!(actual.retained_payload_bytes() >= retained);
+                 assert!(actual.step(&[2, 7]).is_err());
+                 assert_eq!(actual.len(), 5);
+-                actual.reset();
+-                expected.reset();
++                actual.reset().unwrap();
++                expected.reset().unwrap();
+                 assert_eq!(
+                     actual.step(&ids).unwrap().logits.as_slice(),
+                     expected.step(&ids).unwrap().logits.as_slice()
+@@ -142,3 +142,36 @@
+         Err(DecoderError::BudgetExceeded)
+     ));
+ }
++
++#[test]
++fn compressed_weights_execute_with_block_staging_and_identify_both_direct_paths() {
++    for format in [QuantFormat::Q4_0, QuantFormat::Q8_0] {
++        for mixed in [false, true] {
++            let (compressed, expanded) = weights(format, mixed);
++            let mut actual = IncrementalDecoder::new_with_blocks(compressed, BUDGET, 3).unwrap();
++            let mut expected = IncrementalDecoder::new_with_attention(
++                expanded,
++                BUDGET,
++                rci_runtime::decoder::AttentionBackend::Online,
++            )
++            .unwrap();
++            for ids in [&[1, 4][..], &[2, 6, 0][..]] {
++                let a = actual.step(ids).unwrap();
++                let b = expected.step(ids).unwrap();
++                assert_eq!(
++                    a.reports.len() + a.quantized_reports.len() + a.block_attention_reports.len(),
++                    b.reports.len()
++                );
++                assert_eq!(a.block_attention_reports.len(), 2);
++                assert!(!a.quantized_reports.is_empty());
++                for (a, b) in a.logits.as_slice().iter().zip(b.logits.as_slice()) {
++                    assert!((a - b).abs() <= 3e-5 * (1. + b.abs()));
++                }
++            }
++            assert_eq!(
++                actual.block_cache_stats().unwrap().unwrap().reserved_blocks,
++                0
++            );
++        }
++    }
++}

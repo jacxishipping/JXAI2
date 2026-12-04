@@ -73,6 +73,7 @@ either. This is diagnostic/export functionality; attention does not call it.
 |---|---|
 | `pool.stats().retained_payload_bytes` | Actual K+V slab capacities, including all free blocks |
 | `pool.stats().{total_blocks,free_blocks,used_blocks}` | Shared block ownership counts at the locked observation |
+| `pool.stats().reserved_blocks` | In-flight all-layer leases, included in used blocks |
 | `cache.reserved_payload_bytes()` | Logical payload in this cache's blocks, including tail padding |
 | `cache.allocated_blocks()` | Blocks currently held by this cache |
 | `cache.len()/remaining()/next_position()` | Committed tokens, remaining configured capacity, exclusive absolute end |
@@ -93,13 +94,16 @@ it provides no parallel attention throughput claim, affinity or NUMA placement.
 Public operations reject a poisoned lock with a structured error. Drop recovers
 the guard only for cleanup; it does not make the poisoned pool usable again.
 
-The current `IncrementalDecoder` continues using the contiguous cache and its
-existing all-layer transaction. The new block cache is a one-layer API and does
-not provide an all-layer reservation/commit transaction or cancellation token.
-Hosting incremental decoders in the pool will need that transaction, shared
-weights and an execution policy that avoids serializing all requests on one
-attention lock. M6 remains open for that integration, affinity/NUMA and measured
-thread scaling/concurrent tail latency. No stable public API is claimed.
+`reserve_layers(caches,tokens)` now leases all additional blocks for a synchronized
+layer group. The guard exclusively borrows those caches, exposes immutable
+prefixes, and returns its blocks on drop/error. `commit(staged)` validates every
+layer before any write, then transfers all leases and commits under one lock.
+`attend_staged` reads a committed prefix followed by an uncommitted chunk without
+changing either. `reset_layers` clears a group under one lock. See the
+[block-backed decoder](BLOCK_DECODER.md) for runtime integration, cancellation,
+shared-pool admission, metrics and measured limits. Worker-pool decoder hosting,
+shared weights, affinity/NUMA and concurrent tail latency remain open. No stable
+public API is claimed.
 
 ## Verification
 
@@ -113,7 +117,9 @@ causal-reference tolerances, strided/broadcast inputs, padded outputs, maximum
 absolute positions, malformed inputs and insufficient scratch preserving
 outputs, exhaustion with an existing partial block, retry, reset/drop zeroing,
 poisoned-lock cleanup and four concurrent sequences repeatedly filling/resetting
-a shared pool. The module example is also a doctest. Existing contiguous and
+a shared pool. Additional transaction tests cover lease contention, concurrent
+reservations, drop/invalid-commit rollback and staged attention. The module and
+transaction examples are doctests. Existing contiguous and
 online-attention tests remain enabled.
 
 The shared online core also received a local before/after diagnostic using

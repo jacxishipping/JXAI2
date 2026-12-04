@@ -123,8 +123,8 @@ fn compressed_embeddings_and_all_projections_match_expanded_decoder_across_chunk
                 assert!(actual.retained_payload_bytes() >= retained);
                 assert!(actual.step(&[2, 7]).is_err());
                 assert_eq!(actual.len(), 5);
-                actual.reset();
-                expected.reset();
+                actual.reset().unwrap();
+                expected.reset().unwrap();
                 assert_eq!(
                     actual.step(&ids).unwrap().logits.as_slice(),
                     expected.step(&ids).unwrap().logits.as_slice()
@@ -141,4 +141,37 @@ fn compressed_payload_admission_is_enforced_before_cache_allocation() {
         IncrementalDecoder::new(weights, payload - 1),
         Err(DecoderError::BudgetExceeded)
     ));
+}
+
+#[test]
+fn compressed_weights_execute_with_block_staging_and_identify_both_direct_paths() {
+    for format in [QuantFormat::Q4_0, QuantFormat::Q8_0] {
+        for mixed in [false, true] {
+            let (compressed, expanded) = weights(format, mixed);
+            let mut actual = IncrementalDecoder::new_with_blocks(compressed, BUDGET, 3).unwrap();
+            let mut expected = IncrementalDecoder::new_with_attention(
+                expanded,
+                BUDGET,
+                rci_runtime::decoder::AttentionBackend::Online,
+            )
+            .unwrap();
+            for ids in [&[1, 4][..], &[2, 6, 0][..]] {
+                let a = actual.step(ids).unwrap();
+                let b = expected.step(ids).unwrap();
+                assert_eq!(
+                    a.reports.len() + a.quantized_reports.len() + a.block_attention_reports.len(),
+                    b.reports.len()
+                );
+                assert_eq!(a.block_attention_reports.len(), 2);
+                assert!(!a.quantized_reports.is_empty());
+                for (a, b) in a.logits.as_slice().iter().zip(b.logits.as_slice()) {
+                    assert!((a - b).abs() <= 3e-5 * (1. + b.abs()));
+                }
+            }
+            assert_eq!(
+                actual.block_cache_stats().unwrap().unwrap().reserved_blocks,
+                0
+            );
+        }
+    }
 }

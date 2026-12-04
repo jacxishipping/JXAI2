@@ -75,7 +75,7 @@ fn chunked_logits_match_full_sequence_across_heads_depths_and_partitions() {
                         }
                         assert_eq!(state.retained_payload_bytes(), retained);
                     }
-                    state.reset();
+                    state.reset().unwrap();
                     assert!(state.is_empty());
                     for layer in 0..layers {
                         assert_eq!(state.layer_cache_len(layer), Some(0));
@@ -227,7 +227,7 @@ fn online_backend_matches_reference_across_long_prefill_chunks_and_reports_small
             }
             assert!(online.step(&[7]).is_err());
             assert_eq!(online.len(), 97);
-            online.reset();
+            online.reset().unwrap();
             assert!(online.is_empty());
             assert!(online.step(&[1]).is_ok());
         }

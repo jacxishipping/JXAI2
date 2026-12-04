@@ -46,7 +46,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         decoder.len(),
         decoder.retained_payload_bytes()
     );
-    decoder.reset();
+    decoder.reset()?;
     assert!(decoder.is_empty());
     let mut generation = GreedyGenerator::new(
         &mut decoder,

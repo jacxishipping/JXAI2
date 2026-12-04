@@ -74,6 +74,18 @@ pub fn causal(
             tokens: kd[0],
             heads: kd[1],
             value_width: vd[2],
+            key_row: |s, h| {
+                kc.map(|x| {
+                    let start = (s * kd[1] + h) * kd[2];
+                    &x[start..start + kd[2]]
+                })
+            },
+            value_row: |s, h| {
+                vc.map(|x| {
+                    let start = (s * vd[1] + h) * vd[2];
+                    &x[start..start + vd[2]]
+                })
+            },
             key: |s, h, c| {
                 kc.map_or_else(
                     || *k.get(&[s, h, c]).unwrap(),
@@ -96,22 +108,26 @@ pub fn causal(
 
 /// Internal accessor boundary shared with block-owned K/V. Callers must fully
 /// validate shapes, positions, finite values and scratch before entering.
-pub(crate) struct Source<K, V> {
+pub(crate) struct Source<K, V, KR, VR> {
     pub tokens: usize,
     pub heads: usize,
     pub value_width: usize,
+    pub key_row: KR,
+    pub value_row: VR,
     pub key: K,
     pub value: V,
 }
-pub(crate) fn compute<K, V>(
+pub(crate) fn compute<'a, K, V, KR, VR>(
     q: &TensorView<'_, f32>,
-    source: Source<K, V>,
+    source: Source<K, V, KR, VR>,
     config: CausalConfig,
     workspace: &mut [f64],
     out: &mut TensorViewMut<'_, f32>,
 ) where
     K: Fn(usize, usize, usize) -> f32,
     V: Fn(usize, usize, usize) -> f32,
+    KR: Fn(usize, usize) -> Option<&'a [f32]>,
+    VR: Fn(usize, usize) -> Option<&'a [f32]>,
 {
     let qd = q.metadata().shape().dimensions();
     if qd[0] == 0 {
@@ -136,13 +152,14 @@ pub(crate) fn compute<K, V>(
                 let mut tile_maximum = f64::NEG_INFINITY;
                 for (offset, score) in scores[..count].iter_mut().enumerate() {
                     let s = start + offset;
+                    let row = (source.key_row)(s, kv);
                     let mut dot = 0.;
                     for c in 0..qd[2] {
                         let a = qc.map_or_else(
                             || *q.get(&[t, h, c]).unwrap(),
                             |x| x[(t * qd[1] + h) * qd[2] + c],
                         );
-                        let b = (source.key)(s, kv, c);
+                        let b = row.map_or_else(|| (source.key)(s, kv, c), |x| x[c]);
                         dot += f64::from(a) * f64::from(b);
                     }
                     *score = dot * f64::from(config.scale());
@@ -156,10 +173,11 @@ pub(crate) fn compute<K, V>(
                 }
                 for (offset, score) in scores[..count].iter().enumerate() {
                     let s = start + offset;
+                    let row = (source.value_row)(s, kv);
                     let weight = (*score - next_maximum).exp();
                     denominator += weight;
                     for (c, sum) in accumulator.iter_mut().enumerate() {
-                        let value = (source.value)(s, kv, c);
+                        let value = row.map_or_else(|| (source.value)(s, kv, c), |x| x[c]);
                         *sum += weight * f64::from(value);
                     }
                 }

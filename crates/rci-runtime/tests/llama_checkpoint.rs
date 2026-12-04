@@ -30,7 +30,11 @@ fn pinned_stories260k_greedy_regression() {
         ),
     ];
     for chunk_tokens in [1, 2, 16] {
-        for backend in [AttentionBackend::Reference, AttentionBackend::Online] {
+        for (backend, blocked) in [
+            (AttentionBackend::Reference, false),
+            (AttentionBackend::Online, false),
+            (AttentionBackend::Online, true),
+        ] {
             for &(prompt, expected) in cases {
                 let mut reader = std::io::BufReader::new(std::fs::File::open(&path).unwrap());
                 let loaded = load_llama_f32(
@@ -43,11 +47,15 @@ fn pinned_stories260k_greedy_regression() {
                 .unwrap();
                 assert_eq!(loaded.weights.config().layers, 5);
                 assert_eq!(loaded.weights.config().vocabulary, 512);
-                let mut decoder = IncrementalDecoder::new_with_attention(
-                    loaded.weights,
-                    256 * 1024 * 1024,
-                    backend,
-                )
+                let mut decoder = if blocked {
+                    IncrementalDecoder::new_with_blocks(loaded.weights, 256 * 1024 * 1024, 3)
+                } else {
+                    IncrementalDecoder::new_with_attention(
+                        loaded.weights,
+                        256 * 1024 * 1024,
+                        backend,
+                    )
+                }
                 .unwrap();
                 let mut generation = GreedyGenerator::new_chunked(
                     &mut decoder,

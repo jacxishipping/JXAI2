@@ -705,6 +705,39 @@ block reservation/commit must precede that integration. No fused batch execution
 parallel block-attention throughput, affinity/NUMA or tail-latency claim follows
 from these foundation tests.
 
+## M5/M6 — All-layer block leases and decoder integration
+
+Added synchronized multi-layer block reservations with exclusive cache borrowing,
+drop/error rollback and validation of every staged layer before any commit.
+Independent decoders can share a slab; admission rejects an entire step before
+kernels if its layer group cannot fit. Reset returns blocks atomically. The
+explicit block-backed decoder reads committed blocks plus staged new K/V without
+full-prefix copies and supports FP32, compressed weights, chunked prefill,
+generation and cancellation. The online core resolves contiguous K/V rows once
+outside channel loops. New output reports distinguish direct block attention.
+`IncrementalDecoder::reset()` now returns a result; this and the new error/report
+fields extend the provisional pre-1.0 API. See [BLOCK_DECODER.md](BLOCK_DECODER.md).
+
+Local validation passed 279 workspace tests/doctests, strict Clippy, AArch64
+cross-checks, warning-free docs and formatting. Both optional pinned checkpoint
+regressions passed with the block-backed mode included. Tests cover 72 decoder
+configurations, shared-slab contention/retry, concurrent leases, late budget
+failure and cancellation at every decoder checkpoint with exact K/V and pool
+counts preserved. The previous block-foundation commit `5ab1eb3` passed native
+x86-64/ARM64 CI (run `47266788021`).
+
+Real-model reports retain all samples, source hashes and logits. Every final
+case's probability distribution/next greedy ID passed pinned optimized llama.cpp
+verification, with all prompt tokens evaluated on every reference timing sample.
+Block decoding removes full-prefix temporary payloads. An initial slow block
+lookup was moved outside channel loops; its report and exact reconstructable
+source patch remain alongside the final report. At 128 tokens/chunk16, observed
+block time fell from 27.593 to 15.100 ms with 1,981,760 payload bytes, compared to
+14.943 ms/2,145,600 bytes for contiguous online in the final run. Scope, controls
+and limitations are documented; no universal speedup or concurrent throughput
+claim is made. Shared weights, worker hosting, fused batches and affinity/NUMA
+still require implementation and qualification.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
@@ -719,8 +752,8 @@ criteria require actual evidence and cannot be inferred from implemented code.
 
 ## Next work
 
-Continue blocked/packed GEMM and shape-aware selection, all-layer block KV
-transactions and incremental session scheduling, then measure thread scaling and concurrent tail
+Continue blocked/packed GEMM and shape-aware selection, shared-weight incremental
+session scheduling, then measure thread scaling and concurrent tail
 latency. Representative quantization quality, broader native hardware performance,
 additional architecture/checkpoint mappings and tokenizer compatibility remain
 tracked. Batch formation and cooperative cancellation do not satisfy these gates.

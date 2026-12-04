@@ -35,7 +35,10 @@ per-element polling, OS signal handler, timeout timer or asynchronous abort.
 Preflight validation precedes cancellation checks. Prefill validates the entire
 prompt before mutating state; invalid stop IDs reject before generator setup.
 Decoder temporaries and staged K/V drop on cancellation. Cache append validation
-finishes before the final cancellation checkpoint; there are no cancellation
+finishes before the final cancellation checkpoint for contiguous caches. Block
+caches lease all layers up front, attend over staged K/V, and revalidate all
+stages during final commit. A cancellation/error drops the lease without changing
+old tails or lengths. There are no cancellation
 checks between layer appends. This preserves the existing all-layer transaction.
 It applies to both attention backends and FP32/Q4_0/Q8_0 storage paths.
 
@@ -73,8 +76,9 @@ observation and does not implicitly cancel. Pool drop still drains and joins
 accepted jobs; it has no timeout and does not automatically cancel them.
 
 Graph worker pools do not yet host owning incremental decoder sessions. This
-slice does not introduce block KV allocation, affinity/NUMA placement or an async
-scheduler. [Bounded batch formation](BATCHING.md) can prune queued cancellations
+slice does not introduce affinity/NUMA placement or an async scheduler.
+[Block-backed decoding](BLOCK_DECODER.md) supports cancellation with all-layer
+lease rollback. [Bounded batch formation](BATCHING.md) can prune queued cancellations
 and carry tokens into worker-pool jobs; it does not fuse model execution.
 M6 remains incomplete.
 

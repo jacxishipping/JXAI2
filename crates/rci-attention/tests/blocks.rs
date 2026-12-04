@@ -1,6 +1,6 @@
 use rci_attention::{
     CausalConfig,
-    blocks::{BlockCacheError, BlockKvCache, KvBlockConfig, KvBlockPool},
+    blocks::{BlockAppend, BlockCacheError, BlockKvCache, KvBlockConfig, KvBlockPool},
     cache::CacheError,
     causal, online,
 };
@@ -389,4 +389,216 @@ fn concurrent_sequences_keep_independent_data_and_recycle_every_block() {
         .append(0, &view(&[1., 2.], &[1, 1, 2]), &view(&[3.], &[1, 1, 1]))
         .unwrap();
     assert_eq!(snapshot(&cache, 1, 2, 1), (vec![1., 2.], vec![3.]));
+}
+
+#[test]
+fn layer_leases_exclude_competitors_and_roll_back_on_drop_or_late_invalid_commit() {
+    let cfg = KvBlockConfig::new(4, 2, 1, 1, 1).unwrap();
+    let pool = KvBlockPool::new(cfg, cfg.logical_bytes()).unwrap();
+    let mut caches = (0..2)
+        .map(|_| pool.new_cache(4, 0, 4).unwrap())
+        .collect::<Vec<_>>();
+    for (i, c) in caches.iter_mut().enumerate() {
+        c.append(
+            0,
+            &view(&[i as f32], &[1, 1, 1]),
+            &view(&[10. + i as f32], &[1, 1, 1]),
+        )
+        .unwrap();
+    }
+    let before = caches
+        .iter()
+        .map(|c| snapshot(c, 1, 1, 1))
+        .collect::<Vec<_>>();
+    let stats = pool.stats().unwrap();
+    let mut competitor = pool.new_cache(4, 0, 4).unwrap();
+    {
+        let lease = pool.reserve_layers(&mut caches, 2).unwrap();
+        assert_eq!(lease.reserved_blocks(), 2);
+        assert_eq!(pool.stats().unwrap().reserved_blocks, 2);
+        assert_eq!(pool.stats().unwrap().free_blocks, 0);
+        assert_eq!(
+            lease
+                .caches()
+                .iter()
+                .map(|c| snapshot(c, 1, 1, 1))
+                .collect::<Vec<_>>(),
+            before
+        );
+        assert!(matches!(
+            competitor.append(0, &view(&[1.], &[1, 1, 1]), &view(&[2.], &[1, 1, 1])),
+            Err(BlockCacheError::Exhausted { .. })
+        ));
+    }
+    assert_eq!(pool.stats().unwrap(), stats);
+    let lease = pool.reserve_layers(&mut caches, 2).unwrap();
+    let good = [3., 4.];
+    let bad = [3., f32::NAN];
+    assert!(
+        lease
+            .commit(&[
+                BlockAppend {
+                    position: 1,
+                    keys: view(&good, &[2, 1, 1]),
+                    values: view(&good, &[2, 1, 1])
+                },
+                BlockAppend {
+                    position: 1,
+                    keys: view(&bad, &[2, 1, 1]),
+                    values: view(&good, &[2, 1, 1])
+                },
+            ])
+            .is_err()
+    );
+    assert_eq!(pool.stats().unwrap(), stats);
+    assert_eq!(
+        caches
+            .iter()
+            .map(|c| snapshot(c, 1, 1, 1))
+            .collect::<Vec<_>>(),
+        before
+    );
+    let lease = pool.reserve_layers(&mut caches, 2).unwrap();
+    lease
+        .commit(&[
+            BlockAppend {
+                position: 1,
+                keys: view(&good, &[2, 1, 1]),
+                values: view(&good, &[2, 1, 1]),
+            },
+            BlockAppend {
+                position: 1,
+                keys: view(&good, &[2, 1, 1]),
+                values: view(&good, &[2, 1, 1]),
+            },
+        ])
+        .unwrap();
+    assert_eq!(pool.stats().unwrap().reserved_blocks, 0);
+    assert_eq!(pool.stats().unwrap().used_blocks, 4);
+    for (i, c) in caches.iter().enumerate() {
+        assert_eq!(
+            snapshot(c, 1, 1, 1),
+            (vec![i as f32, 3., 4.], vec![10. + i as f32, 3., 4.])
+        );
+    }
+    pool.reset_layers(&mut caches).unwrap();
+    assert_eq!(pool.stats().unwrap().free_blocks, 4);
+    assert!(caches.iter().all(BlockKvCache::is_empty));
+}
+
+#[test]
+fn invalid_transactions_and_staged_attention_preserve_cache_and_lease_counts() {
+    let cfg = KvBlockConfig::new(4, 2, 1, 1, 1).unwrap();
+    let pool = KvBlockPool::new(cfg, cfg.logical_bytes()).unwrap();
+    let other = KvBlockPool::new(cfg, cfg.logical_bytes()).unwrap();
+    let mut foreign = [other.new_cache(4, 0, 4).unwrap()];
+    assert!(matches!(
+        pool.reserve_layers(&mut foreign, 1),
+        Err(BlockCacheError::InvalidTransaction)
+    ));
+    assert!(matches!(
+        pool.reset_layers(&mut foreign),
+        Err(BlockCacheError::InvalidTransaction)
+    ));
+    assert!(matches!(
+        pool.reserve_layers(&mut [], 1),
+        Err(BlockCacheError::InvalidTransaction)
+    ));
+    let mut caches = [
+        pool.new_cache(4, 0, 4).unwrap(),
+        pool.new_cache(4, 0, 4).unwrap(),
+    ];
+    let stats = pool.stats().unwrap();
+    assert!(matches!(
+        pool.reserve_layers(&mut caches, 5),
+        Err(BlockCacheError::Cache(CacheError::CapacityExceeded))
+    ));
+    let lease = pool.reserve_layers(&mut caches, 1).unwrap();
+    assert!(matches!(
+        lease.commit(&[]),
+        Err(BlockCacheError::InvalidTransaction)
+    ));
+    assert_eq!(pool.stats().unwrap(), stats);
+    let lease = pool.reserve_layers(&mut caches, 1).unwrap();
+    let chunk = || BlockAppend {
+        position: 0,
+        keys: view(&[1., 2.], &[2, 1, 1]),
+        values: view(&[3., 4.], &[2, 1, 1]),
+    };
+    assert!(matches!(
+        lease.commit(&[chunk(), chunk()]),
+        Err(BlockCacheError::InvalidTransaction)
+    ));
+    assert_eq!(pool.stats().unwrap(), stats);
+    caches[0]
+        .append(0, &view(&[1.], &[1, 1, 1]), &view(&[2.], &[1, 1, 1]))
+        .unwrap();
+    assert!(matches!(
+        pool.reserve_layers(&mut caches, 1),
+        Err(BlockCacheError::InvalidTransaction)
+    ));
+    let before = snapshot(&caches[0], 1, 1, 1);
+    let stage = BlockAppend {
+        position: 1,
+        keys: view(&[3., 4.], &[2, 1, 1]),
+        values: view(&[5., 6.], &[2, 1, 1]),
+    };
+    let q = view(&[1., 2.], &[2, 1, 1]);
+    let mut actual = [0.; 2];
+    caches[0]
+        .attend_staged(
+            &q,
+            1,
+            0.5,
+            &stage,
+            &mut [0.; 4],
+            &mut output(&mut actual, &[2, 1, 1]),
+        )
+        .unwrap();
+    let mut expected = [0.; 2];
+    online::causal(
+        &q,
+        &view(&[1., 3., 4.], &[3, 1, 1]),
+        &view(&[2., 5., 6.], &[3, 1, 1]),
+        CausalConfig::new(0.5, 1, 0, 4).unwrap(),
+        &mut [0.; 4],
+        &mut output(&mut expected, &[2, 1, 1]),
+    )
+    .unwrap();
+    assert_eq!(actual, expected);
+    assert_eq!(snapshot(&caches[0], 1, 1, 1), before);
+    assert_eq!(caches[0].len(), 1);
+}
+
+#[test]
+fn concurrent_layer_leases_hold_disjoint_blocks_and_drop_releases_every_lease() {
+    let cfg = KvBlockConfig::new(4, 2, 1, 1, 1).unwrap();
+    let pool = KvBlockPool::new(cfg, cfg.logical_bytes()).unwrap();
+    let barrier = Arc::new(Barrier::new(3));
+    let threads = (0..2)
+        .map(|_| {
+            let pool = pool.clone();
+            let barrier = Arc::clone(&barrier);
+            std::thread::spawn(move || {
+                let mut layers = [
+                    pool.new_cache(4, 0, 4).unwrap(),
+                    pool.new_cache(4, 0, 4).unwrap(),
+                ];
+                let lease = pool.reserve_layers(&mut layers, 1).unwrap();
+                barrier.wait();
+                barrier.wait();
+                drop(lease);
+                assert!(layers.iter().all(BlockKvCache::is_empty));
+            })
+        })
+        .collect::<Vec<_>>();
+    barrier.wait();
+    assert_eq!(pool.stats().unwrap().reserved_blocks, 4);
+    assert_eq!(pool.stats().unwrap().free_blocks, 0);
+    barrier.wait();
+    for t in threads {
+        t.join().unwrap();
+    }
+    assert_eq!(pool.stats().unwrap().reserved_blocks, 0);
+    assert_eq!(pool.stats().unwrap().free_blocks, 4);
 }

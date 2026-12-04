@@ -3,6 +3,9 @@ use crate::RopeConfig;
 use crate::cancellation::CancellationToken;
 use rci_attention::{
     CausalConfig,
+    blocks::{
+        BlockAppend, BlockCacheError, BlockKvCache, KvBlockConfig, KvBlockPool, KvBlockStats,
+    },
     cache::{CacheError, KvCache, KvCacheConfig},
 };
 use rci_kernels::{
@@ -27,6 +30,7 @@ pub enum DecoderError {
     Kernel(KernelError),
     Cache(CacheError),
     Quant(QuantError),
+    BlockCache(BlockCacheError),
 }
 impl std::fmt::Display for DecoderError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -48,6 +52,7 @@ impl std::fmt::Display for DecoderError {
             Self::Kernel(e) => write!(f, "decoder kernel: {e}"),
             Self::Cache(e) => write!(f, "decoder cache: {e}"),
             Self::Quant(e) => write!(f, "decoder compressed weight: {e}"),
+            Self::BlockCache(e) => write!(f, "decoder block cache: {e}"),
         }
     }
 }
@@ -58,6 +63,7 @@ impl std::error::Error for DecoderError {
             Self::Kernel(e) => Some(e),
             Self::Cache(e) => Some(e),
             Self::Quant(e) => Some(e),
+            Self::BlockCache(e) => Some(e),
             _ => None,
         }
     }
@@ -80,6 +86,11 @@ impl From<CacheError> for DecoderError {
 impl From<QuantError> for DecoderError {
     fn from(e: QuantError) -> Self {
         Self::Quant(e)
+    }
+}
+impl From<BlockCacheError> for DecoderError {
+    fn from(e: BlockCacheError) -> Self {
+        Self::BlockCache(e)
     }
 }
 
@@ -225,15 +236,21 @@ impl DecoderWeights {
 /// One sequence, owning immutable weights and fixed-capacity caches. step()
 /// stages every layer's K/V and commits only after finite final logits and all
 /// append checks succeed. Any returned error preserves previous length/cache.
-/// No pool integration, stochastic sampling or shared-weight accounting.
+/// Optional shared block storage uses all-layer leases and direct staged online
+/// attention. No worker-pool hosting, stochastic sampling or shared weights.
 pub struct IncrementalDecoder {
     weights: DecoderWeights,
     caches: Vec<KvCache>,
+    blocks: Option<BlockState>,
     len: usize,
     persistent_bytes: u64,
     max_bytes: u64,
     registry: KernelRegistry,
     attention: AttentionBackend,
+}
+struct BlockState {
+    pool: KvBlockPool,
+    caches: Vec<BlockKvCache>,
 }
 /// Explicit opt-in; the reference backend remains the compatibility default.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -248,8 +265,18 @@ pub struct DecodeOutput {
     pub reports: Vec<SelectionReport>,
     /// Direct scalar compressed operations, outside the FP32 kernel registry.
     pub quantized_reports: Vec<QuantizedReport>,
+    /// Direct block/staged online attention, outside the tensor-view registry.
+    pub block_attention_reports: Vec<BlockAttentionReport>,
     pub start_position: usize,
     pub conservative_payload_bytes: u64,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BlockAttentionReport {
+    pub query_tokens: usize,
+    pub key_tokens: usize,
+    pub query_heads: usize,
+    pub kv_heads: usize,
+    pub head_width: usize,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum QuantizedOperation {
@@ -303,11 +330,79 @@ impl IncrementalDecoder {
         Ok(Self {
             weights,
             caches,
+            blocks: None,
             len: 0,
             persistent_bytes: bytes,
             max_bytes,
             registry: KernelRegistry::new(),
             attention,
+        })
+    }
+    /// Explicit block-backed online attention with a private slab covering all
+    /// layers at full context. Actual slab capacity is charged to this decoder.
+    pub fn new_with_blocks(
+        weights: DecoderWeights,
+        max_bytes: u64,
+        block_tokens: usize,
+    ) -> Result<Self, DecoderError> {
+        if block_tokens == 0 {
+            return Err(DecoderError::InvalidConfig);
+        }
+        let cfg = weights.config;
+        let blocks = (cfg.context as usize)
+            .div_ceil(block_tokens)
+            .checked_mul(cfg.layers)
+            .ok_or(DecoderError::InvalidConfig)?;
+        let config = KvBlockConfig::new(
+            blocks,
+            block_tokens,
+            cfg.kv_heads,
+            cfg.head_width,
+            cfg.head_width,
+        )?;
+        let budget = max_bytes
+            .checked_sub(weights.bytes)
+            .ok_or(DecoderError::BudgetExceeded)?;
+        let pool = KvBlockPool::new(config, budget)?;
+        Self::new_with_block_pool(weights, max_bytes, pool)
+    }
+    /// Shared slab admission is enforced by all-layer leases at each step.
+    /// This decoder conservatively charges the *whole* slab plus its own weights;
+    /// callers must not sum decoder budgets as distinct shared allocations.
+    pub fn new_with_block_pool(
+        weights: DecoderWeights,
+        max_bytes: u64,
+        pool: KvBlockPool,
+    ) -> Result<Self, DecoderError> {
+        let cfg = weights.config;
+        let config = pool.config();
+        if config.heads() != cfg.kv_heads
+            || config.key_width() != cfg.head_width
+            || config.value_width() != cfg.head_width
+        {
+            return Err(DecoderError::InvalidConfig);
+        }
+        let bytes = weights
+            .bytes
+            .checked_add(pool.stats()?.retained_payload_bytes)
+            .filter(|&n| n <= max_bytes)
+            .ok_or(DecoderError::BudgetExceeded)?;
+        let mut caches = Vec::new();
+        caches
+            .try_reserve_exact(cfg.layers)
+            .map_err(|_| TensorError::AllocationFailed)?;
+        for _ in 0..cfg.layers {
+            caches.push(pool.new_cache(cfg.context as usize, 0, cfg.context)?);
+        }
+        Ok(Self {
+            weights,
+            caches: Vec::new(),
+            blocks: Some(BlockState { pool, caches }),
+            len: 0,
+            persistent_bytes: bytes,
+            max_bytes,
+            registry: KernelRegistry::new(),
+            attention: AttentionBackend::Online,
         })
     }
     pub fn config(&self) -> DecoderConfig {
@@ -323,14 +418,29 @@ impl IncrementalDecoder {
         self.persistent_bytes
     }
     pub fn layer_cache_len(&self, layer: usize) -> Option<usize> {
-        self.caches.get(layer).map(KvCache::len)
+        match &self.blocks {
+            Some(blocks) => blocks.caches.get(layer).map(BlockKvCache::len),
+            None => self.caches.get(layer).map(KvCache::len),
+        }
     }
-    /// Clear sequence payload while preserving weights and allocated cache capacity.
-    pub fn reset(&mut self) {
+    pub fn block_cache_stats(&self) -> Result<Option<KvBlockStats>, DecoderError> {
+        self.blocks
+            .as_ref()
+            .map(|b| b.pool.stats().map_err(DecoderError::from))
+            .transpose()
+    }
+    /// Clear sequence payload while preserving weights and slab allocation.
+    /// Block caches return their blocks for reuse. A poisoned block pool returns
+    /// an error without resetting any layer or changing the sequence length.
+    pub fn reset(&mut self) -> Result<(), DecoderError> {
+        if let Some(blocks) = &mut self.blocks {
+            blocks.pool.reset_layers(&mut blocks.caches)?;
+        }
         for cache in &mut self.caches {
             cache.reset();
         }
         self.len = 0;
+        Ok(())
     }
     pub(crate) fn validate_chunk(&self, ids: &[u32]) -> Result<usize, DecoderError> {
         let cfg = self.weights.config;
@@ -380,6 +490,12 @@ impl IncrementalDecoder {
         let cfg = self.weights.config;
         let (width, kv) = cfg.widths()?;
         let tokens = ids.len();
+        let pool = self.blocks.as_ref().map(|b| b.pool.clone());
+        let reservation = match (&pool, &mut self.blocks) {
+            (Some(pool), Some(blocks)) => Some(pool.reserve_layers(&mut blocks.caches, tokens)?),
+            _ => None,
+        };
+        let mut block_attention_reports = Vec::new();
         let mut run = Run {
             registry: &self.registry,
             bytes: self.persistent_bytes,
@@ -429,39 +545,62 @@ impl IncrementalDecoder {
             let v = run.reshape(&v, &[tokens, cfg.kv_heads, cfg.head_width])?;
             let q = run.rope(&q, cfg.rope, self.len as u32)?;
             let k = run.rope(&k, cfg.rope, self.len as u32)?;
-            let full_k = run.concatenate(&self.caches[layer].keys(), &k, end)?;
-            let full_v = run.concatenate(&self.caches[layer].values(), &v, end)?;
             let mut attended = run.allocate(&[tokens, cfg.heads, cfg.head_width])?;
-            let config = CausalConfig::new(
-                1. / (cfg.head_width as f32).sqrt(),
-                self.len as u32,
-                0,
-                cfg.context,
-            )
-            .map_err(KernelError::from)?;
-            let qv = q.view();
-            let kv = full_k.view();
-            let vv = full_v.view();
-            let mut ov = attended.view_mut();
-            let request = match self.attention {
-                AttentionBackend::Reference => Request::CausalAttention {
-                    q: &qv,
-                    k: &kv,
-                    v: &vv,
-                    config,
-                    workspace: scratch.as_mut_slice(),
-                    out: &mut ov,
-                },
-                AttentionBackend::Online => Request::OnlineAttention {
-                    q: &qv,
-                    k: &kv,
-                    v: &vv,
-                    config,
-                    workspace: scratch.as_mut_slice(),
-                    out: &mut ov,
-                },
-            };
-            run.dispatch(request)?;
+            if let Some(reservation) = &reservation {
+                run.check_cancelled()?;
+                reservation.caches()[layer].attend_staged(
+                    &q.view(),
+                    self.len as u32,
+                    1. / (cfg.head_width as f32).sqrt(),
+                    &BlockAppend {
+                        position: self.len as u32,
+                        keys: k.view(),
+                        values: v.view(),
+                    },
+                    scratch.as_mut_slice(),
+                    &mut attended.view_mut(),
+                )?;
+                block_attention_reports.push(BlockAttentionReport {
+                    query_tokens: tokens,
+                    key_tokens: end,
+                    query_heads: cfg.heads,
+                    kv_heads: cfg.kv_heads,
+                    head_width: cfg.head_width,
+                });
+            } else {
+                let full_k = run.concatenate(&self.caches[layer].keys(), &k, end)?;
+                let full_v = run.concatenate(&self.caches[layer].values(), &v, end)?;
+                let config = CausalConfig::new(
+                    1. / (cfg.head_width as f32).sqrt(),
+                    self.len as u32,
+                    0,
+                    cfg.context,
+                )
+                .map_err(KernelError::from)?;
+                let qv = q.view();
+                let kv = full_k.view();
+                let vv = full_v.view();
+                let mut ov = attended.view_mut();
+                let request = match self.attention {
+                    AttentionBackend::Reference => Request::CausalAttention {
+                        q: &qv,
+                        k: &kv,
+                        v: &vv,
+                        config,
+                        workspace: scratch.as_mut_slice(),
+                        out: &mut ov,
+                    },
+                    AttentionBackend::Online => Request::OnlineAttention {
+                        q: &qv,
+                        k: &kv,
+                        v: &vv,
+                        config,
+                        workspace: scratch.as_mut_slice(),
+                        out: &mut ov,
+                    },
+                };
+                run.dispatch(request)?;
+            }
             let merged = run.reshape(&attended, &[tokens, width])?;
             let projected = run.gemm(&merged, &weights[w + 4], &[tokens, width])?;
             let attention_residual = run.add(&residual, &projected)?;
@@ -496,10 +635,23 @@ impl IncrementalDecoder {
         }
         // No cancellation checks after this boundary: commit all layers or none.
         run.check_cancelled()?;
-        for (cache, (k, v)) in self.caches.iter_mut().zip(&staged) {
-            cache
-                .append(self.len as u32, &k.view(), &v.view())
-                .expect("all staged cache appends validated before commit");
+        if let Some(reservation) = reservation {
+            let mut chunks = Vec::new();
+            chunks
+                .try_reserve_exact(staged.len())
+                .map_err(|_| TensorError::AllocationFailed)?;
+            chunks.extend(staged.iter().map(|(k, v)| BlockAppend {
+                position: self.len as u32,
+                keys: k.view(),
+                values: v.view(),
+            }));
+            reservation.commit(&chunks)?;
+        } else {
+            for (cache, (k, v)) in self.caches.iter_mut().zip(&staged) {
+                cache
+                    .append(self.len as u32, &k.view(), &v.view())
+                    .expect("all staged cache appends validated before commit");
+            }
         }
         let start_position = self.len;
         self.len = end;
@@ -507,6 +659,7 @@ impl IncrementalDecoder {
             logits,
             reports: run.reports,
             quantized_reports: run.quantized_reports,
+            block_attention_reports,
             start_position,
             conservative_payload_bytes: run.bytes,
         })
@@ -668,6 +821,9 @@ impl Run<'_> {
 mod cancellation_tests {
     use super::*;
     fn decoder(backend: AttentionBackend) -> IncrementalDecoder {
+        decoder_with_storage(backend, false)
+    }
+    fn decoder_with_storage(backend: AttentionBackend, blocked: bool) -> IncrementalDecoder {
         let config = DecoderConfig {
             vocabulary: 3,
             heads: 2,
@@ -711,14 +867,29 @@ mod cancellation_tests {
                 OwnedTensor::from_vec(shape, data, 1 << 20).unwrap()
             })
             .collect();
-        IncrementalDecoder::new_with_attention(
-            DecoderWeights::new(config, tensors, 1 << 20).unwrap(),
-            1 << 20,
-            backend,
-        )
-        .unwrap()
+        let weights = DecoderWeights::new(config, tensors, 1 << 20).unwrap();
+        if blocked {
+            IncrementalDecoder::new_with_blocks(weights, 1 << 20, 2).unwrap()
+        } else {
+            IncrementalDecoder::new_with_attention(weights, 1 << 20, backend).unwrap()
+        }
     }
     fn snapshot(state: &IncrementalDecoder) -> Vec<Vec<f32>> {
+        if let Some(blocks) = &state.blocks {
+            let cfg = state.config();
+            return blocks
+                .caches
+                .iter()
+                .flat_map(|c| {
+                    let shape = TensorShape::new(&[c.len(), cfg.kv_heads, cfg.head_width]).unwrap();
+                    let mut k = OwnedTensor::filled(shape.clone(), 0f32, 1 << 20).unwrap();
+                    let mut v = OwnedTensor::filled(shape, 0f32, 1 << 20).unwrap();
+                    c.copy_committed(&mut k.view_mut(), &mut v.view_mut())
+                        .unwrap();
+                    [k.as_slice().to_vec(), v.as_slice().to_vec()]
+                })
+                .collect();
+        }
         state
             .caches
             .iter()
@@ -732,8 +903,12 @@ mod cancellation_tests {
     }
     #[test]
     fn every_decoder_checkpoint_including_precommit_preserves_all_caches_and_allows_retry() {
-        for backend in [AttentionBackend::Reference, AttentionBackend::Online] {
-            let mut probe = decoder(backend);
+        for (backend, blocked) in [
+            (AttentionBackend::Reference, false),
+            (AttentionBackend::Online, false),
+            (AttentionBackend::Online, true),
+        ] {
+            let mut probe = decoder_with_storage(backend, blocked);
             probe.step(&[1]).unwrap();
             let mut count = 0;
             let expected = probe
@@ -745,10 +920,11 @@ mod cancellation_tests {
             assert!(count > 50);
             let expected_caches = snapshot(&probe);
             for stop in 1..=count {
-                let mut state = decoder(backend);
+                let mut state = decoder_with_storage(backend, blocked);
                 state.step(&[1]).unwrap();
                 let before = snapshot(&state);
                 let retained = state.retained_payload_bytes();
+                let stats = state.block_cache_stats().unwrap();
                 let mut checks = 0;
                 let error = state
                     .step_controlled(&[2, 0], &mut || {
@@ -761,11 +937,33 @@ mod cancellation_tests {
                 assert_eq!(state.len(), 1);
                 assert_eq!(state.retained_payload_bytes(), retained);
                 assert_eq!(snapshot(&state), before);
+                assert_eq!(state.block_cache_stats().unwrap(), stats);
                 let retried = state.step(&[2, 0]).unwrap();
                 assert_eq!(retried.logits.as_slice(), expected.logits.as_slice());
                 assert_eq!(snapshot(&state), expected_caches);
             }
         }
+    }
+    #[test]
+    fn late_temporary_budget_failure_returns_all_layer_block_leases_and_allows_retry() {
+        let mut oracle = decoder_with_storage(AttentionBackend::Online, true);
+        oracle.step(&[1]).unwrap();
+        let expected = oracle.step(&[2, 0]).unwrap();
+        let mut state = decoder_with_storage(AttentionBackend::Online, true);
+        state.step(&[1]).unwrap();
+        let before = snapshot(&state);
+        let stats = state.block_cache_stats().unwrap();
+        state.max_bytes = expected.conservative_payload_bytes - 1;
+        assert!(state.step(&[2, 0]).is_err());
+        assert_eq!(state.len(), 1);
+        assert_eq!(snapshot(&state), before);
+        assert_eq!(state.block_cache_stats().unwrap(), stats);
+        state.max_bytes = 1 << 20;
+        assert_eq!(
+            state.step(&[2, 0]).unwrap().logits.as_slice(),
+            expected.logits.as_slice()
+        );
+        assert_eq!(snapshot(&state), snapshot(&oracle));
     }
     #[test]
     fn cancellation_during_later_prefill_chunk_reports_committed_prefix_and_suffix_retry() {

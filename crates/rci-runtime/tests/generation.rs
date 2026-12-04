@@ -116,7 +116,7 @@ fn context_and_zero_token_limits_stop_without_extra_decoder_steps() {
     assert_eq!(generation.stop_reason(), Some(StopReason::ContextFull));
     assert_eq!(generation.next_token().unwrap(), None);
     drop(generation);
-    state.reset();
+    state.reset().unwrap();
     let mut generation = GreedyGenerator::new(&mut state, &[1], options(0, None)).unwrap();
     assert_eq!(generation.stop_reason(), Some(StopReason::TokenLimit));
     assert_eq!(generation.next_token().unwrap(), None);

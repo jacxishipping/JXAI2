@@ -40,7 +40,7 @@ further calls return `None` without changing state. An error from token selectio
 or decoder execution preserves the pending selection, generated count and all
 previously committed caches. The caller may retry or drop the generator.
 Dropping it preserves successfully committed prompt and generated tokens in the
-decoder; use `decoder.reset()` explicitly to start a fresh sequence. A whole
+decoder; use `decoder.reset()?` explicitly to start a fresh sequence. A whole
 multi-token generation is not an atomic transaction.
 
 Five integration tests cover finite-logit validation, ties, eight head/depth
@@ -56,3 +56,7 @@ progress. See [CHUNKED_PREFILL.md](CHUNKED_PREFILL.md) before retrying.
 Cancellable setup and `next_token_cancellable` preserve pending selection on
 cancelled execution. A fresh token can resume the same generation. See
 [CANCELLATION.md](CANCELLATION.md) for checkpoints and race semantics.
+
+The same generation and chunked/cancellable entry points support the explicit
+[block-backed decoder](BLOCK_DECODER.md). A failed block reservation preserves
+the pending selection and can be retried after another sequence releases blocks.

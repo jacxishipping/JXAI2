@@ -26,6 +26,7 @@ pub enum BlockCacheError {
     Cache(CacheError),
     Exhausted { needed: usize, available: usize },
     Poisoned,
+    InvalidTransaction,
 }
 impl std::fmt::Display for BlockCacheError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -36,6 +37,7 @@ impl std::fmt::Display for BlockCacheError {
                 "KV pool needs {needed} additional blocks, has {available}"
             ),
             Self::Poisoned => f.write_str("KV block pool lock poisoned"),
+            Self::InvalidTransaction => f.write_str("KV transaction requires synchronized caches from one pool and matching staged chunks"),
         }
     }
 }
@@ -114,6 +116,15 @@ impl KvBlockConfig {
     pub fn block_tokens(&self) -> usize {
         self.block_tokens
     }
+    pub fn heads(&self) -> usize {
+        self.heads
+    }
+    pub fn key_width(&self) -> usize {
+        self.key_width
+    }
+    pub fn value_width(&self) -> usize {
+        self.value_width
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -121,6 +132,8 @@ pub struct KvBlockStats {
     pub total_blocks: usize,
     pub free_blocks: usize,
     pub used_blocks: usize,
+    /// Blocks leased to in-flight multi-layer transactions, included in used.
+    pub reserved_blocks: usize,
     /// Actual K+V slab capacities, including currently free blocks.
     pub retained_payload_bytes: u64,
 }
@@ -129,6 +142,7 @@ struct Storage {
     keys: OwnedTensor<f32>,
     values: OwnedTensor<f32>,
     free: Vec<usize>,
+    reserved: usize,
 }
 #[derive(Debug)]
 struct Shared {
@@ -141,6 +155,9 @@ struct Shared {
 #[derive(Debug, Clone)]
 pub struct KvBlockPool(Arc<Shared>);
 impl KvBlockPool {
+    pub fn config(&self) -> KvBlockConfig {
+        self.0.config
+    }
     pub fn new(config: KvBlockConfig, max_payload_bytes: u64) -> Result<Self, BlockCacheError> {
         if config.logical_bytes > max_payload_bytes {
             return Err(TensorError::AllocationLimit {
@@ -163,7 +180,12 @@ impl KvBlockPool {
         free.extend((0..config.blocks).rev());
         Ok(Self(Arc::new(Shared {
             config,
-            storage: Mutex::new(Storage { keys, values, free }),
+            storage: Mutex::new(Storage {
+                keys,
+                values,
+                free,
+                reserved: 0,
+            }),
         })))
     }
     fn lock(&self) -> Result<MutexGuard<'_, Storage>, BlockCacheError> {
@@ -175,6 +197,7 @@ impl KvBlockPool {
             total_blocks: self.0.config.blocks,
             free_blocks: storage.free.len(),
             used_blocks: self.0.config.blocks - storage.free.len(),
+            reserved_blocks: storage.reserved,
             retained_payload_bytes: storage.keys.allocation_bytes()
                 + storage.values.allocation_bytes(),
         })
@@ -213,6 +236,154 @@ impl KvBlockPool {
             context,
             len: 0,
         })
+    }
+    /// Lease all additional blocks for a synchronized layer group up front.
+    /// The returned guard exclusively borrows the caches. Drop/error returns
+    /// the lease without changing any committed cache; commit transfers it.
+    ///
+    /// ```
+    /// use rci_attention::blocks::{BlockAppend, KvBlockConfig, KvBlockPool};
+    /// use rci_tensor::{OwnedTensor, TensorShape};
+    /// let cfg = KvBlockConfig::new(4, 2, 1, 1, 1)?;
+    /// let pool = KvBlockPool::new(cfg, cfg.logical_bytes())?;
+    /// let mut layers = [pool.new_cache(4, 0, 4)?, pool.new_cache(4, 0, 4)?];
+    /// let data = OwnedTensor::from_vec(TensorShape::new(&[1, 1, 1])?, vec![3f32], 4)?;
+    /// let lease = pool.reserve_layers(&mut layers, 1)?;
+    /// assert_eq!(pool.stats()?.reserved_blocks, 2);
+    /// lease.commit(&[
+    ///     BlockAppend { position: 0, keys: data.view(), values: data.view() },
+    ///     BlockAppend { position: 0, keys: data.view(), values: data.view() },
+    /// ])?;
+    /// assert!(layers.iter().all(|c| c.len() == 1));
+    /// assert_eq!(pool.stats()?.reserved_blocks, 0);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn reserve_layers<'a>(
+        &self,
+        caches: &'a mut [BlockKvCache],
+        tokens: usize,
+    ) -> Result<BlockReservation<'a>, BlockCacheError> {
+        let first = caches.first().ok_or(BlockCacheError::InvalidTransaction)?;
+        let mut counts = Vec::new();
+        counts
+            .try_reserve_exact(caches.len())
+            .map_err(|_| TensorError::AllocationFailed)?;
+        let mut total = 0usize;
+        for cache in caches.iter() {
+            if !Arc::ptr_eq(&self.0, &cache.pool.0)
+                || cache.len != first.len
+                || cache.start != first.start
+                || cache.capacity != first.capacity
+                || cache.context != first.context
+            {
+                return Err(BlockCacheError::InvalidTransaction);
+            }
+            if tokens > cache.remaining() {
+                return Err(CacheError::CapacityExceeded.into());
+            }
+            let count =
+                (cache.len + tokens).div_ceil(self.0.config.block_tokens) - cache.blocks.len();
+            total = total
+                .checked_add(count)
+                .ok_or(CacheError::CapacityExceeded)?;
+            counts.push(count);
+        }
+        let mut storage = self.lock()?;
+        if total > storage.free.len() {
+            return Err(BlockCacheError::Exhausted {
+                needed: total,
+                available: storage.free.len(),
+            });
+        }
+        let mut blocks = Vec::new();
+        blocks
+            .try_reserve_exact(total)
+            .map_err(|_| TensorError::AllocationFailed)?;
+        for _ in 0..total {
+            blocks.push(storage.free.pop().expect("checked lease"));
+        }
+        storage.reserved += total;
+        Ok(BlockReservation {
+            pool: self.clone(),
+            caches,
+            counts,
+            blocks,
+            tokens,
+        })
+    }
+    /// Reset a layer group under one lock; a poisoned/wrong pool changes none.
+    pub fn reset_layers(&self, caches: &mut [BlockKvCache]) -> Result<(), BlockCacheError> {
+        if caches.iter().any(|c| !Arc::ptr_eq(&self.0, &c.pool.0)) {
+            return Err(BlockCacheError::InvalidTransaction);
+        }
+        let mut storage = self.lock()?;
+        for cache in caches {
+            release(&mut storage, self.0.config, &mut cache.blocks);
+            cache.len = 0;
+        }
+        Ok(())
+    }
+}
+
+/// A staged, uncommitted contiguous-in-position chunk. Views may be strided.
+pub struct BlockAppend<'a> {
+    pub position: u32,
+    pub keys: TensorView<'a, f32>,
+    pub values: TensorView<'a, f32>,
+}
+pub struct BlockReservation<'a> {
+    pool: KvBlockPool,
+    caches: &'a mut [BlockKvCache],
+    counts: Vec<usize>,
+    blocks: Vec<usize>,
+    tokens: usize,
+}
+impl BlockReservation<'_> {
+    pub fn caches(&self) -> &[BlockKvCache] {
+        self.caches
+    }
+    pub fn reserved_blocks(&self) -> usize {
+        self.blocks.len()
+    }
+    /// Validate every layer before writing any payload. A failure consumes and
+    /// releases the lease, preserving every committed cache and old tail block.
+    /// No cancellation checks or fallible work occur inside the final commit.
+    pub fn commit(mut self, chunks: &[BlockAppend<'_>]) -> Result<(), BlockCacheError> {
+        if chunks.len() != self.caches.len() {
+            return Err(BlockCacheError::InvalidTransaction);
+        }
+        for (cache, chunk) in self.caches.iter().zip(chunks) {
+            let tokens = cache.validate_append(chunk.position, &chunk.keys, &chunk.values)?;
+            if tokens != self.tokens {
+                return Err(BlockCacheError::InvalidTransaction);
+            }
+        }
+        let mut storage = self.pool.lock()?;
+        for ((cache, &count), chunk) in self.caches.iter_mut().zip(&self.counts).zip(chunks) {
+            for _ in 0..count {
+                cache
+                    .blocks
+                    .push(self.blocks.pop().expect("reserved layer block count"));
+                storage.reserved -= 1;
+            }
+            cache.write(&mut storage, &chunk.keys, &chunk.values);
+        }
+        Ok(())
+    }
+}
+impl Drop for BlockReservation<'_> {
+    fn drop(&mut self) {
+        if self.blocks.is_empty() {
+            return;
+        }
+        let mut storage = self
+            .pool
+            .0
+            .storage
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        storage.reserved -= self.blocks.len();
+        release(&mut storage, self.pool.0.config, &mut self.blocks);
     }
 }
 
@@ -255,6 +426,31 @@ impl BlockKvCache {
         k: &TensorView<'_, f32>,
         v: &TensorView<'_, f32>,
     ) -> Result<(), BlockCacheError> {
+        let tokens = self.validate_append(position, k, v)?;
+        let config = self.pool.0.config;
+        let needed = (self.len + tokens).div_ceil(config.block_tokens) - self.blocks.len();
+        // Clone the handle so a mutable cache borrow does not overlap its lock.
+        let pool = self.pool.clone();
+        let mut storage = pool.lock()?;
+        if needed > storage.free.len() {
+            return Err(BlockCacheError::Exhausted {
+                needed,
+                available: storage.free.len(),
+            });
+        }
+        for _ in 0..needed {
+            self.blocks
+                .push(storage.free.pop().expect("checked free blocks"));
+        }
+        self.write(&mut storage, k, v);
+        Ok(())
+    }
+    fn validate_append(
+        &self,
+        position: u32,
+        k: &TensorView<'_, f32>,
+        v: &TensorView<'_, f32>,
+    ) -> Result<usize, BlockCacheError> {
         let config = self.pool.0.config;
         let kd = k.metadata().shape().dimensions();
         let vd = v.metadata().shape().dimensions();
@@ -277,20 +473,11 @@ impl BlockKvCache {
         }
         crate::finite(k, "k")?;
         crate::finite(v, "v")?;
-        let needed = (self.len + kd[0]).div_ceil(config.block_tokens) - self.blocks.len();
-        let mut storage = self.pool.lock()?;
-        if needed > storage.free.len() {
-            return Err(BlockCacheError::Exhausted {
-                needed,
-                available: storage.free.len(),
-            });
-        }
-        // All validation and allocation finished. Table/free-list capacities
-        // were reserved at construction, so no fallible work follows this point.
-        for _ in 0..needed {
-            self.blocks
-                .push(storage.free.pop().expect("checked free blocks"));
-        }
+        Ok(kd[0])
+    }
+    fn write(&mut self, storage: &mut Storage, k: &TensorView<'_, f32>, v: &TensorView<'_, f32>) {
+        let config = self.pool.0.config;
+        let kd = k.metadata().shape().dimensions();
         for t in 0..kd[0] {
             let s = self.len + t;
             let slot = self.blocks[s / config.block_tokens] * config.block_tokens
@@ -308,7 +495,6 @@ impl BlockKvCache {
             }
         }
         self.len += kd[0];
-        Ok(())
     }
     /// Copy the committed prefix into caller storage for diagnostics/export.
     /// Both destination shapes and the pool lock validate before either write.
@@ -351,13 +537,39 @@ impl BlockKvCache {
         scratch: &mut [f64],
         out: &mut TensorViewMut<'_, f32>,
     ) -> Result<(), BlockCacheError> {
-        let dimensions = self.pool.0.config;
         let config = CausalConfig::new(scale, query_start, self.start, self.context)?;
+        self.attend_combined(q, config, None, scratch, out)
+    }
+    /// Attend committed blocks followed by staged K/V without copying or
+    /// committing the staged chunk. Invalid stages preserve output and scratch.
+    pub fn attend_staged(
+        &self,
+        q: &TensorView<'_, f32>,
+        query_start: u32,
+        scale: f32,
+        append: &BlockAppend<'_>,
+        scratch: &mut [f64],
+        out: &mut TensorViewMut<'_, f32>,
+    ) -> Result<(), BlockCacheError> {
+        self.validate_append(append.position, &append.keys, &append.values)?;
+        let config = CausalConfig::new(scale, query_start, self.start, self.context)?;
+        self.attend_combined(q, config, Some(append), scratch, out)
+    }
+    fn attend_combined(
+        &self,
+        q: &TensorView<'_, f32>,
+        config: CausalConfig,
+        append: Option<&BlockAppend<'_>>,
+        scratch: &mut [f64],
+        out: &mut TensorViewMut<'_, f32>,
+    ) -> Result<(), BlockCacheError> {
+        let dimensions = self.pool.0.config;
+        let tokens = self.len + append.map_or(0, |a| a.keys.metadata().shape().dimensions()[0]);
         let required = online::workspace_elements(
             config,
             q.metadata().shape(),
-            &TensorShape::new(&[self.len, dimensions.heads, dimensions.key_width])?,
-            &TensorShape::new(&[self.len, dimensions.heads, dimensions.value_width])?,
+            &TensorShape::new(&[tokens, dimensions.heads, dimensions.key_width])?,
+            &TensorShape::new(&[tokens, dimensions.heads, dimensions.value_width])?,
             out.metadata().shape(),
         )?;
         if scratch.len() < required {
@@ -369,6 +581,10 @@ impl BlockKvCache {
         }
         crate::finite(q, "q")?;
         let storage = self.pool.lock()?;
+        let staged_keys = append.and_then(|a| a.keys.as_contiguous_slice());
+        let staged_values = append.and_then(|a| a.values.as_contiguous_slice());
+        let keys = storage.keys.as_slice();
+        let values = storage.values.as_slice();
         let slot = |s: usize, h: usize| {
             (self.blocks[s / dimensions.block_tokens] * dimensions.block_tokens
                 + s % dimensions.block_tokens)
@@ -379,11 +595,71 @@ impl BlockKvCache {
         online::compute(
             q,
             online::Source {
-                tokens: self.len,
+                tokens,
                 heads: dimensions.heads,
                 value_width: dimensions.value_width,
-                key: |s, h, c| storage.keys.as_slice()[slot(s, h) * dimensions.key_width + c],
-                value: |s, h, c| storage.values.as_slice()[slot(s, h) * dimensions.value_width + c],
+                key_row: |s, h| {
+                    if s < self.len {
+                        let start = slot(s, h) * dimensions.key_width;
+                        Some(&keys[start..start + dimensions.key_width])
+                    } else {
+                        staged_keys.map(|x| {
+                            let start =
+                                ((s - self.len) * dimensions.heads + h) * dimensions.key_width;
+                            &x[start..start + dimensions.key_width]
+                        })
+                    }
+                },
+                value_row: |s, h| {
+                    if s < self.len {
+                        let start = slot(s, h) * dimensions.value_width;
+                        Some(&values[start..start + dimensions.value_width])
+                    } else {
+                        staged_values.map(|x| {
+                            let start =
+                                ((s - self.len) * dimensions.heads + h) * dimensions.value_width;
+                            &x[start..start + dimensions.value_width]
+                        })
+                    }
+                },
+                key: |s, h, c| {
+                    if s < self.len {
+                        storage.keys.as_slice()[slot(s, h) * dimensions.key_width + c]
+                    } else {
+                        staged_keys.map_or_else(
+                            || {
+                                *append
+                                    .expect("validated staged range")
+                                    .keys
+                                    .get(&[s - self.len, h, c])
+                                    .unwrap()
+                            },
+                            |x| {
+                                x[((s - self.len) * dimensions.heads + h) * dimensions.key_width
+                                    + c]
+                            },
+                        )
+                    }
+                },
+                value: |s, h, c| {
+                    if s < self.len {
+                        storage.values.as_slice()[slot(s, h) * dimensions.value_width + c]
+                    } else {
+                        staged_values.map_or_else(
+                            || {
+                                *append
+                                    .expect("validated staged range")
+                                    .values
+                                    .get(&[s - self.len, h, c])
+                                    .unwrap()
+                            },
+                            |x| {
+                                x[((s - self.len) * dimensions.heads + h) * dimensions.value_width
+                                    + c]
+                            },
+                        )
+                    }
+                },
             },
             config,
             scratch,

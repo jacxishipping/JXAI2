@@ -43,5 +43,6 @@ with multi-layer transactions, projection/RoPE/logit execution and an aggregate
 payload budget. [Cooperative cancellation](CANCELLATION.md) preserves committed
 cache state. A separate [shared block KV pool](BLOCK_KV.md) now supports lazy
 per-sequence block acquisition, recycling and direct block attention. The
-incremental decoder still uses the contiguous cache. Runtime pool integration,
+incremental decoder can explicitly opt into [block-backed decoding](BLOCK_DECODER.md).
+Worker-pool integration,
 eviction and broader model qualification remain separate work.

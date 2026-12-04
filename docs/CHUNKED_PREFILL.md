@@ -22,7 +22,9 @@ prompt. Earlier chunk outputs drop before allocating the next step. Per-step
 allocation accounting is inherited from the decoder; the maximum is not summed
 across chunks. Metadata, allocator overhead, RSS and earlier caller-owned outputs
 are excluded. Chunking lowers activation/logit temporary sizes but does not
-reduce fixed-capacity caches or eliminate copies of old K/V prefixes.
+reduce fixed-capacity caches or eliminate copies of old K/V prefixes in the
+default contiguous backend. [Block-backed decoding](BLOCK_DECODER.md) removes
+prefix copies with all-layer leases and staged online attention.
 
 `GreedyGenerator::new_chunked(decoder,prompt,config,chunk_tokens)` uses the final
 chunk logits for generation. Invalid stop IDs reject before prefill. Prefill

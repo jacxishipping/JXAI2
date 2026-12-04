@@ -66,7 +66,11 @@ fn quantized_stories260k_matches_pinned_reference_ids() {
         ),
     ];
     for chunk_tokens in [1, 2, 16] {
-        for backend in [AttentionBackend::Reference, AttentionBackend::Online] {
+        for (backend, blocked) in [
+            (AttentionBackend::Reference, false),
+            (AttentionBackend::Online, false),
+            (AttentionBackend::Online, true),
+        ] {
             for (format, prompts) in cases {
                 let path = root.join(format!("stories260K-{format}-f32down.gguf"));
                 let mut reader = std::io::BufReader::new(std::fs::File::open(path).unwrap());
@@ -84,14 +88,18 @@ fn quantized_stories260k_matches_pinned_reference_ids() {
                     loaded.weights.retained_payload_bytes(),
                     if *format == "Q4_0" { 356320 } else { 474848 }
                 );
-                let mut decoder = IncrementalDecoder::new_with_attention(
-                    loaded.weights,
-                    256 * 1024 * 1024,
-                    backend,
-                )
+                let mut decoder = if blocked {
+                    IncrementalDecoder::new_with_blocks(loaded.weights, 256 * 1024 * 1024, 3)
+                } else {
+                    IncrementalDecoder::new_with_attention(
+                        loaded.weights,
+                        256 * 1024 * 1024,
+                        backend,
+                    )
+                }
                 .unwrap();
                 for (prompt, expected) in *prompts {
-                    decoder.reset();
+                    decoder.reset().unwrap();
                     let mut generation = GreedyGenerator::new_chunked(
                         &mut decoder,
                         prompt,
