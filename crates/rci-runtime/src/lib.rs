@@ -20,6 +20,7 @@
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 
+#![doc = include_str!("../README.md")]
 #![deny(unsafe_code)]
 
 use rci_kernels::{

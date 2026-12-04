@@ -32,7 +32,17 @@
 
 ## Status
 
-The documents define the project plan. Workspace foundations, hardware discovery, checked tensor views, scalar FP32 kernels, bounded GGUF inspection, memory foundations, deterministic dispatch and verified microbenchmarks are implemented. Explicit incremental FP32 decoding, bounded greedy generation and an experimental Llama GGUF loader are available; broad model compatibility and performance targets remain open. See the implementation status below for verified scope.
+The workspace implements checked tensors/GGUF loading, scalar and AVX2/NEON
+FP32 kernels, incremental decoding, chunked prefill, greedy generation and bounded
+concurrent request hosting. Four strict architecture profiles cover seven exact
+qualified GGUF artifacts; retained Q4_0/Q8_0/BF16 weights use FP32 activations.
+Text support is limited to the explicitly qualified Llama/Qwen2 tokenizer profiles.
+The SDK remains provisional and unpublished, with licensing and final release
+qualification open. See the [roadmap acceptance review](docs/MILESTONE_ACCEPTANCE.md)
+for criterion-level evidence and remaining gates.
+
+Start with the [SDK integration guide](docs/INTEGRATION_GUIDE.md),
+[support matrix](docs/SUPPORT_MATRIX.md) and [API/versioning policy](docs/API_POLICY.md).
 
 ## Development
 
@@ -55,6 +65,8 @@ The [native trained-checkpoint jobs](docs/NATIVE_CHECKPOINT_CI.md) prepare seven
 exact public artifacts and run the optional model regressions on x86-64 and ARM64.
 The [parser fuzz target](docs/PARSER_FUZZING.md) runs seeded coverage-guided
 campaigns with AddressSanitizer in a separate pinned test-tool workspace.
+The [same-host performance tracker](docs/PERFORMANCE_TRACKING.md) compares
+revision pairs on each native platform, including explicit inconclusive results.
 The [dependency advisory gate](docs/DEPENDENCY_AUDIT.md) checks both lockfiles
 against a current RustSec snapshot and records the exact audit inputs.
 
@@ -75,14 +87,15 @@ Scalar FP32 elementwise, dot, GEMM/GEMV and RMSNorm references are available in
 `rci-kernels::scalar`; see [scalar kernels](docs/SCALAR_KERNELS.md) for their
 numerical contracts and current limits.
 
-Inspect an unpacked GGUF model directory as JSON:
+Inspect a supported GGUF model directory as JSON:
 
 ```sh
 cargo run -p rci-gguf --example inspect-model --locked -- /path/to/model.gguf
 ```
 
 See [GGUF inspection](docs/GGUF_INSPECTION.md) for limits and supported tensor
-types. Quantized files are explicitly unsupported at this stage.
+types, including the implemented Q4_0/Q8_0 layouts. Unsupported types reject
+rather than guessing a block layout.
 
 `rci-memory` provides file storage, aligned scratch bytes, arenas and advisory
 memory admission; see [memory foundations](docs/MEMORY_FOUNDATIONS.md) for
@@ -107,7 +120,8 @@ cargo bench -p rci-bench --bench scalar --locked
 ```
 
 See [benchmark harness](docs/BENCHMARK_HARNESS.md) for report fields, timing
-scope and limits. These commands measure kernels; model inference is pending.
+scope and limits. These commands measure kernels; model measurements use the
+separate [prefill commands](docs/CHUNKED_PREFILL.md).
 
 The first M1 runtime slice adds contiguous owning tensors and checked sequential
 FP32 execution plans. Run a synthetic projection/residual graph:
@@ -118,7 +132,7 @@ cargo run -p rci-runtime --example synthetic-plan --locked
 
 See [initial runtime core](docs/RUNTIME_CORE.md) for IDs, shape inference, payload
 budgets, lifetime analysis, exact-shape buffer reuse and synchronous sessions
-with explicit reset. Model execution is pending.
+with explicit reset. Complete incremental decoder/model paths are described below.
 
 A larger synthetic normalization/projection/gating/residual graph and explicit
 single-worker configuration are also available:
@@ -152,8 +166,8 @@ cargo run -p rci-model --example token-boundary --locked
 ```
 
 See [model/token interfaces](docs/MODEL_TOKEN_INTERFACES.md). The architecture
-registry has no executable entries; explicit checkpoint/tokenizer adapters are
-documented below.
+registry routes four explicit execution profiles; exact checkpoint/tokenizer
+qualification is documented below.
 
 Execution plans also accept separate bounded u32 token inputs for embedding,
 SiLU/SwiGLU and masked softmax nodes. Run a synthetic token-scoring graph:
@@ -213,8 +227,9 @@ FP32 Transformers and pinned llama.cpp, including the 512-position boundary.
 Q4_0/Q8_0 block decoding and compressed scalar dot/GEMV/GEMM references are
 available in `rci-quant`. The GGUF loader and incremental decoder also execute
 compressed Q4_0/Q8_0 matrices with FP32 activations. [Tiny-checkpoint numerical
-and perplexity measurements](docs/QUANTIZED_QUALIFICATION.md) are available;
-representative quality qualification remains open. See [quantized kernels](docs/QUANTIZED_KERNELS.md).
+and perplexity measurements](docs/QUANTIZED_QUALIFICATION.md) and a
+[128-story validation-shard evaluation](docs/HELDOUT_QUALITY.md) are available;
+broader model/task quality remains unqualified. See [quantized kernels](docs/QUANTIZED_KERNELS.md).
 [Retained BF16 matrices](docs/BF16_QUALIFICATION.md) are also supported with F32
 normalization vectors and FP32 activations. Exhaustive conversion fixtures and
 a pinned tiny-checkpoint comparison are available. Broader checkpoint and

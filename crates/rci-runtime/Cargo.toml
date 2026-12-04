@@ -1,6 +1,7 @@
 [package]
 name = "rci-runtime"
 description = "Checked sequential FP32 execution plans."
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

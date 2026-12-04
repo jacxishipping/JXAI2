@@ -95,7 +95,14 @@ index; decompress and verify the original hashes recorded by the index.
 Seven policy tests cover repeatable slowdown, the exact 5% boundary, improvement,
 between/within-process noise, round disagreement, mismatched host/flags/affinity,
 corrupt inputs/checksums/medians/samples, unavailable ISA and missing coverage.
-Native workflow execution must be observed separately after push.
+Native run `47413800063` at `f0ccb12` completed both platform jobs successfully.
+The [retained index](qualification/performance-native-ci.json) pins byte-identical
+comparison reports and all sixteen compressed raw invocation reports. ARM64 had
+45/45 measurements with no regression observed. x86-64 had sixteen such
+measurements and 29 noise-inconclusive measurements. Neither platform flagged
+investigation; the x86 result remains **inconclusive**, despite workflow success.
+Baseline `f9d034a` and candidate `f0ccb12` have the same Rust source fingerprint;
+this is native orchestration/noise evidence, not an optimization claim.
 
 The screen covers FP32 GEMM only. Model prefill, quantized compute, generation,
 memory and concurrency changes still require their named before/after reports;

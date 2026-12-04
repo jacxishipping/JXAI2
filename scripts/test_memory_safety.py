@@ -15,7 +15,9 @@ class SafetyReportCounts(unittest.TestCase):
         for log in ['', 'compiler error', okay+'\ntest result: FAILED.',
                     'test result: ok. 2 passed; 1 failed; 0 ignored;',
                     'test result: ok. 2 passed; 0 failed; 1 ignored;',
-                    okay+'\nERROR: AddressSanitizer', okay+'\nERROR: LeakSanitizer']:
+                    okay+'\nERROR: AddressSanitizer', okay+'\nERROR: LeakSanitizer',
+                    okay+'\nWARNING: ThreadSanitizer: data race',
+                    okay+'\nFATAL: ThreadSanitizer: unexpected memory mapping']:
             with self.subTest(log=log), self.assertRaises(ValueError):
                 counts(log)
 

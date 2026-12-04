@@ -144,9 +144,10 @@ trusted boundaries. Broader M8 stress, fuzzing and independent review remain.
 The host has one observed NUMA node. Multi-node page placement, inter-node
 bandwidth/latency and production inference locality are not qualified. Existing
 model/allocator pages are not relocated; page-specific binding, NUMA-resident
-weight/KV construction and sequence-to-worker residency remain open. Global
-shared-allocation admission and broader model/hardware qualification also remain
-separate. No throughput improvement is inferred from these correctness probes.
+weight/KV construction and sequence-to-worker residency remain open. Shared
+weight/slab accounting now exists within explicit cross-pool admission domains;
+see [decoder hosting](DECODER_POOL.md). It does not establish memory locality.
+Broader model/hardware qualification remains separate. No throughput improvement is inferred from these correctness probes.
 
 Primary contracts: [Linux kernel NUMA memory policy](https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html),
 [set_mempolicy](https://man7.org/linux/man-pages/man2/set_mempolicy.2.html) and

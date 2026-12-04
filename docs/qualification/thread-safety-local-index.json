@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "report": "thread-safety-local.json",
+  "report_sha256": "bdac28a6e67e968cb3a6eb9e43795607e5067b1f3b4ae67fab444ec5d68ba3eb",
+  "logs": [
+    {
+      "path": "thread-safety-local-pool-unit.log.gz",
+      "sha256": "2bca27b10804f733ed74e630822339a208e1704f00348595e5e15e20459b264c",
+      "uncompressed_sha256": "1cec09cc542fabe05433ed1767fcb809846530494a073729bfc819dda24c8d94"
+    },
+    {
+      "path": "thread-safety-local-pool-integration.log.gz",
+      "sha256": "c6def720c1c3cff21454ed01458ecb8502beb859b43583bc29403f8ba6a80217",
+      "uncompressed_sha256": "b476d41236c97a2a9d8df51711350b5cfdeebdb0d4a256516b0d0409ed58f28f"
+    },
+    {
+      "path": "thread-safety-local-blocks.log.gz",
+      "sha256": "739d8c1f9b8d541f7222f574741987d2cdc5d9a423d14fbdd390f361c3d0e29e",
+      "uncompressed_sha256": "96fc20788238083e5fcca6550c71e5ea571d62347efef561f8a4550bd7f75de7"
+    }
+  ],
+  "cpu": {
+    "path": "thread-safety-local-cpu.json",
+    "sha256": "76621f0c3e0f9349d09fe8e6209a2f612f0c5e1b2c13ff50e671c0502966dc9c",
+    "scope": "Post-test host identity snapshot; not a time-series observation."
+  },
+  "ubsan_probe": {
+    "invocation": [
+      "rustc",
+      "-Zsanitizer=undefined",
+      "--print",
+      "cfg"
+    ],
+    "compiler": "rustc 1.87.0-nightly (287487624 2025-02-28)\nbinary: rustc\ncommit-hash: 287487624357c19b22d27aa3ed584b8ccd080b4d\ncommit-date: 2025-02-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.87.0-nightly\nLLVM version: 20.1.0",
+    "diagnostic": "ubsan-support-probe.log",
+    "sha256": "c08f86aa16901cc60f943eaf8c0dbd4b1dc4e569d8259966194441945241f957",
+    "result": "Pinned nightly compiler rejects undefined as a sanitizer option. No UBSan-instrumented test is claimed."
+  },
+  "source_patch": {
+    "path": "thread-safety-local-source.patch",
+    "sha256": "1b7dcdbc0818dc196d0b76fea7259f56525a6f8d361c6f168a6caf8ac42a084a",
+    "base_commit": "f0ccb12302261500f421d9031d097c88ac30d767",
+    "scope": "Rust source difference for the measured local snapshot: compile-checked SDK guide inclusion. No inference arithmetic change. Later packaging review moves that guide inside the crate."
+  }
+}

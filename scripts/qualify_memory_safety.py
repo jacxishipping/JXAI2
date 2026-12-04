@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Run bounded pinned-nightly Miri or native AddressSanitizer qualification.
+"""Run bounded pinned-nightly Miri, AddressSanitizer or ThreadSanitizer checks.
 
 Requires nightly-2025-03-01; Miri additionally needs its miri/rust-src components.
 Prebuilt standard libraries are not ASan-instrumented. Miri intentionally covers
 portable tensor/workspace/block ownership, not SIMD or foreign mapping/NUMA ABI.
+TSan rebuilds std and covers native pool/decoder-pool/block ownership tests.
 """
 import argparse
 import json
@@ -27,7 +28,8 @@ MIRI_FLAGS = ('-Zmiri-env-forward=PROPTEST_DISABLE_FAILURE_PERSISTENCE '
 def counts(log):
     totals = re.findall(r'test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored', log)
     if (not totals or 'test result: FAILED.' in log
-            or 'ERROR: AddressSanitizer' in log or 'ERROR: LeakSanitizer' in log):
+            or any(message in log for message in ('ERROR: AddressSanitizer', 'ERROR: LeakSanitizer',
+                                                  'WARNING: ThreadSanitizer', 'FATAL: ThreadSanitizer'))):
         raise ValueError('missing/failed test result in qualification log')
     passed, failed, ignored = (sum(int(row[i]) for row in totals) for i in range(3))
     if failed or ignored:
@@ -37,7 +39,7 @@ def counts(log):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mode', choices=['miri', 'asan'], required=True)
+    parser.add_argument('--mode', choices=['miri', 'asan', 'tsan'], required=True)
     parser.add_argument('--output-directory', type=pathlib.Path, required=True)
     parser.add_argument('--phases', nargs='+', help='Run only named independent phases; default all')
     args = parser.parse_args()
@@ -56,6 +58,17 @@ def main():
             'arena': (cargo+['miri', 'test', '-p', 'rci-memory', '--test', 'foundations', '--locked', 'arena_'], 2),
             'workspace': (cargo+['miri', 'test', '-p', 'rci-memory', '--test', 'foundations', '--locked', 'workspace'], 2),
             'blocks': (cargo+['miri', 'test', '-p', 'rci-attention', '--test', 'blocks', '--locked', 'concurrent_'], 2),
+        }
+    elif args.mode == 'tsan':
+        if target != 'x86_64-unknown-linux-gnu':
+            parser.error('TSan qualification currently covers native Linux x86_64 only')
+        settings.update(RUSTFLAGS='-Zsanitizer=thread -Cdebug-assertions=yes -Coverflow-checks=yes',
+                        TSAN_OPTIONS='halt_on_error=1', PROPTEST_CASES='64')
+        common = cargo+['test', '-Zbuild-std', '--target', target, '--locked']
+        phases = {
+            'pool-unit': (common+['-p', 'rci-runtime', '--lib', 'pool::tests::'], 15),
+            'pool-integration': (common+['-p', 'rci-runtime', '--test', 'pool', '--test', 'decoder_pool'], 13),
+            'blocks': (common+['-p', 'rci-attention', '--test', 'blocks'], 7),
         }
     else:
         settings.update(RUSTFLAGS=SANITIZER_FLAGS, RUSTDOCFLAGS=SANITIZER_FLAGS,

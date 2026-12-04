@@ -72,7 +72,7 @@ for overflow. Metadata does not estimate complete model/cache/RSS usage.
 | `gemma3-270m-q8_0` | Q8_0 | 291,543,744 | Window 512, every sixth layer full |
 
 The source-controlled [machine-readable catalogue](compatibility.json) includes
-all SHA-256 values, repository revisions, derived-artifact descriptions, trained
+all SHA-256 values, repository revisions, derived-artifact descriptions, declared
 dimensions, special IDs, storage types, policy provenance, measured retained
 payload, smoke prompt/expected first ID and links/JSON pointers to the actual
 qualification evidence. `Checkpoint` fields are private; entries are immutable
@@ -134,7 +134,8 @@ parser metadata and catalogue descriptors are outside the dense retained-weight
 budget. All owned tensors still charge actual allocation capacities through the
 existing loader; decoder/cache/activation budgets remain separate. Recorded
 retained payload is a measurement, not an allocator-independent capacity ceiling
-or process-RAM guarantee. No global shared-session memory deduplication is added.
+or process-RAM guarantee. Registry loading does not by itself deduplicate payload
+admission; use explicit [shared worker admission](DECODER_POOL.md) for that scope.
 
 SHA-256 uses **RustCrypto `sha2` 0.10.9**, already pinned in this workspace for
 benchmark source fingerprints and now also a runtime dependency. The new

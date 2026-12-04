@@ -1322,25 +1322,47 @@ not passing performance evidence. Mismatched/corrupt or stale evidence fails.
 The local identical-binary control completed all eight invocations: 43 of 45
 measurements had no regression observed and two were noise-inconclusive, with
 no investigation flags. Seven policy tests pass. New native workflow execution
-remains pending push. See [performance tracking](PERFORMANCE_TRACKING.md).
+passed in run `47413800063`: ARM64 had 45/45 no-regression observations; x86-64
+had sixteen and 29 noise-inconclusive measurements. No investigation flag was
+raised. The x86 result is still inconclusive, not release performance acceptance.
+Both revisions have identical Rust source; this verifies orchestration rather
+than an optimization. See [performance tracking](PERFORMANCE_TRACKING.md).
 
 ## Remaining milestone acceptance
 
-M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;
-formal milestone review/release qualification remains. M2 has a verified
-stories260K FP32 token-ID checkpoint path and reference demonstration; formal
-release acceptance and broader tokenizer compatibility remain open. M3 performance
-coverage, broader M4 model/task quality qualification, M5 prefill optimization, remaining
-M6 concurrency/NUMA/batching, formal M7 compatibility review, M8 qualification and M9 stable
-release remain open per ROADMAP.md. Existing request-pool/admission foundations
-do not complete the later concurrency milestone. Performance/quality/release
-criteria require actual evidence and cannot be inferred from implemented code.
+The SDK integration guide is now compiled as a runtime doctest and included from
+inside the crate, preserving future source-package builds. API policy records
+Rust source compatibility rather than a stable ABI, version/MSRV rules,
+exhaustive-enum/struct compatibility, error/ownership/numerical semantics and
+separate catalogue schema migration. Source packaging verifies every tracked
+Git blob/mode and fixed commit identity before producing deterministic-timestamp
+tar/gzip plus checksums. A new CI path will compare two packages and rebuild
+source/API HTML outside Git. It does not approve licensing or a stable release.
+
+Local ThreadSanitizer passed 37 pool/decoder-pool/block tests with instrumented
+std, no failures/ignores/suppressions, and source/script/raw-log evidence. The
+pinned nightly rejects the UBSan option; its diagnostic is recorded as an
+unsupported check. TSan is added to the memory-safety workflow; its first native
+CI result remains to be observed. See [memory safety](MEMORY_SAFETY.md).
+
+The [criterion-level review](MILESTONE_ACCEPTANCE.md) maps every original roadmap
+exit to demonstrations, tests, reports and limits. M0 has its foundation source
+tag. M1, M2, M4, M5 and M7 technical exits have evidence for the explicitly stated
+profiles; this does not invent intermediate version tags or stable releases.
+M6's unconditional exits have evidence, while multi-node placement is conditional
+and unverified because all retained hosts have one node. M3 has native AVX2/NEON
+checks and measurements; a physically baseline-only native x86 run is still absent.
+
+M8 and M9 remain open. A compile-checked SDK guide and explicit API/semver policy
+now exist, but final API freeze/release-candidate acceptance, versioned published
+docs/artifacts and licensing are unfinished. The review preserves additional
+test-plan gaps instead of substituting narrower evidence for full acceptance.
 
 ## Next work
 
-Continue multi-node NUMA qualification and model-storage locality,
-per-CPU kernel tuning and broader steady-state
-thread-scaling/tail-latency qualification. Broader quantization task/model quality, native hardware performance,
-additional architecture/checkpoint mappings and tokenizer compatibility remain
-tracked. Batch formation and cooperative cancellation do not satisfy these gates.
-License, support policy and hardware qualification remain explicit release inputs.
+Complete the finite M8/M9 gates in the acceptance review: remaining test-plan
+evidence/dispositions, final public API review, exact candidate qualification,
+release packaging/reproduction, versioned support/docs and the owner's license
+decision. Broader model/tokenizer/kernel tuning, steady-state serving and
+multi-node locality remain explicitly unqualified expansion areas; they must not
+be silently claimed or substituted for the original release acceptance criteria.

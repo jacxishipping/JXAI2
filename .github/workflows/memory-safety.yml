@@ -72,3 +72,23 @@ jobs:
         with:
           name: miri-ownership
           path: ${{ runner.temp }}/miri/
+
+  tsan:
+    name: ThreadSanitizer pool and block ownership
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned race detector compiler and standard-library sources
+        run: rustup toolchain install nightly-2025-03-01 --profile minimal --component rust-src
+      - name: Rebuild std and exercise native concurrent ownership
+        run: |
+          mkdir -p "$RUNNER_TEMP/thread-safety"
+          lscpu --json > "$RUNNER_TEMP/thread-safety/cpu.json"
+          python3 scripts/qualify_memory_safety.py --mode tsan \
+            --output-directory "$RUNNER_TEMP/thread-safety"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thread-sanitizer-x86_64
+          path: ${{ runner.temp }}/thread-safety/

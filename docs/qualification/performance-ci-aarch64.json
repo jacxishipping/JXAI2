@@ -1,0 +1,2254 @@
+{
+  "schema_version": 1,
+  "status": "no_regression_observed",
+  "threshold_fraction": 0.05,
+  "comparable_identity": {
+    "build": {
+      "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: aarch64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+      "target": "aarch64-unknown-linux-gnu",
+      "profile": "release",
+      "opt_level": "3",
+      "encoded_rustflags": "",
+      "debug_information": "false",
+      "profile_environment_overrides": []
+    },
+    "hardware": {
+      "architecture": "aarch64",
+      "model": null,
+      "vendor": null,
+      "os": "linux",
+      "kernel_release": "7.0.0-1020-azure",
+      "features": [
+        {
+          "enabled_at_compile_time": true,
+          "hardware_advertised": null,
+          "name": "neon",
+          "process_usable": true
+        },
+        {
+          "enabled_at_compile_time": false,
+          "hardware_advertised": null,
+          "name": "sve",
+          "process_usable": true
+        },
+        {
+          "enabled_at_compile_time": false,
+          "hardware_advertised": null,
+          "name": "sve2",
+          "process_usable": true
+        }
+      ],
+      "caches": [
+        {
+          "kind": "Data",
+          "level": 1,
+          "shared_cpu_ids": [
+            0
+          ],
+          "size_bytes": 65536
+        },
+        {
+          "kind": "Data",
+          "level": 1,
+          "shared_cpu_ids": [
+            1
+          ],
+          "size_bytes": 65536
+        },
+        {
+          "kind": "Data",
+          "level": 1,
+          "shared_cpu_ids": [
+            2
+          ],
+          "size_bytes": 65536
+        },
+        {
+          "kind": "Data",
+          "level": 1,
+          "shared_cpu_ids": [
+            3
+          ],
+          "size_bytes": 65536
+        },
+        {
+          "kind": "Instruction",
+          "level": 1,
+          "shared_cpu_ids": [
+            0
+          ],
+          "size_bytes": 65536
+        },
+        {
+          "kind": "Instruction",
+          "level": 1,
+          "shared_cpu_ids": [
+            1
+          ],
+          "size_bytes": 65536
+        },
+        {
+          "kind": "Instruction",
+          "level": 1,
+          "shared_cpu_ids": [
+            2
+          ],
+          "size_bytes": 65536
+        },
+        {
+          "kind": "Instruction",
+          "level": 1,
+          "shared_cpu_ids": [
+            3
+          ],
+          "size_bytes": 65536
+        },
+        {
+          "kind": "Unified",
+          "level": 2,
+          "shared_cpu_ids": [
+            0
+          ],
+          "size_bytes": 3145728
+        },
+        {
+          "kind": "Unified",
+          "level": 2,
+          "shared_cpu_ids": [
+            1
+          ],
+          "size_bytes": 3145728
+        },
+        {
+          "kind": "Unified",
+          "level": 2,
+          "shared_cpu_ids": [
+            2
+          ],
+          "size_bytes": 3145728
+        },
+        {
+          "kind": "Unified",
+          "level": 2,
+          "shared_cpu_ids": [
+            3
+          ],
+          "size_bytes": 3145728
+        },
+        {
+          "kind": "Unified",
+          "level": 3,
+          "shared_cpu_ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "size_bytes": 100663296
+        }
+      ],
+      "online_logical_cpus": 4,
+      "online_physical_cores": 4,
+      "available_parallelism": 4,
+      "numa_nodes": [
+        {
+          "cpu_ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "id": 0,
+          "total_memory_bytes": 16715862016
+        }
+      ]
+    },
+    "environment": {
+      "cpu_affinity_list": "0-3",
+      "cpu_identity_details": {
+        "CPU implementer": "0x41",
+        "CPU part": "0xd84",
+        "CPU revision": "1"
+      },
+      "linux_distribution": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+      "governor_cpu0": null
+    },
+    "measurement": {
+      "schema_version": 1,
+      "scope": "Single-thread checked entry point including output view construction and per-call stack packing. Automatic mode also includes registry validation, selection and report allocation. Excludes payload allocation/initialization, verification, checksum and serialization. Alternating order, shared host, no fixed frequency or affinity. Original SIMD function remains an explicit baseline even when automatic dispatch selects packing.",
+      "stack_payload_scope": "Packed explicit FP32 arrays only; excludes compiler frame/spill overhead. No heap packing allocation or caller workspace.",
+      "mode_order": [
+        "original_simd",
+        "packed_simd",
+        "automatic_registry"
+      ],
+      "warmup_runs_per_mode": 10,
+      "measured_runs_per_mode": 50
+    }
+  },
+  "baseline_build": {
+    "debug_assertions": false,
+    "debug_information": "false",
+    "encoded_rustflags": "",
+    "git_commit": "f9d034a22cca665b0d4a6b0d455924208a5c8870",
+    "git_dirty": false,
+    "opt_level": "3",
+    "profile": "release",
+    "profile_environment_overrides": [],
+    "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: aarch64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+    "source_sha256": "2eb0a101bb57be8d10e45360a73ead62a71cdebd278866c87034bf234891f026",
+    "target": "aarch64-unknown-linux-gnu",
+    "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+  },
+  "candidate_build": {
+    "debug_assertions": false,
+    "debug_information": "false",
+    "encoded_rustflags": "",
+    "git_commit": "f0ccb12302261500f421d9031d097c88ac30d767",
+    "git_dirty": false,
+    "opt_level": "3",
+    "profile": "release",
+    "profile_environment_overrides": [],
+    "rustc_verbose": "rustc 1.85.0 (4d91de4e4 2025-02-17)\\nbinary: rustc\\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\\ncommit-date: 2025-02-17\\nhost: aarch64-unknown-linux-gnu\\nrelease: 1.85.0\\nLLVM version: 19.1.7",
+    "source_sha256": "2eb0a101bb57be8d10e45360a73ead62a71cdebd278866c87034bf234891f026",
+    "target": "aarch64-unknown-linux-gnu",
+    "workspace_manifest": "[workspace]\nresolver = \"2\"\nmembers = [\n    \"crates/rci-core\",\n    \"crates/rci-runtime\",\n    \"crates/rci-tensor\",\n    \"crates/rci-model\",\n    \"crates/rci-gguf\",\n    \"crates/rci-kernels\",\n    \"crates/rci-quant\",\n    \"crates/rci-memory\",\n    \"crates/rci-hardware\",\n    \"crates/rci-scheduler\",\n    \"crates/rci-attention\",\n    \"crates/rci-tokenizer\",\n    \"crates/rci-bench\",\n]\n\n[workspace.package]\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.85\"\npublish = false\n\n[workspace.lints.rust]\nunsafe_op_in_unsafe_fn = \"deny\"\n\n[workspace.lints.clippy]\nundocumented_unsafe_blocks = \"deny\"\n\n[profile.release]\nopt-level = 3\nlto = \"thin\"\ncodegen-units = 1\npanic = \"unwind\"\n\n[profile.bench]\ninherits = \"release\"\ndebug = true\n"
+  },
+  "cases": [
+    {
+      "dimensions": [
+        1,
+        64,
+        64
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        624.0,
+        628.0,
+        625.5,
+        624.0
+      ],
+      "candidate_round_medians_ns": [
+        628.0,
+        624.0,
+        628.0,
+        624.0
+      ],
+      "candidate_over_baseline": 1.002000800320128,
+      "paired_round_ratios": [
+        1.0064102564102564,
+        0.9936305732484076,
+        1.0039968025579535,
+        1.0
+      ],
+      "between_round_relative_ranges": [
+        0.006402561024409764,
+        0.006389776357827476
+      ],
+      "within_round_relative_mads": [
+        0.01282051282051282,
+        0.012738853503184714,
+        0.010391686650679457,
+        0.01282051282051282,
+        0.012738853503184714,
+        0.01282051282051282,
+        0.009554140127388535,
+        0.009615384615384616
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        1,
+        64,
+        64
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        1284.0,
+        1283.5,
+        1276.0,
+        1280.0
+      ],
+      "candidate_round_medians_ns": [
+        1280.0,
+        1276.0,
+        1280.0,
+        1280.0
+      ],
+      "candidate_over_baseline": 0.9986346791496001,
+      "paired_round_ratios": [
+        0.9968847352024922,
+        0.9941566030385665,
+        1.0031347962382444,
+        1.0
+      ],
+      "between_round_relative_ranges": [
+        0.006241466744685001,
+        0.003125
+      ],
+      "within_round_relative_mads": [
+        0.006230529595015576,
+        0.006622516556291391,
+        0.006269592476489028,
+        0.006640625,
+        0.00625,
+        0.006269592476489028,
+        0.00625,
+        0.003125
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        1,
+        64,
+        64
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        724.0,
+        728.0,
+        738.0,
+        732.0
+      ],
+      "candidate_round_medians_ns": [
+        728.0,
+        728.0,
+        731.5,
+        732.0
+      ],
+      "candidate_over_baseline": 0.9996575342465753,
+      "paired_round_ratios": [
+        1.0055248618784531,
+        1.0,
+        0.9911924119241192,
+        1.0
+      ],
+      "between_round_relative_ranges": [
+        0.019178082191780823,
+        0.005481329222336417
+      ],
+      "within_round_relative_mads": [
+        0.011049723756906077,
+        0.01098901098901099,
+        0.016260162601626018,
+        0.01639344262295082,
+        0.01098901098901099,
+        0.013736263736263736,
+        0.01572112098427888,
+        0.01639344262295082
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        3,
+        64,
+        16
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        499.5,
+        496.0,
+        500.0,
+        496.0
+      ],
+      "candidate_round_medians_ns": [
+        496.0,
+        497.5,
+        496.0,
+        500.0
+      ],
+      "candidate_over_baseline": 0.9979909593169262,
+      "paired_round_ratios": [
+        0.992992992992993,
+        1.003024193548387,
+        0.992,
+        1.0080645161290323
+      ],
+      "between_round_relative_ranges": [
+        0.00803616273229533,
+        0.00805234021137393
+      ],
+      "within_round_relative_mads": [
+        0.009009009009009009,
+        0.008064516129032258,
+        0.016,
+        0.008064516129032258,
+        0.011088709677419355,
+        0.011055276381909548,
+        0.008064516129032258,
+        0.008
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        3,
+        64,
+        16
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        560.0,
+        556.0,
+        556.0,
+        560.0
+      ],
+      "candidate_round_medians_ns": [
+        556.0,
+        557.5,
+        556.0,
+        556.0
+      ],
+      "candidate_over_baseline": 0.996415770609319,
+      "paired_round_ratios": [
+        0.9928571428571429,
+        1.0026978417266188,
+        1.0,
+        0.9928571428571429
+      ],
+      "between_round_relative_ranges": [
+        0.007168458781362007,
+        0.002697841726618705
+      ],
+      "within_round_relative_mads": [
+        0.007142857142857143,
+        0.007194244604316547,
+        0.007194244604316547,
+        0.007142857142857143,
+        0.007194244604316547,
+        0.004484304932735426,
+        0.007194244604316547,
+        0.007194244604316547
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        3,
+        64,
+        16
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        596.0,
+        596.0,
+        604.0,
+        596.0
+      ],
+      "candidate_round_medians_ns": [
+        596.0,
+        596.0,
+        596.0,
+        596.0
+      ],
+      "candidate_over_baseline": 1.0,
+      "paired_round_ratios": [
+        1.0,
+        1.0,
+        0.9867549668874173,
+        1.0
+      ],
+      "between_round_relative_ranges": [
+        0.013422818791946308,
+        0.0
+      ],
+      "within_round_relative_mads": [
+        0.006711409395973154,
+        0.013422818791946308,
+        0.013245033112582781,
+        0.013422818791946308,
+        0.013422818791946308,
+        0.013422818791946308,
+        0.013422818791946308,
+        0.013422818791946308
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        4,
+        64,
+        16
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        624.0,
+        624.0,
+        628.0,
+        628.0
+      ],
+      "candidate_round_medians_ns": [
+        624.0,
+        624.0,
+        626.0,
+        624.0
+      ],
+      "candidate_over_baseline": 0.9968051118210862,
+      "paired_round_ratios": [
+        1.0,
+        1.0,
+        0.9968152866242038,
+        0.9936305732484076
+      ],
+      "between_round_relative_ranges": [
+        0.006389776357827476,
+        0.003205128205128205
+      ],
+      "within_round_relative_mads": [
+        0.00641025641025641,
+        0.00641025641025641,
+        0.012738853503184714,
+        0.012738853503184714,
+        0.01282051282051282,
+        0.01282051282051282,
+        0.01597444089456869,
+        0.009615384615384616
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        4,
+        64,
+        16
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        652.0,
+        652.0,
+        651.5,
+        648.0
+      ],
+      "candidate_round_medians_ns": [
+        652.0,
+        652.0,
+        648.0,
+        652.0
+      ],
+      "candidate_over_baseline": 1.0003835826620637,
+      "paired_round_ratios": [
+        1.0,
+        1.0,
+        0.9946277820414429,
+        1.0061728395061729
+      ],
+      "between_round_relative_ranges": [
+        0.006137322593018795,
+        0.006134969325153374
+      ],
+      "within_round_relative_mads": [
+        0.006134969325153374,
+        0.006134969325153374,
+        0.005372217958557176,
+        0.0030864197530864196,
+        0.006134969325153374,
+        0.006134969325153374,
+        0.0030864197530864196,
+        0.006134969325153374
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        4,
+        64,
+        16
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        724.0,
+        728.0,
+        732.0,
+        728.0
+      ],
+      "candidate_round_medians_ns": [
+        726.0,
+        726.0,
+        724.0,
+        724.0
+      ],
+      "candidate_over_baseline": 0.9958791208791209,
+      "paired_round_ratios": [
+        1.0027624309392265,
+        0.9972527472527473,
+        0.9890710382513661,
+        0.9945054945054945
+      ],
+      "between_round_relative_ranges": [
+        0.01098901098901099,
+        0.002758620689655172
+      ],
+      "within_round_relative_mads": [
+        0.011049723756906077,
+        0.01098901098901099,
+        0.01092896174863388,
+        0.013736263736263736,
+        0.013774104683195593,
+        0.013774104683195593,
+        0.011049723756906077,
+        0.016574585635359115
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        4,
+        64,
+        64
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        2174.0,
+        2176.0,
+        2176.0,
+        2172.0
+      ],
+      "candidate_round_medians_ns": [
+        2170.0,
+        2170.0,
+        2176.0,
+        2180.0
+      ],
+      "candidate_over_baseline": 0.999080459770115,
+      "paired_round_ratios": [
+        0.9981600735970562,
+        0.9972426470588235,
+        1.0,
+        1.003683241252302
+      ],
+      "between_round_relative_ranges": [
+        0.0018390804597701149,
+        0.004601932811780948
+      ],
+      "within_round_relative_mads": [
+        0.006439742410303588,
+        0.0055147058823529415,
+        0.0055147058823529415,
+        0.007366482504604052,
+        0.0064516129032258064,
+        0.004608294930875576,
+        0.0055147058823529415,
+        0.005504587155963303
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        4,
+        64,
+        64
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        2235.5,
+        2228.0,
+        2216.0,
+        2228.0
+      ],
+      "candidate_round_medians_ns": [
+        2224.0,
+        2224.0,
+        2220.0,
+        2227.5
+      ],
+      "candidate_over_baseline": 0.9982046678635548,
+      "paired_round_ratios": [
+        0.9948557369715947,
+        0.9982046678635548,
+        1.0018050541516246,
+        0.9997755834829444
+      ],
+      "between_round_relative_ranges": [
+        0.008752244165170557,
+        0.003372302158273381
+      ],
+      "within_round_relative_mads": [
+        0.0020129724893759786,
+        0.0017953321364452424,
+        0.0018050541516245488,
+        0.0017953321364452424,
+        0.0017985611510791368,
+        0.0017985611510791368,
+        0.0018018018018018018,
+        0.00202020202020202
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        4,
+        64,
+        64
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        2272.0,
+        2280.0,
+        2287.5,
+        2288.0
+      ],
+      "candidate_round_medians_ns": [
+        2280.0,
+        2284.0,
+        2276.0,
+        2276.0
+      ],
+      "candidate_over_baseline": 0.9974822112753148,
+      "paired_round_ratios": [
+        1.0035211267605635,
+        1.0017543859649123,
+        0.9949726775956285,
+        0.9947552447552448
+      ],
+      "between_round_relative_ranges": [
+        0.007006020799124248,
+        0.003511852502194908
+      ],
+      "within_round_relative_mads": [
+        0.00528169014084507,
+        0.007017543859649123,
+        0.005027322404371585,
+        0.005463286713286713,
+        0.007017543859649123,
+        0.0070052539404553416,
+        0.005272407732864675,
+        0.005052724077328647
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        7,
+        64,
+        64
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        3719.5,
+        3720.0,
+        3732.0,
+        3728.0
+      ],
+      "candidate_round_medians_ns": [
+        3720.0,
+        3724.0,
+        3728.0,
+        3728.0
+      ],
+      "candidate_over_baseline": 1.0005370569280343,
+      "paired_round_ratios": [
+        1.0001344266702514,
+        1.0010752688172042,
+        0.9989281886387996,
+        1.0
+      ],
+      "between_round_relative_ranges": [
+        0.0033566058002148227,
+        0.0021470746108427268
+      ],
+      "within_round_relative_mads": [
+        0.005511493480306493,
+        0.0038978494623655912,
+        0.004287245444801715,
+        0.004157725321888412,
+        0.0032258064516129032,
+        0.0053705692803437165,
+        0.004291845493562232,
+        0.004291845493562232
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        7,
+        64,
+        64
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        3288.0,
+        3280.0,
+        3272.0,
+        3284.0
+      ],
+      "candidate_round_medians_ns": [
+        3283.0,
+        3276.0,
+        3272.0,
+        3268.0
+      ],
+      "candidate_over_baseline": 0.9975624619134674,
+      "paired_round_ratios": [
+        0.9984793187347932,
+        0.998780487804878,
+        1.0,
+        0.9951278928136419
+      ],
+      "between_round_relative_ranges": [
+        0.004875076173065204,
+        0.004581551618814905
+      ],
+      "within_round_relative_mads": [
+        0.0013686131386861315,
+        0.001371951219512195,
+        0.0012224938875305623,
+        0.0022838002436053593,
+        0.0015229972586049345,
+        0.001221001221001221,
+        0.0024449877750611247,
+        0.0012239902080783353
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        7,
+        64,
+        64
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        3820.0,
+        3824.0,
+        3815.0,
+        3824.0
+      ],
+      "candidate_round_medians_ns": [
+        3827.5,
+        3828.0,
+        3823.5,
+        3832.0
+      ],
+      "candidate_over_baseline": 1.0015044479330193,
+      "paired_round_ratios": [
+        1.0019633507853403,
+        1.0010460251046025,
+        1.0022280471821756,
+        1.002092050209205
+      ],
+      "between_round_relative_ranges": [
+        0.002354788069073783,
+        0.0022206256939455295
+      ],
+      "within_round_relative_mads": [
+        0.004319371727748691,
+        0.005230125523012552,
+        0.00327653997378768,
+        0.005230125523012552,
+        0.004049640757674723,
+        0.0041797283176593526,
+        0.0032692559173532103,
+        0.003131524008350731
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        8,
+        63,
+        64
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        4168.0,
+        4164.0,
+        4175.5,
+        4168.0
+      ],
+      "candidate_round_medians_ns": [
+        4165.5,
+        4170.0,
+        4172.0,
+        4176.0
+      ],
+      "candidate_over_baseline": 1.0007197696737045,
+      "paired_round_ratios": [
+        0.9994001919385797,
+        1.0014409221902016,
+        0.9991617770326907,
+        1.0019193857965452
+      ],
+      "between_round_relative_ranges": [
+        0.002759117082533589,
+        0.0025173819228002875
+      ],
+      "within_round_relative_mads": [
+        0.0034788867562380037,
+        0.002881844380403458,
+        0.0037121302837983474,
+        0.0047984644913627635,
+        0.006121714079942384,
+        0.004436450839328537,
+        0.003835091083413231,
+        0.004789272030651341
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        8,
+        63,
+        64
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        3616.0,
+        3612.0,
+        3597.5,
+        3612.0
+      ],
+      "candidate_round_medians_ns": [
+        3605.5,
+        3600.0,
+        3600.0,
+        3600.0
+      ],
+      "candidate_over_baseline": 0.9966777408637874,
+      "paired_round_ratios": [
+        0.9970962389380531,
+        0.9966777408637874,
+        1.0006949270326615,
+        0.9966777408637874
+      ],
+      "between_round_relative_ranges": [
+        0.0051218161683277965,
+        0.0015277777777777779
+      ],
+      "within_round_relative_mads": [
+        0.0019358407079646017,
+        0.001937984496124031,
+        0.0015288394718554553,
+        0.0022148394241417496,
+        0.0018028012758285951,
+        0.0011111111111111111,
+        0.00125,
+        0.0020833333333333333
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        8,
+        63,
+        64
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        4263.5,
+        4278.0,
+        4265.5,
+        4279.5
+      ],
+      "candidate_round_medians_ns": [
+        4275.5,
+        4271.5,
+        4280.0,
+        4282.0
+      ],
+      "candidate_over_baseline": 1.0014045765786856,
+      "paired_round_ratios": [
+        1.0028145889527385,
+        0.9984805984104722,
+        1.003399367014418,
+        1.000584180394906
+      ],
+      "between_round_relative_ranges": [
+        0.003745537543161468,
+        0.0024545613932558004
+      ],
+      "within_round_relative_mads": [
+        0.002931863492435792,
+        0.005259467040673212,
+        0.004337123432188489,
+        0.005608131791097091,
+        0.004794760846684599,
+        0.005150415544890554,
+        0.003738317757009346,
+        0.0037365716954694066
+      ],
+      "baseline_kernel": "neon.f32.gemm",
+      "candidate_kernel": "neon.f32.gemm"
+    },
+    {
+      "dimensions": [
+        8,
+        64,
+        16
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        1136.0,
+        1136.0,
+        1138.0,
+        1136.0
+      ],
+      "candidate_round_medians_ns": [
+        1136.0,
+        1136.0,
+        1144.0,
+        1140.0
+      ],
+      "candidate_over_baseline": 1.0017605633802817,
+      "paired_round_ratios": [
+        1.0,
+        1.0,
+        1.0052724077328647,
+        1.0035211267605635
+      ],
+      "between_round_relative_ranges": [
+        0.0017605633802816902,
+        0.007029876977152899
+      ],
+      "within_round_relative_mads": [
+        0.007042253521126761,
+        0.007042253521126761,
+        0.007469244288224956,
+        0.007042253521126761,
+        0.007042253521126761,
+        0.007042253521126761,
+        0.006993006993006993,
+        0.007017543859649123
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        8,
+        64,
+        16
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        1012.0,
+        1008.0,
+        1008.0,
+        1008.0
+      ],
+      "candidate_round_medians_ns": [
+        1008.0,
+        1008.0,
+        1008.0,
+        1006.0
+      ],
+      "candidate_over_baseline": 1.0,
+      "paired_round_ratios": [
+        0.9960474308300395,
+        1.0,
+        1.0,
+        0.998015873015873
+      ],
+      "between_round_relative_ranges": [
+        0.003968253968253968,
+        0.001984126984126984
+      ],
+      "within_round_relative_mads": [
+        0.003952569169960474,
+        0.003968253968253968,
+        0.003968253968253968,
+        0.003968253968253968,
+        0.003968253968253968,
+        0.003968253968253968,
+        0.003968253968253968,
+        0.002485089463220676
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        8,
+        64,
+        16
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        1100.0,
+        1096.0,
+        1104.0,
+        1100.0
+      ],
+      "candidate_round_medians_ns": [
+        1100.0,
+        1108.0,
+        1100.0,
+        1104.0
+      ],
+      "candidate_over_baseline": 1.0018181818181817,
+      "paired_round_ratios": [
+        1.0,
+        1.010948905109489,
+        0.9963768115942029,
+        1.0036363636363637
+      ],
+      "between_round_relative_ranges": [
+        0.007272727272727273,
+        0.007259528130671506
+      ],
+      "within_round_relative_mads": [
+        0.007272727272727273,
+        0.0036496350364963502,
+        0.007246376811594203,
+        0.0036363636363636364,
+        0.0036363636363636364,
+        0.007220216606498195,
+        0.007272727272727273,
+        0.007246376811594203
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        8,
+        64,
+        64
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        4248.0,
+        4249.5,
+        4241.5,
+        4248.0
+      ],
+      "candidate_round_medians_ns": [
+        4238.0,
+        4256.0,
+        4240.0,
+        4248.0
+      ],
+      "candidate_over_baseline": 0.9990583804143126,
+      "paired_round_ratios": [
+        0.9976459510357816,
+        1.0015295917166724,
+        0.9996463515265825,
+        1.0
+      ],
+      "between_round_relative_ranges": [
+        0.0018832391713747645,
+        0.004241281809613572
+      ],
+      "within_round_relative_mads": [
+        0.003413370998116761,
+        0.005177079656430168,
+        0.004361664505481551,
+        0.005649717514124294,
+        0.005191127890514393,
+        0.0037593984962406013,
+        0.005424528301886792,
+        0.003766478342749529
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        8,
+        64,
+        64
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        3668.0,
+        3667.0,
+        3652.0,
+        3660.0
+      ],
+      "candidate_round_medians_ns": [
+        3656.0,
+        3656.0,
+        3652.0,
+        3654.0
+      ],
+      "candidate_over_baseline": 0.9976798143851509,
+      "paired_round_ratios": [
+        0.9967284623773174,
+        0.9970002727024816,
+        1.0,
+        0.9983606557377049
+      ],
+      "between_round_relative_ranges": [
+        0.004367408216186707,
+        0.001094391244870041
+      ],
+      "within_round_relative_mads": [
+        0.0010905125408942203,
+        0.001636214889555495,
+        0.001095290251916758,
+        0.0012295081967213116,
+        0.0013676148796498905,
+        0.0010940919037199124,
+        0.001095290251916758,
+        0.0021893814997263274
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        8,
+        64,
+        64
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        3748.0,
+        3776.0,
+        3751.0,
+        3752.0
+      ],
+      "candidate_round_medians_ns": [
+        3756.0,
+        3748.0,
+        3759.5,
+        3756.0
+      ],
+      "candidate_over_baseline": 1.0011995201919233,
+      "paired_round_ratios": [
+        1.0021344717182497,
+        0.9925847457627118,
+        1.0022660623833644,
+        1.0010660980810235
+      ],
+      "between_round_relative_ranges": [
+        0.007463681194188991,
+        0.0030617678381256656
+      ],
+      "within_round_relative_mads": [
+        0.0030683030949839912,
+        0.0023834745762711866,
+        0.002932551319648094,
+        0.0021321961620469083,
+        0.003194888178913738,
+        0.0021344717182497333,
+        0.0019949461364543158,
+        0.002129925452609159
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        16,
+        64,
+        64
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        8367.5,
+        8364.0,
+        8373.0,
+        8364.0
+      ],
+      "candidate_round_medians_ns": [
+        8359.5,
+        8389.5,
+        8367.0,
+        8399.0
+      ],
+      "candidate_over_baseline": 1.0014941876101964,
+      "paired_round_ratios": [
+        0.999043919928294,
+        1.0030487804878048,
+        0.9992834109638122,
+        1.004184600669536
+      ],
+      "between_round_relative_ranges": [
+        0.0010758150793413622,
+        0.004714588368692746
+      ],
+      "within_round_relative_mads": [
+        0.0034060352554526442,
+        0.002809660449545672,
+        0.0035829451809387316,
+        0.002690100430416069,
+        0.0032896704348346194,
+        0.004231479825972943,
+        0.002629377315644795,
+        0.0032146684129062985
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        16,
+        64,
+        64
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        6564.0,
+        6557.5,
+        6533.5,
+        6536.0
+      ],
+      "candidate_round_medians_ns": [
+        6545.5,
+        6555.0,
+        6528.0,
+        6543.5
+      ],
+      "candidate_over_baseline": 0.9996563180203918,
+      "paired_round_ratios": [
+        0.9971815965874467,
+        0.9996187571483035,
+        0.9991581847401853,
+        1.0011474908200735
+      ],
+      "between_round_relative_ranges": [
+        0.004658800168022301,
+        0.00412560165024066
+      ],
+      "within_round_relative_mads": [
+        0.001218769043266301,
+        0.00099123141441098,
+        0.000994872579781128,
+        0.0012239902080783353,
+        0.0016041555266977313,
+        0.0011441647597254005,
+        0.0012254901960784314,
+        0.0012225873003744174
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        16,
+        64,
+        64
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        6631.0,
+        6623.5,
+        6636.0,
+        6629.5
+      ],
+      "candidate_round_medians_ns": [
+        6631.0,
+        6647.0,
+        6651.0,
+        6653.5
+      ],
+      "candidate_over_baseline": 1.0028279476641153,
+      "paired_round_ratios": [
+        1.0,
+        1.0035479731259909,
+        1.0022603978300182,
+        1.0036201825175353
+      ],
+      "between_round_relative_ranges": [
+        0.0018852984427434863,
+        0.0033839675139118665
+      ],
+      "within_round_relative_mads": [
+        0.001281857939978887,
+        0.0012833094285498604,
+        0.0012055455093429777,
+        0.001583829851421676,
+        0.0018096817976172522,
+        0.0012787723785166241,
+        0.0011276499774470004,
+        0.002179304125648155
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        32,
+        64,
+        172
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        44093.5,
+        44088.0,
+        44071.0,
+        44075.5
+      ],
+      "candidate_round_medians_ns": [
+        44171.0,
+        44009.5,
+        44127.5,
+        44109.5
+      ],
+      "candidate_over_baseline": 1.000833678336273,
+      "paired_round_ratios": [
+        1.0017576286754284,
+        0.9982194701506079,
+        1.0012820221914638,
+        1.0007714036142528
+      ],
+      "between_round_relative_ranges": [
+        0.0005104153079222128,
+        0.003660595895146027
+      ],
+      "within_round_relative_mads": [
+        0.002233889348770227,
+        0.001258845944474687,
+        0.0018152526604796806,
+        0.0014180213497294416,
+        0.0012904394285843653,
+        0.0013633420057033141,
+        0.0020848677128774574,
+        0.001530282592185357
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        32,
+        64,
+        172
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        33894.0,
+        33910.0,
+        33730.0,
+        33764.0
+      ],
+      "candidate_round_medians_ns": [
+        33774.0,
+        33764.0,
+        33731.5,
+        33692.0
+      ],
+      "candidate_over_baseline": 0.9975982145496467,
+      "paired_round_ratios": [
+        0.9964595503628961,
+        0.9956944854025361,
+        1.0000444707975096,
+        0.997867551238005
+      ],
+      "between_round_relative_ranges": [
+        0.005320878536167194,
+        0.0024297916157373454
+      ],
+      "within_round_relative_mads": [
+        0.0006490824334690505,
+        0.0006340312592155706,
+        0.0006522383634746516,
+        0.0005923468783319512,
+        0.0005329543435779002,
+        0.0006515815661651463,
+        0.0005484487793308925,
+        0.0005342514543511813
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        32,
+        64,
+        172
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        33820.0,
+        33860.0,
+        33906.0,
+        33840.0
+      ],
+      "candidate_round_medians_ns": [
+        33834.0,
+        33846.0,
+        33999.5,
+        33857.5
+      ],
+      "candidate_over_baseline": 1.0000516986706056,
+      "paired_round_ratios": [
+        1.0004139562389118,
+        0.9995865327820437,
+        1.0027576240193476,
+        1.0005171394799055
+      ],
+      "between_round_relative_ranges": [
+        0.0025406203840472675,
+        0.004888964381457384
+      ],
+      "within_round_relative_mads": [
+        0.000768775872264932,
+        0.0007678676904902539,
+        0.0008995458031026956,
+        0.0007092198581560284,
+        0.000768457764379027,
+        0.0007090941322460556,
+        0.0006323622406211857,
+        0.0008417632725393192
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        64,
+        172,
+        64
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        107347.5,
+        107345.5,
+        107305.5,
+        107309.5
+      ],
+      "candidate_round_medians_ns": [
+        107310.0,
+        107531.0,
+        107339.5,
+        107559.5
+      ],
+      "candidate_over_baseline": 1.0010039365493466,
+      "paired_round_ratios": [
+        0.9996506672255991,
+        1.0017280649864224,
+        1.0003168523514638,
+        1.0023297098579342
+      ],
+      "between_round_relative_ranges": [
+        0.00039132561552258276,
+        0.0023223290307417726
+      ],
+      "within_round_relative_mads": [
+        0.0016767973171242926,
+        0.0012296742760525593,
+        0.0013373033069134386,
+        0.0010809853740815119,
+        0.0013652036156928526,
+        0.0014925928336944694,
+        0.0011179481924175163,
+        0.001115661564064541
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        64,
+        172,
+        64
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        64464.0,
+        64486.0,
+        64138.0,
+        64160.5
+      ],
+      "candidate_round_medians_ns": [
+        64182.5,
+        64216.0,
+        64176.0,
+        64168.0
+      ],
+      "candidate_over_baseline": 0.9979319647501059,
+      "paired_round_ratios": [
+        0.9956332216430877,
+        0.9958130446918712,
+        1.0005924724812123,
+        1.0001168943508856
+      ],
+      "between_round_relative_ranges": [
+        0.005411099751602533,
+        0.0007479052809124444
+      ],
+      "within_round_relative_mads": [
+        0.0014038843385455449,
+        0.0011785503830288745,
+        0.0011225794380866256,
+        0.0012702519462909423,
+        0.001082849686441008,
+        0.0011835056683692537,
+        0.0011842433308401894,
+        0.0012778955242488468
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        64,
+        172,
+        64
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        64214.0,
+        64292.0,
+        64340.0,
+        64198.0
+      ],
+      "candidate_round_medians_ns": [
+        64198.0,
+        64208.5,
+        64614.0,
+        64386.0
+      ],
+      "candidate_over_baseline": 1.0006886837968656,
+      "paired_round_ratios": [
+        0.9997508331516491,
+        0.9987012381011634,
+        1.004258626049114,
+        1.002928440138322
+      ],
+      "between_round_relative_ranges": [
+        0.0022100135402238026,
+        0.0064699501145072304
+      ],
+      "within_round_relative_mads": [
+        0.0011523966736225746,
+        0.00087880296148821,
+        0.0011501398818775255,
+        0.0011838375027259417,
+        0.0012772983582043055,
+        0.0008721586705809979,
+        0.0009285913269570063,
+        0.0009008169477836797
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        128,
+        64,
+        512
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        621193.0,
+        620826.0,
+        620908.5,
+        621204.0
+      ],
+      "candidate_round_medians_ns": [
+        621200.5,
+        620838.0,
+        621124.5,
+        621538.0
+      ],
+      "candidate_over_baseline": 1.000179936985826,
+      "paired_round_ratios": [
+        1.0000120735423612,
+        1.0000193290873771,
+        1.0003478773442465,
+        1.000537665565579
+      ],
+      "between_round_relative_ranges": [
+        0.0006086459117874022,
+        0.0011269192844062545
+      ],
+      "within_round_relative_mads": [
+        0.0013361386879762007,
+        0.0016494154561825696,
+        0.0012103232601905112,
+        0.0017546570852731147,
+        0.0021538939521136896,
+        0.001372338677722691,
+        0.0016711625447072204,
+        0.0014391718607711837
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        128,
+        64,
+        512
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        378671.5,
+        378897.5,
+        376486.0,
+        376673.0
+      ],
+      "candidate_round_medians_ns": [
+        376851.0,
+        376567.0,
+        376699.5,
+        376381.5
+      ],
+      "candidate_over_baseline": 0.9972489374053826,
+      "paired_round_ratios": [
+        0.9951924029138712,
+        0.993849260024149,
+        1.0005670861599103,
+        0.9992261192068452
+      ],
+      "between_round_relative_ranges": [
+        0.006385165973936396,
+        0.0012465707687783806
+      ],
+      "within_round_relative_mads": [
+        0.0030540983411743426,
+        0.0030522766711313745,
+        0.0014728303310083243,
+        0.0015716549898718516,
+        0.0018243284481134453,
+        0.0028892600785517582,
+        0.002442264988405878,
+        0.001834574759917796
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        128,
+        64,
+        512
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        376617.5,
+        376955.0,
+        376939.5,
+        376615.0
+      ],
+      "candidate_round_medians_ns": [
+        377137.5,
+        376661.0,
+        379429.5,
+        377156.0
+      ],
+      "candidate_over_baseline": 1.0009773646850868,
+      "paired_round_ratios": [
+        1.0013807111990283,
+        0.99922006605563,
+        1.0066058346233282,
+        1.0014364802251636
+      ],
+      "between_round_relative_ranges": [
+        0.0009023869461765998,
+        0.007340643927065526
+      ],
+      "within_round_relative_mads": [
+        0.000580164224976269,
+        0.0015585414704672972,
+        0.001163316659570037,
+        0.0015241028636671402,
+        0.0014331642968413378,
+        0.0017469289360990386,
+        0.0008025206263614189,
+        0.0011520431863738083
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        31,
+        65,
+        33
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        9492.0,
+        9499.5,
+        9494.0,
+        9501.0
+      ],
+      "candidate_round_medians_ns": [
+        9490.0,
+        9481.5,
+        9487.0,
+        9495.5
+      ],
+      "candidate_over_baseline": 0.9991312817542843,
+      "paired_round_ratios": [
+        0.9997892962494732,
+        0.9981051634296542,
+        0.9992626922266695,
+        0.9994211135669929
+      ],
+      "between_round_relative_ranges": [
+        0.0009476926316897886,
+        0.0014754703061600886
+      ],
+      "within_round_relative_mads": [
+        0.003107880320269701,
+        0.003579135743986526,
+        0.0031598904571308196,
+        0.00268392800757815,
+        0.003477344573234984,
+        0.0026894478721721246,
+        0.002477073890587119,
+        0.0035806434626928546
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        31,
+        65,
+        33
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        8308.0,
+        8292.0,
+        8237.5,
+        8259.5
+      ],
+      "candidate_round_medians_ns": [
+        8263.0,
+        8255.5,
+        8256.0,
+        8272.0
+      ],
+      "candidate_over_baseline": 0.9980364317433466,
+      "paired_round_ratios": [
+        0.9945835339431873,
+        0.995598166907863,
+        1.0022458270106223,
+        1.0015134088019857
+      ],
+      "between_round_relative_ranges": [
+        0.008518865359635079,
+        0.001997699618620982
+      ],
+      "within_round_relative_mads": [
+        0.0014443909484833895,
+        0.00120598166907863,
+        0.001274658573596358,
+        0.001392336097826745,
+        0.0013917463391020211,
+        0.0013930107201259767,
+        0.0010901162790697674,
+        0.0015111218568665376
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        31,
+        65,
+        33
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        8363.5,
+        8353.5,
+        8339.5,
+        8348.0
+      ],
+      "candidate_round_medians_ns": [
+        8356.0,
+        8349.5,
+        8368.0,
+        8379.5
+      ],
+      "candidate_over_baseline": 1.0013471843846362,
+      "paired_round_ratios": [
+        0.9991032462485802,
+        0.9995211587957143,
+        1.0034174710714072,
+        1.0037733588883564
+      ],
+      "between_round_relative_ranges": [
+        0.0028739933538903693,
+        0.0035876584549150922
+      ],
+      "within_round_relative_mads": [
+        0.0018532910862677108,
+        0.0012569581612497755,
+        0.0019785358834462498,
+        0.0014374700527072352,
+        0.0014360938247965534,
+        0.001197676507575304,
+        0.0016730401529636712,
+        0.0018497523718598963
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        64,
+        128,
+        64
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        72662.0,
+        72682.0,
+        72650.0,
+        72691.5
+      ],
+      "candidate_round_medians_ns": [
+        72685.0,
+        72663.5,
+        72646.0,
+        72653.0
+      ],
+      "candidate_over_baseline": 0.9998107937032145,
+      "paired_round_ratios": [
+        1.0003165340893452,
+        0.9997454665529292,
+        0.9999449415003441,
+        0.9994703644855313
+      ],
+      "between_round_relative_ranges": [
+        0.0005710590048436812,
+        0.000536759418235369
+      ],
+      "within_round_relative_mads": [
+        0.0011973245988274477,
+        0.0012313915412344185,
+        0.0009704060564349621,
+        0.0013137712112145162,
+        0.0017335076012932518,
+        0.001052798172397421,
+        0.0013490075158990172,
+        0.0013695236260030557
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        64,
+        128,
+        64
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        47729.0,
+        47699.5,
+        47503.5,
+        47507.0
+      ],
+      "candidate_round_medians_ns": [
+        47521.0,
+        47529.0,
+        47521.5,
+        47471.0
+      ],
+      "candidate_over_baseline": 0.9982774285369171,
+      "paired_round_ratios": [
+        0.9956420624777389,
+        0.996425539051772,
+        1.0003789194480406,
+        0.9992422169364514
+      ],
+      "between_round_relative_ranges": [
+        0.004737071523477914,
+        0.0012205066154615041
+      ],
+      "within_round_relative_mads": [
+        0.0009113955875882587,
+        0.0008805123743435466,
+        0.0008946709189849169,
+        0.0007998821226345591,
+        0.0009259064413627659,
+        0.000673273159544699,
+        0.0007154656313458119,
+        0.0008847506898948832
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        64,
+        128,
+        64
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        47613.0,
+        47609.0,
+        47657.0,
+        47545.5
+      ],
+      "candidate_round_medians_ns": [
+        47565.0,
+        47531.5,
+        47813.0,
+        47615.5
+      ],
+      "candidate_over_baseline": 0.9995641763458024,
+      "paired_round_ratios": [
+        0.9989918719677399,
+        0.9983721565250268,
+        1.0032733911072875,
+        1.0014722739270803
+      ],
+      "between_round_relative_ranges": [
+        0.0023418957803868854,
+        0.0059150771429021705
+      ],
+      "within_round_relative_mads": [
+        0.000976624031251969,
+        0.0009241950051460859,
+        0.0011750634744108945,
+        0.000767685690549053,
+        0.0008409544833385893,
+        0.0007153151068238958,
+        0.0007947629305837324,
+        0.001008075101595069
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        64,
+        512,
+        512
+      ],
+      "mode": "baseline_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        3295097.0,
+        3280435.5,
+        3278616.0,
+        3278622.0
+      ],
+      "candidate_round_medians_ns": [
+        3277650.0,
+        3276930.0,
+        3275412.0,
+        3277658.0
+      ],
+      "candidate_over_baseline": 0.9993173561902758,
+      "paired_round_ratios": [
+        0.9947051634595279,
+        0.998931391883791,
+        0.9990227583834155,
+        0.9997059740342131
+      ],
+      "between_round_relative_ranges": [
+        0.0050254171426306294,
+        0.0006853223242374035
+      ],
+      "within_round_relative_mads": [
+        0.0014366800127583498,
+        0.0008978990746807855,
+        0.0007259160572631867,
+        0.0007070043451181625,
+        0.0008365749851265388,
+        0.0007793880247670838,
+        0.0007870765570865589,
+        0.0006724313518982151
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        64,
+        512,
+        512
+      ],
+      "mode": "packed_simd_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        1542290.5,
+        1535717.0,
+        1528540.0,
+        1527001.5
+      ],
+      "candidate_round_medians_ns": [
+        1530443.5,
+        1527524.0,
+        1525072.0,
+        1528173.5
+      ],
+      "candidate_over_baseline": 0.9972066638013718,
+      "paired_round_ratios": [
+        0.9923185677406429,
+        0.9946650326850585,
+        0.997731168304395,
+        1.0007675172552222
+      ],
+      "between_round_relative_ranges": [
+        0.009978928007670375,
+        0.0035157275875638866
+      ],
+      "within_round_relative_mads": [
+        0.0021523182565152286,
+        0.002075577726885878,
+        0.0017883077969827418,
+        0.0018228534811524416,
+        0.0015459571032841134,
+        0.0019603619975856355,
+        0.0017389342929383007,
+        0.0015099725260253498
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    },
+    {
+      "dimensions": [
+        64,
+        512,
+        512
+      ],
+      "mode": "automatic_registry_ns",
+      "status": "no_regression_observed",
+      "baseline_round_medians_ns": [
+        1535999.5,
+        1529322.0,
+        1531693.5,
+        1528393.5
+      ],
+      "candidate_round_medians_ns": [
+        1527447.5,
+        1525441.5,
+        1534181.5,
+        1531254.0
+      ],
+      "candidate_over_baseline": 0.9992440417240618,
+      "paired_round_ratios": [
+        0.994432289854261,
+        0.9974626010742015,
+        1.0016243458629288,
+        1.0018715729947818
+      ],
+      "between_round_relative_ranges": [
+        0.004969592607420642,
+        0.005714843373895753
+      ],
+      "within_round_relative_mads": [
+        0.0017438156718149974,
+        0.0011269699906232959,
+        0.0008160901642528352,
+        0.0011332160206124929,
+        0.0015070894416993055,
+        0.0014566274747343639,
+        0.0018690748128562364,
+        0.001007670837104752
+      ],
+      "baseline_kernel": "neon.f32.gemm_packed",
+      "candidate_kernel": "neon.f32.gemm_packed"
+    }
+  ],
+  "limitations": "Descriptive same-host screening of 15 FP32 GEMM shapes and three entry scopes. Four process rounds per revision, 50 samples each; round medians are not independent hardware replications. No statistical significance, stable frequency, isolation, end-to-end/model/quantized-kernel coverage or universal speed claim. Inconclusive is not a pass.",
+  "measured_at_utc": "2026-12-04T19:59:34.038165+00:00",
+  "invocations": [
+    {
+      "side": "baseline",
+      "round": 0,
+      "path": "baseline-0.json",
+      "sha256": "4de237bc6537c8fe10ba19f7367e540e75f51783432ff28e290364f98217b5d9"
+    },
+    {
+      "side": "candidate",
+      "round": 0,
+      "path": "candidate-0.json",
+      "sha256": "ffb969466ef9d486b13353e0712c20dd4d77b645ce4c6c703a555cd18e84fd15"
+    },
+    {
+      "side": "candidate",
+      "round": 1,
+      "path": "candidate-1.json",
+      "sha256": "b871a1678452fae581e0d6fe08572c147cfc973cc4112e4b4b746fec86ed3812"
+    },
+    {
+      "side": "baseline",
+      "round": 1,
+      "path": "baseline-1.json",
+      "sha256": "ce98095884d8bf151d3fbbb632a3e381db8e6d048e39ff4a7d9e59f8582f8bdc"
+    },
+    {
+      "side": "baseline",
+      "round": 2,
+      "path": "baseline-2.json",
+      "sha256": "c069fea42b256eecfe2133d40ef0d1ed3e65ee3e0f0beb6294daf02aad8a6455"
+    },
+    {
+      "side": "candidate",
+      "round": 2,
+      "path": "candidate-2.json",
+      "sha256": "47d5e689542ad17b49df897ccf27c05eea2e7fbce7bfdd4b7583f73b9e4ec485"
+    },
+    {
+      "side": "candidate",
+      "round": 3,
+      "path": "candidate-3.json",
+      "sha256": "e5098fa304d7a9330fcdb0ec8eeececbbdadc8d231309f9edb31ce3de56faf74"
+    },
+    {
+      "side": "baseline",
+      "round": 3,
+      "path": "baseline-3.json",
+      "sha256": "a4ef7fd1ee4d646759ec776c2562d7c29e435744b22713906313f456971d0b0e"
+    }
+  ],
+  "script_sha256": "b0731611d72db1e53746f9a417b714a061d99ba9cc7f21e0fac6a23d7df41ff1",
+  "baseline_binary_sha256": "9483857a53e3c9c4198f41fc816591acbe06158d9e731dc297a5e3ab111b6bd7",
+  "candidate_binary_sha256": "9446802046e4fab30c9e2965eac59e21f818ab6f8493f31c59de93abba0d3057"
+}

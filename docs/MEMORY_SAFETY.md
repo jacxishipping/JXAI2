@@ -36,6 +36,50 @@ own corrected invocation. The evidence index describes that split rather than
 claiming the original whole command exited successfully. The new runner and CI
 set both flag variables before either phase.
 
+## ThreadSanitizer scope
+
+The [local TSan report](qualification/thread-safety-local.json) and
+[evidence index](qualification/thread-safety-local-index.json) record **37 passed
+tests**: fifteen internal pool/admission/startup/failure tests, thirteen graph/
+decoder-pool integration tests and nine KV-block ownership/attention tests.
+All selected tests ran; none failed or were ignored. Compressed complete logs,
+compiler/source/script identities and a post-test CPU snapshot are retained.
+The local source patch records the then-uncommitted Rustdoc integration guide
+inclusion against its exact base commit; numerical runtime code was unchanged.
+
+The command rebuilds the standard library with `-Zbuild-std`, uses an explicit
+native x86-64 target, and sets:
+
+```text
+RUSTFLAGS=-Zsanitizer=thread -Cdebug-assertions=yes -Coverflow-checks=yes
+TSAN_OPTIONS=halt_on_error=1
+PROPTEST_CASES=64
+```
+
+Coverage includes actual multi-threaded shared-owner registration/release,
+atomic caps, panic cleanup, queue cancellation, abandoned/retained results,
+cross-pool admission and disjoint block leases. This does not enumerate all
+schedules, instrument foreign OS/kernel implementations, qualify ARM64 TSan or
+prove general race freedom. No suppressions or ignore lists are used.
+
+Reproduce with the pinned nightly and `rust-src` installed:
+
+```sh
+python3 scripts/qualify_memory_safety.py --mode tsan \
+  --output-directory target/thread-safety
+```
+
+The memory-safety workflow now adds the same native x86-64 phase, rebuilding std
+and retaining reports/logs. Its first CI result must be observed after push.
+The recorder rejects TSan warnings/fatal diagnostics even if successful test
+summaries appear in the log.
+
+The separate [UBSan option probe](qualification/ubsan-support-probe.log) records
+that this pinned nightly rejects `-Zsanitizer=undefined` as unsupported. This is
+a tool limitation, **not a UBSan pass**. Address/leak checks, overflow/debug
+checks, Miri and TSan retain their distinct scopes. No claim is made about every
+other compiler's sanitizer capabilities.
+
 ## Miri scope
 
 The interpreter phases cover:
