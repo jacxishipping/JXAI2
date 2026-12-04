@@ -885,6 +885,32 @@ pinned checkpoint regressions, strict Clippy, warning-free docs, formatting and
 all-target AArch64 cross-checks. The preceding NUMA documentation commit
 `2cb2d5f` passed both native CI jobs in run `47311817170`.
 
+## M7 — Original Llama SentencePiece BPE text input
+
+Added an immutable, bounded score-based BPE tokenizer with complete UTF-8 byte
+fallback, explicit special insertion/rendering and byte-preserving decode.
+GGUF metadata loading validates scores/types/IDs/options without reading weight
+payloads and rejects alternate normalization, unknown tokenizer metadata and
+unsupported token types. No production external dependency or unsafe code was
+added; runtime now depends on the local tokenizer crate and serde_json is a
+new dev dependency only. New enum errors and public types extend the provisional
+API. Existing generic EncodeOptions/DecodeOptions defaults retain their behavior.
+
+The pinned public C API supplies 884 encode and 1,029 decode reference cases,
+including all 512 vocabulary IDs, NUL, Unicode, metaspace and controls. Seven new
+tokenizer tests and three GGUF tests also cover malformed data, capacity/input/
+output bounds, iterative deep merges and shared concurrent callers. Real-GGUF
+qualification passes 30 tokenizer comparisons and three text-generation cases
+for each of F32/Q4_0/Q8_0/BF16 (120 tokenizer cases, 192 greedy output IDs/bytes).
+An optional checkpoint regression extends this across chunk/cache combinations.
+See [SPM_TOKENIZER.md](SPM_TOKENIZER.md) for scope, whitespace behavior, exact
+resource accounting, provenance, examples and reproduction. Other model families,
+SentencePiece modes, GPT-style tokenizers and chat templates remain open.
+Local validation passed 331 default workspace tests/doctests, all four optional
+pinned checkpoint regressions, strict Clippy, warning-free docs, formatting and
+all-target AArch64 cross-checks. The preceding BF16 commit `1ec219e` passed native
+x86-64/ARM64 CI in run `47313450742`.
+
 ## Remaining milestone acceptance
 
 M0 foundation was tagged. M1 synthetic forward-pass implementation is complete;

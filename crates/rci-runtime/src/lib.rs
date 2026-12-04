@@ -4,7 +4,7 @@
 //! Lifetime analysis reuses exact-shape intermediate buffers after their final
 //! consumer, while pinning selected outputs. Sessions own per-run inputs and
 //! results with explicit reset. A bounded pool runs independent requests; model
-//! checkpoint loading is restricted to the explicit Llama FP32 adapter.
+//! checkpoint loading uses the explicit Llama retained-weight adapter.
 //!
 //! ```
 //! use rci_runtime::{ExecutionPlan, Node, Operator, PlanLimits, TensorId};
@@ -34,6 +34,7 @@ mod config;
 pub mod decoder;
 pub mod generation;
 pub mod llama;
+pub mod llama_tokenizer;
 mod memory_plan;
 pub mod placement;
 mod pool;

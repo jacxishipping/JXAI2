@@ -178,6 +178,10 @@ available; see [KV cache contracts](docs/KV_CACHE.md) and
 the [Llama GGUF adapter](docs/LLAMA_GGUF.md) loads conventional dense
 Llama weights. [stories260K FP32 reference qualification](docs/LLAMA_QUALIFICATION.md)
 records exact greedy-token agreement with pinned llama.cpp.
+[Original Llama SentencePiece BPE](docs/SPM_TOKENIZER.md) now supports text input
+for that checkpoint. `llama-tokenize` inspects exact IDs/bytes; `llama-text` runs
+bounded text-to-token-to-generation with the qualified retained weight formats.
+Other tokenizer modes and chat templates remain unsupported.
 
 Q4_0/Q8_0 block decoding and compressed scalar dot/GEMV/GEMM references are
 available in `rci-quant`. The GGUF loader and incremental decoder also execute

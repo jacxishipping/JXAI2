@@ -17,3 +17,7 @@ rci-kernels = { path = "../rci-kernels" }
 rci-attention = { path = "../rci-attention" }
 rci-gguf = { path = "../rci-gguf" }
 rci-quant = { path = "../rci-quant" }
+rci-tokenizer = { path = "../rci-tokenizer" }
+
+[dev-dependencies]
+serde_json = "1"

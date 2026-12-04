@@ -97,3 +97,12 @@ with bounded scratch accounting. See CAUSAL_ATTENTION.md. No metadata/checkpoint
 not qualify any real checkpoint. A real
 checkpoint, tokenizer provenance, supported dtype and reference comparison must
 be chosen and validated separately before claiming model inference support.
+
+## Qualified original Llama tokenizer extension
+
+The original abstract interfaces above remain available. `SentencePieceBpe` now
+implements original Llama score-based BPE, and the runtime owns a separate bounded
+GGUF metadata adapter. The standalone tokenizer crate still has no production
+external dependencies or GGUF/runtime dependency. See [SPM_TOKENIZER.md](SPM_TOKENIZER.md)
+for the supported checkpoint, options, resource limits and exact reference tests.
+This does not add entries to the separate abstract architecture registry.

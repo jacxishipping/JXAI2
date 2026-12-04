@@ -500,6 +500,8 @@ dependencies = [
  "rci-memory",
  "rci-quant",
  "rci-tensor",
+ "rci-tokenizer",
+ "serde_json",
 ]
 
 [[package]]
@@ -516,6 +518,9 @@ dependencies = [
 [[package]]
 name = "rci-tokenizer"
 version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
 
 [[package]]
 name = "regex"

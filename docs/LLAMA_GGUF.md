@@ -86,3 +86,10 @@ and [converter Q/K permutation](https://github.com/ggml-org/llama.cpp/blob/59b71
 F16 and BF16 normalization vectors remain unsupported. See
 [BF16_QUALIFICATION.md](BF16_QUALIFICATION.md) for numerical, memory and checkpoint
 evidence, supported combinations and reproduction.
+
+## Original Llama text input
+
+`llama_tokenizer::load_llama_spm` loads the separately qualified original Llama
+SPM vocabulary from the same immutable GGUF. `llama-text` demonstrates text input
+and exact generated IDs/bytes for the pinned checkpoint. Other tokenizer modes
+remain unsupported. See [SPM_TOKENIZER.md](SPM_TOKENIZER.md).
