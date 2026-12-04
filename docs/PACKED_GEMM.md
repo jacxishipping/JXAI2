@@ -126,3 +126,33 @@ Native performance must be inspected before declaring the NEON dispatch gate
 qualified. Broader CPUs/shapes, stable controlled regression tracking, retained
 weight packing and whole-model thread scaling remain open. Correctness and
 cross-compilation alone do not establish performance acceptance.
+
+## Native CI measurements
+
+Commit `ae34c5e` passed both native jobs in run `47301080029`. Retained reports
+from the [Xeon 6975P-C](qualification/packed-gemm-x86_64-ci.json) and
+[ARM64 runner](qualification/packed-gemm-aarch64-ci.json) have the same source
+hash as the local packed report. The ARM report does not identify the processor
+model; it establishes a named runner/architecture observation, not a fully
+identified ARM CPU qualification. Subsequent CI artifacts include `lscpu` output
+to improve attribution. Git dirty flags in these original CI reports reflect
+shell creation of the untracked output file before Cargo's build script ran;
+source hashes match the committed source exactly. Subsequent workflow outputs
+are written outside the checkout to avoid this ambiguity.
+
+| M,K,N (selected packed) | Xeon original/packed | ARM64 original/packed |
+|---|---:|---:|
+| 8,64,16 | 1.38× | 1.18× |
+| 8,64,64 | 1.46× | 1.23× |
+| 16,64,64 | 1.63× | 1.41× |
+| 32,64,172 | 2.18× | 1.49× |
+| 64,172,64 | 1.79× | 1.57× |
+| 128,64,512 | 3.09× | 3.16× |
+| 31,65,33 | 1.57× | 1.30× |
+| 64,128,64 | 1.73× | 1.58× |
+| 64,512,512 | 3.42× | 3.28× |
+
+All outputs passed exact verification on both runners. These are single shared
+CI host runs with 50 samples per mode, not controlled regression thresholds or
+whole-model ARM measurements. Tiny M=1 packing was slower on both machines;
+automatic fallback avoided it. Broader shape/CPU qualification remains open.

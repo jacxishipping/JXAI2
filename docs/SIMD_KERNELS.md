@@ -83,6 +83,8 @@ On the recorded AMD EPYC Linux x86-64 host, medians in nanoseconds were:
 The eighth candidate is packed GEMM with shape-aware selection; see
 [PACKED_GEMM.md](PACKED_GEMM.md) for arithmetic, stack bounds and measurements.
 
+Native packed-GEMM measurements now cover AVX2 and NEON in CI run
+`47301080029`; raw reports and attribution limits are in PACKED_GEMM.md.
 M3 acceptance remains open pending broader performance evidence and review. SIMD RMSNorm,
 RoPE and nonlinear operator paths, optional AVX-512/SVE,
 shape tuning and whole-model performance work are separate remaining slices.

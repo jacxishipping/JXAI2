@@ -26,11 +26,15 @@ jobs:
       - run: cargo bench -p rci-bench --bench scalar --locked -- --test
       - run: cargo build --workspace --release --locked
       - name: Native packed GEMM measurements
-        run: cargo run --release -p rci-bench --example compare-packed-gemm --locked > packed-gemm.json
+        run: |
+          lscpu --json > "$RUNNER_TEMP/packed-gemm-cpu.json"
+          cargo run --release -p rci-bench --example compare-packed-gemm --locked > "$RUNNER_TEMP/packed-gemm.json"
       - uses: actions/upload-artifact@v4
         with:
           name: packed-gemm-${{ matrix.runner }}
-          path: packed-gemm.json
+          path: |
+            ${{ runner.temp }}/packed-gemm.json
+            ${{ runner.temp }}/packed-gemm-cpu.json
       - run: cargo doc --workspace --no-deps --locked
         env:
           RUSTDOCFLAGS: -D warnings
