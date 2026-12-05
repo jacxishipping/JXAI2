@@ -1501,3 +1501,31 @@ new tests fail, confirming they exercise the new path.
 No trained F16 checkpoint is measured; F16 does not become a qualified
 checkpoint format. K-quants, sharded GGUF and the compatibility-catalogue schema
 change remain open, as do the other M10/M11/M12/M13/M14/M15 items.
+
+## M12 — Generation stop conditions (2026-12-05)
+
+`rci-runtime::stop` adds the two stop mechanisms a token-level generator can
+support. `StopIds::new(ids, vocabulary)` validates several end-of-generation
+token IDs before any decoder state changes and rejects out-of-vocabulary IDs,
+duplicates and a zero vocabulary. `GreedyGenerator::with_stop_ids` and
+`SamplingGenerator::with_stop_ids` attach the set and compose with every
+constructor, including chunked and cancellable setup. A matching token is
+committed like any other token (counted, cached, in sampler penalty history) and
+then reports `StopReason::StopId(id)`; later calls return `None`, and the single
+`GenerationConfig::stop_token` keeps priority with `StopReason::StopToken`.
+`TextStopMatcher` handles literal stop strings over incrementally decoded text:
+it rejects empty/duplicate strings, holds back only the longest suffix that is
+still a prefix of a stop string, prefers the earliest then longest match, and
+reports the matched sequence index with exactly the text to emit before it.
+
+The new `crates/rci-runtime/tests/stop.rs` (11 tests) covers validation, every
+first-occurrence stop ID in both generators with committed progress, stop-token
+precedence, sampler state after a stop, chunk-split and same-chunk matching,
+tie-breaking, pass-through and held-back text, and UTF-8 boundaries. Replacing
+the `StopIds` check with an unconditional miss fails three of those tests, so
+they exercise the new path. The public API snapshot gained 87 lines in
+`rci-runtime` only (4,372 per target) and was regenerated, not hand-edited.
+
+Chat-template execution and generalized tokenizer profiles remain unimplemented,
+and the stop-string matcher performs exact case-sensitive matching with no
+Unicode normalization. See [CHAT_AND_SAMPLING.md](CHAT_AND_SAMPLING.md).

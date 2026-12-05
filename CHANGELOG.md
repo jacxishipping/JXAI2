@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Add explicit stop conditions to generation. `rci_runtime::stop::StopIds`
+  validates several end-of-generation token IDs against the decoder vocabulary
+  and attaches to either generator with `with_stop_ids`; a matching token is
+  committed exactly like the existing single `stop_token` and reported as
+  `StopReason::StopId(id)`. `rci_runtime::stop::TextStopMatcher` matches literal
+  stop strings over incrementally decoded text, holds back only the longest
+  suffix that could still begin a stop string, prefers the earliest then longest
+  match, and reports the matched sequence index with the text to emit. Covered by
+  11 integration tests; see [chat and sampling](docs/CHAT_AND_SAMPLING.md).
+- **API compatibility (stop slice).** `StopReason` is an exhaustive public enum,
+  so the new `StopId(u32)` variant is additive surface that breaks downstream
+  exhaustive matches; `rci-runtime` also gains the public `stop` module
+  (`StopIds`, `TextStopMatcher`, `StopEvent`, `StopError`). This is the same
+  class of change as `QuantFormat::F16` and needs a minor version and a
+  migration note (add the `StopId` arm and account for the new module path).
+  The pinned `docs/api` snapshots were regenerated with the repository tooling
+  after the change.
 - Add retained F16 (GGUF type 1) matrix support to `rci-quant`, the shared dense
   loader and all four strict adapters. F16 is a direct two-byte half-precision
   read widened exactly to FP32; it uses FP32 activations and F32 normalization

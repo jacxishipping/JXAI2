@@ -6,7 +6,7 @@
   "omitted": [
     "blanket-impls"
   ],
-  "rust_source_sha256": "53d304dc828a1cce7fa70c690abc2d89797d283a72162b4f2baf1d3c56bb39de",
+  "rust_source_sha256": "8d6030106108395fe667f21975fb590369e537e1345382ac9b3b06686091018e",
   "records": [
     {
       "package": "rci-attention",
@@ -225,8 +225,8 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "19b6f269ce35ce11325cc36078f9b109cc07d4efd2468199fefb5f594f68e11a",
-      "snapshot_sha256": "7546de387ef02826d3e5d28118f3cfc980f58cc505821464ca4c4520d8ccda8e"
+      "rustdoc_json_sha256": "217d9f7bd6a5d69375cbd1a4b7f3d66f580e4c643e7292687fb22a848857febd",
+      "snapshot_sha256": "91c28804aab7157bcb10fc56a5f47e126fd78f81e9594a96f7db8978440ee788"
     },
     {
       "package": "rci-scheduler",
@@ -511,8 +511,8 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "a03b5d7c5a65f12d1a4c77bf8488d544db1410bd6f3beeb7ed16656811164065",
-      "snapshot_sha256": "7546de387ef02826d3e5d28118f3cfc980f58cc505821464ca4c4520d8ccda8e"
+      "rustdoc_json_sha256": "6b16ad8096cb2c8381caeb250affdfd5003c406ece3a24e050f2f3d7be3dc1ea",
+      "snapshot_sha256": "91c28804aab7157bcb10fc56a5f47e126fd78f81e9594a96f7db8978440ee788"
     },
     {
       "package": "rci-scheduler",
@@ -581,6 +581,5 @@
       "snapshot_sha256": "fa172aebc0aa7ec624fbde3fa2183f111d8d4771f8693cbea58c25ebe9ae5112"
     }
   ],
-  "scope": "Default-feature public Rust source API; auto traits and derived impls retained. Semantic contracts require separate review.",
-  "provenance_note": "Regenerated capture on 2026-12-05 with the pinned review tooling after the post-1.0 sampling layer and retained F16 matrices were added. Only rci-quant and rci-runtime interfaces changed on both targets; checkpoint identities are unchanged. This is an API review baseline, not a stable release approval."
+  "scope": "Default-feature public Rust source API; auto traits and derived impls retained. Semantic contracts require separate review."
 }

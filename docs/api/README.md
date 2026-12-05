@@ -2,7 +2,7 @@
 
 The two target directories contain all thirteen public library inventories.
 `manifest.json` records the latest completed capture (2026-12-05, after the
-post-1.0 sampling and F16 additions) and per-file hashes; the original 1.0.0
+post-1.0 sampling, F16 and stop-condition additions) and per-file hashes; the original 1.0.0
 capture remains in Git history. `checkpoint-identities.json` pins semantic
 checkpoint IDs independently of API signatures. See the [review decisions and reproduction](../API_REVIEW.md).
 

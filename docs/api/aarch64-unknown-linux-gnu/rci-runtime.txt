@@ -543,6 +543,7 @@ impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::generation::Sampli
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::generation::SamplingGenerationError
 pub enum rci_runtime::generation::StopReason
 pub rci_runtime::generation::StopReason::ContextFull
+pub rci_runtime::generation::StopReason::StopId(u32)
 pub rci_runtime::generation::StopReason::StopToken
 pub rci_runtime::generation::StopReason::TokenLimit
 impl core::clone::Clone for rci_runtime::generation::StopReason
@@ -585,6 +586,7 @@ pub fn rci_runtime::generation::GreedyGenerator<'a>::new_chunked_cancellable(dec
 pub fn rci_runtime::generation::GreedyGenerator<'a>::next_token(&mut self) -> core::result::Result<core::option::Option<u32>, rci_runtime::generation::GenerationError>
 pub fn rci_runtime::generation::GreedyGenerator<'a>::next_token_cancellable(&mut self, cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<core::option::Option<u32>, rci_runtime::generation::GenerationError>
 pub fn rci_runtime::generation::GreedyGenerator<'a>::stop_reason(&self) -> core::option::Option<rci_runtime::generation::StopReason>
+pub fn rci_runtime::generation::GreedyGenerator<'a>::with_stop_ids(self, stops: rci_runtime::stop::StopIds) -> Self
 impl<'a> core::marker::Freeze for rci_runtime::generation::GreedyGenerator<'a>
 impl<'a> core::marker::Send for rci_runtime::generation::GreedyGenerator<'a>
 impl<'a> core::marker::Sync for rci_runtime::generation::GreedyGenerator<'a>
@@ -603,6 +605,7 @@ pub fn rci_runtime::generation::SamplingGenerator<'a>::next_token(&mut self) -> 
 pub fn rci_runtime::generation::SamplingGenerator<'a>::next_token_cancellable(&mut self, cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<core::option::Option<u32>, rci_runtime::generation::SamplingGenerationError>
 pub fn rci_runtime::generation::SamplingGenerator<'a>::sampler(&self) -> &rci_runtime::sampling::Sampler
 pub fn rci_runtime::generation::SamplingGenerator<'a>::stop_reason(&self) -> core::option::Option<rci_runtime::generation::StopReason>
+pub fn rci_runtime::generation::SamplingGenerator<'a>::with_stop_ids(self, stops: rci_runtime::stop::StopIds) -> Self
 impl<'a> core::marker::Freeze for rci_runtime::generation::SamplingGenerator<'a>
 impl<'a> core::marker::Send for rci_runtime::generation::SamplingGenerator<'a>
 impl<'a> core::marker::Sync for rci_runtime::generation::SamplingGenerator<'a>
@@ -1124,6 +1127,90 @@ impl core::marker::Sync for rci_runtime::sampling::SamplerConfig
 impl core::marker::Unpin for rci_runtime::sampling::SamplerConfig
 impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::sampling::SamplerConfig
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::sampling::SamplerConfig
+pub mod rci_runtime::stop
+pub enum rci_runtime::stop::StopError
+pub rci_runtime::stop::StopError::DuplicateId(u32)
+pub rci_runtime::stop::StopError::DuplicateSequence(alloc::string::String)
+pub rci_runtime::stop::StopError::EmptySequence
+pub rci_runtime::stop::StopError::EmptyVocabulary
+pub rci_runtime::stop::StopError::InvalidId(u32)
+impl core::clone::Clone for rci_runtime::stop::StopError
+pub fn rci_runtime::stop::StopError::clone(&self) -> rci_runtime::stop::StopError
+impl core::cmp::Eq for rci_runtime::stop::StopError
+impl core::cmp::PartialEq for rci_runtime::stop::StopError
+pub fn rci_runtime::stop::StopError::eq(&self, other: &rci_runtime::stop::StopError) -> bool
+impl core::error::Error for rci_runtime::stop::StopError
+impl core::fmt::Debug for rci_runtime::stop::StopError
+pub fn rci_runtime::stop::StopError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::stop::StopError
+pub fn rci_runtime::stop::StopError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_runtime::stop::StopError
+impl core::marker::Freeze for rci_runtime::stop::StopError
+impl core::marker::Send for rci_runtime::stop::StopError
+impl core::marker::Sync for rci_runtime::stop::StopError
+impl core::marker::Unpin for rci_runtime::stop::StopError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::stop::StopError
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::stop::StopError
+pub enum rci_runtime::stop::StopEvent
+pub rci_runtime::stop::StopEvent::Continue(alloc::string::String)
+pub rci_runtime::stop::StopEvent::Finished
+pub rci_runtime::stop::StopEvent::Matched
+pub rci_runtime::stop::StopEvent::Matched::sequence: usize
+pub rci_runtime::stop::StopEvent::Matched::text: alloc::string::String
+impl core::clone::Clone for rci_runtime::stop::StopEvent
+pub fn rci_runtime::stop::StopEvent::clone(&self) -> rci_runtime::stop::StopEvent
+impl core::cmp::Eq for rci_runtime::stop::StopEvent
+impl core::cmp::PartialEq for rci_runtime::stop::StopEvent
+pub fn rci_runtime::stop::StopEvent::eq(&self, other: &rci_runtime::stop::StopEvent) -> bool
+impl core::fmt::Debug for rci_runtime::stop::StopEvent
+pub fn rci_runtime::stop::StopEvent::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_runtime::stop::StopEvent
+impl core::marker::Freeze for rci_runtime::stop::StopEvent
+impl core::marker::Send for rci_runtime::stop::StopEvent
+impl core::marker::Sync for rci_runtime::stop::StopEvent
+impl core::marker::Unpin for rci_runtime::stop::StopEvent
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::stop::StopEvent
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::stop::StopEvent
+pub struct rci_runtime::stop::StopIds
+impl rci_runtime::stop::StopIds
+pub fn rci_runtime::stop::StopIds::as_slice(&self) -> &[u32]
+pub fn rci_runtime::stop::StopIds::is_empty(&self) -> bool
+pub fn rci_runtime::stop::StopIds::matched(&self, token: u32) -> core::option::Option<u32>
+pub fn rci_runtime::stop::StopIds::new<I: core::iter::traits::collect::IntoIterator<Item = u32>>(ids: I, vocabulary: u32) -> core::result::Result<Self, rci_runtime::stop::StopError>
+impl core::clone::Clone for rci_runtime::stop::StopIds
+pub fn rci_runtime::stop::StopIds::clone(&self) -> rci_runtime::stop::StopIds
+impl core::cmp::Eq for rci_runtime::stop::StopIds
+impl core::cmp::PartialEq for rci_runtime::stop::StopIds
+pub fn rci_runtime::stop::StopIds::eq(&self, other: &rci_runtime::stop::StopIds) -> bool
+impl core::default::Default for rci_runtime::stop::StopIds
+pub fn rci_runtime::stop::StopIds::default() -> rci_runtime::stop::StopIds
+impl core::fmt::Debug for rci_runtime::stop::StopIds
+pub fn rci_runtime::stop::StopIds::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_runtime::stop::StopIds
+impl core::marker::Freeze for rci_runtime::stop::StopIds
+impl core::marker::Send for rci_runtime::stop::StopIds
+impl core::marker::Sync for rci_runtime::stop::StopIds
+impl core::marker::Unpin for rci_runtime::stop::StopIds
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::stop::StopIds
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::stop::StopIds
+pub struct rci_runtime::stop::TextStopMatcher
+impl rci_runtime::stop::TextStopMatcher
+pub fn rci_runtime::stop::TextStopMatcher::finish(&mut self) -> alloc::string::String
+pub fn rci_runtime::stop::TextStopMatcher::is_stopped(&self) -> bool
+pub fn rci_runtime::stop::TextStopMatcher::new<I, S>(sequences: I) -> core::result::Result<Self, rci_runtime::stop::StopError> where I: core::iter::traits::collect::IntoIterator<Item = S>, S: core::convert::Into<alloc::string::String>
+pub fn rci_runtime::stop::TextStopMatcher::pending(&self) -> &str
+pub fn rci_runtime::stop::TextStopMatcher::push(&mut self, text: &str) -> rci_runtime::stop::StopEvent
+pub fn rci_runtime::stop::TextStopMatcher::sequences(&self) -> &[alloc::string::String]
+impl core::clone::Clone for rci_runtime::stop::TextStopMatcher
+pub fn rci_runtime::stop::TextStopMatcher::clone(&self) -> rci_runtime::stop::TextStopMatcher
+impl core::fmt::Debug for rci_runtime::stop::TextStopMatcher
+pub fn rci_runtime::stop::TextStopMatcher::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::stop::TextStopMatcher
+impl core::marker::Send for rci_runtime::stop::TextStopMatcher
+impl core::marker::Sync for rci_runtime::stop::TextStopMatcher
+impl core::marker::Unpin for rci_runtime::stop::TextStopMatcher
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::stop::TextStopMatcher
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::stop::TextStopMatcher
 pub enum rci_runtime::Operator
 pub rci_runtime::Operator::Add
 pub rci_runtime::Operator::AddRows

@@ -3,6 +3,7 @@ use crate::cancellation::CancellationToken;
 use crate::decoder::{DecoderError, IncrementalDecoder};
 use crate::prefill::PrefillError;
 use crate::sampling::{Sampler, SamplerConfig, SamplingError};
+use crate::stop::StopIds;
 use rci_tensor::OwnedTensor;
 
 #[derive(Debug)]
@@ -71,8 +72,12 @@ pub struct GenerationConfig {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StopReason {
     TokenLimit,
+    /// The single `GenerationConfig::stop_token` was generated and committed.
     StopToken,
     ContextFull,
+    /// One of the IDs attached with `with_stop_ids` was generated and
+    /// committed; the payload is the configured ID that matched.
+    StopId(u32),
 }
 
 /// Borrows a single sequence exclusively. Prefills a nonempty prompt, then
@@ -85,6 +90,7 @@ pub struct GreedyGenerator<'a> {
     logits: OwnedTensor<f32>,
     generated: usize,
     stopped: Option<StopReason>,
+    stops: StopIds,
 }
 impl<'a> GreedyGenerator<'a> {
     /// Append prompt to existing state; this does not implicitly reset it.
@@ -158,9 +164,16 @@ impl<'a> GreedyGenerator<'a> {
             logits,
             generated: 0,
             stopped: None,
+            stops: StopIds::default(),
         };
         generator.check_limits();
         generator
+    }
+    /// Attach validated extra end-of-generation token IDs. Composes with every
+    /// constructor; `GenerationConfig::stop_token` is still checked first.
+    pub fn with_stop_ids(mut self, stops: StopIds) -> Self {
+        self.stops = stops;
+        self
     }
     fn check_limits(&mut self) {
         if self.generated == self.config.max_new_tokens {
@@ -198,6 +211,8 @@ impl<'a> GreedyGenerator<'a> {
         self.generated += 1;
         if self.config.stop_token == Some(token) {
             self.stopped = Some(StopReason::StopToken);
+        } else if let Some(id) = self.stops.matched(token) {
+            self.stopped = Some(StopReason::StopId(id));
         } else {
             self.check_limits();
         }
@@ -273,6 +288,7 @@ pub struct SamplingGenerator<'a> {
     logits: OwnedTensor<f32>,
     generated: usize,
     stopped: Option<StopReason>,
+    stops: StopIds,
 }
 impl<'a> SamplingGenerator<'a> {
     pub fn new(
@@ -345,9 +361,16 @@ impl<'a> SamplingGenerator<'a> {
             logits,
             generated: 0,
             stopped: None,
+            stops: StopIds::default(),
         };
         generator.check_limits();
         generator
+    }
+    /// Attach validated extra end-of-generation token IDs. Composes with every
+    /// constructor; `GenerationConfig::stop_token` is still checked first.
+    pub fn with_stop_ids(mut self, stops: StopIds) -> Self {
+        self.stops = stops;
+        self
     }
     fn check_limits(&mut self) {
         if self.generated == self.config.max_new_tokens {
@@ -387,6 +410,8 @@ impl<'a> SamplingGenerator<'a> {
         self.generated += 1;
         if self.config.stop_token == Some(token) {
             self.stopped = Some(StopReason::StopToken);
+        } else if let Some(id) = self.stops.matched(token) {
+            self.stopped = Some(StopReason::StopId(id));
         } else {
             self.check_limits();
         }

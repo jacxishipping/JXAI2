@@ -60,3 +60,29 @@ cancelled execution. A fresh token can resume the same generation. See
 The same generation and chunked/cancellable entry points support the explicit
 [block-backed decoder](BLOCK_DECODER.md). A failed block reservation preserves
 the pending selection and can be retried after another sequence releases blocks.
+
+## Multiple stop IDs and stop strings
+
+`GenerationConfig::stop_token` remains a single optional token. For models with
+several end-of-generation IDs, validate them once with
+`rci_runtime::stop::StopIds::new(ids, vocabulary)` and attach the set to either
+generator:
+
+```rust
+let stops = StopIds::new([2, 128_001], vocabulary)?;
+let mut generation = GreedyGenerator::new(&mut decoder, &prompt, config)?
+    .with_stop_ids(stops);
+```
+
+`with_stop_ids` composes with every constructor (`new`, `new_chunked` and the
+cancellable variants) and with `SamplingGenerator`. A matching token is committed
+and counted exactly like the single `stop_token`; the generator then reports
+`StopReason::StopId(id)` and returns `None` on later calls. If both are
+configured, `GenerationConfig::stop_token` is checked first and reports
+`StopReason::StopToken`. Limits still apply when no configured ID is generated.
+
+Stop strings cannot be matched on token IDs alone, because a marker may span
+tokens. Decode the accepted tokens and feed the new text to
+`rci_runtime::stop::TextStopMatcher`, which holds back only a trailing partial
+prefix and reports the matched sequence index with the text to emit. See
+[CHAT_AND_SAMPLING.md](CHAT_AND_SAMPLING.md) for the matching rules and evidence.

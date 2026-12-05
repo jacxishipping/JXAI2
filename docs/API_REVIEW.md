@@ -42,18 +42,22 @@ on exact release-candidate qualification and publication, as required by
 
 ## Post-1.0 additive surfaces (2026-12-05)
 
-Two additions landed after the 1.0 freeze review: the seeded sampling API
-(`rci_runtime::sampling`, `SamplingGenerator`) and retained F16 matrices
-(`QuantFormat::F16`, `rci_quant::f16_to_f32`). Both are additive surface.
-`QuantFormat` is an exhaustive public enum, so the new variant is **not** a
-harmless addition: per [API policy](API_POLICY.md) it requires a minor version
-and a migration note (downstream exhaustive matches add the arm). This is the
-same class of change as the earlier `QuantFormat::BF16` addition.
+Three additions landed after the 1.0 freeze review: the seeded sampling API
+(`rci_runtime::sampling`, `SamplingGenerator`), retained F16 matrices
+(`QuantFormat::F16`, `rci_quant::f16_to_f32`) and explicit stop conditions
+(`rci_runtime::stop::{StopIds, TextStopMatcher, StopEvent, StopError}`,
+`with_stop_ids` on both generators). All are additive surface. Two exhaustive
+public enums gained variants: `QuantFormat::F16` and `StopReason::StopId(u32)`.
+Those are **not** harmless additions: per [API policy](API_POLICY.md) each
+requires a minor version and a migration note (downstream exhaustive matches add
+the arm). They are the same class of change as the earlier
+`QuantFormat::BF16` addition.
 
 The pinned snapshots were regenerated with the same tooling on 2026-12-05:
-4,285 rendered lines per target, with only `rci-quant` and `rci-runtime`
-changing on both targets. Checkpoint identities are unchanged. `manifest.json`
-records the regenerated hashes and source fingerprint.
+4,372 rendered lines per target, with only `rci-quant` and `rci-runtime`
+changing on both targets (the stop slice adds 87 lines to `rci-runtime` only).
+Checkpoint identities are unchanged. `manifest.json` records the regenerated
+hashes and source fingerprint.
 
 ## Reproduce and review changes
 

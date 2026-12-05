@@ -87,10 +87,15 @@ execution, KV state or payload admission accounting is touched.
 
 ## Current limits
 
-Not implemented yet: logit bias, typical sampling, mirostat, tokenizer-aware stop
-strings, grammar-constrained decoding, per-sequence sampler pools and sampler
-state serialization. Penalties only see the bounded window; they do not scan the
-full context. Sampling does not add any model-quality claim.
+Not implemented yet: logit bias, typical sampling, mirostat,
+grammar-constrained decoding, per-sequence sampler pools and sampler state
+serialization. Penalties only see the bounded window; they do not scan the full
+context. Sampling does not add any model-quality claim.
+
+Stop conditions are separate from the sampler: validated token IDs attach to
+either generator, and literal stop strings are matched over decoded text by
+`rci_runtime::stop::TextStopMatcher`. See
+[CHAT_AND_SAMPLING.md](CHAT_AND_SAMPLING.md).
 
 ## Evidence
 
