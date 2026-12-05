@@ -113,3 +113,45 @@ rejects sliding-window metadata; it never guesses missing model execution fields
 Gemma 3 text uses a separate [Gemma adapter](GEMMA3_GGUF.md), with rectangular
 projections, additional norms, tanh GeGLU and hybrid local/global attention.
 Ordinary Llama loading does not reinterpret a `gemma3` file.
+
+## Multi-part shards
+
+A repository split into `-00001-of-0000N` files is loaded with
+`load_llama_shards` (retained formats) or `load_llama_f32_shards` (strict F32).
+The parts are presented as one model; nothing about the single-file contract is
+relaxed.
+
+- Every part is parsed with the same bounded parser. A directory failure is
+  reported as `LlamaLoadError::ShardDirectory { index, error }` so the bad part
+  is named, and no payload is read from any part.
+- A multi-part set must declare `split.count` and `split.no` on every part. The
+  count must equal the number of supplied parts (a missing or extra part is
+  rejected) and the indices must be a unique contiguous `0..count-1` set
+  (duplicate and out-of-range indices are rejected). If `split.tensors.count`
+  is present it must agree across parts and equal the merged tensor count, so a
+  silently dropped tensor also fails. Structural failures are
+  `LlamaLoadError::Shard { index, reason }`.
+- Model metadata may live in any part, but a key repeated in two parts must
+  agree exactly; disagreements are rejected rather than resolved by picking the
+  first occurrence. `split.*` keys are compared by the rules above instead.
+- A tensor name may appear in only one part. Each tensor is read from the part
+  that declares it, using that part's own resolved file offset, so a shard whose
+  offsets point outside its own file still fails the parser's range checks.
+- One `max_weight_bytes` budget covers the whole set. The preflight sums the
+  merged tensor directory and retained allocations accumulate across parts, so
+  a multi-part model whose parts would each fit is still rejected when their
+  aggregate exceeds the budget, exactly as the equivalent single file would be.
+- After merging, the ordinary validation runs unchanged: expected tensor names
+  and shapes, F32 normalization vectors, supported matrix types, tied or explicit
+  output weights, and no FP32 expansion of retained matrices.
+
+Qwen2, explicit Mistral SWA and Gemma 3 expose the same multi-part entry points
+(`load_qwen2_shards`, `load_mistral_swa_shards`, `load_gemma3_shards`, plus their
+`_f32_shards` variants) with their own architecture and policy validation.
+Malformed or unsupported shard sets never produce output.
+
+Synthetic two- and three-part sets built from the same tensors reproduce the
+single-file logits exactly; missing, duplicate, non-contiguous, conflicting
+metadata, duplicated tensor, declared-count mismatch, corrupt-part and
+over-budget cases are covered by focused tests in
+`crates/rci-runtime/tests/sharded_gguf.rs`.

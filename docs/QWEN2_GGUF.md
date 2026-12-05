@@ -175,6 +175,11 @@ The qualifier enforces both model hashes and reference pin, uses single-threaded
 CPU reference execution with F32 KV, batch/ubatch eight and no flash attention,
 and terminates its loopback servers on success/failure. Large-model startup has
 an explicit 180-second limit; existing tiny-model helper defaults remain 30.
+Multi-part Qwen2 sets use `load_qwen2_shards`/`load_qwen2_f32_shards`. The shard
+rules, per-part error reporting and one aggregate weight budget are shared with
+the Llama adapter, and are documented in
+[LLAMA_GGUF.md](LLAMA_GGUF.md#multi-part-shards).
+
 Cached measurements require exact model, executable/library, helper and request
 descriptors. The Rust example defaults to a 2 GiB decoder payload budget and
 context 128; qualification selects 256. This budget is not whole-process RAM,

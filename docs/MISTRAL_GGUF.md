@@ -246,6 +246,11 @@ RCI_MISTRAL_MODEL="$(pwd)/target/qualification-models/tinymistral/tinymistral-24
   cargo test --release -p rci-runtime --test mistral_checkpoint --locked -- --ignored
 ```
 
+Multi-part sets use `load_mistral_swa_shards`/`load_mistral_swa_f32_shards`; the
+explicit sliding window and one aggregate weight budget apply to the whole set.
+The shared shard validation rules are in
+[LLAMA_GGUF.md](LLAMA_GGUF.md#multi-part-shards).
+
 Cached numerical records are reused only when their actual executable/model/
 library/profile/request descriptors match. Historical reports preserve the source
 state measured rather than being rewritten to describe later commits.

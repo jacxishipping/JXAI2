@@ -60,6 +60,15 @@
       "repository": "ggml-org/models",
       "repository_revision": "499bc8821c6b12b4e53c5bffcb21ec206f212d81",
       "sha256": "270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d",
+      "sharding": {
+        "aggregate_admission_budget": true,
+        "part_count": 1,
+        "split_metadata_keys": [
+          "split.no",
+          "split.count",
+          "split.tensors.count"
+        ]
+      },
       "smoke_first_id": 403,
       "smoke_prompt": [
         1
@@ -102,6 +111,15 @@
       "repository": "ggml-org/models",
       "repository_revision": "499bc8821c6b12b4e53c5bffcb21ec206f212d81",
       "sha256": "c56de803f40abc25afd6d346008a9e876a4c4150640328c07c0dc9d7bdf637c2",
+      "sharding": {
+        "aggregate_admission_budget": true,
+        "part_count": 1,
+        "split_metadata_keys": [
+          "split.no",
+          "split.count",
+          "split.tensors.count"
+        ]
+      },
       "smoke_first_id": 403,
       "smoke_prompt": [
         1
@@ -144,6 +162,15 @@
       "repository": "ggml-org/models",
       "repository_revision": "499bc8821c6b12b4e53c5bffcb21ec206f212d81",
       "sha256": "965d20776151fb925b3fe69cf13b683b4d0747fc3825ee752cfeda423a57f38f",
+      "sharding": {
+        "aggregate_admission_budget": true,
+        "part_count": 1,
+        "split_metadata_keys": [
+          "split.no",
+          "split.count",
+          "split.tensors.count"
+        ]
+      },
       "smoke_first_id": 403,
       "smoke_prompt": [
         1
@@ -185,6 +212,15 @@
       "repository": "ggml-org/models",
       "repository_revision": "499bc8821c6b12b4e53c5bffcb21ec206f212d81",
       "sha256": "633551c4cd934c2090c88fd56a8e7b1263b1bc6e91b22e41f398a16f4245ebb0",
+      "sharding": {
+        "aggregate_admission_budget": true,
+        "part_count": 1,
+        "split_metadata_keys": [
+          "split.no",
+          "split.count",
+          "split.tensors.count"
+        ]
+      },
       "smoke_first_id": 403,
       "smoke_prompt": [
         1
@@ -226,6 +262,15 @@
       "repository": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
       "repository_revision": "9217f5db79a29953eb74d5343926648285ec7e67",
       "sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+      "sharding": {
+        "aggregate_admission_budget": true,
+        "part_count": 1,
+        "split_metadata_keys": [
+          "split.no",
+          "split.count",
+          "split.tensors.count"
+        ]
+      },
       "smoke_first_id": 271,
       "smoke_prompt": [
         9707
@@ -268,6 +313,15 @@
       "repository": "afrideva/TinyMistral-248M-GGUF",
       "repository_revision": "0f29010c4bb4fb72d9df79e7b3212b3987cbd84d",
       "sha256": "dc363a8e84cd930b4ab25265ae147a2b9724381fc51d055fa05366565275ebd0",
+      "sharding": {
+        "aggregate_admission_budget": true,
+        "part_count": 1,
+        "split_metadata_keys": [
+          "split.no",
+          "split.count",
+          "split.tensors.count"
+        ]
+      },
       "smoke_first_id": 9649,
       "smoke_prompt": [
         1,
@@ -314,6 +368,15 @@
       "repository": "ggml-org/gemma-3-270m-GGUF",
       "repository_revision": "360e988e4c99209d62d171ca1a46aceb4b224791",
       "sha256": "e00cf79514204dfe2f4d6943f277ffea7fd8a4c8e955b4b7a869cfc157694881",
+      "sharding": {
+        "aggregate_admission_budget": true,
+        "part_count": 1,
+        "split_metadata_keys": [
+          "split.no",
+          "split.count",
+          "split.tensors.count"
+        ]
+      },
       "smoke_first_id": 236764,
       "smoke_prompt": [
         2,
@@ -323,6 +386,6 @@
       "tokenizer_profile": null
     }
   ],
-  "schema_version": 2,
-  "scope": "Exact individually measured GGUF artifacts, not general family or release support. Hash verification plus strict runtime validation is required. Tokenizer labels are separate qualified profiles, not automatically executed. Declared context is a GGUF metadata ceiling, not verified training history."
+  "schema_version": 3,
+  "scope": "Exact individually measured GGUF artifacts, not general family or release support. Hash verification plus strict runtime validation is required. Tokenizer labels are separate qualified profiles, not automatically executed. Declared context is a GGUF metadata ceiling, not verified training history. Sharding records how many GGUF parts an identity covers; multi-part loads validate the set as one model under one aggregate admission budget."
 }

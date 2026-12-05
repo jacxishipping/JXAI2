@@ -90,13 +90,41 @@ The [quality provenance record](qualification/heldout-corpus.json) pins that
 recipe. The loader's numeric ceiling, artifact identities, tensor mappings,
 attention policies and inference arithmetic have not changed.
 
-Before API stability, catalogue consumers should require `schema_version == 2`
+Before API stability, catalogue consumers should require `schema_version >= 2`
 and replace reads of `dimensions.trained_context` with
 `dimensions.declared_context`. Do not reinterpret that value as training-history
 proof. Historical reports retain the catalogue SHA/schema captured when they ran;
 their input hashes must be checked against that recorded Git snapshot, not a
 later edited catalogue. The export regression checks schema 2, the declared
 value and absence of the old misleading key.
+
+### Catalogue schema 3: sharding
+
+Schema 3 adds a `sharding` object to every checkpoint entry:
+
+```json
+"sharding": {
+  "part_count": 1,
+  "split_metadata_keys": ["split.no", "split.count", "split.tensors.count"],
+  "aggregate_admission_budget": true
+}
+```
+
+`part_count` is the number of GGUF parts the identity covers;
+`Checkpoint::shard_count()` exposes the same value in Rust and every registered
+artifact is still a single complete file (`1`). The key list documents which
+split metadata the multi-part loader understands, and
+`aggregate_admission_budget` records that a multi-part load charges one
+`max_weight_bytes` budget for the whole set. `rci_model::compatibility::
+SPLIT_METADATA_KEYS` is the canonical Rust list. Exact full-file identity,
+SHA-256 values, dimensions, policies and evidence pointers are unchanged from
+schema 2; the new fields describe loading, not new artifacts.
+
+Consumers that require `schema_version == 2` must accept `3`; entries remain
+valid because schema 3 only adds fields. Do not infer that a listed identity is
+sharded: `part_count` is the authority. A multi-part artifact would need its own
+catalogue identity and complete per-part identity record before it could be
+listed here, and none is registered yet.
 
 The Q4_0/Q8_0 stories files retain F32 FFN-down matrices because their input width
 172 is not a complete 32-element block width. BF16 is a separate retained format.

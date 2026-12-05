@@ -220,6 +220,10 @@ checkpoints. Representative task quality, trained ARM64 model qualification,
 performance, additional Gemma families/tokenizers and stable release gates
 remain separate work.
 
+Multi-part sets use `load_gemma3_shards`/`load_gemma3_f32_shards`, with the same
+hybrid-attention policy and one aggregate weight budget; the shared shard
+validation rules are in [LLAMA_GGUF.md](LLAMA_GGUF.md#multi-part-shards).
+
 On the measured worktree, 360 default workspace tests/doctests passed, with seven
 optional checkpoint tests excluded by default. All seven optional tests passed
 separately, including the new Gemma test in 460.75 seconds and the existing

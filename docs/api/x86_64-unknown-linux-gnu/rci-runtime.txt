@@ -446,6 +446,12 @@ pub rci_runtime::gemma3::Gemma3LoadError::Gguf(rci_gguf::GgufError)
 pub rci_runtime::gemma3::Gemma3LoadError::Io(std::io::error::Error)
 pub rci_runtime::gemma3::Gemma3LoadError::Metadata(alloc::string::String)
 pub rci_runtime::gemma3::Gemma3LoadError::Quant(rci_quant::QuantError)
+pub rci_runtime::gemma3::Gemma3LoadError::Shard
+pub rci_runtime::gemma3::Gemma3LoadError::Shard::index: usize
+pub rci_runtime::gemma3::Gemma3LoadError::Shard::reason: &'static str
+pub rci_runtime::gemma3::Gemma3LoadError::ShardDirectory
+pub rci_runtime::gemma3::Gemma3LoadError::ShardDirectory::error: rci_gguf::GgufError
+pub rci_runtime::gemma3::Gemma3LoadError::ShardDirectory::index: usize
 pub rci_runtime::gemma3::Gemma3LoadError::Storage(rci_tensor::TensorError)
 pub rci_runtime::gemma3::Gemma3LoadError::Tensor(alloc::string::String)
 pub rci_runtime::gemma3::Gemma3LoadError::Unsupported(alloc::string::String)
@@ -496,6 +502,8 @@ impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LoadedLlama
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LoadedLlama
 pub fn rci_runtime::gemma3::load_gemma3<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
 pub fn rci_runtime::gemma3::load_gemma3_f32<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
+pub fn rci_runtime::gemma3::load_gemma3_f32_shards<R: std::io::Read + std::io::Seek>(readers: &mut [R], options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
+pub fn rci_runtime::gemma3::load_gemma3_shards<R: std::io::Read + std::io::Seek>(readers: &mut [R], options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
 pub mod rci_runtime::generation
 pub enum rci_runtime::generation::GenerationError
 pub rci_runtime::generation::GenerationError::Decoder(rci_runtime::decoder::DecoderError)
@@ -621,6 +629,12 @@ pub rci_runtime::llama::LlamaLoadError::Gguf(rci_gguf::GgufError)
 pub rci_runtime::llama::LlamaLoadError::Io(std::io::error::Error)
 pub rci_runtime::llama::LlamaLoadError::Metadata(alloc::string::String)
 pub rci_runtime::llama::LlamaLoadError::Quant(rci_quant::QuantError)
+pub rci_runtime::llama::LlamaLoadError::Shard
+pub rci_runtime::llama::LlamaLoadError::Shard::index: usize
+pub rci_runtime::llama::LlamaLoadError::Shard::reason: &'static str
+pub rci_runtime::llama::LlamaLoadError::ShardDirectory
+pub rci_runtime::llama::LlamaLoadError::ShardDirectory::error: rci_gguf::GgufError
+pub rci_runtime::llama::LlamaLoadError::ShardDirectory::index: usize
 pub rci_runtime::llama::LlamaLoadError::Storage(rci_tensor::TensorError)
 pub rci_runtime::llama::LlamaLoadError::Tensor(alloc::string::String)
 pub rci_runtime::llama::LlamaLoadError::Unsupported(alloc::string::String)
@@ -671,6 +685,8 @@ impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LoadedLlama
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LoadedLlama
 pub fn rci_runtime::llama::load_llama<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
 pub fn rci_runtime::llama::load_llama_f32<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
+pub fn rci_runtime::llama::load_llama_f32_shards<R: std::io::Read + std::io::Seek>(readers: &mut [R], options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
+pub fn rci_runtime::llama::load_llama_shards<R: std::io::Read + std::io::Seek>(readers: &mut [R], options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
 pub mod rci_runtime::llama_tokenizer
 pub enum rci_runtime::llama_tokenizer::SpmLoadError
 pub rci_runtime::llama_tokenizer::SpmLoadError::Gguf(rci_gguf::GgufError)
@@ -729,6 +745,12 @@ pub rci_runtime::mistral::MistralLoadError::Gguf(rci_gguf::GgufError)
 pub rci_runtime::mistral::MistralLoadError::Io(std::io::error::Error)
 pub rci_runtime::mistral::MistralLoadError::Metadata(alloc::string::String)
 pub rci_runtime::mistral::MistralLoadError::Quant(rci_quant::QuantError)
+pub rci_runtime::mistral::MistralLoadError::Shard
+pub rci_runtime::mistral::MistralLoadError::Shard::index: usize
+pub rci_runtime::mistral::MistralLoadError::Shard::reason: &'static str
+pub rci_runtime::mistral::MistralLoadError::ShardDirectory
+pub rci_runtime::mistral::MistralLoadError::ShardDirectory::error: rci_gguf::GgufError
+pub rci_runtime::mistral::MistralLoadError::ShardDirectory::index: usize
 pub rci_runtime::mistral::MistralLoadError::Storage(rci_tensor::TensorError)
 pub rci_runtime::mistral::MistralLoadError::Tensor(alloc::string::String)
 pub rci_runtime::mistral::MistralLoadError::Unsupported(alloc::string::String)
@@ -765,6 +787,8 @@ impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::mistral::MistralLo
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::mistral::MistralLoadOptions
 pub fn rci_runtime::mistral::load_mistral_swa<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::mistral::MistralLoadOptions) -> core::result::Result<rci_runtime::mistral::LoadedMistral, rci_runtime::llama::LlamaLoadError>
 pub fn rci_runtime::mistral::load_mistral_swa_f32<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::mistral::MistralLoadOptions) -> core::result::Result<rci_runtime::mistral::LoadedMistral, rci_runtime::llama::LlamaLoadError>
+pub fn rci_runtime::mistral::load_mistral_swa_f32_shards<R: std::io::Read + std::io::Seek>(readers: &mut [R], options: &rci_runtime::mistral::MistralLoadOptions) -> core::result::Result<rci_runtime::mistral::LoadedMistral, rci_runtime::llama::LlamaLoadError>
+pub fn rci_runtime::mistral::load_mistral_swa_shards<R: std::io::Read + std::io::Seek>(readers: &mut [R], options: &rci_runtime::mistral::MistralLoadOptions) -> core::result::Result<rci_runtime::mistral::LoadedMistral, rci_runtime::llama::LlamaLoadError>
 pub type rci_runtime::mistral::LoadedMistral = rci_runtime::llama::LoadedLlama
 pub mod rci_runtime::placement
 pub use rci_runtime::placement::NumaObservation
@@ -901,6 +925,12 @@ pub rci_runtime::qwen2::Qwen2LoadError::Gguf(rci_gguf::GgufError)
 pub rci_runtime::qwen2::Qwen2LoadError::Io(std::io::error::Error)
 pub rci_runtime::qwen2::Qwen2LoadError::Metadata(alloc::string::String)
 pub rci_runtime::qwen2::Qwen2LoadError::Quant(rci_quant::QuantError)
+pub rci_runtime::qwen2::Qwen2LoadError::Shard
+pub rci_runtime::qwen2::Qwen2LoadError::Shard::index: usize
+pub rci_runtime::qwen2::Qwen2LoadError::Shard::reason: &'static str
+pub rci_runtime::qwen2::Qwen2LoadError::ShardDirectory
+pub rci_runtime::qwen2::Qwen2LoadError::ShardDirectory::error: rci_gguf::GgufError
+pub rci_runtime::qwen2::Qwen2LoadError::ShardDirectory::index: usize
 pub rci_runtime::qwen2::Qwen2LoadError::Storage(rci_tensor::TensorError)
 pub rci_runtime::qwen2::Qwen2LoadError::Tensor(alloc::string::String)
 pub rci_runtime::qwen2::Qwen2LoadError::Unsupported(alloc::string::String)
@@ -951,6 +981,8 @@ impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::llama::LlamaLoadOp
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::llama::LlamaLoadOptions
 pub fn rci_runtime::qwen2::load_qwen2<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
 pub fn rci_runtime::qwen2::load_qwen2_f32<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
+pub fn rci_runtime::qwen2::load_qwen2_f32_shards<R: std::io::Read + std::io::Seek>(readers: &mut [R], options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
+pub fn rci_runtime::qwen2::load_qwen2_shards<R: std::io::Read + std::io::Seek>(readers: &mut [R], options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::llama::LlamaLoadError>
 pub mod rci_runtime::qwen2_tokenizer
 pub enum rci_runtime::qwen2_tokenizer::QwenTokenizerLoadError
 pub rci_runtime::qwen2_tokenizer::QwenTokenizerLoadError::Gguf(rci_gguf::GgufError)

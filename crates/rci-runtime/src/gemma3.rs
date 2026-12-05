@@ -25,3 +25,18 @@ pub fn load_gemma3_f32<R: Read + Seek>(
 ) -> Result<LoadedGemma3, Gemma3LoadError> {
     llama::load_arch(reader, options, false, DenseArchitecture::Gemma3)
 }
+/// Multi-part counterpart of [`load_gemma3`]; One shard set, one admission
+/// budget, the same hybrid-attention policy.
+pub fn load_gemma3_shards<R: Read + Seek>(
+    readers: &mut [R],
+    options: &Gemma3LoadOptions,
+) -> Result<LoadedGemma3, Gemma3LoadError> {
+    llama::load_arch_shards(readers, options, true, DenseArchitecture::Gemma3)
+}
+/// F32-only multi-part variant.
+pub fn load_gemma3_f32_shards<R: Read + Seek>(
+    readers: &mut [R],
+    options: &Gemma3LoadOptions,
+) -> Result<LoadedGemma3, Gemma3LoadError> {
+    llama::load_arch_shards(readers, options, false, DenseArchitecture::Gemma3)
+}

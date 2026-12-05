@@ -71,6 +71,9 @@ failure modes, not permanent residency guarantees.
 versions. Consumers must check it. A breaking field/meaning change increments
 that schema and supplies migration notes. Schema 2's `declared_context` migration
 is documented in [the registry guide](COMPATIBILITY_REGISTRY.md#catalogue-schema-2-context-provenance).
+Schema 3 only adds a per-entry `sharding` object, so schema-2 readers that accept
+unknown fields keep working; consumers that pin the number must accept `3`.
+See [catalogue schema 3](COMPATIBILITY_REGISTRY.md#catalogue-schema-3-sharding).
 An accepted checkpoint ID permanently identifies its exact bytes/hash and adapter
 policy. A different conversion or incompatible adapter policy requires a **new
 ID**, new numerical qualification and explicit migration notes; never retarget an

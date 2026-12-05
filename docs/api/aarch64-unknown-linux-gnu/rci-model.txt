@@ -123,6 +123,7 @@ pub fn rci_model::compatibility::Checkpoint::policy_authority(&self) -> &'static
 pub fn rci_model::compatibility::Checkpoint::repository(&self) -> &'static str
 pub fn rci_model::compatibility::Checkpoint::revision(&self) -> &'static str
 pub fn rci_model::compatibility::Checkpoint::sha256(&self) -> &'static str
+pub fn rci_model::compatibility::Checkpoint::shard_count(&self) -> u32
 pub fn rci_model::compatibility::Checkpoint::smoke_first_id(&self) -> u32
 pub fn rci_model::compatibility::Checkpoint::smoke_prompt(&self) -> &'static [u32]
 pub fn rci_model::compatibility::Checkpoint::tokenizer(&self) -> core::option::Option<rci_model::compatibility::TokenizerProfile>
@@ -138,6 +139,7 @@ impl core::marker::Sync for rci_model::compatibility::Checkpoint
 impl core::marker::Unpin for rci_model::compatibility::Checkpoint
 impl core::panic::unwind_safe::RefUnwindSafe for rci_model::compatibility::Checkpoint
 impl core::panic::unwind_safe::UnwindSafe for rci_model::compatibility::Checkpoint
+pub const rci_model::compatibility::SPLIT_METADATA_KEYS: [&str; 3]
 pub fn rci_model::compatibility::checkpoint(id: &str) -> core::option::Option<&'static rci_model::compatibility::Checkpoint>
 pub fn rci_model::compatibility::checkpoints() -> &'static [rci_model::compatibility::Checkpoint]
 pub enum rci_model::ArchitectureId

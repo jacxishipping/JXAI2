@@ -8,12 +8,17 @@
 IDs plus tokenizer-agnostic stop strings with stop-reason reporting) is
 implemented in `rci-runtime::stop` and both generators, documented in
 [docs/CHAT_AND_SAMPLING.md](docs/CHAT_AND_SAMPLING.md). F16 matrix storage and
-loading (one M10 item) is implemented in `rci-quant` and the shared dense
-loader with synthetic end-to-end coverage. Chat-template execution, tokenizer
-profiles, K-quants, sharded GGUF, the catalogue schema change and every other
-item below remain open; the exit criteria that need external pinned fixtures,
-trained checkpoints, ARM64/x86-64 native hosts or an independent auditor are
-blocked on those resources rather than implemented.
+loading is implemented in `rci-quant` and the shared dense loader. Multi-part
+GGUF loading with cross-file validation and one aggregate admission budget is
+implemented for all four dense adapters, and the compatibility catalogue is
+bumped to schema 3 with an explicit sharding description; both are recorded in
+[docs/LLAMA_GGUF.md](docs/LLAMA_GGUF.md) and
+[docs/COMPATIBILITY_REGISTRY.md](docs/COMPATIBILITY_REGISTRY.md). K-quants remain
+blocked on pinned ggml reference fixtures (this milestone's own named risk),
+and chat-template execution, tokenizer profiles and every other item below
+remain open. Exit criteria that need external pinned fixtures, trained
+checkpoints, ARM64/x86-64 native hosts or an independent auditor are blocked on
+those resources rather than implemented.
 **Scheduling model:** Milestone-based; estimates are indicative and depend on model/hardware availability
 **Scope:** Post-1.0 capability, performance and distribution. The v1.x support contract in
 [SUPPORT_POLICY.md](docs/SUPPORT_POLICY.md) remains in force until a v2 tag is accepted.

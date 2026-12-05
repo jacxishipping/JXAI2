@@ -1529,3 +1529,38 @@ they exercise the new path. The public API snapshot gained 87 lines in
 Chat-template execution and generalized tokenizer profiles remain unimplemented,
 and the stop-string matcher performs exact case-sensitive matching with no
 Unicode normalization. See [CHAT_AND_SAMPLING.md](CHAT_AND_SAMPLING.md).
+
+## M10 — Multi-part GGUF shards and catalogue schema 3 (2026-12-05)
+
+`load_llama_shards`/`load_llama_f32_shards` (and the matching Qwen2, explicit
+Mistral SWA and Gemma 3 entry points) load the parts of one model through the
+same strict adapter. Every part is parsed first; a bad part fails as
+`ShardDirectory { index, error }` before any payload read. The merged set
+requires `split.count` equal to the supplied part count and unique contiguous
+`split.no` values, rejects metadata keys that disagree across parts, rejects a
+tensor name declared by two parts, and validates `split.tensors.count` against
+the merged tensor directory when present. Each tensor is read from the part
+that declares it. One `max_weight_bytes` budget covers the set: the preflight
+sums all parts and retained allocations accumulate across them, so an aggregate
+that exceeds the budget fails exactly where the equivalent single file fails.
+
+The compatibility catalogue is schema 3. Each entry now carries
+`sharding: { part_count, split_metadata_keys, aggregate_admission_budget }` and
+`Checkpoint::shard_count()`; all seven registered artifacts remain single-file
+entries and every schema-2 field is unchanged, so existing entries stay valid.
+`rci_model::compatibility::SPLIT_METADATA_KEYS` records the three split keys.
+
+`crates/rci-runtime/tests/sharded_gguf.rs` (9 tests) covers synthetic one-, two-
+and three-part sets reproducing single-file logits exactly, a missing part, a
+duplicate index, an out-of-range index, missing split metadata on a multi-part
+set, conflicting and repeated-but-equal metadata, a tensor duplicated across
+parts, declared tensor-count mismatch, a truncated part identifying its index,
+and the aggregate budget boundary (exact budget loads, one byte less fails for
+both the shard set and the single file). Disabling the split-count check, the
+cross-part duplicate-tensor check, the metadata-conflict check or the budget
+ceiling each fails exactly one of these tests.
+
+K-quants remain untouched: they need pinned ggml dequantizer fixtures, which
+this environment does not have, and inventing block layouts would not meet the
+milestone's evidence rule. No sharded real checkpoint is measured; the shard
+coverage is synthetic.

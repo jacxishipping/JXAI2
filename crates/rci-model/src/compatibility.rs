@@ -98,6 +98,9 @@ impl TokenizerProfile {
         }
     }
 }
+/// Split-GGUF metadata keys understood by the multi-part loader and recorded by
+/// compatibility-catalogue schema 3.
+pub const SPLIT_METADATA_KEYS: [&str; 3] = ["split.no", "split.count", "split.tensors.count"];
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AttentionPolicy {
     FullCausal,
@@ -124,6 +127,7 @@ pub struct Checkpoint {
     matrix_formats: &'static [MatrixFormat],
     tokenizer: Option<TokenizerProfile>,
     attention: AttentionPolicy,
+    shard_count: u32,
     policy_authority: &'static str,
     report: &'static str,
     report_pointer: &'static str,
@@ -181,6 +185,11 @@ impl Checkpoint {
     pub fn attention_policy(&self) -> AttentionPolicy {
         self.attention
     }
+    /// Number of GGUF parts the artifact identity covers. All catalogue entries
+    /// are single files; `1` is the only value currently registered.
+    pub fn shard_count(&self) -> u32 {
+        self.shard_count
+    }
     pub fn policy_authority(&self) -> &'static str {
         self.policy_authority
     }
@@ -237,6 +246,7 @@ static CHECKPOINTS: &[Checkpoint] = &[
         matrix_formats: &[MatrixFormat::F32],
         tokenizer: Some(TokenizerProfile::LlamaSpm),
         attention: AttentionPolicy::FullCausal,
+        shard_count: 1,
         policy_authority: "GGUF conventional dense Llama metadata",
         report: "docs/qualification/stories260k-f32.json",
         report_pointer: "/model_sha256",
@@ -269,6 +279,7 @@ static CHECKPOINTS: &[Checkpoint] = &[
         matrix_formats: &[MatrixFormat::F32, MatrixFormat::Q4_0],
         tokenizer: Some(TokenizerProfile::LlamaSpm),
         attention: AttentionPolicy::FullCausal,
+        shard_count: 1,
         policy_authority: "GGUF conventional dense Llama metadata",
         report: "docs/qualification/stories260k-quantized.json",
         report_pointer: "/results/Q4_0/expanded-f32/model_sha256",
@@ -301,6 +312,7 @@ static CHECKPOINTS: &[Checkpoint] = &[
         matrix_formats: &[MatrixFormat::F32, MatrixFormat::Q8_0],
         tokenizer: Some(TokenizerProfile::LlamaSpm),
         attention: AttentionPolicy::FullCausal,
+        shard_count: 1,
         policy_authority: "GGUF conventional dense Llama metadata",
         report: "docs/qualification/stories260k-quantized.json",
         report_pointer: "/results/Q8_0/expanded-f32/model_sha256",
@@ -333,6 +345,7 @@ static CHECKPOINTS: &[Checkpoint] = &[
         matrix_formats: &[MatrixFormat::BF16],
         tokenizer: Some(TokenizerProfile::LlamaSpm),
         attention: AttentionPolicy::FullCausal,
+        shard_count: 1,
         policy_authority: "GGUF conventional dense Llama metadata",
         report: "docs/qualification/stories260k-bf16.json",
         report_pointer: "/results/BF16/expanded-f32/model_sha256",
@@ -365,6 +378,7 @@ static CHECKPOINTS: &[Checkpoint] = &[
         matrix_formats: &[MatrixFormat::Q8_0],
         tokenizer: Some(TokenizerProfile::Qwen2Bpe),
         attention: AttentionPolicy::FullCausal,
+        shard_count: 1,
         policy_authority: "GGUF dense Qwen2 metadata",
         report: "docs/qualification/qwen2.5-0.5b-q8.json",
         report_pointer: "/model_sha256",
@@ -397,6 +411,7 @@ static CHECKPOINTS: &[Checkpoint] = &[
         matrix_formats: &[MatrixFormat::Q8_0],
         tokenizer: None,
         attention: AttentionPolicy::Sliding { window: 32 },
+        shard_count: 1,
         policy_authority: "Locutusque/TinyMistral-248M config.json at e84fb52945d42de4f2361b6047decdc65426dc2b; absent in pinned GGUF",
         report: "docs/qualification/tinymistral-248m-q8.json",
         report_pointer: "/model_sha256",
@@ -432,6 +447,7 @@ static CHECKPOINTS: &[Checkpoint] = &[
             window: 512,
             full_interval: 6,
         },
+        shard_count: 1,
         policy_authority: "GGUF window 512; pinned llama.cpp 59b716523f1ba73be12a9f0f51eb4c072b7fa523 defaults interval 6 and local RoPE base 10000",
         report: "docs/qualification/gemma3-270m-q8.json",
         report_pointer: "/model_sha256",

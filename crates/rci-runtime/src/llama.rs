@@ -24,6 +24,16 @@ pub enum LlamaLoadError {
     Storage(TensorError),
     Decoder(DecoderError),
     Quant(QuantError),
+    /// A parsed shard's directory could not be read.
+    ShardDirectory {
+        index: usize,
+        error: GgufError,
+    },
+    /// The shard set is structurally invalid; no payload was read.
+    Shard {
+        index: usize,
+        reason: &'static str,
+    },
 }
 impl std::fmt::Display for LlamaLoadError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -40,6 +50,12 @@ impl std::fmt::Display for LlamaLoadError {
             Self::Storage(e) => write!(f, "dense weight storage: {e}"),
             Self::Decoder(e) => write!(f, "dense decoder configuration: {e}"),
             Self::Quant(e) => write!(f, "dense retained weight: {e}"),
+            Self::ShardDirectory { index, error } => {
+                write!(f, "dense GGUF shard {index} directory: {error}")
+            }
+            Self::Shard { index, reason } => {
+                write!(f, "invalid dense GGUF shard set at part {index}: {reason}")
+            }
         }
     }
 }
@@ -51,6 +67,7 @@ impl std::error::Error for LlamaLoadError {
             Self::Storage(e) => Some(e),
             Self::Decoder(e) => Some(e),
             Self::Quant(e) => Some(e),
+            Self::ShardDirectory { error, .. } => Some(error),
             _ => None,
         }
     }
@@ -164,6 +181,15 @@ pub fn load_llama_f32<R: Read + Seek>(
 ) -> Result<LoadedLlama> {
     load_arch(reader, options, false, DenseArchitecture::Llama)
 }
+/// Multi-part counterpart of [`load_llama_f32`]. Parts are parsed and validated
+/// as one model before any payload is read; the aggregate retained-weight budget
+/// is the same single `max_weight_bytes` as for the concatenated file.
+pub fn load_llama_f32_shards<R: Read + Seek>(
+    readers: &mut [R],
+    options: &LlamaLoadOptions,
+) -> Result<LoadedLlama> {
+    load_arch_shards(readers, options, false, DenseArchitecture::Llama)
+}
 /// Load FP32 normalization weights and FP32/Q4_0/Q8_0/F16/BF16 matrices. Retained
 /// matrices retain their GGUF output-major blocks; no FP32 matrix expansion.
 /// Tied output weights are copied in their retained format and budgeted twice.
@@ -173,6 +199,16 @@ pub fn load_llama<R: Read + Seek>(
     options: &LlamaLoadOptions,
 ) -> Result<LoadedLlama> {
     load_arch(reader, options, true, DenseArchitecture::Llama)
+}
+/// Multi-part counterpart of [`load_llama`]. Every shard must declare
+/// `split.count`/`split.no`; metadata shared between parts must agree, tensor
+/// names must be unique across the set and the parts must be a contiguous
+/// 0..N-1 sequence. All retained tensors are charged to one aggregate budget.
+pub fn load_llama_shards<R: Read + Seek>(
+    readers: &mut [R],
+    options: &LlamaLoadOptions,
+) -> Result<LoadedLlama> {
+    load_arch_shards(readers, options, true, DenseArchitecture::Llama)
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum DenseArchitecture {
@@ -201,7 +237,63 @@ pub(crate) fn load_arch<R: Read + Seek>(
             "Mistral sliding window must be positive".into(),
         ));
     }
-    let mut info = GgufInfo::read(reader, &options.parse_limits)?;
+    let info = GgufInfo::read(reader, &options.parse_limits)?;
+    let shard_of = info
+        .tensors
+        .iter()
+        .map(|tensor| (tensor.name.clone(), 0))
+        .collect();
+    load_validated(
+        std::slice::from_mut(reader),
+        &shard_of,
+        info,
+        options,
+        compressed,
+        architecture,
+    )
+}
+
+/// Parse every part, validate the shard set as one model and then run the same
+/// strict adapter validation as the single-file path.
+pub(crate) fn load_arch_shards<R: Read + Seek>(
+    readers: &mut [R],
+    options: &LlamaLoadOptions,
+    compressed: bool,
+    architecture: DenseArchitecture,
+) -> Result<LoadedLlama> {
+    if architecture == DenseArchitecture::MistralSwa(0) {
+        return Err(LlamaLoadError::Unsupported(
+            "Mistral sliding window must be positive".into(),
+        ));
+    }
+    if readers.is_empty() {
+        return Err(LlamaLoadError::Shard {
+            index: 0,
+            reason: "no GGUF shards supplied",
+        });
+    }
+    let mut infos = Vec::new();
+    infos
+        .try_reserve_exact(readers.len())
+        .map_err(|_| LlamaLoadError::Storage(TensorError::AllocationFailed))?;
+    for (index, reader) in readers.iter_mut().enumerate() {
+        infos.push(
+            GgufInfo::read(reader, &options.parse_limits)
+                .map_err(|error| LlamaLoadError::ShardDirectory { index, error })?,
+        );
+    }
+    let (info, shard_of) = merge_shards(infos)?;
+    load_validated(readers, &shard_of, info, options, compressed, architecture)
+}
+
+fn load_validated<R: Read + Seek>(
+    readers: &mut [R],
+    shard_of: &BTreeMap<String, usize>,
+    mut info: GgufInfo,
+    options: &LlamaLoadOptions,
+    compressed: bool,
+    architecture: DenseArchitecture,
+) -> Result<LoadedLlama> {
     if !matches!(info.metadata.get("general.architecture"), Some(MetadataValue::String(s)) if s == architecture.name())
     {
         return Err(LlamaLoadError::Unsupported(format!(
@@ -534,6 +626,10 @@ pub(crate) fn load_arch<R: Read + Seek>(
     for m in &mapping {
         let tensor = directory[m.name.as_str()];
         let remaining = options.max_weight_bytes - retained;
+        // Each tensor is resolved against the shard that declares it; offsets are
+        // already absolute within that part.
+        let shard = shard_of[m.name.as_str()];
+        let reader = &mut readers[shard];
         let weight = if tensor.tensor_type == TensorType::F32 {
             let weight = read_weight(reader, tensor, m, remaining)?;
             retained += weight.allocation_bytes();
@@ -649,6 +745,191 @@ pub(crate) fn load_arch<R: Read + Seek>(
         eos_token,
     })
 }
+const SPLIT_COUNT: &str = "split.count";
+const SPLIT_NO: &str = "split.no";
+const SPLIT_TENSORS: &str = "split.tensors.count";
+
+fn unsigned(value: &MetadataValue) -> Option<u64> {
+    match value {
+        MetadataValue::U8(n) => Some(u64::from(*n)),
+        MetadataValue::U16(n) => Some(u64::from(*n)),
+        MetadataValue::U32(n) => Some(u64::from(*n)),
+        MetadataValue::U64(n) => Some(*n),
+        _ => None,
+    }
+}
+
+fn split_value(info: &GgufInfo, key: &str, index: usize) -> Result<Option<u64>> {
+    match info.metadata.get(key) {
+        None => Ok(None),
+        Some(value) => unsigned(value).map(Some).ok_or(LlamaLoadError::Shard {
+            index,
+            reason: "split metadata must be an unsigned integer",
+        }),
+    }
+}
+
+fn metadata_equal(a: &MetadataValue, b: &MetadataValue) -> bool {
+    match (a, b) {
+        (MetadataValue::U8(a), MetadataValue::U8(b)) => a == b,
+        (MetadataValue::I8(a), MetadataValue::I8(b)) => a == b,
+        (MetadataValue::U16(a), MetadataValue::U16(b)) => a == b,
+        (MetadataValue::I16(a), MetadataValue::I16(b)) => a == b,
+        (MetadataValue::U32(a), MetadataValue::U32(b)) => a == b,
+        (MetadataValue::I32(a), MetadataValue::I32(b)) => a == b,
+        (MetadataValue::U64(a), MetadataValue::U64(b)) => a == b,
+        (MetadataValue::I64(a), MetadataValue::I64(b)) => a == b,
+        (MetadataValue::F32Bits(a), MetadataValue::F32Bits(b)) => a == b,
+        (MetadataValue::F64Bits(a), MetadataValue::F64Bits(b)) => a == b,
+        (MetadataValue::Bool(a), MetadataValue::Bool(b)) => a == b,
+        (MetadataValue::String(a), MetadataValue::String(b)) => a == b,
+        (
+            MetadataValue::Array {
+                element_type: at,
+                values: av,
+            },
+            MetadataValue::Array {
+                element_type: bt,
+                values: bv,
+            },
+        ) => {
+            at == bt && av.len() == bv.len() && av.iter().zip(bv).all(|(a, b)| metadata_equal(a, b))
+        }
+        _ => false,
+    }
+}
+
+/// Validate a parsed shard set as one model and merge it into a single directory
+/// description plus a tensor-name -> part index map. No payload is read here, so
+/// structural errors never write output.
+fn merge_shards(mut infos: Vec<GgufInfo>) -> Result<(GgufInfo, BTreeMap<String, usize>)> {
+    let parts = infos.len();
+    if parts == 0 {
+        return Err(LlamaLoadError::Shard {
+            index: 0,
+            reason: "no GGUF shards supplied",
+        });
+    }
+    let mut declared = false;
+    let mut indices = Vec::new();
+    for (index, info) in infos.iter().enumerate() {
+        let count = split_value(info, SPLIT_COUNT, index)?;
+        let no = split_value(info, SPLIT_NO, index)?;
+        let (count, no) = match (count, no) {
+            (None, None) => continue,
+            (Some(count), Some(no)) => (count, no),
+            _ => {
+                return Err(LlamaLoadError::Shard {
+                    index,
+                    reason: "split.count and split.no must be declared together",
+                });
+            }
+        };
+        declared = true;
+        if count == 0 {
+            return Err(LlamaLoadError::Shard {
+                index,
+                reason: "split.count must be positive",
+            });
+        }
+        if count != parts as u64 {
+            return Err(LlamaLoadError::Shard {
+                index,
+                reason: "split.count does not match the provided number of shards",
+            });
+        }
+        if no >= count {
+            return Err(LlamaLoadError::Shard {
+                index,
+                reason: "split.no is outside split.count",
+            });
+        }
+        if indices.contains(&no) {
+            return Err(LlamaLoadError::Shard {
+                index,
+                reason: "duplicate shard index",
+            });
+        }
+        indices.push(no);
+    }
+    if declared {
+        // Every part declared its index, so a complete set covers 0..parts-1.
+        indices.sort_unstable();
+        if indices.iter().enumerate().any(|(i, &no)| no != i as u64) {
+            return Err(LlamaLoadError::Shard {
+                index: 0,
+                reason: "shard indices are not a contiguous 0..split.count-1 set",
+            });
+        }
+    } else if parts > 1 {
+        return Err(LlamaLoadError::Shard {
+            index: 0,
+            reason: "multi-part GGUF requires split.count and split.no metadata",
+        });
+    }
+
+    // Model metadata may live in any part; every repeated key must agree.
+    let mut merged = infos[0].clone();
+    for (index, info) in infos.iter().enumerate().skip(1) {
+        for (key, value) in &info.metadata {
+            if key.starts_with("split.") {
+                continue;
+            }
+            match merged.metadata.get(key) {
+                None => {
+                    merged.metadata.insert(key.clone(), value.clone());
+                }
+                Some(existing) if !metadata_equal(existing, value) => {
+                    return Err(LlamaLoadError::Shard {
+                        index,
+                        reason: "shards disagree on model metadata",
+                    });
+                }
+                Some(_) => {}
+            }
+        }
+    }
+
+    let mut shard_of = BTreeMap::new();
+    let mut tensors = Vec::new();
+    let mut declared_tensors = None;
+    for (index, info) in infos.drain(..).enumerate() {
+        if let Some(total) = split_value(&info, SPLIT_TENSORS, index)? {
+            match declared_tensors {
+                None => declared_tensors = Some(total),
+                Some(previous) if previous != total => {
+                    return Err(LlamaLoadError::Shard {
+                        index,
+                        reason: "shards disagree on split.tensors.count",
+                    });
+                }
+                Some(_) => {}
+            }
+        }
+        for tensor in info.tensors {
+            if shard_of.insert(tensor.name.clone(), index).is_some() {
+                return Err(LlamaLoadError::Shard {
+                    index,
+                    reason: "tensor name appears in more than one shard",
+                });
+            }
+            tensors.push(tensor);
+        }
+    }
+    if let Some(total) = declared_tensors {
+        if total != tensors.len() as u64 {
+            return Err(LlamaLoadError::Shard {
+                index: 0,
+                reason: "split.tensors.count does not match the merged tensor set",
+            });
+        }
+    }
+    merged.tensors = tensors;
+    merged.data_offset = 0;
+    merged.file_len = 0;
+    Ok((merged, shard_of))
+}
+
 fn read_weight<R: Read + Seek>(
     reader: &mut R,
     tensor: &TensorInfo,

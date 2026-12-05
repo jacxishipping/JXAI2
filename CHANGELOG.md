@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+- Load split GGUF models. `load_llama_shards`/`load_llama_f32_shards` and the
+  matching Qwen2, explicit Mistral SWA and Gemma 3 entry points parse every part
+  first, then validate the set as one model: `split.count` must equal the number
+  of supplied parts, `split.no` must be a unique contiguous `0..count-1` set,
+  metadata repeated across parts must agree, a tensor name may belong to only one
+  part, `split.tensors.count` must match the merged tensor directory when
+  present, and each tensor is read from the part that declares it. A corrupt
+  part fails as `ShardDirectory { index, error }` before any payload read. One
+  `max_weight_bytes` budget covers the aggregate, so an oversized multi-part
+  model is rejected where the equivalent single file is rejected. No FP32
+  expansion, no format or shape relaxation. Coverage is synthetic (no sharded
+  real checkpoint is measured); see [LLAMA_GGUF.md](docs/LLAMA_GGUF.md).
+- Bump the compatibility catalogue to schema 3 with an explicit `sharding` object
+  per entry (`part_count`, `split_metadata_keys`, `aggregate_admission_budget`)
+  and `Checkpoint::shard_count()`. All seven registered artifacts remain
+  single-file entries and every schema-2 field is unchanged, so existing entries
+  stay valid; `docs/compatibility.json` is regenerated from the exporter and its
+  equality test now checks schema 3. See
+  [COMPATIBILITY_REGISTRY.md](docs/COMPATIBILITY_REGISTRY.md).
+- **API compatibility (shard slice).** New public functions
+  `load_*_shards` on all four dense adapters, a new
+  `rci_model::compatibility::SPLIT_METADATA_KEYS` constant and
+  `Checkpoint::shard_count()` are additive. `LlamaLoadError` (also re-exported
+  as the Qwen2/Mistral/Gemma 3 load errors) is an exhaustive public enum, so its
+  two new variants `ShardDirectory { index, error }` and `Shard { index, reason }`
+  break downstream exhaustive matches; per [API policy](docs/API_POLICY.md) this
+  needs a minor version and a migration note (add the two arms). The catalogue
+  schema change is a JSON schema, not a Rust semver change, and is additive.
+  Pinned `docs/api` snapshots were regenerated with the repository tooling.
 - Add explicit stop conditions to generation. `rci_runtime::stop::StopIds`
   validates several end-of-generation token IDs against the decoder vocabulary
   and attaches to either generator with `with_stop_ids`; a matching token is
