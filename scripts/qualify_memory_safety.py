@@ -76,7 +76,8 @@ def main():
         common = ['-p', 'rci-kernels', '-p', 'rci-memory', '--target', target, '--locked']
         phases = {'native': (cargo+['test', '--lib', '--tests', *common], 73),
                   'docs': (cargo+['test', '--doc', *common], 4),
-                  'quantized': (cargo+['test', '--lib', '--tests', '-p', 'rci-quant', '--target', target, '--locked'], 15)}
+                  'quantized': (cargo+['test', '--lib', '--tests', '-p', 'rci-quant', '--target', target, '--locked'], 15),
+                  'quantized-decoder': (cargo+['test', '-p', 'rci-runtime', '--test', 'quantized_decoder', '--target', target, '--locked'], 5)}
     selected = args.phases or list(phases)
     if len(set(selected)) != len(selected) or any(name not in phases for name in selected):
         parser.error('phases must be unique names supported by the selected mode')

@@ -1,0 +1,47 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling version_check v0.9.5
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling generic-array v0.14.7
+   Compiling rustix v0.38.44
+   Compiling bitflags v2.13.2
+   Compiling serde v1.0.229
+   Compiling typenum v1.20.1
+   Compiling syn v3.0.10
+   Compiling libc v0.2.191
+   Compiling linux-raw-sys v0.4.15
+   Compiling serde_json v1.0.154
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling serde_derive v1.0.229
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling raw-cpuid v11.6.0
+   Compiling rci-tensor v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-tensor)
+   Compiling rci-attention v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-attention)
+   Compiling digest v0.10.7
+   Compiling memmap2 v0.9.12
+   Compiling rci-tokenizer v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-tokenizer)
+   Compiling cfg-if v1.0.5
+   Compiling cpufeatures v0.2.17
+   Compiling sha2 v0.10.9
+   Compiling rci-hardware v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-hardware)
+   Compiling rci-gguf v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-gguf)
+   Compiling rci-kernels v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-kernels)
+   Compiling rci-model v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-model)
+   Compiling rci-memory v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-memory)
+   Compiling rci-runtime v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.52s
+     Running tests/quantized_decoder.rs (target/safety-asan/x86_64-unknown-linux-gnu/debug/deps/quantized_decoder-5d94d4bc41470388)
+
+running 5 tests
+test compressed_payload_admission_is_enforced_before_cache_allocation ... ok
+test compressed_weight_payload_is_shared_between_independent_decoders ... ok
+test compressed_weights_execute_with_block_staging_and_identify_both_direct_paths ... ok
+test explicit_quantized_policies_preserve_default_and_match_scalar_sequences ... ok
+test compressed_embeddings_and_all_projections_match_expanded_decoder_across_chunks ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+

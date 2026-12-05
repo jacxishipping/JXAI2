@@ -124,3 +124,24 @@ interpreted as links. This is corrected in the tiled candidate and the full
 workspace documentation build passes locally with warnings denied. The earlier
 memory-safety, baseline-ISA, API-review and performance workflows passed. These
 results do not qualify the later tiled implementation on native ARM.
+
+## Explicit decoder execution policy
+
+`IncrementalDecoder::with_quantized_execution(QuantizedExecution::Simd)` opts
+quantized projections into fused native kernels. `TiledSimd` explicitly selects
+the experimental four-token tile. All existing constructors retain `Scalar`.
+The consuming builder rejects a nonempty decoder, preventing an implicit policy
+change within a committed prefix. `quantized_execution()` reports configuration,
+not actual per-matrix ISA use: BF16, exceptional inputs and unavailable native
+features retain scalar fallback. No retained packing cache or additional worker
+threads are introduced. Existing quantized reports continue to describe storage
+and operation dimensions; they do not claim a selected native backend.
+
+The exact-checkpoint regression loads each catalogue identity through full-file
+verification, compares both opt-in policies against scalar over a prompt of at
+least five tokens and three teacher-forced incremental steps, requires equal
+greedy IDs and maximum absolute full-vocabulary softmax probability error at
+most 2e-5. This is same-weight numerical parity, not a held-out task-quality or
+original-weight equivalence claim. Native CI runs it with the existing ignored
+trained-checkpoint tests. New decoder policies do not change the historical
+checkpoint identity or loading options.

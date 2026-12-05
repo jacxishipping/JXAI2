@@ -1,0 +1,25 @@
+   Compiling rci-tensor v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-tensor)
+   Compiling rci-hardware v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-hardware)
+   Compiling rci-tokenizer v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-tokenizer)
+   Compiling rci-memory v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-memory)
+   Compiling rci-attention v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-attention)
+   Compiling rci-kernels v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-kernels)
+   Compiling rci-model v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-model)
+   Compiling rci-gguf v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-gguf)
+   Compiling rci-runtime v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-runtime)
+    Finished `release` profile [optimized] target(s) in 8.64s
+     Running tests/registry_checkpoints.rs (target/release/deps/registry_checkpoints-3c916c1ec5f1ca2a)
+
+running 1 test
+quantized policy parity stories260k-f32 max_probability_error=0e0
+quantized policy parity stories260k-q4_0-f32down max_probability_error=7.000638884147037e-7
+quantized policy parity stories260k-q8_0-f32down max_probability_error=8.299781860676703e-7
+quantized policy parity stories260k-bf16 max_probability_error=0e0
+quantized policy parity qwen2.5-0.5b-instruct-q8_0 max_probability_error=2.8916531647216193e-6
+quantized policy parity tinymistral-248m-q8_0 max_probability_error=1.2026158636990747e-6
+test exact_checkpoint_quantized_policies_match_scalar_probabilities_and_greedy has been running for over 60 seconds
+quantized policy parity gemma3-270m-q8_0 max_probability_error=2.8034477821126114e-6
+test exact_checkpoint_quantized_policies_match_scalar_probabilities_and_greedy ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 63.36s
+

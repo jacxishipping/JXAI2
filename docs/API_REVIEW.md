@@ -103,3 +103,10 @@ The explicit experimental `QuantExecutor::gemm_tiled` method is additive on both
 targets. It does not replace `gemm` or change decoder defaults. Numerical order
 matches untiled lane accumulation for bounded inputs; an exceptional tile may
 fall back to scalar as a unit. Native tiled ARM acceptance remains pending.
+
+The decoder adds a non-exhaustive `QuantizedExecution` enum and consuming
+`with_quantized_execution` builder plus a configuration getter. New state is
+private; no public fields or existing exhaustive variants change. Constructor
+defaults remain scalar. The builder rejects nonempty prefixes, with normal
+consuming-builder ownership semantics. Native fallback and changed SIMD
+reduction rounding are documented. Both target snapshots retain all prior lines.

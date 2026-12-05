@@ -315,6 +315,25 @@ impl core::marker::Sync for rci_runtime::decoder::GemmaOperation
 impl core::marker::Unpin for rci_runtime::decoder::GemmaOperation
 impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::GemmaOperation
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::GemmaOperation
+#[non_exhaustive] pub enum rci_runtime::decoder::QuantizedExecution
+pub rci_runtime::decoder::QuantizedExecution::Scalar
+pub rci_runtime::decoder::QuantizedExecution::Simd
+pub rci_runtime::decoder::QuantizedExecution::TiledSimd
+impl core::clone::Clone for rci_runtime::decoder::QuantizedExecution
+pub fn rci_runtime::decoder::QuantizedExecution::clone(&self) -> rci_runtime::decoder::QuantizedExecution
+impl core::cmp::Eq for rci_runtime::decoder::QuantizedExecution
+impl core::cmp::PartialEq for rci_runtime::decoder::QuantizedExecution
+pub fn rci_runtime::decoder::QuantizedExecution::eq(&self, other: &rci_runtime::decoder::QuantizedExecution) -> bool
+impl core::fmt::Debug for rci_runtime::decoder::QuantizedExecution
+pub fn rci_runtime::decoder::QuantizedExecution::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::decoder::QuantizedExecution
+impl core::marker::StructuralPartialEq for rci_runtime::decoder::QuantizedExecution
+impl core::marker::Freeze for rci_runtime::decoder::QuantizedExecution
+impl core::marker::Send for rci_runtime::decoder::QuantizedExecution
+impl core::marker::Sync for rci_runtime::decoder::QuantizedExecution
+impl core::marker::Unpin for rci_runtime::decoder::QuantizedExecution
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::decoder::QuantizedExecution
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::decoder::QuantizedExecution
 pub enum rci_runtime::decoder::QuantizedOperation
 pub rci_runtime::decoder::QuantizedOperation::Embedding
 pub rci_runtime::decoder::QuantizedOperation::Gemm
@@ -494,11 +513,13 @@ pub fn rci_runtime::decoder::IncrementalDecoder::new_with_attention(weights: rci
 pub fn rci_runtime::decoder::IncrementalDecoder::new_with_block_pool(weights: rci_runtime::decoder::DecoderWeights, max_bytes: u64, pool: rci_attention::blocks::KvBlockPool) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
 pub fn rci_runtime::decoder::IncrementalDecoder::new_with_blocks(weights: rci_runtime::decoder::DecoderWeights, max_bytes: u64, block_tokens: usize) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
 pub fn rci_runtime::decoder::IncrementalDecoder::payload_limit_bytes(&self) -> u64
+pub fn rci_runtime::decoder::IncrementalDecoder::quantized_execution(&self) -> rci_runtime::decoder::QuantizedExecution
 pub fn rci_runtime::decoder::IncrementalDecoder::reset(&mut self) -> core::result::Result<(), rci_runtime::decoder::DecoderError>
 pub fn rci_runtime::decoder::IncrementalDecoder::retained_payload_bytes(&self) -> u64
 pub fn rci_runtime::decoder::IncrementalDecoder::shared_weights(&self) -> alloc::sync::Arc<rci_runtime::decoder::DecoderWeights>
 pub fn rci_runtime::decoder::IncrementalDecoder::step(&mut self, ids: &[u32]) -> core::result::Result<rci_runtime::decoder::DecodeOutput, rci_runtime::decoder::DecoderError>
 pub fn rci_runtime::decoder::IncrementalDecoder::step_cancellable(&mut self, ids: &[u32], cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<rci_runtime::decoder::DecodeOutput, rci_runtime::decoder::DecoderError>
+pub fn rci_runtime::decoder::IncrementalDecoder::with_quantized_execution(self, policy: rci_runtime::decoder::QuantizedExecution) -> core::result::Result<Self, rci_runtime::decoder::DecoderError>
 impl rci_runtime::decoder::IncrementalDecoder
 pub fn rci_runtime::decoder::IncrementalDecoder::prefill_chunked(&mut self, prompt: &[u32], chunk_tokens: usize) -> core::result::Result<rci_runtime::prefill::PrefillOutput, rci_runtime::prefill::PrefillError>
 pub fn rci_runtime::decoder::IncrementalDecoder::prefill_chunked_cancellable(&mut self, prompt: &[u32], chunk_tokens: usize, cancellation: &rci_runtime::cancellation::CancellationToken) -> core::result::Result<rci_runtime::prefill::PrefillOutput, rci_runtime::prefill::PrefillError>

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "mode": "asan",
+  "measured_at_utc": "2026-12-05T01:11:02.394431+00:00",
+  "rust_source_sha256": "73d9208294dd2c568e0b59a4f0354150359b975212c3d55ce6a6c9e3784baf8f",
+  "git_commit": "b3589f225975d8ee74843ecc0816d5ee41c6c6bc",
+  "git_dirty": true,
+  "target": "x86_64-unknown-linux-gnu",
+  "rustc": "rustc 1.87.0-nightly (287487624 2025-02-28)\nbinary: rustc\ncommit-hash: 287487624357c19b22d27aa3ed584b8ccd080b4d\ncommit-date: 2025-02-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.87.0-nightly\nLLVM version: 20.1.0",
+  "script_sha256": {
+    "scripts/qualify_memory_safety.py": "f0482ca6bbdd70cb36ebb69490e3c1de32c0640b359dc9ad54133dcf0ccaaac7",
+    "scripts/qualify_quantized_llama.py": "0fb8cded7aa1eb4306bdba5691b2e21af142345e452d466c1ad90aedd7e23198",
+    "scripts/qualify_llama.py": "00582dc5bbb2105f30ebe5681ccd4c5bf3c4ac4ec9a2a1a06d2af6cb519d4c33"
+  },
+  "environment": {
+    "RUSTUP_TOOLCHAIN": "nightly-2025-03-01",
+    "RUSTFLAGS": "-Zsanitizer=address -Cdebug-assertions=yes -Coverflow-checks=yes",
+    "RUSTDOCFLAGS": "-Zsanitizer=address -Cdebug-assertions=yes -Coverflow-checks=yes",
+    "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",
+    "PROPTEST_CASES": "64",
+    "CARGO_TARGET_DIR": "/home/agent/workspace/JXAI2/target/safety-asan",
+    "XDG_CACHE_HOME": "/home/agent/workspace/JXAI2/target/safety-cache"
+  },
+  "records": [
+    {
+      "phase": "quantized-decoder",
+      "invocation": [
+        "cargo",
+        "+nightly-2025-03-01",
+        "test",
+        "-p",
+        "rci-runtime",
+        "--test",
+        "quantized_decoder",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "log": "quantized-decoder.log",
+      "log_sha256": "d6648d091407a1f9be4f068bd18238b75783e1a77c9d9686cb6752ffe6f89423",
+      "elapsed_seconds": 12.627739087998634,
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "scope": "Run bounded pinned-nightly Miri, AddressSanitizer or ThreadSanitizer checks.\n\nRequires nightly-2025-03-01; Miri additionally needs its miri/rust-src components.\nPrebuilt standard libraries are not ASan-instrumented. Miri intentionally covers\nportable tensor/workspace/block ownership, not SIMD or foreign mapping/NUMA ABI.\nTSan rebuilds std and covers native pool/decoder-pool/block ownership tests."
+}

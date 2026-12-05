@@ -428,6 +428,18 @@ pub struct IncrementalDecoder {
     max_bytes: u64,
     registry: KernelRegistry,
     attention: AttentionBackend,
+    quantized_execution: QuantizedExecution,
+    quantized_executor: rci_quant::optimized::QuantExecutor,
+}
+/// Explicit quantized projection policy. Existing constructors remain scalar.
+/// SIMD changes reduction rounding; tiled SIMD is experimental. BF16 and
+/// exceptional/overflow-risk activations retain scalar fallback.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum QuantizedExecution {
+    Scalar,
+    Simd,
+    TiledSimd,
 }
 struct BlockState {
     pool: KvBlockPool,
@@ -500,6 +512,28 @@ pub struct BiasReport {
     pub width: usize,
 }
 impl IncrementalDecoder {
+    /// Choose projection arithmetic before any prefix is committed. Rejected
+    /// after a nonempty prefix to avoid silently mixing execution policies.
+    /// This policy adds no retained weight packing or worker threads.
+    pub fn with_quantized_execution(
+        mut self,
+        policy: QuantizedExecution,
+    ) -> Result<Self, DecoderError> {
+        if self.len != 0 {
+            return Err(DecoderError::InvalidConfig);
+        }
+        self.quantized_execution = policy;
+        self.quantized_executor = match policy {
+            QuantizedExecution::Scalar => rci_quant::optimized::QuantExecutor::scalar(),
+            _ => rci_quant::optimized::QuantExecutor::new(),
+        };
+        Ok(self)
+    }
+    /// Configured policy, not a claim that every matrix executes native SIMD.
+    pub fn quantized_execution(&self) -> QuantizedExecution {
+        self.quantized_execution
+    }
+
     pub fn new(weights: DecoderWeights, max_bytes: u64) -> Result<Self, DecoderError> {
         Self::new_with_attention(weights, max_bytes, AttentionBackend::Reference)
     }
@@ -555,6 +589,8 @@ impl IncrementalDecoder {
             len: 0,
             persistent_bytes: bytes,
             max_bytes,
+            quantized_execution: QuantizedExecution::Scalar,
+            quantized_executor: rci_quant::optimized::QuantExecutor::scalar(),
             registry: KernelRegistry::new(),
             attention,
         })
@@ -639,6 +675,8 @@ impl IncrementalDecoder {
             len: 0,
             persistent_bytes: bytes,
             max_bytes,
+            quantized_execution: QuantizedExecution::Scalar,
+            quantized_executor: rci_quant::optimized::QuantExecutor::scalar(),
             registry: KernelRegistry::new(),
             attention: AttentionBackend::Online,
         })
@@ -749,6 +787,13 @@ impl IncrementalDecoder {
         let mut block_attention_reports = Vec::new();
         let mut gemma_reports = Vec::new();
         let mut run = Run {
+            quantized: match self.quantized_execution {
+                QuantizedExecution::Scalar => None,
+                policy => Some((
+                    &self.quantized_executor,
+                    policy == QuantizedExecution::TiledSimd,
+                )),
+            },
             registry: &self.registry,
             bytes: self.persistent_bytes,
             limit: self.max_bytes,
@@ -997,6 +1042,7 @@ fn gelu_tanh(x: f32) -> f32 {
 // Deliberately conservative: charges every temporary allocation in a step even
 // after it is dropped. This bounds peak capacity without a new reuse planner.
 struct Run<'a> {
+    quantized: Option<(&'a rci_quant::optimized::QuantExecutor, bool)>,
     registry: &'a KernelRegistry,
     bytes: u64,
     limit: u64,
@@ -1065,7 +1111,15 @@ impl Run<'_> {
             DecoderWeight::Quantized(b) => {
                 self.check_cancelled()?;
                 let q = b.view();
-                q.gemm(dims[0], a.as_slice(), out.as_mut_slice())?;
+                match self.quantized {
+                    None => q.gemm(dims[0], a.as_slice(), out.as_mut_slice())?,
+                    Some((executor, false)) => {
+                        executor.gemm(&q, dims[0], a.as_slice(), out.as_mut_slice())?
+                    }
+                    Some((executor, true)) => {
+                        executor.gemm_tiled(&q, dims[0], a.as_slice(), out.as_mut_slice())?
+                    }
+                }
                 self.record_quantized(QuantizedOperation::Gemm, q, dims[0]);
             }
         }

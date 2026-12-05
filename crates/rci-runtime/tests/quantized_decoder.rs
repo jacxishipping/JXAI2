@@ -226,3 +226,37 @@ fn compressed_weight_payload_is_shared_between_independent_decoders() {
         }
     }
 }
+
+#[test]
+fn explicit_quantized_policies_preserve_default_and_match_scalar_sequences() {
+    use rci_runtime::decoder::QuantizedExecution;
+    for format in [QuantFormat::Q4_0, QuantFormat::Q8_0, QuantFormat::BF16] {
+        for policy in [QuantizedExecution::Simd, QuantizedExecution::TiledSimd] {
+            let (compressed, _) = weights(format, true);
+            let shared = std::sync::Arc::new(compressed);
+            let mut reference = IncrementalDecoder::new_shared(shared.clone(), BUDGET).unwrap();
+            assert_eq!(reference.quantized_execution(), QuantizedExecution::Scalar);
+            let mut actual = IncrementalDecoder::new_shared(shared, BUDGET)
+                .unwrap()
+                .with_quantized_execution(policy)
+                .unwrap();
+            assert_eq!(actual.quantized_execution(), policy);
+            for ids in [&[1, 2, 3, 4, 5][..], &[2][..], &[3, 4, 1][..]] {
+                let a = actual.step(ids).unwrap();
+                let b = reference.step(ids).unwrap();
+                for (a, b) in a.logits.as_slice().iter().zip(b.logits.as_slice()) {
+                    assert!(
+                        (a - b).abs() <= 2e-4 * b.abs().max(1.),
+                        "{format:?} {policy:?}: {a} != {b}"
+                    );
+                }
+                assert_eq!(actual.len(), reference.len());
+            }
+            assert!(
+                actual
+                    .with_quantized_execution(QuantizedExecution::Scalar)
+                    .is_err()
+            );
+        }
+    }
+}

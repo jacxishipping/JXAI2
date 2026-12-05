@@ -1,0 +1,294 @@
+{
+  "scope": "Native local x86 same-weight scalar/Simd/TiledSimd comparison. At least five prompt tokens and three teacher-forced incremental steps per exact pinned artifact; both candidates must match scalar greedy IDs and full-vocabulary maximum absolute softmax probability error <=2e-5. Not a held-out quality, throughput, native ARM or context-boundary qualification. F32/BF16 are fallback controls.",
+  "records": [
+    {
+      "checkpoint": "stories260k-f32",
+      "max_probability_error": 0.0
+    },
+    {
+      "checkpoint": "stories260k-q4_0-f32down",
+      "max_probability_error": 7.000638884147037e-07
+    },
+    {
+      "checkpoint": "stories260k-q8_0-f32down",
+      "max_probability_error": 8.299781860676703e-07
+    },
+    {
+      "checkpoint": "stories260k-bf16",
+      "max_probability_error": 0.0
+    },
+    {
+      "checkpoint": "qwen2.5-0.5b-instruct-q8_0",
+      "max_probability_error": 2.8916531647216193e-06
+    },
+    {
+      "checkpoint": "tinymistral-248m-q8_0",
+      "max_probability_error": 1.2026158636990747e-06
+    },
+    {
+      "checkpoint": "gemma3-270m-q8_0",
+      "max_probability_error": 2.8034477821126114e-06
+    }
+  ],
+  "command": "RCI_CHECKPOINT_FILES=<verified-local-map> cargo test --release -p rci-runtime --test registry_checkpoints --locked exact_checkpoint_quantized_policies -- --ignored --nocapture",
+  "cpu": {
+    "lscpu": [
+      {
+        "field": "Architecture:",
+        "data": "x86_64"
+      },
+      {
+        "field": "CPU op-mode(s):",
+        "data": "32-bit, 64-bit"
+      },
+      {
+        "field": "Address sizes:",
+        "data": "48 bits physical, 48 bits virtual"
+      },
+      {
+        "field": "Byte Order:",
+        "data": "Little Endian"
+      },
+      {
+        "field": "CPU(s):",
+        "data": "4"
+      },
+      {
+        "field": "On-line CPU(s) list:",
+        "data": "0-3"
+      },
+      {
+        "field": "Vendor ID:",
+        "data": "AuthenticAMD"
+      },
+      {
+        "field": "Model name:",
+        "data": "AMD EPYC"
+      },
+      {
+        "field": "CPU family:",
+        "data": "6"
+      },
+      {
+        "field": "Model:",
+        "data": "63"
+      },
+      {
+        "field": "Thread(s) per core:",
+        "data": "1"
+      },
+      {
+        "field": "Core(s) per socket:",
+        "data": "4"
+      },
+      {
+        "field": "Socket(s):",
+        "data": "1"
+      },
+      {
+        "field": "Stepping:",
+        "data": "2"
+      },
+      {
+        "field": "BogoMIPS:",
+        "data": "5300.00"
+      },
+      {
+        "field": "Flags:",
+        "data": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx rdtscp lm constant_tsc nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm 3dnowprefetch osvw topoext perfctr_core ssbd ibrs ibpb stibp vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid smap xsaveopt xsaveerptr arat npt lbrv nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload vgif"
+      },
+      {
+        "field": "Hypervisor vendor:",
+        "data": "KVM"
+      },
+      {
+        "field": "Virtualization type:",
+        "data": "full"
+      },
+      {
+        "field": "L1d cache:",
+        "data": "128 KiB (4 instances)"
+      },
+      {
+        "field": "L1i cache:",
+        "data": "128 KiB (4 instances)"
+      },
+      {
+        "field": "L2 cache:",
+        "data": "2 MiB (4 instances)"
+      },
+      {
+        "field": "L3 cache:",
+        "data": "32 MiB (1 instance)"
+      },
+      {
+        "field": "NUMA node(s):",
+        "data": "1"
+      },
+      {
+        "field": "NUMA node0 CPU(s):",
+        "data": "0-3"
+      },
+      {
+        "field": "Vulnerability Gather data sampling:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Indirect target selection:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Itlb multihit:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability L1tf:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Mds:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Meltdown:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Mmio stale data:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Reg file data sampling:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Retbleed:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Spec rstack overflow:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Spec store bypass:",
+        "data": "Vulnerable"
+      },
+      {
+        "field": "Vulnerability Spectre v1:",
+        "data": "Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers"
+      },
+      {
+        "field": "Vulnerability Spectre v2:",
+        "data": "Vulnerable; IBPB: disabled; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected"
+      },
+      {
+        "field": "Vulnerability Srbds:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Tsa:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Tsx async abort:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Vmscape:",
+        "data": "Not affected"
+      }
+    ]
+  },
+  "compiler": "rustc 1.85.0 (4d91de4e4 2025-02-17)\nbinary: rustc\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\ncommit-date: 2025-02-17\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.0\nLLVM version: 19.1.7\n",
+  "source_sha256": {
+    "crates/rci-runtime/examples/causal-attention.rs": "f0b26bbd164ceac65219d588fe3737ff5d0461d1bbf2527506affbd9b347f019",
+    "crates/rci-runtime/examples/gemma3-generate.rs": "5d1ed289cae8b3100ea39a3545bf0d2dc1723ffada6ca6033cbf73397adb89d6",
+    "crates/rci-runtime/examples/incremental-transformer.rs": "c172b4b4c3dcfc8e71a391e8c5ceb921198309b41700daedb639014805cd0c45",
+    "crates/rci-runtime/examples/llama-generate.rs": "a3445cbd431ab8774df8836dde3731614b1cae3ef762724e293df87731e4cec5",
+    "crates/rci-runtime/examples/llama-logits.rs": "95882dfbe9ce019005de03a74d0585c9f01abae61683503fc1eaf40983eb3467",
+    "crates/rci-runtime/examples/llama-text.rs": "e7891a794f7510c4202f4a4e5a57c39620cb72016bd787460d88f2bc759feecb",
+    "crates/rci-runtime/examples/llama-tokenize.rs": "21b602c2e285e24d5fa0ea93b85d5ad7c792e23471973b19ed2148a4d37b3b85",
+    "crates/rci-runtime/examples/mistral-generate.rs": "08da7505ee20132cdacabe1b61f91c966f0529112bf3cbe91ca20385ce113f33",
+    "crates/rci-runtime/examples/pooled-requests.rs": "a3adf2c0bd51d7d9b33c8544fe0ca19b4074a90383f731d938e9f89d19da5b74",
+    "crates/rci-runtime/examples/qwen2-generate.rs": "d2ee00092a4f502c1ebd7f00d7865db328286cb4d3cc983e928491f5e812a1ac",
+    "crates/rci-runtime/examples/qwen2-text.rs": "a83ad7d0d81489e2d1278ea2d6ad6335fb4638dda71ebbaca595f50c19f082d0",
+    "crates/rci-runtime/examples/qwen2-tokenize.rs": "46536b9645dea87060e2a34461a0f8ef509b1158d14c715f88ec7d951fcb9935",
+    "crates/rci-runtime/examples/registered-generate.rs": "9b54fd6ae6235f498d3633d52a043f00b5d216f79f12f0d16fb78a4d33f98987",
+    "crates/rci-runtime/examples/sample-logits.rs": "f53c2b4060ff5fca8abf11ce128186e614b2e7618ac477ed1699a25eddcab494",
+    "crates/rci-runtime/examples/shared-admission.rs": "81864e217cb04324d012b5adc7b7aa95361a8d70cb760a66b8bda47b3b985e0b",
+    "crates/rci-runtime/examples/support/feed_forward.rs": "3ba67a90c0dbfe6dae77d5ae2ee62e1843aaa2b0456997e56081075c3c08951c",
+    "crates/rci-runtime/examples/support/token_scores.rs": "9a7c842f36d4a65396db15783bd6f00b9e672fbb85a47c3ac967faf389d77c46",
+    "crates/rci-runtime/examples/support/transformer.rs": "391633976e6ff67f2ac57f5a2ee4626a4271ad22d1b02e6a46fdead578d2181f",
+    "crates/rci-runtime/examples/synthetic-feed-forward.rs": "bb0c2aae78bbc05c52da40228de688da02518a92aa313813a01b983948312795",
+    "crates/rci-runtime/examples/synthetic-plan.rs": "4c9aaeee127644753c6a137e8d6f397368ce1d080b986b12158e9518278c494b",
+    "crates/rci-runtime/examples/synthetic-transformer.rs": "dd32dcc8d15fac76a36320b55036f7bdf1fd720a158767f234f18d4d26622a64",
+    "crates/rci-runtime/examples/token-scores.rs": "85357adf1e41c6e97d9022c93788de8dac3876f7eb15ce5edb68d0ed9d871c9c",
+    "crates/rci-runtime/src/batching.rs": "ca5095d9ed0a7d0bbf6ce5308809c7b14069e12acedfc7e3ac91759fcf998d11",
+    "crates/rci-runtime/src/cancellation.rs": "0a29caa467bab57a6f15bf9867d487c5e995a5fb42f774fbcd1ecef05c8f57b6",
+    "crates/rci-runtime/src/chat.rs": "b6556818ab454452f2ea46716250e73c8f191f30e2612e163e43e456086523e5",
+    "crates/rci-runtime/src/config.rs": "4c9ce630da37df4dffd5db2b30855fb7b4abe0070a55914a95d1fc45161f3c9e",
+    "crates/rci-runtime/src/decoder/checkpoint_trace.rs": "78c3212edc8e750d4e479010a91a3f5e61ca777e386a1d5f0fc7c0cd0c4d12cf",
+    "crates/rci-runtime/src/decoder.rs": "38592bff8473263fada962bbbca6171951fd0f7cc3eab1e1e6fa1f2acaee64b7",
+    "crates/rci-runtime/src/gemma3.rs": "2df41cfcfdf3513e83d939a9b0d9f28989e4f5f1812cb9eed5fdc17bc1b6f67d",
+    "crates/rci-runtime/src/generation.rs": "cdd45f0e48a5c786c6e54cb7af424efa154ed63f12864eab6bbcc07216415a17",
+    "crates/rci-runtime/src/lib.rs": "44c4ad1b02b88ec1d901e77d90ff9c8fb5457dd4e3a8921aa2125d7d89005200",
+    "crates/rci-runtime/src/llama.rs": "51f81efcf8991a234aa4ca827215532a5bda5bcc374e4adc23515ff02dba3996",
+    "crates/rci-runtime/src/llama_tokenizer.rs": "6c786e928f28ef3d3d81927f7071856ac690827e5fd067c1312bfdac3f94bf1c",
+    "crates/rci-runtime/src/memory_plan.rs": "b762a8e005f6090f51490069dc4960fe3cdf3a8226f1fb8b7d54808929326133",
+    "crates/rci-runtime/src/mistral.rs": "c10f6ca3123aab5ca3410226e8616e7d2ccd47e70371df77ba72d879b140da94",
+    "crates/rci-runtime/src/placement.rs": "e6196c00e887571c7bdf60755e909df1bfc8b53753e3556c4732247f80ea7b68",
+    "crates/rci-runtime/src/pool.rs": "f90aa54b5fe2acfc3282606f5e6480629ae6b36d5e0a5b4d9232930ae0628805",
+    "crates/rci-runtime/src/prefill.rs": "7ace0ddc20ddb077780fae4d49fd7fa118c3d5994206c19f97eae41f5c794c97",
+    "crates/rci-runtime/src/qwen2.rs": "2c6df411f8aeaf19d63f53532b8a32547055cde6afcbcdf16b189960c388dff8",
+    "crates/rci-runtime/src/qwen2_tokenizer.rs": "27e29420670e09d89737c28d03d7bf60710f276cb4338bf8f7ece04d6b68fb35",
+    "crates/rci-runtime/src/registry.rs": "7362be54a40f8169309501045e346523ed135dd6745881935c52d6f7b9365a6a",
+    "crates/rci-runtime/src/sampling.rs": "192a82a56fdfdd2b1e7ad42d633f06b23e76d6f6b482e5dbe9baa96c23503b86",
+    "crates/rci-runtime/src/session.rs": "5117ab8064efbf7bc672b04bfff12564286bb6d08a368b56bc289fa84c56e14c",
+    "crates/rci-runtime/src/tokens.rs": "e16b72a16916ba961a7aea3f36cfb7adb5e6f95c61534141a315f0ce160d4144",
+    "crates/rci-runtime/tests/attention_execution.rs": "05673a280d041f541cd73f13e412b7e36504c474998cb0f69d4027b74e550a01",
+    "crates/rci-runtime/tests/batching.rs": "64da5e9b6834d363a67ca729db4eb04a0d66d079ebd883d87220f59fb1ffe5ba",
+    "crates/rci-runtime/tests/bf16_checkpoint.rs": "3c1a0eb6b3b3842c5563c4c902a4a0dfd30a71ab53102bda14d66ea94c7401c1",
+    "crates/rci-runtime/tests/blocked_decoder.rs": "57ca65deb51c2e31ef2966323ed25c5bc925d6f1babe26f8a2fd0e2c77b2ee52",
+    "crates/rci-runtime/tests/cancellation.rs": "032e3a82611480f15efe674068bf499f43cf390e1ce394cbc52c4c13c4dee339",
+    "crates/rci-runtime/tests/chat.rs": "45f34ecb871b4b04f800d6d7a2285b03320ff9f775e295813f013ece79133897",
+    "crates/rci-runtime/tests/decoder_execution.rs": "33c6a65a627192e859ef05abec2b1061e64c1b419504334eabb18afa9037cef5",
+    "crates/rci-runtime/tests/decoder_pool.rs": "fa396e6fa9ee80ec62e23019f42a186bbd70d221784648021b4f59630638943a",
+    "crates/rci-runtime/tests/execution.rs": "1933751b04c1f2ada8601b70e0e0c81eaefa671a3e3b83ddfea071f46ece2a82",
+    "crates/rci-runtime/tests/gemma3_checkpoint.rs": "c1e732838d29530bb6d324352fb634888c0cbd007ee58ab0e186cb418138872d",
+    "crates/rci-runtime/tests/gemma3_loader.rs": "91b51edfddb25035a48fd299a82219eb2be191a1929e8b39eedf85b99e6f7c4e",
+    "crates/rci-runtime/tests/generation.rs": "a1b570e16e6cdd49b5bcb64eebc004fe9c4664ef6a5841072632e46ce94b3b6a",
+    "crates/rci-runtime/tests/incremental_decoder.rs": "c21a9c96d5a3dcc77db007f3c2540c42b88cf13ec5c9ef1c46aa7a9c1639a9eb",
+    "crates/rci-runtime/tests/llama_checkpoint.rs": "35ed050ca00ace8d52cedf5d625884932a09dec5a27ba95df83b794e856163ca",
+    "crates/rci-runtime/tests/llama_loader.rs": "1c7c90aeee4584372ec92aee64b210f21fae6cb6695e3051bfd36a63562e3141",
+    "crates/rci-runtime/tests/mistral_checkpoint.rs": "ca66aa540957eb21ef1c77542ea51bbe8d26a3efcdc3bdf8ed78bb66bb9bf85d",
+    "crates/rci-runtime/tests/mistral_loader.rs": "042edbd7cf2eb6ee6c14f3322d28077aaae58443630af5cdee4aabfdac223fd3",
+    "crates/rci-runtime/tests/numa_policy.rs": "412c3e762479ea2470393075fa646662362e2d7c6c773a538b094ab3ff5ef201",
+    "crates/rci-runtime/tests/placement.rs": "cc8ca8237fb191bc8fb401ca1449993d4f9c4b4cdac08f71eb79d44ac2d91e79",
+    "crates/rci-runtime/tests/pool.rs": "6f4fe6548ed3a00f1ee379f654d10d832c5488aca1f8f8a5b38ae6bc0e872375",
+    "crates/rci-runtime/tests/prefill.rs": "a39ee493cd38413f4b42b9601ff0bb6e0eb691119755ebf5577bf44986ea68e9",
+    "crates/rci-runtime/tests/quantized_checkpoint.rs": "b7f160102dd71d1f787b34f2f8487c6c5758118e7839df69dcfd8fcf54484233",
+    "crates/rci-runtime/tests/quantized_decoder.rs": "5b6982d5e02b1e286a09afdbdd629085892d2acbc4d6f6f678fd9952a36cebfc",
+    "crates/rci-runtime/tests/qwen2_checkpoint.rs": "b1b85bba39874fbbf2580df00982890be7b0efd5920e642e44914e316f68f5f1",
+    "crates/rci-runtime/tests/qwen2_loader.rs": "83796e8c6012b9c9b1b1a18426cf721e1fba63b68056a457b9fb6499551d48c0",
+    "crates/rci-runtime/tests/qwen_tokenizer_loader.rs": "cea2643db14d9c1a2a4a644e6664073c4f4ce6f5dfcf0cf74cd5fa8272d7c581",
+    "crates/rci-runtime/tests/registry.rs": "e658508e20ffdf36cfbd7bce0aff8472b4f65e460a1dbcaa8d5f977ba90ea306",
+    "crates/rci-runtime/tests/registry_checkpoints.rs": "ef44e76baa5a1a801a2c9f96d1091cff90c17907fec74c3858bede923938f4da",
+    "crates/rci-runtime/tests/rope_execution.rs": "7b0947a199e6ced0cf531879869401d2c206d096324902580fc72e9e9a1b7a3f",
+    "crates/rci-runtime/tests/sampling.rs": "8d991cdb188dbee4d04b442e6eac4e1676b66a4c429b6dbd50b41bdcda51865f",
+    "crates/rci-runtime/tests/session.rs": "8dbe68ee0da0dd1b4ac85b94e4d8ebbba52ab9bed301b7789abe7c8863df1c54",
+    "crates/rci-runtime/tests/shared_weights.rs": "73b957b32405d5561cf9e8296401baa78b6e036230391b8fe5de51d77b2461a5",
+    "crates/rci-runtime/tests/spm_checkpoint.rs": "035a2ba16fdb76924b386c7e020d1a0b311b839cdc60c3c73c038fe118438cd2",
+    "crates/rci-runtime/tests/spm_loader.rs": "109eeec5ec5431bdb065d0eef640efb246588f56449fa158f4a28d47bbd3bcdf",
+    "crates/rci-runtime/tests/support/gguf.rs": "e6c935f306e731a3bc8257425079ece88c504b46e8225d2454de55192897a103",
+    "crates/rci-runtime/tests/synthetic_graph.rs": "c89010e98c8c40c821cd1ef93a0920e430bb8dcf9f7577f1e2a6b3ccab12f4b3",
+    "crates/rci-runtime/tests/transformer.rs": "d7beb3180b83780b0b983386bc81598769df8efca8eff37f5713f9f3e6d74dc8",
+    "crates/rci-quant/examples/compare-quantized.rs": "0067223742f8797a05477908d2ba7ca6805ab134d49dc2b4cccb5ece53ed3e10",
+    "crates/rci-quant/src/lib.rs": "c79a24b37f9cc1f580c9e4b38387cf65ddd2cab83ba1a5655c5b426af1c86055",
+    "crates/rci-quant/src/optimized/aarch64.rs": "61b58982333900caeea6625153ebf20d305a538902355fe076791a28a90144b8",
+    "crates/rci-quant/src/optimized/x86_64.rs": "9dfea04bfe181ee7ac7b5b40fc438d12b443a6f6d6359803f2dae30556c5d13a",
+    "crates/rci-quant/src/optimized.rs": "e3a3917e5f5b954e3452fda5316b69ae39f62502cb19aa4c82b86a34ab12965a",
+    "crates/rci-quant/tests/bf16.rs": "932a33e44b8a73c15ee60939e14e390176090de6ac87d60fb65949e5590f919f",
+    "crates/rci-quant/tests/optimized.rs": "52c18b338efa55b0a17938a7d163bd455adac6397f49b1a6cdfe9f8d915165b2",
+    "crates/rci-quant/tests/reference.rs": "cfaaaebdbaf34e200e5052474338e250fdd3c562176f74aca7ff0a23812479b7"
+  }
+}
