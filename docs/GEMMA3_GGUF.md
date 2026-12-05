@@ -103,8 +103,8 @@ matrices use the existing input-major projection orientation.
 
 Unknown Gemma execution metadata, extra/missing tensors, invalid dimensions,
 nonfinite vectors, insufficient budget, biases, fused QKV, multimodal tensors,
-softcaps, scaled/partial RoPE, unsupported tensor formats (including F16) and
-other architecture names reject explicitly. The pinned reference's **62-layer
+softcaps, scaled/partial RoPE, unsupported tensor formats and other architecture
+names reject explicitly. The pinned reference's **62-layer
 Gemma 3 27B** profile uses a different attention scale and is explicitly rejected.
 Gemma 1/2/3n/4 and embedding models are not aliases for this decoder. Broader
 Gemma 3 checkpoints require their own qualification; synthetic format tests do

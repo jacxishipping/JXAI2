@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+- Add retained F16 (GGUF type 1) matrix support to `rci-quant`, the shared dense
+  loader and all four strict adapters. F16 is a direct two-byte half-precision
+  read widened exactly to FP32; it uses FP32 activations and F32 normalization
+  vectors, and `load_llama_f32` keeps rejecting it. Nonfinite F16 weights and
+  truncated payloads fail before use. Coverage is synthetic end to end only: no
+  trained F16 checkpoint has been measured. K-quants and sharded GGUF remain open.
+- **API compatibility (F16 slice).** `QuantFormat` is an exhaustive public enum,
+  so the new `F16` variant is additive surface that nevertheless breaks
+  downstream exhaustive `match` expressions; `rci_quant::f16_to_f32` is a new
+  public function. This is the same class of change as the earlier
+  `QuantFormat::BF16` addition. Per [API policy](docs/API_POLICY.md) it is not a
+  harmless addition: it needs a minor version and a migration note (add the
+  variant arm where the enum is matched exhaustively). The pinned `docs/api`
+  snapshots were regenerated with the repository's pinned review tooling
+  (`nightly-2025-03-01` Rustdoc JSON and `cargo-public-api 0.44.2`), so the
+  recorded `rci-quant` and `rci-runtime` interfaces match the current source.
+  Nothing else in M10 changed.
+
 ## 1.0.0 — 2026-12-04
 
 The first stable source SDK is accepted and published at tag `v1.0.0`, commit

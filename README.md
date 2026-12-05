@@ -35,7 +35,8 @@
 The workspace implements checked tensors/GGUF loading, scalar and AVX2/NEON
 FP32 kernels, incremental decoding, chunked prefill, greedy generation and bounded
 concurrent request hosting. Four strict architecture profiles cover seven exact
-qualified GGUF artifacts; retained Q4_0/Q8_0/BF16 weights use FP32 activations.
+qualified GGUF artifacts; retained Q4_0/Q8_0/F16/BF16 weights use FP32 activations
+(F16 is widened exactly and has synthetic loader coverage only).
 Text support is limited to the explicitly qualified Llama/Qwen2 tokenizer profiles.
 The **1.0.0 source SDK is accepted and published** at tag `v1.0.0`, exact commit
 `bac79680ae7049f9cc230726d975fe25ef29f07e`. The release provides source/checksums,

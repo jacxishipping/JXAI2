@@ -1,9 +1,9 @@
 # Retained BF16 Llama matrices
 
 `load_llama` now accepts little-endian GGUF BF16 (type 30) embeddings and
-projection matrices, mixed with F32/Q4_0/Q8_0 matrices. Normalization vectors
-must be F32; BF16 norms, F16 matrices and unsupported architectures remain
-explicit errors. `load_llama_f32` still rejects BF16. This is one M7 compatibility
+projection matrices, mixed with F32/Q4_0/Q8_0/F16 matrices. Normalization vectors
+must be F32; BF16 norms and unsupported architectures remain explicit errors.
+`load_llama_f32` still rejects BF16. This is one M7 compatibility
 slice; Qwen, Mistral, Gemma and tokenizer expansion remain open.
 
 BF16 payloads retain two bytes per value, with no full FP32 matrix expansion.

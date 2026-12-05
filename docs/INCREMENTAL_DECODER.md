@@ -18,7 +18,8 @@ It checks every shape and finite value and bounds actual retained tensor capacit
 `DecoderWeight::Quantized(OwnedQuantMatrix)`. Compressed projections use
 `[output,input]` rows; embeddings use `[vocabulary,width]` in both forms.
 Normalization weights must be FP32. Q4_0/Q8_0 input widths must contain
-complete 32-element blocks; BF16 has one element per two-byte block. Compressed bytes remain owned and immutable.
+complete 32-element blocks; F16/BF16 have one element per two-byte block, with
+F16 widened exactly to FP32. Compressed bytes remain owned and immutable.
 
 `IncrementalDecoder` shares immutable weights through Arc and owns one K/V cache per layer,
 starting at position zero. `step(&[u32])` requires a nonempty chunk that fits the

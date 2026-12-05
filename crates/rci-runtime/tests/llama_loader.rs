@@ -136,7 +136,8 @@ fn all_tensor_mappings_types_and_budgets_are_checked_before_payload() {
                 file.tensors[3].dims.swap(0, 1);
             }
             1 => {
-                file.tensors[2].kind = 1;
+                // F16 is supported; type 3 remains explicitly unsupported.
+                file.tensors[2].kind = 3;
             }
             2 => {
                 file.tensors[2].name = "blk.0.attn_q.bias".into();
@@ -253,7 +254,9 @@ fn q4_q8_gguf_matrices_stay_compressed_and_match_expanded_weights_including_tied
                     for block in 0..blocks {
                         raw.extend(0x2400u16.to_le_bytes());
                         match format {
-                            QuantFormat::BF16 => unreachable!("Q4/Q8 fixture"),
+                            QuantFormat::F16 | QuantFormat::BF16 => {
+                                unreachable!("Q4/Q8 fixture")
+                            }
                             QuantFormat::Q4_0 => {
                                 let codes: Vec<u8> = (0..16)
                                     .map(|k| ((block * 7 + index * 3 + k * 11) % 256) as u8)
@@ -472,6 +475,172 @@ fn bf16_invalid_weights_norms_and_truncated_payload_are_rejected() {
     ));
     assert!(!reader.read_payload);
     let (file, _) = bf16_fixture(false, false);
+    let mut bytes = file.bytes().0;
+    bytes.pop();
+    assert!(load_llama(&mut Cursor::new(bytes), &LlamaLoadOptions::default()).is_err());
+}
+
+/// Independent f32-to-f16 encoder used only to build synthetic fixtures.
+/// Round-to-nearest-even on the magnitude, exact sign restoration, and a hard
+/// panic if the chosen value would overflow the finite f16 range.
+fn f32_to_f16(value: f32) -> (u16, f32) {
+    assert!(value.is_finite());
+    let sign = if value.is_sign_negative() {
+        0x8000u16
+    } else {
+        0
+    };
+    let magnitude = value.abs();
+    if magnitude == 0.0 {
+        return (sign, value);
+    }
+    let bits = magnitude.to_bits();
+    let exponent = ((bits >> 23) & 0xff) as i32 - 127;
+    assert!(exponent <= 15, "fixture value {value} exceeds finite f16");
+    let half = if exponent < -14 {
+        let m = (f64::from(magnitude) / 5.960_464_477_539_063e-8).round() as u16;
+        sign | m.min(0x03ff)
+    } else {
+        let mut half = sign | (((exponent + 15) as u16) << 10) | ((bits >> 13) & 0x03ff) as u16;
+        let remainder = bits & 0x1fff;
+        if remainder > 0x1000 || (remainder == 0x1000 && half & 1 == 1) {
+            half += 1;
+        }
+        half
+    };
+    (half, rci_quant::f16_to_f32(half))
+}
+
+fn f16_fixture(tied: bool, mixed: bool) -> (gguf::File, gguf::File) {
+    // Odd FFN width exercises F16 rows that cannot be Q4/Q8 blocks.
+    let f = transformer::fixture(2, 1, 4, 11, 2, vec![1]).unwrap();
+    let mut file = gguf::File::from_weights(2, 1, 4, 11, 2, &f.inputs);
+    if tied {
+        file.tensors.pop();
+    }
+    let mut expanded = gguf::File {
+        metadata: file.metadata.clone(),
+        tensors: file.tensors.clone(),
+    };
+    for (index, (tensor, reference)) in file
+        .tensors
+        .iter_mut()
+        .zip(&mut expanded.tensors)
+        .enumerate()
+    {
+        if tensor.dims.len() != 2 || (mixed && index % 3 == 2) {
+            continue;
+        }
+        let mut raw = Vec::new();
+        for value in &mut reference.values {
+            let (bits, widened) = f32_to_f16(*value);
+            raw.extend(bits.to_le_bytes());
+            *value = widened;
+        }
+        tensor.kind = 1;
+        tensor.raw = Some(raw);
+    }
+    (file, expanded)
+}
+
+#[test]
+fn f16_gguf_loads_all_matrices_and_matches_expanded_logits_exactly() {
+    use rci_runtime::llama::load_llama;
+    for tied in [false, true] {
+        for mixed in [false, true] {
+            let (file, expanded) = f16_fixture(tied, mixed);
+            let bytes = file.bytes().0;
+            let loaded =
+                load_llama(&mut Cursor::new(&bytes), &LlamaLoadOptions::default()).unwrap();
+            let expected_bytes: u64 = file
+                .tensors
+                .iter()
+                .map(|t| t.raw.as_ref().map_or(t.values.len() * 4, Vec::len) as u64)
+                .sum::<u64>()
+                + if tied {
+                    file.tensors[0]
+                        .raw
+                        .as_ref()
+                        .map_or(file.tensors[0].values.len() * 4, Vec::len)
+                        as u64
+                } else {
+                    0
+                };
+            assert_eq!(loaded.weights.retained_payload_bytes(), expected_bytes);
+            let expected = load(&expanded).unwrap();
+            assert!(expected_bytes < expected.weights.retained_payload_bytes());
+            // The strict F32 entry point must keep rejecting F16 payloads.
+            assert!(
+                load_llama_f32(&mut Cursor::new(&bytes), &LlamaLoadOptions::default()).is_err()
+            );
+            let mut actual = IncrementalDecoder::new(loaded.weights, BUDGET).unwrap();
+            let mut reference = IncrementalDecoder::new(expected.weights, BUDGET).unwrap();
+            for ids in [&[1, 4][..], &[2, 0, 6][..]] {
+                let a = actual.step(ids).unwrap();
+                let b = reference.step(ids).unwrap();
+                assert!(!a.quantized_reports.is_empty());
+                // Exact widening means identical arithmetic, not a tolerance.
+                assert_eq!(a.logits.as_slice(), b.logits.as_slice());
+            }
+            let options = LlamaLoadOptions {
+                max_weight_bytes: expected_bytes,
+                ..Default::default()
+            };
+            assert!(load_llama(&mut Cursor::new(&bytes), &options).is_ok());
+            let options = LlamaLoadOptions {
+                max_weight_bytes: expected_bytes - 1,
+                ..Default::default()
+            };
+            let (_, payload) = file.bytes();
+            let mut reader = Observed {
+                input: Cursor::new(bytes),
+                payload: payload as u64,
+                read_payload: false,
+            };
+            assert!(matches!(
+                load_llama(&mut reader, &options),
+                Err(LlamaLoadError::BudgetExceeded)
+            ));
+            assert!(!reader.read_payload);
+        }
+    }
+}
+
+#[test]
+fn f16_invalid_values_and_truncated_payloads_are_rejected() {
+    use rci_quant::QuantError;
+    use rci_runtime::llama::load_llama;
+    for bits in [0x7c00u16, 0xfc00, 0x7e00, 0xfe01] {
+        let (mut file, _) = f16_fixture(false, false);
+        let raw = file.tensors[0].raw.as_mut().unwrap();
+        let offset = raw.len() - 2;
+        raw[offset..].copy_from_slice(&bits.to_le_bytes());
+        assert!(matches!(
+            load_llama(
+                &mut Cursor::new(file.bytes().0),
+                &LlamaLoadOptions::default()
+            ),
+            Err(LlamaLoadError::Quant(QuantError::NonFiniteWeight { .. }))
+        ));
+    }
+    // A rank-one F16 tensor is still a vector; vectors must remain F32 exactly as
+    // for Q4_0/Q8_0/BF16, and the rejection happens before payload reads.
+    let (mut file, _) = f16_fixture(false, false);
+    let width = file.tensors[1].values.len();
+    file.tensors[1].kind = 1;
+    file.tensors[1].raw = Some(vec![0; width * 2]);
+    let (bytes, payload) = file.bytes();
+    let mut reader = Observed {
+        input: Cursor::new(bytes),
+        payload: payload as u64,
+        read_payload: false,
+    };
+    assert!(matches!(
+        load_llama(&mut reader, &LlamaLoadOptions::default()),
+        Err(LlamaLoadError::Unsupported(_))
+    ));
+    assert!(!reader.read_payload);
+    let (file, _) = f16_fixture(false, false);
     let mut bytes = file.bytes().0;
     bytes.pop();
     assert!(load_llama(&mut Cursor::new(bytes), &LlamaLoadOptions::default()).is_err());

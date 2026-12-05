@@ -2,6 +2,7 @@
 use crate::cancellation::CancellationToken;
 use crate::decoder::{DecoderError, IncrementalDecoder};
 use crate::prefill::PrefillError;
+use crate::sampling::{Sampler, SamplerConfig, SamplingError};
 use rci_tensor::OwnedTensor;
 
 #[derive(Debug)]
@@ -211,4 +212,209 @@ impl<'a> GreedyGenerator<'a> {
     pub fn stop_reason(&self) -> Option<StopReason> {
         self.stopped
     }
+}
+
+/// Failures of a [`SamplingGenerator`]. Kept separate from [`GenerationError`]
+/// so the greedy API remains exhaustively matchable without a new variant.
+#[derive(Debug)]
+pub enum SamplingGenerationError {
+    InvalidStopToken(u32),
+    Sampling(SamplingError),
+    Decoder(DecoderError),
+    Prefill(PrefillError),
+}
+impl std::fmt::Display for SamplingGenerationError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidStopToken(id) => {
+                write!(f, "stop token {id} is outside decoder vocabulary")
+            }
+            Self::Sampling(e) => write!(f, "generation sampling: {e}"),
+            Self::Decoder(e) => write!(f, "generation decoder: {e}"),
+            Self::Prefill(e) => write!(f, "generation {e}"),
+        }
+    }
+}
+impl std::error::Error for SamplingGenerationError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Sampling(e) => Some(e),
+            Self::Decoder(e) => Some(e),
+            Self::Prefill(e) => Some(e),
+            Self::InvalidStopToken(_) => None,
+        }
+    }
+}
+impl From<SamplingError> for SamplingGenerationError {
+    fn from(e: SamplingError) -> Self {
+        Self::Sampling(e)
+    }
+}
+impl From<DecoderError> for SamplingGenerationError {
+    fn from(e: DecoderError) -> Self {
+        Self::Decoder(e)
+    }
+}
+impl From<PrefillError> for SamplingGenerationError {
+    fn from(e: PrefillError) -> Self {
+        Self::Prefill(e)
+    }
+}
+
+/// Seeded sampling counterpart of [`GreedyGenerator`]. Lifecycle, stop-token
+/// commits, context limits and cancellation semantics are identical; only token
+/// selection differs. Prompt tokens are recorded in the sampler's penalty
+/// history, and a failed or cancelled step leaves both the decoder and the
+/// sampler unchanged so the call can be retried.
+pub struct SamplingGenerator<'a> {
+    decoder: &'a mut IncrementalDecoder,
+    config: GenerationConfig,
+    sampler: Sampler,
+    logits: OwnedTensor<f32>,
+    generated: usize,
+    stopped: Option<StopReason>,
+}
+impl<'a> SamplingGenerator<'a> {
+    pub fn new(
+        decoder: &'a mut IncrementalDecoder,
+        prompt: &[u32],
+        config: GenerationConfig,
+        sampler: SamplerConfig,
+    ) -> Result<Self, SamplingGenerationError> {
+        validate_stop(decoder, config)?;
+        let sampler = Sampler::new(sampler)?;
+        let logits = decoder.step(prompt)?.logits;
+        Ok(Self::from_logits(decoder, config, sampler, prompt, logits))
+    }
+    /// Chunked prompt append; input errors preserve state and execution
+    /// failures expose committed prompt progress through `Prefill`.
+    pub fn new_chunked(
+        decoder: &'a mut IncrementalDecoder,
+        prompt: &[u32],
+        config: GenerationConfig,
+        sampler: SamplerConfig,
+        chunk_tokens: usize,
+    ) -> Result<Self, SamplingGenerationError> {
+        validate_stop(decoder, config)?;
+        let sampler = Sampler::new(sampler)?;
+        let logits = decoder.prefill_chunked(prompt, chunk_tokens)?.last.logits;
+        Ok(Self::from_logits(decoder, config, sampler, prompt, logits))
+    }
+    pub fn new_cancellable(
+        decoder: &'a mut IncrementalDecoder,
+        prompt: &[u32],
+        config: GenerationConfig,
+        sampler: SamplerConfig,
+        cancellation: &CancellationToken,
+    ) -> Result<Self, SamplingGenerationError> {
+        validate_stop(decoder, config)?;
+        let sampler = Sampler::new(sampler)?;
+        let logits = decoder.step_cancellable(prompt, cancellation)?.logits;
+        Ok(Self::from_logits(decoder, config, sampler, prompt, logits))
+    }
+    pub fn new_chunked_cancellable(
+        decoder: &'a mut IncrementalDecoder,
+        prompt: &[u32],
+        config: GenerationConfig,
+        sampler: SamplerConfig,
+        chunk_tokens: usize,
+        cancellation: &CancellationToken,
+    ) -> Result<Self, SamplingGenerationError> {
+        validate_stop(decoder, config)?;
+        let sampler = Sampler::new(sampler)?;
+        let logits = decoder
+            .prefill_chunked_cancellable(prompt, chunk_tokens, cancellation)?
+            .last
+            .logits;
+        Ok(Self::from_logits(decoder, config, sampler, prompt, logits))
+    }
+    fn from_logits(
+        decoder: &'a mut IncrementalDecoder,
+        config: GenerationConfig,
+        mut sampler: Sampler,
+        prompt: &[u32],
+        logits: OwnedTensor<f32>,
+    ) -> Self {
+        for &token in prompt {
+            sampler.observe(token);
+        }
+        let mut generator = Self {
+            decoder,
+            config,
+            sampler,
+            logits,
+            generated: 0,
+            stopped: None,
+        };
+        generator.check_limits();
+        generator
+    }
+    fn check_limits(&mut self) {
+        if self.generated == self.config.max_new_tokens {
+            self.stopped = Some(StopReason::TokenLimit);
+        } else if self.decoder.len() == self.decoder.config().context as usize {
+            self.stopped = Some(StopReason::ContextFull);
+        }
+    }
+    pub fn next_token(&mut self) -> Result<Option<u32>, SamplingGenerationError> {
+        self.next_controlled(None)
+    }
+    pub fn next_token_cancellable(
+        &mut self,
+        cancellation: &CancellationToken,
+    ) -> Result<Option<u32>, SamplingGenerationError> {
+        self.next_controlled(Some(cancellation))
+    }
+    fn next_controlled(
+        &mut self,
+        cancellation: Option<&CancellationToken>,
+    ) -> Result<Option<u32>, SamplingGenerationError> {
+        if self.stopped.is_some() {
+            return Ok(None);
+        }
+        let vocabulary = self.decoder.config().vocabulary;
+        let row = &self.logits.as_slice()[self.logits.as_slice().len() - vocabulary..];
+        // Work on a clone so a failed or cancelled decoder step cannot leave the
+        // penalty history ahead of the committed sequence.
+        let mut sampler = self.sampler.clone();
+        let token = sampler.sample(row)?;
+        let next = match cancellation {
+            Some(cancellation) => self.decoder.step_cancellable(&[token], cancellation)?,
+            None => self.decoder.step(&[token])?,
+        };
+        self.sampler = sampler;
+        self.logits = next.logits;
+        self.generated += 1;
+        if self.config.stop_token == Some(token) {
+            self.stopped = Some(StopReason::StopToken);
+        } else {
+            self.check_limits();
+        }
+        Ok(Some(token))
+    }
+    pub fn generated_tokens(&self) -> usize {
+        self.generated
+    }
+    pub fn cached_tokens(&self) -> usize {
+        self.decoder.len()
+    }
+    pub fn stop_reason(&self) -> Option<StopReason> {
+        self.stopped
+    }
+    /// Read-only sampler state, including penalty history of prompt and
+    /// generated tokens.
+    pub fn sampler(&self) -> &Sampler {
+        &self.sampler
+    }
+}
+fn validate_stop(
+    decoder: &IncrementalDecoder,
+    config: GenerationConfig,
+) -> Result<(), SamplingGenerationError> {
+    if let Some(id) = config.stop_token {
+        if usize::try_from(id).map_or(true, |id| id >= decoder.config().vocabulary) {
+            return Err(SamplingGenerationError::InvalidStopToken(id));
+        }
+    }
+    Ok(())
 }

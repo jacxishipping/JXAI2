@@ -3,8 +3,9 @@
 Review date: 2026-12-04. This is an author review of the implemented source API,
 not an independent audit or release acceptance. The reviewed interface is
 captured in [26 target/crate snapshots](api/manifest.json), generated with
-`nightly-2025-03-01` Rustdoc JSON and `cargo-public-api 0.44.2`. Each target has
-4,171 rendered lines. Both target interfaces are currently identical. The
+`nightly-2025-03-01` Rustdoc JSON and `cargo-public-api 0.44.2`. Each target had
+4,171 rendered lines at this review; post-1.0 additions are recorded below. Both
+target interfaces are currently identical. The
 manifest records raw JSON/snapshot hashes and the actual Rust source fingerprint;
 it does not relabel earlier numerical or sanitizer reports as new runs.
 
@@ -38,6 +39,21 @@ The implementation and regression evidence behind these decisions is indexed in
 and the [support matrix](SUPPORT_MATRIX.md). Final stable freeze remains conditional
 on exact release-candidate qualification and publication, as required by
 [API policy](API_POLICY.md).
+
+## Post-1.0 additive surfaces (2026-12-05)
+
+Two additions landed after the 1.0 freeze review: the seeded sampling API
+(`rci_runtime::sampling`, `SamplingGenerator`) and retained F16 matrices
+(`QuantFormat::F16`, `rci_quant::f16_to_f32`). Both are additive surface.
+`QuantFormat` is an exhaustive public enum, so the new variant is **not** a
+harmless addition: per [API policy](API_POLICY.md) it requires a minor version
+and a migration note (downstream exhaustive matches add the arm). This is the
+same class of change as the earlier `QuantFormat::BF16` addition.
+
+The pinned snapshots were regenerated with the same tooling on 2026-12-05:
+4,285 rendered lines per target, with only `rci-quant` and `rci-runtime`
+changing on both targets. Checkpoint identities are unchanged. `manifest.json`
+records the regenerated hashes and source fingerprint.
 
 ## Reproduce and review changes
 

@@ -45,6 +45,7 @@ pub mod prefill;
 pub mod qwen2;
 pub mod qwen2_tokenizer;
 pub mod registry;
+pub mod sampling;
 mod session;
 mod tokens;
 pub use config::WorkerConfig;

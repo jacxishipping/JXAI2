@@ -29,7 +29,7 @@ reject sliding-window execution metadata instead of silently reinterpreting it.
 
 The supported baseline uses F32 norms, embeddings, Q/K/V/O projections, full-head
 unscaled RoPE, GQA/MHA, pre-norm residuals, SwiGLU and output logits. F32,
-Q4_0/Q8_0 and BF16 matrices use the same retained layouts as the Llama adapter;
+Q4_0/Q8_0, F16 and BF16 matrices use the same retained layouts as the Llama adapter;
 only **Q8_0** is trained-checkpoint-qualified here. Converted Q/K rows use
 adjacent rotary pairs; the reference adapter explicitly undoes that storage
 permutation for Transformers' split-half rotary implementation. Tied output

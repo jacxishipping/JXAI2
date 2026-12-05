@@ -1,4 +1,6 @@
 /target/
+/.cargo/
+/.rustup/
 __pycache__/
 /fuzz/target/
 /fuzz/corpus/

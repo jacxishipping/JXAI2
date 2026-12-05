@@ -10,8 +10,8 @@ Qwen-family, tokenizer, instruction-quality or performance qualification.
 
 The adapter requires `general.architecture="qwen2"` and conventional dense
 RMSNorm, separate Q/K/V projections, GQA/MHA, causal attention, SiLU/SwiGLU and
-residual blocks. Embeddings and projection matrices may be F32, Q4_0, Q8_0 or
-BF16; norms and biases must be F32. Biases are required for all Q/K/V projections
+residual blocks. Embeddings and projection matrices may be F32, Q4_0, Q8_0, F16
+or BF16; norms and biases must be F32. Biases are required for all Q/K/V projections
 in every layer. Fused QKV, partial rotary heads, RoPE scaling/context extension,
 sliding-window execution, MoE, multimodal and other architecture identifiers
 (including qwen3) reject explicitly. Unknown `qwen2.*` execution metadata and

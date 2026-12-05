@@ -214,6 +214,7 @@ fn retained(format: Option<QuantFormat>) -> (Vec<DecoderWeight>, Vec<OwnedTensor
             .collect();
         let mut raw = Vec::new();
         match format {
+            QuantFormat::F16 => unreachable!("retained-format fixture below"),
             QuantFormat::BF16 => {
                 for value in values {
                     raw.extend(((value.to_bits() >> 16) as u16).to_le_bytes());

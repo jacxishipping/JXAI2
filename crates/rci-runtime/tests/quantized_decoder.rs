@@ -67,7 +67,7 @@ fn weights(format: QuantFormat, mixed: bool) -> (DecoderWeights, DecoderWeights)
                 block[..2].copy_from_slice(&0x2400u16.to_le_bytes()); // exact scale 1/64
                 for (i, code) in block[2..].iter_mut().enumerate() {
                     *code = match format {
-                        QuantFormat::BF16 => unreachable!("Q4/Q8 fixture"),
+                        QuantFormat::F16 | QuantFormat::BF16 => unreachable!("Q4/Q8 fixture"),
                         QuantFormat::Q4_0 => ((i + block_index * 3 + index) % 256) as u8,
                         QuantFormat::Q8_0 => {
                             ((i as i32 * 7 + block_index as i32 + index as i32) % 23 - 11) as i8

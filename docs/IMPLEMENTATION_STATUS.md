@@ -1471,3 +1471,33 @@ NUMA, optional AVX-512/SVE kernels, unsupported models/tokenizers, foreign ABI,
 registry crate publishing, fused batching and serving SLAs are not claimed.
 Earlier pending/candidate entries are historical; see current milestone acceptance
 and `docs/qualification/v1.0.0-release.json` for final publication evidence.
+
+## M10 — Retained F16 GGUF matrices (2026-12-05)
+
+Added `QuantFormat::F16` (GGUF type 1) to `rci-quant`: direct little-endian
+two-byte reads widened exactly with the existing FP16 conversion used for Q4_0
+and Q8_0 block scales, exposed as `f16_to_f32`. F16 rows are unpacked storage,
+so they accept any positive width; values are validated for finiteness like
+BF16 and rejected nonfinite payloads never write outputs. The shared dense
+loader (`load_llama`/`load_arch`) admits F16 two-dimensional matrices for all
+four strict adapters, maps them to the retained matrix path, and keeps
+`load_llama_f32` strictly FP32. Rank-one normalization vectors remain F32, as
+for Q4_0/Q8_0/BF16. The preflight error text and unsupported-type message list
+F16 explicitly.
+
+Seven new `rci-quant` tests cover the format descriptor, exact widening of
+hand-built bit patterns (including signed zero, subnormals, 65504 and infinities),
+monotonicity of all 63,488 positive finite encodings, odd-width row decode and
+fused compute, repeated embeddings, shifted row data, empty shapes, exact
+length/overflow errors and element-indexed nonfinite rejection. Two new
+`rci-runtime` loader tests build a synthetic GGUF whose every two-dimensional
+tensor is F16 (odd FFN width 11, tied and mixed variants) and check exact
+retained-payload accounting, bit-identical logits against the same weights
+expanded to F32, budget boundaries, strict-F32 rejection, nonfinite values,
+rank-one F16 rejection before payload reads and truncated payloads. Temporarily
+removing the loader admission or the `from_gguf_type_id(1)` mapping makes the
+new tests fail, confirming they exercise the new path.
+
+No trained F16 checkpoint is measured; F16 does not become a qualified
+checkpoint format. K-quants, sharded GGUF and the compatibility-catalogue schema
+change remain open, as do the other M10/M11/M12/M13/M14/M15 items.

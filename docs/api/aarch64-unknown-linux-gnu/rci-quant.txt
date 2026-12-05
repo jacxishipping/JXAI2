@@ -31,6 +31,7 @@ impl core::panic::unwind_safe::RefUnwindSafe for rci_quant::QuantError
 impl core::panic::unwind_safe::UnwindSafe for rci_quant::QuantError
 pub enum rci_quant::QuantFormat
 pub rci_quant::QuantFormat::BF16
+pub rci_quant::QuantFormat::F16
 pub rci_quant::QuantFormat::Q4_0
 pub rci_quant::QuantFormat::Q8_0
 impl rci_quant::QuantFormat
@@ -91,3 +92,4 @@ impl<'a> core::marker::Unpin for rci_quant::QuantMatrix<'a>
 impl<'a> core::panic::unwind_safe::RefUnwindSafe for rci_quant::QuantMatrix<'a>
 impl<'a> core::panic::unwind_safe::UnwindSafe for rci_quant::QuantMatrix<'a>
 pub fn rci_quant::bf16_to_f32(bits: u16) -> f32
+pub fn rci_quant::f16_to_f32(bits: u16) -> f32
