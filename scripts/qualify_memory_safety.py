@@ -75,7 +75,8 @@ def main():
                         ASAN_OPTIONS='detect_leaks=1:halt_on_error=1', PROPTEST_CASES='64')
         common = ['-p', 'rci-kernels', '-p', 'rci-memory', '--target', target, '--locked']
         phases = {'native': (cargo+['test', '--lib', '--tests', *common], 73),
-                  'docs': (cargo+['test', '--doc', *common], 4)}
+                  'docs': (cargo+['test', '--doc', *common], 4),
+                  'quantized': (cargo+['test', '--lib', '--tests', '-p', 'rci-quant', '--target', target, '--locked'], 15)}
     selected = args.phases or list(phases)
     if len(set(selected)) != len(selected) or any(name not in phases for name in selected):
         parser.error('phases must be unique names supported by the selected mode')

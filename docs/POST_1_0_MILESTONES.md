@@ -7,7 +7,7 @@ additional milestones are separate from the accepted original roadmap.
 |---|---|---|
 | Repository integration | Accepted | Final Rust CI passed; GitHub compare confirms main contains release head |
 | AVX-512/SVE | Pending | Guarded implementations, native correctness, shape benchmarks, safety review |
-| Q4_0/Q8_0 acceleration | Pending | Typed dispatch, optimized implementations, numerical/quality/performance qualification |
+| Q4_0/Q8_0 acceleration | In progress | Opt-in AVX2/NEON dot/GEMV/GEMM dispatch implemented; x86 tests/ASan pass; native ARM, trained quality, tiling and full performance gates pending |
 | Text/checkpoint coverage | Pending | TinyMistral/Gemma tokenizers and six immutable Q4_0/BF16 conversion identities |
 | Sampling | In progress | Seeded selector and transactional generator implemented; final API and cross-target review outstanding |
 | Chat library | In progress | Bounded explicit syntax profiles implemented; upstream fixtures and examples outstanding |

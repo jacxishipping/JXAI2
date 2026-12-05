@@ -1,0 +1,193 @@
+{
+  "status": "diagnostic-only",
+  "scope": "Synthetic 256x1024 GEMV, 10 warmups, 8 order-alternating rounds, 100 iterations per aggregate; not 100 retained individual samples. No trained-model or ARM performance claim. Ordered candidate retained as rejected performance result; its intermediate source was not archived. Final candidate source hashes below.",
+  "cpu": {
+    "lscpu": [
+      {
+        "field": "Architecture:",
+        "data": "x86_64"
+      },
+      {
+        "field": "CPU op-mode(s):",
+        "data": "32-bit, 64-bit"
+      },
+      {
+        "field": "Address sizes:",
+        "data": "48 bits physical, 48 bits virtual"
+      },
+      {
+        "field": "Byte Order:",
+        "data": "Little Endian"
+      },
+      {
+        "field": "CPU(s):",
+        "data": "4"
+      },
+      {
+        "field": "On-line CPU(s) list:",
+        "data": "0-3"
+      },
+      {
+        "field": "Vendor ID:",
+        "data": "AuthenticAMD"
+      },
+      {
+        "field": "Model name:",
+        "data": "AMD EPYC"
+      },
+      {
+        "field": "CPU family:",
+        "data": "6"
+      },
+      {
+        "field": "Model:",
+        "data": "63"
+      },
+      {
+        "field": "Thread(s) per core:",
+        "data": "1"
+      },
+      {
+        "field": "Core(s) per socket:",
+        "data": "4"
+      },
+      {
+        "field": "Socket(s):",
+        "data": "1"
+      },
+      {
+        "field": "Stepping:",
+        "data": "2"
+      },
+      {
+        "field": "BogoMIPS:",
+        "data": "5300.00"
+      },
+      {
+        "field": "Flags:",
+        "data": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx rdtscp lm constant_tsc nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm 3dnowprefetch osvw topoext perfctr_core ssbd ibrs ibpb stibp vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid smap xsaveopt xsaveerptr arat npt lbrv nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload vgif"
+      },
+      {
+        "field": "Hypervisor vendor:",
+        "data": "KVM"
+      },
+      {
+        "field": "Virtualization type:",
+        "data": "full"
+      },
+      {
+        "field": "L1d cache:",
+        "data": "128 KiB (4 instances)"
+      },
+      {
+        "field": "L1i cache:",
+        "data": "128 KiB (4 instances)"
+      },
+      {
+        "field": "L2 cache:",
+        "data": "2 MiB (4 instances)"
+      },
+      {
+        "field": "L3 cache:",
+        "data": "32 MiB (1 instance)"
+      },
+      {
+        "field": "NUMA node(s):",
+        "data": "1"
+      },
+      {
+        "field": "NUMA node0 CPU(s):",
+        "data": "0-3"
+      },
+      {
+        "field": "Vulnerability Gather data sampling:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Indirect target selection:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Itlb multihit:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability L1tf:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Mds:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Meltdown:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Mmio stale data:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Reg file data sampling:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Retbleed:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Spec rstack overflow:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Spec store bypass:",
+        "data": "Vulnerable"
+      },
+      {
+        "field": "Vulnerability Spectre v1:",
+        "data": "Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers"
+      },
+      {
+        "field": "Vulnerability Spectre v2:",
+        "data": "Vulnerable; IBPB: disabled; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected"
+      },
+      {
+        "field": "Vulnerability Srbds:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Tsa:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Tsx async abort:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Vmscape:",
+        "data": "Not affected"
+      }
+    ]
+  },
+  "compiler": "rustc 1.85.0 (4d91de4e4 2025-02-17)\nbinary: rustc\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\ncommit-date: 2025-02-17\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.0\nLLVM version: 19.1.7\n",
+  "median_nanoseconds": {
+    "Q4_0": {
+      "Scalar": 222554.0,
+      "Avx2": 53885.0
+    },
+    "Q8_0": {
+      "Scalar": 224961.5,
+      "Avx2": 53756.0
+    }
+  },
+  "source_sha256": {
+    "crates/rci-quant/examples/compare-quantized.rs": "707464770c461d99745a3d0b775f78e08fe3b7dbf8ece72d25c85a60db94cebf",
+    "crates/rci-quant/src/lib.rs": "c79a24b37f9cc1f580c9e4b38387cf65ddd2cab83ba1a5655c5b426af1c86055",
+    "crates/rci-quant/src/optimized/aarch64.rs": "d6d37f541c850e18e72e10c54e1fc9466651d2c00c6ace0a8a48af67a87f342f",
+    "crates/rci-quant/src/optimized/x86_64.rs": "39a7bf0a4fa62e68cf08f08ea49362548c71894d446c924d732c043596e69172",
+    "crates/rci-quant/src/optimized.rs": "5805785fafcd240598890f604ef8e5ab818e29a1b0ba64a4f7929b146fe19145",
+    "crates/rci-quant/tests/bf16.rs": "932a33e44b8a73c15ee60939e14e390176090de6ac87d60fb65949e5590f919f",
+    "crates/rci-quant/tests/optimized.rs": "f8f18ac9d892bdf635ae6320f2d39a8509993ecb0a88942fe9778633b222e6dc",
+    "crates/rci-quant/tests/reference.rs": "cfaaaebdbaf34e200e5052474338e250fdd3c562176f74aca7ff0a23812479b7"
+  }
+}

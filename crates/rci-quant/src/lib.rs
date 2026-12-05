@@ -3,6 +3,8 @@
 //! full matrix expansion, allocation, SIMD, threads or activation quantization.
 #![deny(unsafe_code)]
 
+pub mod optimized;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 /// Retained weight format. BF16 is a floating-point format, not block quantization.
 pub enum QuantFormat {

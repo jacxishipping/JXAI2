@@ -1,0 +1,41 @@
+   Compiling rci-quant v1.0.0 (/home/agent/workspace/JXAI2/crates/rci-quant)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.82s
+     Running unittests src/lib.rs (target/safety-asan/x86_64-unknown-linux-gnu/debug/deps/rci_quant-db1414c4c95d10ae)
+
+running 1 test
+test tests::half_special_values_and_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bf16.rs (target/safety-asan/x86_64-unknown-linux-gnu/debug/deps/bf16-2cb93beaf85c6853)
+
+running 5 tests
+test empty_shapes_and_owned_allocation_budget_are_explicit ... ok
+test invalid_lengths_indices_overflow_and_late_tokens_do_not_write_outputs ... ok
+test odd_width_fused_compute_and_repeated_embeddings_match_reference ... ok
+test all_encodings_match_pinned_c_reference_bit_for_bit ... ok
+test every_finite_encoding_is_accepted_and_every_nonfinite_encoding_is_rejected ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/optimized.rs (target/safety-asan/x86_64-unknown-linux-gnu/debug/deps/optimized-266f349f842e1e84)
+
+running 2 tests
+test validation_precedes_writes_and_zero_reductions_are_valid ... ok
+test lane_compute_matches_scalar_with_documented_tolerance ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/reference.rs (target/safety-asan/x86_64-unknown-linux-gnu/debug/deps/reference-5fda89f37cba047f)
+
+running 7 tests
+test decoding_is_bit_exact_with_pinned_c_reference_including_signed_subnormal_scales ... ok
+test empty_dimensions_and_zero_reductions_have_explicit_behavior ... ok
+test embedding_checks_every_id_before_writing_and_supports_repeated_rows ... ok
+test invalid_compute_arguments_leave_caller_outputs_unchanged ... ok
+test malformed_storage_and_nonfinite_scales_reject_during_construction ... ok
+test owned_payload_counts_spare_capacity_and_views_keep_original_allocation ... ok
+test fused_dot_gemv_and_gemm_match_expanded_reference_without_owning_expansion ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

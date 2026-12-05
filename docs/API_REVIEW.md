@@ -91,3 +91,10 @@ with decoder commits. Floating-point transcendental rounding may differ across
 hosts. Chat currently supplies explicit syntax profiles, checked role ordering,
 byte/message/token limits and reserved-marker rejection; reference-tokenizer
 qualification remains pending. Profiles make no instruction-tuning claim.
+
+The next-minor quantized candidate adds `rci_quant::optimized`, with private
+executor capability state, a non-exhaustive backend enum and typed existing
+matrix references. Both target snapshots retain every previous API line.
+Scalar methods and decoder defaults remain unchanged. SIMD reduction ordering
+is explicitly opt-in; exceptional/overflow-risk activations retain scalar
+behavior. Native model-quality qualification remains an acceptance requirement.

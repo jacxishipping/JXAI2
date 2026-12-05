@@ -76,3 +76,31 @@ quantized dispatch and broader model/downstream task measurements remain open.
 author-designated validation-shard sample, paired degradation measurements and
 documented tokenizer-training/sampling limitations.
 M4 is not yet fully qualified.
+
+## Post-1.0 opt-in SIMD candidate
+
+`optimized::QuantExecutor` adds typed Q4_0/Q8_0 dot, GEMV and GEMM entry points.
+Construction checks AVX2/NEON process usability; `scalar()` forces the existing
+reference. BF16 remains scalar. Existing methods and runtime defaults do not
+change. Eight lane accumulators change reduction rounding; separate scale and
+activation products do not require FMA. Nonfinite/overflow-risk activations use
+the scalar reference. `backend(matrix)` reports the preferred backend, not a
+promise that exceptional inputs execute native instructions.
+
+All lengths/products validate before output writes. Matrices remain compressed;
+32 FP32 product slots plus eight FP32 accumulators are fixed stack payload
+(excluding compiler spills/frame overhead). Kernels have no heap or thread
+creation. Q4 low/high nibbles and signed Q8 codes widen before scaling; native
+loads are unaligned and remain inside complete validated blocks.
+
+Tests cover pinned scale extremes, both forced scalar and native dispatch,
+malformed arguments, zero dimensions and nonfinite/overflow-risk activations.
+The x86 focused ASan run passed 15 tests. Native ARM execution, trained-checkpoint
+quality, tiled GEMM reuse and full performance acceptance are pending. Synthetic
+GEMV raw aggregate diagnostics, including the slower rejected ordered reduction,
+are retained under `qualification/quantized-simd/`; these do not satisfy the
+same-host release performance gate. Reproduce the diagnostic with:
+
+```sh
+cargo run --release -p rci-quant --example compare-quantized --locked
+```

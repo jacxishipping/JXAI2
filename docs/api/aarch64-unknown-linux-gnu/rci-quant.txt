@@ -1,4 +1,44 @@
 pub mod rci_quant
+pub mod rci_quant::optimized
+#[non_exhaustive] pub enum rci_quant::optimized::QuantBackend
+pub rci_quant::optimized::QuantBackend::Avx2
+pub rci_quant::optimized::QuantBackend::Neon
+pub rci_quant::optimized::QuantBackend::Scalar
+impl core::clone::Clone for rci_quant::optimized::QuantBackend
+pub fn rci_quant::optimized::QuantBackend::clone(&self) -> rci_quant::optimized::QuantBackend
+impl core::cmp::Eq for rci_quant::optimized::QuantBackend
+impl core::cmp::PartialEq for rci_quant::optimized::QuantBackend
+pub fn rci_quant::optimized::QuantBackend::eq(&self, other: &rci_quant::optimized::QuantBackend) -> bool
+impl core::fmt::Debug for rci_quant::optimized::QuantBackend
+pub fn rci_quant::optimized::QuantBackend::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_quant::optimized::QuantBackend
+impl core::marker::StructuralPartialEq for rci_quant::optimized::QuantBackend
+impl core::marker::Freeze for rci_quant::optimized::QuantBackend
+impl core::marker::Send for rci_quant::optimized::QuantBackend
+impl core::marker::Sync for rci_quant::optimized::QuantBackend
+impl core::marker::Unpin for rci_quant::optimized::QuantBackend
+impl core::panic::unwind_safe::RefUnwindSafe for rci_quant::optimized::QuantBackend
+impl core::panic::unwind_safe::UnwindSafe for rci_quant::optimized::QuantBackend
+pub struct rci_quant::optimized::QuantExecutor
+impl rci_quant::optimized::QuantExecutor
+pub fn rci_quant::optimized::QuantExecutor::backend(&self, matrix: &rci_quant::QuantMatrix<'_>) -> rci_quant::optimized::QuantBackend
+pub fn rci_quant::optimized::QuantExecutor::dot_row(&self, matrix: &rci_quant::QuantMatrix<'_>, row: usize, input: &[f32]) -> core::result::Result<f32, rci_quant::QuantError>
+pub fn rci_quant::optimized::QuantExecutor::gemm(&self, matrix: &rci_quant::QuantMatrix<'_>, tokens: usize, input: &[f32], output: &mut [f32]) -> core::result::Result<(), rci_quant::QuantError>
+pub fn rci_quant::optimized::QuantExecutor::gemv(&self, matrix: &rci_quant::QuantMatrix<'_>, input: &[f32], output: &mut [f32]) -> core::result::Result<(), rci_quant::QuantError>
+pub fn rci_quant::optimized::QuantExecutor::new() -> Self
+pub fn rci_quant::optimized::QuantExecutor::scalar() -> Self
+impl core::clone::Clone for rci_quant::optimized::QuantExecutor
+pub fn rci_quant::optimized::QuantExecutor::clone(&self) -> rci_quant::optimized::QuantExecutor
+impl core::default::Default for rci_quant::optimized::QuantExecutor
+pub fn rci_quant::optimized::QuantExecutor::default() -> Self
+impl core::fmt::Debug for rci_quant::optimized::QuantExecutor
+pub fn rci_quant::optimized::QuantExecutor::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_quant::optimized::QuantExecutor
+impl core::marker::Send for rci_quant::optimized::QuantExecutor
+impl core::marker::Sync for rci_quant::optimized::QuantExecutor
+impl core::marker::Unpin for rci_quant::optimized::QuantExecutor
+impl core::panic::unwind_safe::RefUnwindSafe for rci_quant::optimized::QuantExecutor
+impl core::panic::unwind_safe::UnwindSafe for rci_quant::optimized::QuantExecutor
 pub enum rci_quant::QuantError
 pub rci_quant::QuantError::BlockWidth
 pub rci_quant::QuantError::BudgetExceeded
