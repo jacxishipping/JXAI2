@@ -98,3 +98,8 @@ matrix references. Both target snapshots retain every previous API line.
 Scalar methods and decoder defaults remain unchanged. SIMD reduction ordering
 is explicitly opt-in; exceptional/overflow-risk activations retain scalar
 behavior. Native model-quality qualification remains an acceptance requirement.
+
+The explicit experimental `QuantExecutor::gemm_tiled` method is additive on both
+targets. It does not replace `gemm` or change decoder defaults. Numerical order
+matches untiled lane accumulation for bounded inputs; an exceptional tile may
+fall back to scalar as a unit. Native tiled ARM acceptance remains pending.

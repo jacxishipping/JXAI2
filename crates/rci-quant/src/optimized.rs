@@ -125,7 +125,7 @@ impl QuantExecutor {
     ) -> Result<(), QuantError> {
         self.gemm(matrix, 1, input, output)
     }
-    /// Output is token-major [tokens,rows]; input is [tokens,columns].
+    /// Output is token-major `[tokens,rows]`; input is `[tokens,columns]`.
     pub fn gemm(
         &self,
         matrix: &QuantMatrix<'_>,
@@ -160,5 +160,85 @@ impl QuantExecutor {
             }
         }
         Ok(())
+    }
+    /// Experimental four-token GEMM, reusing each decoded weight block across
+    /// four inputs. Explicit opt-in pending native shape/performance acceptance.
+    /// Scratch includes 32 decoded weights, 32 products and 4x8 accumulators.
+    pub fn gemm_tiled(
+        &self,
+        matrix: &QuantMatrix<'_>,
+        tokens: usize,
+        input: &[f32],
+        output: &mut [f32],
+    ) -> Result<(), QuantError> {
+        exact(
+            input.len(),
+            tokens
+                .checked_mul(matrix.columns())
+                .ok_or(QuantError::Overflow)?,
+        )?;
+        exact(
+            output.len(),
+            tokens
+                .checked_mul(matrix.rows())
+                .ok_or(QuantError::Overflow)?,
+        )?;
+        if self.backend(matrix) == QuantBackend::Scalar || tokens < 4 || matrix.rows() == 0 {
+            return self.gemm(matrix, tokens, input, output);
+        }
+        let tiled = tokens / 4 * 4;
+        for t in (0..tiled).step_by(4) {
+            let tile_input = &input[t * matrix.columns()..(t + 4) * matrix.columns()];
+            if !Self::bounded_activations(matrix, tile_input) {
+                self.gemm(
+                    matrix,
+                    4,
+                    tile_input,
+                    &mut output[t * matrix.rows()..(t + 4) * matrix.rows()],
+                )?;
+                continue;
+            }
+            for row in 0..matrix.rows() {
+                let mut sums = [[0f32; 8]; 4];
+                let data = &matrix.bytes()[row * matrix.row_bytes..(row + 1) * matrix.row_bytes];
+                for (b, block) in data.chunks_exact(matrix.format().block_bytes()).enumerate() {
+                    let mut weights = [0f32; 32];
+                    crate::decode(matrix.format(), block, &mut weights);
+                    // SAFETY: native backend is capability-checked, the tile
+                    // contains four complete rows, and b indexes a complete
+                    // 32-element block within each row. Sums are exclusive.
+                    unsafe {
+                        match self.backend {
+                            #[cfg(target_arch = "x86_64")]
+                            QuantBackend::Avx2 => x86_64::accumulate_tile(
+                                &weights,
+                                tile_input,
+                                matrix.columns(),
+                                b * 32,
+                                &mut sums,
+                            ),
+                            #[cfg(target_arch = "aarch64")]
+                            QuantBackend::Neon => aarch64::accumulate_tile(
+                                &weights,
+                                tile_input,
+                                matrix.columns(),
+                                b * 32,
+                                &mut sums,
+                            ),
+                            _ => unreachable!("native backend only"),
+                        }
+                    }
+                }
+                for (token, lanes) in sums.into_iter().enumerate() {
+                    output[(t + token) * matrix.rows() + row] = lanes.into_iter().sum();
+                }
+            }
+        }
+        self.gemm(
+            matrix,
+            tokens - tiled,
+            &input[tiled * matrix.columns()..],
+            &mut output[tiled * matrix.rows()..],
+        )
     }
 }

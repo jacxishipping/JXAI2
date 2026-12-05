@@ -27,6 +27,9 @@ fn lane_compute_matches_scalar_with_documented_tolerance() {
                 let mut actual = [99.; 20];
                 matrix.gemm(5, &input, &mut expected).unwrap();
                 executor.gemm(&matrix, 5, &input, &mut actual).unwrap();
+                let mut tiled = [0.; 20];
+                executor.gemm_tiled(&matrix, 5, &input, &mut tiled).unwrap();
+                assert_eq!(actual.map(f32::to_bits), tiled.map(f32::to_bits));
                 for (a, b) in actual.iter().zip(expected) {
                     assert!((a - b).abs() <= 2e-5 * b.abs().max(1.), "{a} != {b}");
                 }
@@ -66,7 +69,40 @@ fn validation_precedes_writes_and_zero_reductions_are_valid() {
     executor.gemm(&matrix, 0, &[], &mut []).unwrap();
     let zero = QuantMatrix::new(QuantFormat::Q4_0, 4, 0, &[]).unwrap();
     executor.gemv(&zero, &[], &mut out).unwrap();
+    executor.gemm_tiled(&zero, 4, &[], &mut [99.; 16]).unwrap();
     assert_eq!(out, [0.; 4]);
+    for tokens in [0, 1, 3, 4, 5, 8, 9] {
+        let input = vec![0.125; tokens * 64];
+        let mut expected = vec![0.; tokens * 4];
+        let mut actual = expected.clone();
+        executor
+            .gemm(&matrix, tokens, &input, &mut expected)
+            .unwrap();
+        executor
+            .gemm_tiled(&matrix, tokens, &input, &mut actual)
+            .unwrap();
+        assert_eq!(actual, expected);
+        if tokens > 0 {
+            let mut exceptional = input.clone();
+            exceptional[0] = f32::MAX;
+            executor
+                .gemm(&matrix, tokens, &exceptional, &mut expected)
+                .unwrap();
+            executor
+                .gemm_tiled(&matrix, tokens, &exceptional, &mut actual)
+                .unwrap();
+            for (a, b) in actual.iter().zip(&expected) {
+                assert!(
+                    a == b || (a.is_nan() && b.is_nan()) || (a - b).abs() <= 2e-5 * b.abs().max(1.)
+                );
+            }
+        }
+    }
+    assert!(
+        executor
+            .gemm_tiled(&matrix, 4, &[0.; 255], &mut [99.; 16])
+            .is_err()
+    );
     let bf16 = QuantMatrix::new(QuantFormat::BF16, 1, 1, &[128, 63]).unwrap();
     assert_eq!(executor.backend(&bf16), QuantBackend::Scalar);
     assert_eq!(executor.dot_row(&bf16, 0, &[3.]).unwrap(), 3.);

@@ -40,3 +40,40 @@ pub(super) unsafe fn products(
         }
     }
 }
+
+#[target_feature(enable = "neon")]
+pub(super) unsafe fn accumulate_tile(
+    weights: &[f32; 32],
+    input: &[f32],
+    stride: usize,
+    offset: usize,
+    sums: &mut [[f32; 8]; 4],
+) {
+    // SAFETY: caller establishes NEON, four complete activation rows and a
+    // valid 32-element block offset. Loads/stores stay in bounds and mutable
+    // accumulators cannot alias shared weights or activations.
+    unsafe {
+        for (token, lanes) in sums.iter_mut().enumerate() {
+            let mut lo = vld1q_f32(lanes.as_ptr());
+            let mut hi = vld1q_f32(lanes.as_ptr().add(4));
+            for i in (0..32).step_by(8) {
+                lo = vaddq_f32(
+                    lo,
+                    vmulq_f32(
+                        vld1q_f32(weights.as_ptr().add(i)),
+                        vld1q_f32(input.as_ptr().add(token * stride + offset + i)),
+                    ),
+                );
+                hi = vaddq_f32(
+                    hi,
+                    vmulq_f32(
+                        vld1q_f32(weights.as_ptr().add(i + 4)),
+                        vld1q_f32(input.as_ptr().add(token * stride + offset + i + 4)),
+                    ),
+                );
+            }
+            vst1q_f32(lanes.as_mut_ptr(), lo);
+            vst1q_f32(lanes.as_mut_ptr().add(4), hi);
+        }
+    }
+}

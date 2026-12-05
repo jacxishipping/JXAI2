@@ -104,3 +104,23 @@ same-host release performance gate. Reproduce the diagnostic with:
 ```sh
 cargo run --release -p rci-quant --example compare-quantized --locked
 ```
+
+`gemm_tiled` is a separate experimental entry point reusing each decoded block
+across four tokens with lane accumulators. It retains scalar fallback for BF16,
+small token counts, unsupported CPUs and exceptional activation tiles; tails use
+the untiled implementation. All public input lengths validate before writes.
+The retained upper-bound scratch accounting includes 32 decoded FP32 weights,
+32 product slots and four sets of eight accumulators, excluding compiler frames.
+The revised tile accumulates products in native registers without staging those
+product slots. Tests cover 0/1/3/4/5/8/9 tokens, tile tails, zero reduction,
+malformed lengths and exceptional activations. The final local ASan run passed
+15 tests. Raw initial/revised synthetic tile diagnostics and exact-source hashes
+are in `qualification/quantized-simd/tiled/`. Neither diagnostic enables default
+selection or establishes native ARM tiled performance.
+
+At commit `1890e75`, native x86 and ARM tests and trained-checkpoint jobs passed;
+the Rust workflow failed at Rustdoc because unquoted bracketed shapes were
+interpreted as links. This is corrected in the tiled candidate and the full
+workspace documentation build passes locally with warnings denied. The earlier
+memory-safety, baseline-ISA, API-review and performance workflows passed. These
+results do not qualify the later tiled implementation on native ARM.

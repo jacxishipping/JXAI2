@@ -24,6 +24,7 @@ impl rci_quant::optimized::QuantExecutor
 pub fn rci_quant::optimized::QuantExecutor::backend(&self, matrix: &rci_quant::QuantMatrix<'_>) -> rci_quant::optimized::QuantBackend
 pub fn rci_quant::optimized::QuantExecutor::dot_row(&self, matrix: &rci_quant::QuantMatrix<'_>, row: usize, input: &[f32]) -> core::result::Result<f32, rci_quant::QuantError>
 pub fn rci_quant::optimized::QuantExecutor::gemm(&self, matrix: &rci_quant::QuantMatrix<'_>, tokens: usize, input: &[f32], output: &mut [f32]) -> core::result::Result<(), rci_quant::QuantError>
+pub fn rci_quant::optimized::QuantExecutor::gemm_tiled(&self, matrix: &rci_quant::QuantMatrix<'_>, tokens: usize, input: &[f32], output: &mut [f32]) -> core::result::Result<(), rci_quant::QuantError>
 pub fn rci_quant::optimized::QuantExecutor::gemv(&self, matrix: &rci_quant::QuantMatrix<'_>, input: &[f32], output: &mut [f32]) -> core::result::Result<(), rci_quant::QuantError>
 pub fn rci_quant::optimized::QuantExecutor::new() -> Self
 pub fn rci_quant::optimized::QuantExecutor::scalar() -> Self

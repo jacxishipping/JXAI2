@@ -1,0 +1,24 @@
+{
+  "status": "diagnostic-only",
+  "scope": "256x1024 synthetic Q4_0 GEMM; untiled false versus tiled true; 10 warmups, 8 alternating-order rounds and 20 iterations per aggregate. Not individual samples, trained inference qualification or release performance acceptance. Earlier slower tile retained; intermediate implementation not archived. Host/compiler as preceding quantized diagnostic; final source hashes below.",
+  "medians_ns": {
+    "GEMM_Q4_0_4": {
+      "false": 259050.0,
+      "true": 154191.5
+    },
+    "GEMM_Q4_0_16": {
+      "false": 1035810.0,
+      "true": 619107.5
+    }
+  },
+  "source_sha256": {
+    "crates/rci-quant/examples/compare-quantized.rs": "0067223742f8797a05477908d2ba7ca6805ab134d49dc2b4cccb5ece53ed3e10",
+    "crates/rci-quant/src/lib.rs": "c79a24b37f9cc1f580c9e4b38387cf65ddd2cab83ba1a5655c5b426af1c86055",
+    "crates/rci-quant/src/optimized/aarch64.rs": "61b58982333900caeea6625153ebf20d305a538902355fe076791a28a90144b8",
+    "crates/rci-quant/src/optimized/x86_64.rs": "9dfea04bfe181ee7ac7b5b40fc438d12b443a6f6d6359803f2dae30556c5d13a",
+    "crates/rci-quant/src/optimized.rs": "e3a3917e5f5b954e3452fda5316b69ae39f62502cb19aa4c82b86a34ab12965a",
+    "crates/rci-quant/tests/bf16.rs": "932a33e44b8a73c15ee60939e14e390176090de6ac87d60fb65949e5590f919f",
+    "crates/rci-quant/tests/optimized.rs": "52c18b338efa55b0a17938a7d163bd455adac6397f49b1a6cdfe9f8d915165b2",
+    "crates/rci-quant/tests/reference.rs": "cfaaaebdbaf34e200e5052474338e250fdd3c562176f74aca7ff0a23812479b7"
+  }
+}

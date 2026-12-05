@@ -38,3 +38,31 @@ pub(super) unsafe fn products(
         }
     }
 }
+
+#[target_feature(enable = "avx2")]
+pub(super) unsafe fn accumulate_tile(
+    weights: &[f32; 32],
+    input: &[f32],
+    stride: usize,
+    offset: usize,
+    sums: &mut [[f32; 8]; 4],
+) {
+    // SAFETY: caller establishes AVX2, four complete activation rows and a
+    // valid 32-element block offset. All unaligned accesses stay in bounds;
+    // mutable accumulators cannot alias the shared inputs.
+    unsafe {
+        for (token, lanes) in sums.iter_mut().enumerate() {
+            let mut acc = _mm256_loadu_ps(lanes.as_ptr());
+            for i in (0..32).step_by(8) {
+                acc = _mm256_add_ps(
+                    acc,
+                    _mm256_mul_ps(
+                        _mm256_loadu_ps(weights.as_ptr().add(i)),
+                        _mm256_loadu_ps(input.as_ptr().add(token * stride + offset + i)),
+                    ),
+                );
+            }
+            _mm256_storeu_ps(lanes.as_mut_ptr(), acc);
+        }
+    }
+}

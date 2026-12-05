@@ -6,7 +6,7 @@
   "omitted": [
     "blanket-impls"
   ],
-  "rust_source_sha256": "754c574ce69246f5edce89dfc112cc2899d1ed749f207e7e113a5f40d30216f5",
+  "rust_source_sha256": "1f5cf338fec2e1520b1e0f5946f5cccc3d2f3061e8835dcda0ea2f72a920e33d",
   "records": [
     {
       "package": "rci-attention",
@@ -203,8 +203,8 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "c168e754faa2606feba6e5ec37099b6664eae614fc30c24b561b26ed5da7264e",
-      "snapshot_sha256": "66b8754ba2cb61a347fb777f8b7cbcc419f1dbc2d0e4a6068aac6a6c3a9ac1d8"
+      "rustdoc_json_sha256": "35015b3446fc19923727628bfc2181c2b35178e0595da467077f50c179237d14",
+      "snapshot_sha256": "b7697d3239abf58f523ec21712b8afbf7ab81c88b2a4e4b4534fe710e257a8a6"
     },
     {
       "package": "rci-runtime",
@@ -225,7 +225,7 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "42dc616293154da9b1e2c572117c0abc1269cb629bdabdd2b772a64ab720562b",
+      "rustdoc_json_sha256": "1262187ea37b3f47cd98c994799ecf755b3682945c4e51e4f6a9d244405b2638",
       "snapshot_sha256": "de99939298cc1aff5a5366df2a61f28e673acacd42a0d9c4bdd47e8182c9545f"
     },
     {
@@ -489,8 +489,8 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "584401210c78b48e2855afab53059c0989197981fa2e9e559fb0e464570746fe",
-      "snapshot_sha256": "66b8754ba2cb61a347fb777f8b7cbcc419f1dbc2d0e4a6068aac6a6c3a9ac1d8"
+      "rustdoc_json_sha256": "8b4071c940389e45af7172ea9f48d42ef81630cf7ac0738de4cac87010f39efb",
+      "snapshot_sha256": "b7697d3239abf58f523ec21712b8afbf7ab81c88b2a4e4b4534fe710e257a8a6"
     },
     {
       "package": "rci-runtime",
@@ -511,7 +511,7 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "ec202566d254b91b6024bc7ce41530f0634cfbb3af0c62aefa394021c095f5fd",
+      "rustdoc_json_sha256": "d50482e5c9e5c404c425f4be9f67dc19990f3c3486cddae8d88822271b163b1f",
       "snapshot_sha256": "de99939298cc1aff5a5366df2a61f28e673acacd42a0d9c4bdd47e8182c9545f"
     },
     {
