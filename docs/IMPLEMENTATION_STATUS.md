@@ -1560,6 +1560,19 @@ both the shard set and the single file). Disabling the split-count check, the
 cross-part duplicate-tensor check, the metadata-conflict check or the budget
 ceiling each fails exactly one of these tests.
 
+Shard sets can also be verified against exact complete-file identities before
+loading: `registry::ShardIdentity`, `ShardSetIdentity` and
+`load_sharded_architecture` take caller-supplied per-part lengths and SHA-256
+digests, require the identity count to match the supplied parts, and hash each
+part with the same bounded rules as the single-file registry path, reporting
+`ShardCountMismatch`, `ShardLengthMismatch { part, .. }` or
+`ShardDigestMismatch { part, .. }` before the parser runs. No multi-part artifact
+is registered in the catalogue, so this cannot label a file qualified. The three
+new tests cover a verified load matching single-file logits, count/length/digest
+rejection, and a single flipped payload byte caught after identity capture;
+disabling the digest comparison or the part-count check fails that test, while
+the pre-hash length check is additionally backed by a post-hash re-check.
+
 K-quants remain untouched: they need pinned ggml dequantizer fixtures, which
 this environment does not have, and inventing block layouts would not meet the
 milestone's evidence rule. No sharded real checkpoint is measured; the shard

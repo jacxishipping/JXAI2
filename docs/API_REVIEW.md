@@ -42,15 +42,18 @@ on exact release-candidate qualification and publication, as required by
 
 ## Post-1.0 additive surfaces (2026-12-05)
 
-Four additions landed after the 1.0 freeze review: the seeded sampling API
+Five additions landed after the 1.0 freeze review: the seeded sampling API
 (`rci_runtime::sampling`, `SamplingGenerator`), retained F16 matrices
 (`QuantFormat::F16`, `rci_quant::f16_to_f32`), explicit stop conditions
 (`rci_runtime::stop::{StopIds, TextStopMatcher, StopEvent, StopError}`,
-`with_stop_ids` on both generators) and multi-part GGUF loading
-(`load_*_shards` on all four dense adapters). All are additive surface. Three
-exhaustive public enums gained variants: `QuantFormat::F16`,
-`StopReason::StopId(u32)` and `LlamaLoadError::{Shard, ShardDirectory}` (also
-re-exported as the Qwen2/Mistral/Gemma 3 load errors). Those are **not**
+`with_stop_ids` on both generators), multi-part GGUF loading (`load_*_shards` on
+all four dense adapters) and shard-set identity verification
+(`registry::{ShardIdentity, ShardSetIdentity, load_sharded_architecture}`). All
+are additive surface. Four exhaustive public enums gained variants:
+`QuantFormat::F16`, `StopReason::StopId(u32)`,
+`LlamaLoadError::{Shard, ShardDirectory}` (also re-exported as the
+Qwen2/Mistral/Gemma 3 load errors) and `RegistryError::{InvalidShardIdentity,
+ShardCountMismatch, ShardLengthMismatch, ShardDigestMismatch}`. Those are **not**
 harmless additions: per [API policy](API_POLICY.md) each requires a minor version
 and a migration note (downstream exhaustive matches add the arm). They are the
 same class of change as the earlier `QuantFormat::BF16` addition. The shard work
@@ -59,9 +62,9 @@ also adds `rci_model::compatibility::SPLIT_METADATA_KEYS` and
 separate external-asset schema, not a Rust semver change.
 
 The pinned snapshots were regenerated with the same tooling on 2026-12-05:
-4,406 rendered lines per target, with only `rci-model` and `rci-runtime`
-changing on both targets (the shard slice adds 87 lines from stop handling plus
-34 from multi-part loading). Checkpoint identities are unchanged.
+4,457 rendered lines per target, with only `rci-model` and `rci-runtime`
+changing on both targets (stop handling +87, multi-part loading +34, shard-set
+identity +51). Checkpoint identities are unchanged.
 `manifest.json` records the regenerated hashes and source fingerprint.
 
 ## Reproduce and review changes

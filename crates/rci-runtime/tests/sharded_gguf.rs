@@ -277,3 +277,126 @@ fn one_aggregate_budget_applies_to_the_whole_shard_set() {
         Err(LlamaLoadError::BudgetExceeded)
     ));
 }
+
+fn identity(bytes: &[u8]) -> rci_runtime::registry::ShardIdentity {
+    use sha2::{Digest, Sha256};
+    let mut digest = Sha256::new();
+    digest.update(bytes);
+    rci_runtime::registry::ShardIdentity::new(
+        bytes.len() as u64,
+        format!("{:x}", digest.finalize()),
+    )
+    .unwrap()
+}
+
+fn shard_identities(parts: &[Vec<u8>]) -> rci_runtime::registry::ShardSetIdentity {
+    rci_runtime::registry::ShardSetIdentity::new(parts.iter().map(|p| identity(p))).unwrap()
+}
+
+fn load_verified(
+    parts: &[Vec<u8>],
+    identity: &rci_runtime::registry::ShardSetIdentity,
+) -> Result<LoadedLlama, rci_runtime::registry::RegistryError> {
+    let mut readers: Vec<Cursor<Vec<u8>>> = parts.iter().cloned().map(Cursor::new).collect();
+    rci_runtime::registry::load_sharded_architecture(
+        &mut readers,
+        rci_runtime::registry::ArchitectureId::Llama,
+        identity,
+        &rci_runtime::registry::RegistryLoadOptions::default(),
+    )
+}
+
+#[test]
+fn verified_shard_sets_match_the_single_file_model() {
+    let file = fixture();
+    let single = load_llama_f32(
+        &mut Cursor::new(file.bytes().0),
+        &LlamaLoadOptions::default(),
+    )
+    .unwrap();
+    let expected = logits(single);
+    let parts = bytes(&shards(&file, 2));
+    let loaded = load_verified(&parts, &shard_identities(&parts)).unwrap();
+    assert_eq!(logits(loaded), expected);
+}
+
+#[test]
+fn shard_identity_rejects_count_length_and_digest_mismatches() {
+    use rci_runtime::registry::{RegistryError, ShardIdentity, ShardSetIdentity};
+    let file = fixture();
+    let parts = bytes(&shards(&file, 2));
+
+    // One part supplied, two expected.
+    let only = ShardSetIdentity::new([identity(&parts[0])]).unwrap();
+    assert!(matches!(
+        load_verified(&parts, &only),
+        Err(RegistryError::ShardCountMismatch {
+            expected: 1,
+            actual: 2
+        })
+    ));
+
+    // Wrong length on part 1 is reported before any hashing.
+    let short = ShardSetIdentity::new([
+        identity(&parts[0]),
+        ShardIdentity::new(
+            parts[1].len() as u64 - 1,
+            identity(&parts[1]).sha256().to_owned(),
+        )
+        .unwrap(),
+    ])
+    .unwrap();
+    assert!(matches!(
+        load_verified(&parts, &short),
+        Err(RegistryError::ShardLengthMismatch { part: 1, .. })
+    ));
+
+    // A same-length part with a different digest is rejected as part 1.
+    let wrong = ShardSetIdentity::new([
+        identity(&parts[0]),
+        ShardIdentity::new(parts[1].len() as u64, "0".repeat(64)).unwrap(),
+    ])
+    .unwrap();
+    assert!(matches!(
+        load_verified(&parts, &wrong),
+        Err(RegistryError::ShardDigestMismatch { part: 1, .. })
+    ));
+
+    // A single flipped payload byte after identity capture is caught, and the
+    // set is never parsed.
+    let captured = shard_identities(&parts);
+    let mut tampered = parts.clone();
+    let last = tampered[1].len() - 1;
+    tampered[1][last] ^= 0x01;
+    assert!(matches!(
+        load_verified(&tampered, &captured),
+        Err(RegistryError::ShardDigestMismatch { part: 1, .. })
+    ));
+
+    // The untouched set still verifies and loads.
+    load_verified(&parts, &captured).unwrap();
+}
+
+#[test]
+fn shard_identity_values_are_validated() {
+    use rci_runtime::registry::{RegistryError, ShardIdentity, ShardSetIdentity};
+    assert!(matches!(
+        ShardIdentity::new(0, "0".repeat(64)),
+        Err(RegistryError::InvalidShardIdentity(_))
+    ));
+    assert!(matches!(
+        ShardIdentity::new(1, "0".repeat(63)),
+        Err(RegistryError::InvalidShardIdentity(_))
+    ));
+    assert!(matches!(
+        ShardIdentity::new(1, "A".repeat(64)),
+        Err(RegistryError::InvalidShardIdentity(_))
+    ));
+    assert!(matches!(
+        ShardSetIdentity::new([]),
+        Err(RegistryError::InvalidShardIdentity(_))
+    ));
+    let one = ShardSetIdentity::new([ShardIdentity::new(1, "0".repeat(64)).unwrap()]).unwrap();
+    assert_eq!(one.part_count(), 1);
+    assert_eq!(one.parts().len(), 1);
+}

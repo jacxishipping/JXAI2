@@ -1046,11 +1046,23 @@ pub rci_runtime::registry::RegistryError::DigestMismatch
 pub rci_runtime::registry::RegistryError::DigestMismatch::actual: alloc::string::String
 pub rci_runtime::registry::RegistryError::DigestMismatch::expected: &'static str
 pub rci_runtime::registry::RegistryError::InvalidPolicy(&'static str)
+pub rci_runtime::registry::RegistryError::InvalidShardIdentity(&'static str)
 pub rci_runtime::registry::RegistryError::Io(std::io::error::Error)
 pub rci_runtime::registry::RegistryError::LengthMismatch
 pub rci_runtime::registry::RegistryError::LengthMismatch::actual: u64
 pub rci_runtime::registry::RegistryError::LengthMismatch::expected: u64
 pub rci_runtime::registry::RegistryError::Load(rci_runtime::llama::LlamaLoadError)
+pub rci_runtime::registry::RegistryError::ShardCountMismatch
+pub rci_runtime::registry::RegistryError::ShardCountMismatch::actual: usize
+pub rci_runtime::registry::RegistryError::ShardCountMismatch::expected: usize
+pub rci_runtime::registry::RegistryError::ShardDigestMismatch
+pub rci_runtime::registry::RegistryError::ShardDigestMismatch::actual: alloc::string::String
+pub rci_runtime::registry::RegistryError::ShardDigestMismatch::expected: alloc::string::String
+pub rci_runtime::registry::RegistryError::ShardDigestMismatch::part: usize
+pub rci_runtime::registry::RegistryError::ShardLengthMismatch
+pub rci_runtime::registry::RegistryError::ShardLengthMismatch::actual: u64
+pub rci_runtime::registry::RegistryError::ShardLengthMismatch::expected: u64
+pub rci_runtime::registry::RegistryError::ShardLengthMismatch::part: usize
 pub rci_runtime::registry::RegistryError::UnknownCheckpoint
 impl core::convert::From<rci_runtime::llama::LlamaLoadError> for rci_runtime::registry::RegistryError
 pub fn rci_runtime::registry::RegistryError::from(e: rci_runtime::llama::LlamaLoadError) -> Self
@@ -1090,8 +1102,47 @@ impl core::marker::Sync for rci_runtime::registry::RegistryLoadOptions
 impl core::marker::Unpin for rci_runtime::registry::RegistryLoadOptions
 impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::registry::RegistryLoadOptions
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::registry::RegistryLoadOptions
+pub struct rci_runtime::registry::ShardIdentity
+impl rci_runtime::registry::ShardIdentity
+pub fn rci_runtime::registry::ShardIdentity::length(&self) -> u64
+pub fn rci_runtime::registry::ShardIdentity::new(length: u64, sha256: impl core::convert::Into<alloc::string::String>) -> core::result::Result<Self, rci_runtime::registry::RegistryError>
+pub fn rci_runtime::registry::ShardIdentity::sha256(&self) -> &str
+impl core::clone::Clone for rci_runtime::registry::ShardIdentity
+pub fn rci_runtime::registry::ShardIdentity::clone(&self) -> rci_runtime::registry::ShardIdentity
+impl core::cmp::Eq for rci_runtime::registry::ShardIdentity
+impl core::cmp::PartialEq for rci_runtime::registry::ShardIdentity
+pub fn rci_runtime::registry::ShardIdentity::eq(&self, other: &rci_runtime::registry::ShardIdentity) -> bool
+impl core::fmt::Debug for rci_runtime::registry::ShardIdentity
+pub fn rci_runtime::registry::ShardIdentity::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_runtime::registry::ShardIdentity
+impl core::marker::Freeze for rci_runtime::registry::ShardIdentity
+impl core::marker::Send for rci_runtime::registry::ShardIdentity
+impl core::marker::Sync for rci_runtime::registry::ShardIdentity
+impl core::marker::Unpin for rci_runtime::registry::ShardIdentity
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::registry::ShardIdentity
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::registry::ShardIdentity
+pub struct rci_runtime::registry::ShardSetIdentity
+impl rci_runtime::registry::ShardSetIdentity
+pub fn rci_runtime::registry::ShardSetIdentity::new<I: core::iter::traits::collect::IntoIterator<Item = rci_runtime::registry::ShardIdentity>>(parts: I) -> core::result::Result<Self, rci_runtime::registry::RegistryError>
+pub fn rci_runtime::registry::ShardSetIdentity::part_count(&self) -> usize
+pub fn rci_runtime::registry::ShardSetIdentity::parts(&self) -> &[rci_runtime::registry::ShardIdentity]
+impl core::clone::Clone for rci_runtime::registry::ShardSetIdentity
+pub fn rci_runtime::registry::ShardSetIdentity::clone(&self) -> rci_runtime::registry::ShardSetIdentity
+impl core::cmp::Eq for rci_runtime::registry::ShardSetIdentity
+impl core::cmp::PartialEq for rci_runtime::registry::ShardSetIdentity
+pub fn rci_runtime::registry::ShardSetIdentity::eq(&self, other: &rci_runtime::registry::ShardSetIdentity) -> bool
+impl core::fmt::Debug for rci_runtime::registry::ShardSetIdentity
+pub fn rci_runtime::registry::ShardSetIdentity::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_runtime::registry::ShardSetIdentity
+impl core::marker::Freeze for rci_runtime::registry::ShardSetIdentity
+impl core::marker::Send for rci_runtime::registry::ShardSetIdentity
+impl core::marker::Sync for rci_runtime::registry::ShardSetIdentity
+impl core::marker::Unpin for rci_runtime::registry::ShardSetIdentity
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::registry::ShardSetIdentity
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::registry::ShardSetIdentity
 pub fn rci_runtime::registry::load_architecture<R: std::io::Read + std::io::Seek>(reader: &mut R, architecture: rci_model::compatibility::ArchitectureId, options: &rci_runtime::registry::RegistryLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::registry::RegistryError>
 pub fn rci_runtime::registry::load_checkpoint<R: std::io::Read + std::io::Seek>(reader: &mut R, id: &str, options: &rci_runtime::llama::LlamaLoadOptions) -> core::result::Result<rci_runtime::registry::LoadedCheckpoint, rci_runtime::registry::RegistryError>
+pub fn rci_runtime::registry::load_sharded_architecture<R: std::io::Read + std::io::Seek>(readers: &mut [R], architecture: rci_model::compatibility::ArchitectureId, identity: &rci_runtime::registry::ShardSetIdentity, options: &rci_runtime::registry::RegistryLoadOptions) -> core::result::Result<rci_runtime::llama::LoadedLlama, rci_runtime::registry::RegistryError>
 pub mod rci_runtime::sampling
 pub enum rci_runtime::sampling::SamplingError
 pub rci_runtime::sampling::SamplingError::InvalidConfig(&'static str)

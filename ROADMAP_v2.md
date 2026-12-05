@@ -14,8 +14,12 @@ implemented for all four dense adapters, and the compatibility catalogue is
 bumped to schema 3 with an explicit sharding description; both are recorded in
 [docs/LLAMA_GGUF.md](docs/LLAMA_GGUF.md) and
 [docs/COMPATIBILITY_REGISTRY.md](docs/COMPATIBILITY_REGISTRY.md). K-quants remain
-blocked on pinned ggml reference fixtures (this milestone's own named risk),
-and chat-template execution, tokenizer profiles and every other item below
+blocked on pinned ggml reference fixtures (this milestone's own named risk).
+Shard sets can be verified against caller-supplied complete-file identities
+(`registry::load_sharded_architecture`) before loading; no multi-part artifact is
+registered in the catalogue, so the remaining M10 evidence item is a real split
+checkpoint, which needs an external artifact. Chat-template execution, tokenizer
+profiles and every other item below
 remain open. Exit criteria that need external pinned fixtures, trained
 checkpoints, ARM64/x86-64 native hosts or an independent auditor are blocked on
 those resources rather than implemented.

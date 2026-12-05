@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Verify complete-file identities across shard sets. `ShardIdentity`,
+  `ShardSetIdentity` and `load_sharded_architecture` take caller-supplied exact
+  part lengths and SHA-256 digests, reject a part-count mismatch, and verify each
+  part in order before the strict loader reads anything, reporting the failing
+  part index. No multi-part artifact is registered in the catalogue, so this path
+  cannot label a file checkpoint-qualified. See
+  [LLAMA_GGUF.md](docs/LLAMA_GGUF.md#complete-file-identity-verification).
+- **API compatibility (shard identity slice).** New public types
+  `ShardIdentity`/`ShardSetIdentity` and function `load_sharded_architecture` are
+  additive. `RegistryError` is an exhaustive public enum, so its new variants
+  (`InvalidShardIdentity`, `ShardCountMismatch`, `ShardLengthMismatch`,
+  `ShardDigestMismatch`) break downstream exhaustive matches and need a minor
+  version plus a migration note (add the arms).
 - Load split GGUF models. `load_llama_shards`/`load_llama_f32_shards` and the
   matching Qwen2, explicit Mistral SWA and Gemma 3 entry points parse every part
   first, then validate the set as one model: `split.count` must equal the number

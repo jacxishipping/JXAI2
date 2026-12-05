@@ -150,8 +150,33 @@ Qwen2, explicit Mistral SWA and Gemma 3 expose the same multi-part entry points
 `_f32_shards` variants) with their own architecture and policy validation.
 Malformed or unsupported shard sets never produce output.
 
+### Complete-file identity verification
+
+`rci_runtime::registry::load_sharded_architecture` verifies exact part identities
+before the strict loader sees anything:
+
+```rust
+let parts = ShardSetIdentity::new([
+    ShardIdentity::new(len0, "<sha256 of part 0>")?,
+    ShardIdentity::new(len1, "<sha256 of part 1>")?,
+])?;
+let model = load_sharded_architecture(&mut readers, ArchitectureId::Llama, &parts, &options)?;
+```
+
+Identities are caller-supplied; no multi-part artifact is registered in the
+built-in catalogue, so this path never labels a file checkpoint-qualified. The
+part count must match the identity list, and every part is then checked in order
+for exact length (before and again after hashing) and SHA-256 over exactly that
+length using a fixed 8 KiB buffer. The first mismatch fails with the part index
+(`ShardCountMismatch`, `ShardLengthMismatch { part, .. }`,
+`ShardDigestMismatch { part, .. }`) before any parser or payload read, and each
+reader is rewound to offset zero. The caller must keep every backing snapshot
+immutable for the whole call; the interface cannot lock the files. Identities must
+be 64 lowercase hex characters and lengths positive.
+
 Synthetic two- and three-part sets built from the same tensors reproduce the
 single-file logits exactly; missing, duplicate, non-contiguous, conflicting
 metadata, duplicated tensor, declared-count mismatch, corrupt-part and
 over-budget cases are covered by focused tests in
-`crates/rci-runtime/tests/sharded_gguf.rs`.
+`crates/rci-runtime/tests/sharded_gguf.rs`, together with verified loads,
+wrong-count/length/digest rejection and a flipped payload byte.

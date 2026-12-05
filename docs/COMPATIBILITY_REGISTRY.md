@@ -155,6 +155,16 @@ The caller must provide one immutable backing snapshot throughout verification
 and loading; the generic `Read + Seek` interface does not lock a file between
 passes or protect against concurrent mutation.
 
+Multi-part artifacts are not registered. The shard path
+(`registry::load_sharded_architecture`) instead takes a caller-supplied
+`ShardSetIdentity` of per-part lengths and SHA-256 digests, verifies every part
+in order with the same bounded hashing rules (length before and after the hash,
+fixed 8 KiB buffer, rewind to zero) and reports the failing part index as
+`ShardCountMismatch`/`ShardLengthMismatch`/`ShardDigestMismatch` before parsing.
+Because the identity comes from the caller, this path makes no catalogue claim
+and cannot promote a multi-part file to qualified status. A future registered
+multi-part artifact would need its own catalogue identity covering every part.
+
 Hash verification necessarily reads the complete artifact, including payload,
 before the strict loader's directory/payload preflight. The general architecture
 path preserves the loader's ordinary metadata-first preflight. Identity scratch,
