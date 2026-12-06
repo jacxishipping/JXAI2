@@ -1,6 +1,7 @@
 use rci_gguf::MetadataValue as M;
 use rci_runtime::qwen2_tokenizer::{
-    QwenTokenizerLoadOptions as Options, load_llama3_bpe, load_qwen2_bpe,
+    LoadedByteBpe, QwenTokenizerLoadError, QwenTokenizerLoadOptions as Options, load_llama3_bpe,
+    load_qwen2_bpe,
 };
 use rci_runtime::tokenizer_registry::{
     TokenizerFamily, TokenizerRegistryError, load_tokenizer, select_family,
@@ -234,6 +235,71 @@ fn fixed_loaders_reject_the_other_profile_and_auto_selection_never_falls_back() 
         load_tokenizer(&mut r, &Options::default()),
         Err(TokenizerRegistryError::UnsupportedModel(model)) if model == "llama"
     ));
+}
+
+#[test]
+fn auto_selection_encodes_the_same_ids_as_the_fixed_loader() {
+    type Fixed = fn(&mut DirectoryOnly, &Options) -> Result<LoadedByteBpe, QwenTokenizerLoadError>;
+    const TEXTS: [&str; 10] = [
+        "",
+        "12",
+        "1234",
+        "12 34 567",
+        "we'RE 5",
+        "\t hi\n  there",
+        "你好 12",
+        "<tool>",
+        "  ",
+        "'S",
+    ];
+    for (pre, load_fixed) in [
+        ("qwen2", load_qwen2_bpe as Fixed),
+        ("llama-bpe", load_llama3_bpe as Fixed),
+    ] {
+        let m = metadata("gpt2", pre);
+        let auto = load_tokenizer(&mut reader(&m), &Options::default()).unwrap();
+        let fixed = load_fixed(&mut reader(&m), &Options::default()).unwrap();
+        assert_eq!(auto.add_bos, fixed.add_bos);
+        assert_eq!(auto.add_eos, fixed.add_eos);
+        assert_eq!(auto.chat_template, fixed.chat_template);
+        assert_eq!(
+            auto.tokenizer.vocabulary().size(),
+            fixed.tokenizer.vocabulary().size()
+        );
+        for text in TEXTS {
+            let auto_ids = auto
+                .tokenizer
+                .encode(text, auto.encode_options(64))
+                .unwrap();
+            let fixed_ids = fixed
+                .tokenizer
+                .encode(text, fixed.encode_options(64))
+                .unwrap();
+            assert_eq!(auto_ids, fixed_ids, "profile {pre}, text {text:?}");
+        }
+    }
+    // Guard against a vacuous comparison: the auto-selected profiles must still
+    // disagree on digit grouping for this vocabulary.
+    let qwen =
+        load_tokenizer(&mut reader(&metadata("gpt2", "qwen2")), &Options::default()).unwrap();
+    let llama = load_tokenizer(
+        &mut reader(&metadata("gpt2", "llama-bpe")),
+        &Options::default(),
+    )
+    .unwrap();
+    assert_eq!(
+        qwen.tokenizer
+            .encode("12", EncodeOptions::default())
+            .unwrap(),
+        [TokenId(49), TokenId(50)]
+    );
+    assert_eq!(
+        llama
+            .tokenizer
+            .encode("12", EncodeOptions::default())
+            .unwrap(),
+        [TokenId(256)]
+    );
 }
 
 #[test]

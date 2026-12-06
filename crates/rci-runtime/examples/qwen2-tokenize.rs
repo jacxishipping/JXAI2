@@ -1,5 +1,11 @@
-//! Qwen2 GGUF tokenizer inspection without reading weight payloads.
-use rci_runtime::qwen2_tokenizer::{QwenTokenizerLoadOptions, load_qwen2_bpe};
+//! Qwen2 / Llama 3 GGUF tokenizer inspection without reading weight payloads.
+//!
+//! The byte-BPE profile is selected from `tokenizer.ggml.model` and
+//! `tokenizer.ggml.pre` by `tokenizer_registry::load_tokenizer`; this example
+//! fixes no profile, and an unrecognised `pre` fails instead of falling back.
+//! stdout keeps the `key: value` contract parsed by the qualification scripts.
+use rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions;
+use rci_runtime::tokenizer_registry::load_tokenizer;
 use rci_tokenizer::DecodeOptions;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let a: Vec<_> = std::env::args_os().skip(1).collect();
@@ -7,7 +13,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("usage: qwen2-tokenize MODEL.gguf TEXT [BOS=metadata] [EOS=metadata] [SKIP_SPECIAL=0] [PARSE_SPECIAL=0]".into());
     }
     let mut input = std::io::BufReader::new(std::fs::File::open(&a[0])?);
-    let loaded = load_qwen2_bpe(&mut input, &QwenTokenizerLoadOptions::default())?;
+    let loaded = load_tokenizer(&mut input, &QwenTokenizerLoadOptions::default())?;
     let flag = |i: usize, default: bool| -> Result<bool, Box<dyn std::error::Error>> {
         match a.get(i).map(|a| a.to_str()) {
             None => Ok(default),

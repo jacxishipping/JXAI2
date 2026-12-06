@@ -71,6 +71,10 @@ let ids = loaded.tokenizer.encode("Hello", loaded.encode_options(64))?;
 - `qwen2_tokenizer::build_byte_bpe(metadata, family, limits)` builds from an
   already parsed directory and does not validate `model`/`pre`; callers that
   need selection must use `select_family`/`load_tokenizer`.
+- `crates/rci-runtime/examples/qwen2-tokenize.rs` loads through `load_tokenizer`,
+  so the shipped tokenizer-inspection path fixes no `pre` value; its stdout
+  key/value contract is unchanged. `qwen2-text` keeps `load_qwen2_bpe` because
+  its weights come from the Qwen2-only adapter.
 - `QwenTokenizerLoadOptions` carries independent GGUF parse limits and
   `BpeLimits` (vocabulary, merge, piece, input and retained-byte budgets).
 
@@ -94,10 +98,13 @@ strings are inert metadata here; see [CHAT_AND_SAMPLING.md](CHAT_AND_SAMPLING.md
   case-insensitive (`we'S`, `we'Re`); both profiles round-trip multi-byte UTF-8,
   newlines, runs of spaces and user-defined special text; `Qwen2Bpe::new`
   remains the Qwen2 profile.
-- `crates/rci-runtime/tests/tokenizer_registry.rs` (4 tests) pins every
+- `crates/rci-runtime/tests/tokenizer_registry.rs` (5 tests) pins every
   selection row above, loads both profiles end to end from a synthetic
-  metadata-only GGUF, checks that fixed loaders reject the other profile and
-  that unknown tokenizer keys still fail after selection.
+  metadata-only GGUF, checks that fixed loaders reject the other profile, that
+  unknown tokenizer keys still fail after selection, and that the
+  auto-selected path encodes the same IDs as `load_qwen2_bpe` or
+  `load_llama3_bpe` for each profile (with a guard that the two profiles still
+  disagree on `"12"`).
 - Making an unknown `pre` fall back to Qwen2 fails two registry tests; disabling
   the `Llama3` number rule fails the grouping test.
 

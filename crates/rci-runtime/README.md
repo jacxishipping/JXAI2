@@ -109,7 +109,9 @@ chat templates and tool orchestration are not implemented.
 
 For qualified original-Llama text, use the `llama_tokenizer` adapter and
 `llama-text` example. For qualified Qwen2 raw text, use `qwen2_tokenizer` and
-`qwen2-text`. Token pieces are vocabulary metadata, not a generic detokenizer.
+`qwen2-text`; `qwen2-tokenize` selects the byte-BPE profile from GGUF metadata
+through `tokenizer_registry::load_tokenizer`. Token pieces are vocabulary
+metadata, not a generic detokenizer.
 Mistral and Gemma profiles currently accept token IDs; do not infer their text
 or chat behavior from successful weight loading. Decoded bytes may require an
 application's incremental UTF-8 handling.

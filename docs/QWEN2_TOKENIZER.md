@@ -145,6 +145,13 @@ cargo run --release -p rci-runtime --example qwen2-text --locked -- \
   target/qualification-models/qwen2.5-0.5b-instruct-q8_0.gguf 'Hello' 8
 ```
 
+`qwen2-tokenize` loads through `rci_runtime::tokenizer_registry::load_tokenizer`,
+which selects the byte-BPE profile from `tokenizer.ggml.model`/
+`tokenizer.ggml.pre` (see [TOKENIZER_PROFILES.md](TOKENIZER_PROFILES.md)); for
+the pinned Qwen2.5 GGUF it selects the Qwen2 profile, so the printed IDs and
+retained-byte accounting above are unchanged. `qwen2-text` keeps the fixed
+`load_qwen2_bpe` entry point because it also loads Qwen2-only weights.
+
 The text example uses raw UTF-8, requires at least one resulting prompt token,
 limits prompt plus generation to context 256, chunks prefill at 16 and uses
 separate 2 GiB weight/decoder payload limits. Paths use OS strings; text and

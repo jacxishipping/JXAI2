@@ -1629,15 +1629,20 @@ the directory, selects the family and builds it through the same strict
 validation as the fixed loaders (allowlisted `tokenizer.*` keys, budget checks,
 byte alphabet, merge outputs, unique unknown token, control BOS/EOS, and the
 Qwen2-only `</s>` overlay). `load_llama3_bpe` and `load_qwen2_bpe` are
-fixed-profile entry points that reject each other's metadata.
+fixed-profile entry points that reject each other's metadata. The
+`qwen2-tokenize` example is a real runtime path through `load_tokenizer`, so no
+shipped tokenizer-inspection example fixes a `pre` value; `qwen2-text` keeps the
+fixed Qwen2 loader because its weights come from the Qwen2-only adapter.
 
 `crates/rci-tokenizer/tests/byte_bpe.rs` (4 tests) pins the profile difference
 (`"12"` merges under Llama3 but not Qwen2; `"1234"` splits `12|3|4` vs
 `1|2|3|4`), case-insensitive contractions, UTF-8/whitespace round trips and the
-retained Qwen2 builder. `crates/rci-runtime/tests/tokenizer_registry.rs` (4
+retained Qwen2 builder. `crates/rci-runtime/tests/tokenizer_registry.rs` (5
 tests) pins every selection row, loads both profiles end to end from a synthetic
-metadata-only GGUF, and checks fixed-loader cross-rejection and unknown-key
-failure. Forcing an unknown `pre` to fall back to Qwen2 fails two registry
+metadata-only GGUF, checks fixed-loader cross-rejection and unknown-key failure,
+and proves that the auto-selected path encodes the same IDs as the matching
+fixed loader for both profiles; its final guard requires the two profiles to
+disagree on digit grouping so the equality cannot pass vacuously. Forcing an unknown `pre` to fall back to Qwen2 fails two registry
 tests; disabling the Llama 3 number rule fails the grouping test.
 
 No real Llama 3 GGUF, trained vocabulary or pinned differential text corpus is

@@ -77,7 +77,10 @@ changing `rci-tokenizer.txt` (the `byte_bpe` module, `ByteBpe`,
 `Pretokenizer` and the retained `qwen` compatibility path) and
 `rci-runtime.txt` (`tokenizer_registry`, `load_llama3_bpe`, `build_byte_bpe`).
 Checkpoint identities are unchanged.
-`manifest.json` records the regenerated hashes and source fingerprint.
+`manifest.json` records the regenerated hashes and source fingerprint. The
+`qwen2-tokenize` example moving to `load_tokenizer` changes no library item:
+examples are not part of the pinned public-API surface, and the snapshots and
+checkpoint identities are byte-identical after that change.
 
 ## Reproduce and review changes
 

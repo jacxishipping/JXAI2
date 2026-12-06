@@ -217,8 +217,9 @@ Additional tokenizer modes and chat templates remain unsupported. A separate
 Qwen2.5-0.5B Q8_0 checkpoint with F32 activations, attention biases and split-half
 RoPE. [Qwen2 byte BPE](docs/QWEN2_TOKENIZER.md) adds bounded raw text input,
 explicit special parsing and exact byte output for that trained checkpoint.
-`qwen2-tokenize` and `qwen2-text` demonstrate these paths. Byte-BPE loading now
-selects the Qwen2 or Llama 3 profile from exact GGUF metadata
+`qwen2-tokenize` and `qwen2-text` demonstrate these paths; `qwen2-tokenize`
+selects the Qwen2 or Llama 3 byte-BPE profile from exact GGUF metadata through
+`tokenizer_registry::load_tokenizer`
 ([tokenizer profiles](docs/TOKENIZER_PROFILES.md)); the Llama 3 profile has
 synthetic-fixture evidence only.
 An [explicit Mistral sliding-window adapter](docs/MISTRAL_GGUF.md) adds trained

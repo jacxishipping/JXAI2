@@ -11,8 +11,10 @@
   `pre=llama-bpe`) and rejects every other value, a missing key or a non-string
   key with a typed `TokenizerRegistryError`; `load_tokenizer` builds the
   selected profile without reading tensor payloads, and `load_llama3_bpe` is the
-  fixed-profile Llama 3 entry point. See
-  [TOKENIZER_PROFILES.md](docs/TOKENIZER_PROFILES.md).
+  fixed-profile Llama 3 entry point. The `qwen2-tokenize` example now loads
+  through `load_tokenizer` instead of fixing a `pre` value, and a registry test
+  pins that the auto-selected profile encodes the same IDs as the matching fixed
+  loader. See [TOKENIZER_PROFILES.md](docs/TOKENIZER_PROFILES.md).
 - Render chat templates. `rci_runtime::chat` parses and renders the GGUF
   `tokenizer.chat_template` string with a documented mini-Jinja subset (output
   and statement delimiters with whitespace control, `if`/`elif`/`else`/`endif`,
