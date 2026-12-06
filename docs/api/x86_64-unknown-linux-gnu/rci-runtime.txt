@@ -827,6 +827,8 @@ pub rci_runtime::llama_tokenizer::SpmLoadError::Tokenizer(rci_tokenizer::Tokeniz
 pub rci_runtime::llama_tokenizer::SpmLoadError::Unsupported(alloc::string::String)
 impl core::convert::From<rci_gguf::GgufError> for rci_runtime::llama_tokenizer::SpmLoadError
 pub fn rci_runtime::llama_tokenizer::SpmLoadError::from(e: rci_gguf::GgufError) -> Self
+impl core::convert::From<rci_runtime::llama_tokenizer::SpmLoadError> for rci_runtime::tokenizer_registry::TokenizerRegistryError
+pub fn rci_runtime::tokenizer_registry::TokenizerRegistryError::from(e: rci_runtime::llama_tokenizer::SpmLoadError) -> Self
 impl core::convert::From<rci_tokenizer::TokenizerError> for rci_runtime::llama_tokenizer::SpmLoadError
 pub fn rci_runtime::llama_tokenizer::SpmLoadError::from(e: rci_tokenizer::TokenizerError) -> Self
 impl core::error::Error for rci_runtime::llama_tokenizer::SpmLoadError
@@ -1123,6 +1125,8 @@ pub rci_runtime::qwen2_tokenizer::QwenTokenizerLoadError::Tokenizer(rci_tokenize
 pub rci_runtime::qwen2_tokenizer::QwenTokenizerLoadError::Unsupported(alloc::string::String)
 impl core::convert::From<rci_gguf::GgufError> for rci_runtime::llama_tokenizer::SpmLoadError
 pub fn rci_runtime::llama_tokenizer::SpmLoadError::from(e: rci_gguf::GgufError) -> Self
+impl core::convert::From<rci_runtime::llama_tokenizer::SpmLoadError> for rci_runtime::tokenizer_registry::TokenizerRegistryError
+pub fn rci_runtime::tokenizer_registry::TokenizerRegistryError::from(e: rci_runtime::llama_tokenizer::SpmLoadError) -> Self
 impl core::convert::From<rci_tokenizer::TokenizerError> for rci_runtime::llama_tokenizer::SpmLoadError
 pub fn rci_runtime::llama_tokenizer::SpmLoadError::from(e: rci_tokenizer::TokenizerError) -> Self
 impl core::error::Error for rci_runtime::llama_tokenizer::SpmLoadError
@@ -1141,7 +1145,7 @@ pub struct rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
 pub rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer::add_bos: bool
 pub rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer::add_eos: bool
 pub rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer::chat_template: core::option::Option<alloc::string::String>
-pub rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer::tokenizer: rci_tokenizer::qwen::Qwen2Bpe
+pub rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer::tokenizer: rci_tokenizer::byte_bpe::ByteBpe
 impl rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
 pub fn rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer::encode_options(&self, max_tokens: usize) -> rci_tokenizer::EncodeOptions
 impl core::fmt::Debug for rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
@@ -1154,7 +1158,7 @@ impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::qwen2_tokenizer::L
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
 pub struct rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
 pub rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions::parse_limits: rci_gguf::ParseLimits
-pub rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions::tokenizer_limits: rci_tokenizer::qwen::BpeLimits
+pub rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions::tokenizer_limits: rci_tokenizer::byte_bpe::BpeLimits
 impl core::default::Default for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
 pub fn rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions::default() -> rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
 impl core::fmt::Debug for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
@@ -1165,7 +1169,10 @@ impl core::marker::Sync for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptio
 impl core::marker::Unpin for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
 impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions
+pub fn rci_runtime::qwen2_tokenizer::build_byte_bpe(m: alloc::collections::btree::map::BTreeMap<alloc::string::String, rci_gguf::MetadataValue>, family: rci_runtime::tokenizer_registry::TokenizerFamily, limits: rci_tokenizer::byte_bpe::BpeLimits) -> core::result::Result<rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer, rci_runtime::llama_tokenizer::SpmLoadError>
+pub fn rci_runtime::qwen2_tokenizer::load_llama3_bpe<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions) -> core::result::Result<rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer, rci_runtime::llama_tokenizer::SpmLoadError>
 pub fn rci_runtime::qwen2_tokenizer::load_qwen2_bpe<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions) -> core::result::Result<rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer, rci_runtime::llama_tokenizer::SpmLoadError>
+pub type rci_runtime::qwen2_tokenizer::LoadedByteBpe = rci_runtime::qwen2_tokenizer::LoadedQwenTokenizer
 pub mod rci_runtime::registry
 pub use rci_runtime::registry::ArchitectureId
 pub use rci_runtime::registry::ArchitectureRegistry
@@ -1426,6 +1433,53 @@ impl core::marker::Sync for rci_runtime::stop::TextStopMatcher
 impl core::marker::Unpin for rci_runtime::stop::TextStopMatcher
 impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::stop::TextStopMatcher
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::stop::TextStopMatcher
+pub mod rci_runtime::tokenizer_registry
+pub enum rci_runtime::tokenizer_registry::TokenizerFamily
+pub rci_runtime::tokenizer_registry::TokenizerFamily::Llama3
+pub rci_runtime::tokenizer_registry::TokenizerFamily::Qwen2
+impl rci_runtime::tokenizer_registry::TokenizerFamily
+pub fn rci_runtime::tokenizer_registry::TokenizerFamily::model(self) -> &'static str
+pub fn rci_runtime::tokenizer_registry::TokenizerFamily::pre(self) -> &'static str
+pub fn rci_runtime::tokenizer_registry::TokenizerFamily::pretokenizer(self) -> rci_tokenizer::byte_bpe::Pretokenizer
+impl core::clone::Clone for rci_runtime::tokenizer_registry::TokenizerFamily
+pub fn rci_runtime::tokenizer_registry::TokenizerFamily::clone(&self) -> rci_runtime::tokenizer_registry::TokenizerFamily
+impl core::cmp::Eq for rci_runtime::tokenizer_registry::TokenizerFamily
+impl core::cmp::PartialEq for rci_runtime::tokenizer_registry::TokenizerFamily
+pub fn rci_runtime::tokenizer_registry::TokenizerFamily::eq(&self, other: &rci_runtime::tokenizer_registry::TokenizerFamily) -> bool
+impl core::fmt::Debug for rci_runtime::tokenizer_registry::TokenizerFamily
+pub fn rci_runtime::tokenizer_registry::TokenizerFamily::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for rci_runtime::tokenizer_registry::TokenizerFamily
+impl core::marker::StructuralPartialEq for rci_runtime::tokenizer_registry::TokenizerFamily
+impl core::marker::Freeze for rci_runtime::tokenizer_registry::TokenizerFamily
+impl core::marker::Send for rci_runtime::tokenizer_registry::TokenizerFamily
+impl core::marker::Sync for rci_runtime::tokenizer_registry::TokenizerFamily
+impl core::marker::Unpin for rci_runtime::tokenizer_registry::TokenizerFamily
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::tokenizer_registry::TokenizerFamily
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::tokenizer_registry::TokenizerFamily
+pub enum rci_runtime::tokenizer_registry::TokenizerRegistryError
+pub rci_runtime::tokenizer_registry::TokenizerRegistryError::Load(rci_runtime::llama_tokenizer::SpmLoadError)
+pub rci_runtime::tokenizer_registry::TokenizerRegistryError::Missing(&'static str)
+pub rci_runtime::tokenizer_registry::TokenizerRegistryError::NotAString(&'static str)
+pub rci_runtime::tokenizer_registry::TokenizerRegistryError::UnsupportedModel(alloc::string::String)
+pub rci_runtime::tokenizer_registry::TokenizerRegistryError::UnsupportedPre(alloc::string::String)
+impl core::convert::From<rci_gguf::GgufError> for rci_runtime::tokenizer_registry::TokenizerRegistryError
+pub fn rci_runtime::tokenizer_registry::TokenizerRegistryError::from(e: rci_gguf::GgufError) -> Self
+impl core::convert::From<rci_runtime::llama_tokenizer::SpmLoadError> for rci_runtime::tokenizer_registry::TokenizerRegistryError
+pub fn rci_runtime::tokenizer_registry::TokenizerRegistryError::from(e: rci_runtime::llama_tokenizer::SpmLoadError) -> Self
+impl core::error::Error for rci_runtime::tokenizer_registry::TokenizerRegistryError
+pub fn rci_runtime::tokenizer_registry::TokenizerRegistryError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::tokenizer_registry::TokenizerRegistryError
+pub fn rci_runtime::tokenizer_registry::TokenizerRegistryError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::tokenizer_registry::TokenizerRegistryError
+pub fn rci_runtime::tokenizer_registry::TokenizerRegistryError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::tokenizer_registry::TokenizerRegistryError
+impl core::marker::Send for rci_runtime::tokenizer_registry::TokenizerRegistryError
+impl core::marker::Sync for rci_runtime::tokenizer_registry::TokenizerRegistryError
+impl core::marker::Unpin for rci_runtime::tokenizer_registry::TokenizerRegistryError
+impl !core::panic::unwind_safe::RefUnwindSafe for rci_runtime::tokenizer_registry::TokenizerRegistryError
+impl !core::panic::unwind_safe::UnwindSafe for rci_runtime::tokenizer_registry::TokenizerRegistryError
+pub fn rci_runtime::tokenizer_registry::load_tokenizer<R: std::io::Read + std::io::Seek>(reader: &mut R, options: &rci_runtime::qwen2_tokenizer::QwenTokenizerLoadOptions) -> core::result::Result<rci_runtime::qwen2_tokenizer::LoadedByteBpe, rci_runtime::tokenizer_registry::TokenizerRegistryError>
+pub fn rci_runtime::tokenizer_registry::select_family(metadata: &alloc::collections::btree::map::BTreeMap<alloc::string::String, rci_gguf::MetadataValue>) -> core::result::Result<rci_runtime::tokenizer_registry::TokenizerFamily, rci_runtime::tokenizer_registry::TokenizerRegistryError>
 pub enum rci_runtime::Operator
 pub rci_runtime::Operator::Add
 pub rci_runtime::Operator::AddRows

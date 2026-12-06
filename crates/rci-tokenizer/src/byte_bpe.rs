@@ -1,6 +1,9 @@
-//! Byte-level ranked BPE with the pinned Qwen2 pretokenizer. No normalization,
-//! chat template, or lossy UTF-8 repair is applied. Unicode classification uses
-//! checked-in ranges generated from the qualified reference, not host tables.
+//! Byte-level ranked BPE with a selectable pinned pretokenizer. Two profiles are
+//! implemented: `Qwen2` (the pinned Qwen2 split regex, numbers are single digits)
+//! and `Llama3` (the GPT-style Llama 3 split regex, numbers group up to three
+//! digits). No normalization, chat template, or lossy UTF-8 repair is applied.
+//! Unicode classification uses checked-in ranges generated from the qualified
+//! reference, not host tables.
 use crate::{
     DecodeOptions, EncodeOptions, SpecialTokens, TokenId, Tokenizer, TokenizerError, Vocabulary,
 };
@@ -62,8 +65,19 @@ struct Ranked {
     rank: u32,
     output: u32,
 }
+/// Selects the pretokenizer split rules applied before BPE merges. Both profiles
+/// use the GPT-2 reversible byte alphabet and the same ranked merge algorithm;
+/// they differ only in the pinned split regex.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Pretokenizer {
+    /// `\p{N}`: every Unicode number is one pretoken.
+    Qwen2,
+    /// `\p{N}{1,3}`: number runs are split into groups of at most three.
+    Llama3,
+}
+
 #[derive(Debug)]
-pub struct Qwen2Bpe {
+pub struct ByteBpe {
     vocabulary: Vocabulary,
     tokens: Vec<BpeToken>,
     index: Vec<usize>,
@@ -71,6 +85,7 @@ pub struct Qwen2Bpe {
     special_index: Vec<usize>,
     bytes: [TokenId; 256],
     limits: BpeLimits,
+    pretokenizer: Pretokenizer,
     retained_bytes: usize,
 }
 fn invalid(reason: &'static str) -> TokenizerError {
@@ -122,12 +137,22 @@ fn char_byte(c: char) -> Option<u8> {
         .filter(|b| !matches!(b, 33..=126 | 161..=172 | 174..=255))
         .nth((n - 256) as usize)
 }
-impl Qwen2Bpe {
+impl ByteBpe {
+    /// Builds a Qwen2-profile tokenizer.
     pub fn new(
         tokens: Vec<BpeToken>,
         merges: Vec<BpeMerge>,
         specials: SpecialTokens,
         limits: BpeLimits,
+    ) -> Result<Self, TokenizerError> {
+        Self::new_with_pretokenizer(tokens, merges, specials, limits, Pretokenizer::Qwen2)
+    }
+    pub fn new_with_pretokenizer(
+        tokens: Vec<BpeToken>,
+        merges: Vec<BpeMerge>,
+        specials: SpecialTokens,
+        limits: BpeLimits,
+        pretokenizer: Pretokenizer,
     ) -> Result<Self, TokenizerError> {
         limit("vocabulary entries", tokens.len(), limits.max_vocabulary)?;
         limit("merge entries", merges.len(), limits.max_merges)?;
@@ -283,6 +308,7 @@ impl Qwen2Bpe {
             special_index,
             bytes,
             limits,
+            pretokenizer,
             retained_bytes: retained,
         })
     }
@@ -381,7 +407,7 @@ impl Qwen2Bpe {
         let n = chars.len() - 1;
         let mut pos = 0;
         while pos < n {
-            let end = word_end(&chars[..n], pos);
+            let end = word_end(self.pretokenizer, &chars[..n], pos);
             self.encode_word(&text.as_bytes()[chars[pos].0..chars[end].0], output)?;
             pos = end;
         }
@@ -495,7 +521,7 @@ impl Qwen2Bpe {
         Ok(out)
     }
 }
-impl Tokenizer for Qwen2Bpe {
+impl Tokenizer for ByteBpe {
     fn vocabulary(&self) -> &Vocabulary {
         &self.vocabulary
     }
@@ -519,7 +545,7 @@ struct Node {
 }
 // Ordered alternatives of the pinned Qwen2 regular expression, evaluated over
 // scalar values with explicit Unicode categories. No regex engine/backtracking.
-fn word_end(chars: &[(usize, char)], start: usize) -> usize {
+fn word_end(pretokenizer: Pretokenizer, chars: &[(usize, char)], start: usize) -> usize {
     let n = chars.len();
     let c = chars[start].1;
     let at = |p: usize| chars.get(p).map(|c| c.1);
@@ -547,6 +573,15 @@ fn word_end(chars: &[(usize, char)], start: usize) -> usize {
         return end;
     }
     if number(start) {
+        // `\p{N}` (Qwen2) vs `\p{N}{1,3}` (Llama 3): the latter groups up to
+        // three consecutive numbers into one pretoken.
+        if pretokenizer == Pretokenizer::Llama3 {
+            let mut end = start + 1;
+            while end < n && end - start < 3 && number(end) {
+                end += 1;
+            }
+            return end;
+        }
         return start + 1;
     }
     let punct = |p| p < n && !space(p) && !letter(p) && !number(p);

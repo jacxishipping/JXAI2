@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Generalize byte-level tokenization. `rci_tokenizer::ByteBpe` now supports two
+  pinned pretokenizer profiles through `Pretokenizer`: `Qwen2` (`\p{N}`) and
+  `Llama3` (GPT-style `\p{N}{1,3}` number grouping). `Qwen2Bpe` and the
+  `rci_tokenizer::qwen` module path are kept as aliases for source
+  compatibility. `rci_runtime::tokenizer_registry` selects a profile from exact
+  GGUF metadata (`tokenizer.ggml.model=gpt2` plus `pre=qwen2` or
+  `pre=llama-bpe`) and rejects every other value, a missing key or a non-string
+  key with a typed `TokenizerRegistryError`; `load_tokenizer` builds the
+  selected profile without reading tensor payloads, and `load_llama3_bpe` is the
+  fixed-profile Llama 3 entry point. See
+  [TOKENIZER_PROFILES.md](docs/TOKENIZER_PROFILES.md).
 - Render chat templates. `rci_runtime::chat` parses and renders the GGUF
   `tokenizer.chat_template` string with a documented mini-Jinja subset (output
   and statement delimiters with whitespace control, `if`/`elif`/`else`/`endif`,

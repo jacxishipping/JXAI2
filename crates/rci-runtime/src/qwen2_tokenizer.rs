@@ -1,9 +1,14 @@
-//! Metadata-only Qwen2 byte BPE adapter. Chat-template metadata is validated as
-//! a string and exposed as inert text; no template is evaluated by this module.
+//! Metadata-only byte BPE adapters for the Qwen2 and Llama 3 profiles, plus the
+//! shared builder both use. Chat-template metadata is validated as a string and
+//! exposed as inert text; no template is evaluated by this module. Select a
+//! profile automatically with
+//! [`load_tokenizer`](crate::tokenizer_registry::load_tokenizer), which reads
+//! `tokenizer.ggml.model`/`tokenizer.ggml.pre`.
 pub use crate::llama_tokenizer::SpmLoadError as QwenTokenizerLoadError;
+use crate::tokenizer_registry::TokenizerFamily;
 use rci_gguf::{GgufInfo, MetadataValue as M, ParseLimits};
 use rci_tokenizer::{
-    BpeLimits, BpeMerge, BpeToken, BpeTokenKind, EncodeOptions, Qwen2Bpe, SpecialTokens, TokenId,
+    BpeLimits, BpeMerge, BpeToken, BpeTokenKind, ByteBpe, EncodeOptions, SpecialTokens, TokenId,
     TokenizerError,
 };
 use std::collections::BTreeMap;
@@ -16,11 +21,13 @@ pub struct QwenTokenizerLoadOptions {
 }
 #[derive(Debug)]
 pub struct LoadedQwenTokenizer {
-    pub tokenizer: Qwen2Bpe,
+    pub tokenizer: ByteBpe,
     pub add_bos: bool,
     pub add_eos: bool,
     pub chat_template: Option<String>,
 }
+/// Name used by the profile registry; the loader is shared by both profiles.
+pub type LoadedByteBpe = LoadedQwenTokenizer;
 impl LoadedQwenTokenizer {
     pub fn encode_options(&self, max_tokens: usize) -> EncodeOptions {
         EncodeOptions {
@@ -68,23 +75,51 @@ fn bound(resource: &'static str, required: usize, limit: usize) -> Result<(), Er
         Ok(())
     }
 }
-/// Only tokenizer.ggml.model=gpt2 and pre=qwen2 are accepted. All arrays, merge
-/// components, options, special IDs and retained capacities are checked. The
-/// complete GGUF directory is parsed with independent ParseLimits; tensor
-/// payloads are never read. Keep a file immutable when loading weights separately.
+/// Loads the Qwen2 profile. Only `tokenizer.ggml.model=gpt2` and
+/// `tokenizer.ggml.pre=qwen2` are accepted. All arrays, merge components,
+/// options, special IDs and retained capacities are checked. The complete GGUF
+/// directory is parsed with independent ParseLimits; tensor payloads are never
+/// read. Keep a file immutable when loading weights separately.
 pub fn load_qwen2_bpe<R: Read + Seek>(
     reader: &mut R,
     options: &QwenTokenizerLoadOptions,
 ) -> Result<LoadedQwenTokenizer, Error> {
-    let mut m = GgufInfo::read(reader, &options.parse_limits)?.metadata;
+    load_fixed(reader, options, TokenizerFamily::Qwen2)
+}
+/// Loads the Llama 3 / GPT-style profile. Only `tokenizer.ggml.model=gpt2` and
+/// `tokenizer.ggml.pre=llama-bpe` are accepted; other validation is identical to
+/// [`load_qwen2_bpe`].
+pub fn load_llama3_bpe<R: Read + Seek>(
+    reader: &mut R,
+    options: &QwenTokenizerLoadOptions,
+) -> Result<LoadedQwenTokenizer, Error> {
+    load_fixed(reader, options, TokenizerFamily::Llama3)
+}
+fn load_fixed<R: Read + Seek>(
+    reader: &mut R,
+    options: &QwenTokenizerLoadOptions,
+    family: TokenizerFamily,
+) -> Result<LoadedQwenTokenizer, Error> {
+    let m = GgufInfo::read(reader, &options.parse_limits)?.metadata;
     for (key, expected) in [
-        ("tokenizer.ggml.model", "gpt2"),
-        ("tokenizer.ggml.pre", "qwen2"),
+        ("tokenizer.ggml.model", family.model()),
+        ("tokenizer.ggml.pre", family.pre()),
     ] {
         if !matches!(m.get(key), Some(M::String(s)) if s == expected) {
             return Err(Error::Unsupported(format!("expected {key}={expected}")));
         }
     }
+    build_byte_bpe(m, family, options.tokenizer_limits)
+}
+/// Builds a profile tokenizer from an already parsed GGUF metadata directory.
+/// Does not validate `tokenizer.ggml.model`/`tokenizer.ggml.pre`; callers that
+/// need selection must use
+/// [`load_tokenizer`](crate::tokenizer_registry::load_tokenizer).
+pub fn build_byte_bpe(
+    mut m: BTreeMap<String, M>,
+    family: TokenizerFamily,
+    limits: BpeLimits,
+) -> Result<LoadedQwenTokenizer, Error> {
     for key in m.keys().filter(|k| k.starts_with("tokenizer.")) {
         if !matches!(
             key.as_str(),
@@ -139,7 +174,6 @@ pub fn load_qwen2_bpe<R: Read + Seek>(
     if pieces.len() != kinds.len() {
         return Err(bad("tokenizer arrays must have identical lengths"));
     }
-    let limits = options.tokenizer_limits;
     bound("vocabulary entries", pieces.len(), limits.max_vocabulary)?;
     bound("merge entries", raw_merges.len(), limits.max_merges)?;
     match m.get("tokenizer.ggml.padding_token_id") {
@@ -159,9 +193,9 @@ pub fn load_qwen2_bpe<R: Read + Seek>(
             return Err(bad("tokenizer.ggml.tokens"));
         };
         bound("piece bytes", s.len(), limits.max_piece_bytes)?;
+        let overlay = family == TokenizerFamily::Qwen2 && s == "</s>";
         let extra =
-            usize::from(matches!(kind, M::I32(2..=4)) || matches!(kind, M::I32(1)) && s == "</s>")
-                * std::mem::size_of::<usize>();
+            usize::from(matches!(kind, M::I32(2..=4)) || overlay) * std::mem::size_of::<usize>();
         required = required
             .checked_add(s.capacity())
             .and_then(|n| n.checked_add(extra))
@@ -181,7 +215,11 @@ pub fn load_qwen2_bpe<R: Read + Seek>(
             return Err(bad("tokenizer.ggml.tokens"));
         };
         let kind = match kind {
-            M::I32(1) if piece == "</s>" => BpeTokenKind::NormalControl,
+            // The pinned Qwen2 reference overlays `</s>` as a normal control
+            // token; the Llama 3 profile has no such overlay.
+            M::I32(1) if family == TokenizerFamily::Qwen2 && piece == "</s>" => {
+                BpeTokenKind::NormalControl
+            }
             M::I32(1) => BpeTokenKind::Normal,
             M::I32(2) => BpeTokenKind::Unknown,
             M::I32(3) => BpeTokenKind::Control,
@@ -222,7 +260,8 @@ pub fn load_qwen2_bpe<R: Read + Seek>(
     }
     drop(index);
     drop(m);
-    let tokenizer = Qwen2Bpe::new(tokens, merges, specials, limits)?;
+    let tokenizer =
+        ByteBpe::new_with_pretokenizer(tokens, merges, specials, limits, family.pretokenizer())?;
     Ok(LoadedQwenTokenizer {
         tokenizer,
         add_bos,

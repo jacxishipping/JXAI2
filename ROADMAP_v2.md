@@ -172,6 +172,11 @@ No claim of parity with llama.cpp; results stay workload-specific. No GPU path.
   `rci-tokenizer`: add Llama 3 / GPT-style byte BPE, additional SentencePiece
   modes (normalizer maps, byte fallback variants), and a tokenizer registry
   selected by strict GGUF metadata, never by filename.
+  **Byte BPE is done**: `ByteBpe` with `Qwen2` and `Llama3` pretokenizer profiles,
+  plus `rci_runtime::tokenizer_registry` selecting by exact
+  `tokenizer.ggml.model`/`pre` values with typed rejection and no fallback
+  ([TOKENIZER_PROFILES.md](docs/TOKENIZER_PROFILES.md)). Additional
+  SentencePiece modes and a pinned per-family differential corpus remain open.
 - Qualify per-family text profiles (Llama, Qwen2, Mistral, Gemma 3), including
   complete vocabulary fixtures, ID/byte differential corpora and trained
   text-generation comparisons.

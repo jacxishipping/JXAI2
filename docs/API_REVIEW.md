@@ -42,7 +42,7 @@ on exact release-candidate qualification and publication, as required by
 
 ## Post-1.0 additive surfaces (2026-12-05)
 
-Six additions landed after the 1.0 freeze review: the seeded sampling API
+Seven additions landed after the 1.0 freeze review: the seeded sampling API
 (`rci_runtime::sampling`, `SamplingGenerator`), retained F16 matrices
 (`QuantFormat::F16`, `rci_quant::f16_to_f32`), explicit stop conditions
 (`rci_runtime::stop::{StopIds, TextStopMatcher, StopEvent, StopError}`,
@@ -50,8 +50,12 @@ Six additions landed after the 1.0 freeze review: the seeded sampling API
 all four dense adapters), shard-set identity verification
 (`registry::{ShardIdentity, ShardSetIdentity, load_sharded_architecture}`) and
 bounded chat-template rendering (`rci_runtime::chat::{ChatTemplate, ChatMessage,
-ChatRequest, render_chat_tokens, MAX_RENDERED_BYTES}`). All are additive
-surface. `ChatTemplateError` and `ChatPromptError` are new exhaustive enums, not
+ChatRequest, render_chat_tokens, MAX_RENDERED_BYTES}`) and generalized byte-BPE
+profiles with metadata selection (`rci_tokenizer::{ByteBpe, Pretokenizer}`,
+`rci_runtime::tokenizer_registry::{TokenizerFamily, load_tokenizer,
+select_family, TokenizerRegistryError}`). All are additive surface: the type
+`rci_tokenizer::Qwen2Bpe`, the `rci_tokenizer::qwen` module path and every
+previous item name still resolve to the same items. `ChatTemplateError` and `ChatPromptError` are new exhaustive enums, not
 new variants of an existing one, so nothing that compiled before must change.
 Four existing exhaustive public enums gained variants:
 `QuantFormat::F16`, `StopReason::StopId(u32)`,
@@ -66,9 +70,13 @@ also adds `rci_model::compatibility::SPLIT_METADATA_KEYS` and
 separate external-asset schema, not a Rust semver change.
 
 The pinned snapshots were regenerated with the same tooling on 2026-12-05:
-`docs/api/{x86_64,aarch64}-unknown-linux-gnu/*.txt` now render 4,589 lines per
-target (4,457 before the chat slice), with only `rci-runtime.txt` changing, by
-+132 lines from `rci_runtime::chat`. Checkpoint identities are unchanged.
+`docs/api/{x86_64,aarch64}-unknown-linux-gnu/*.txt` now render 4,832 lines per
+target. The chat slice took them from 4,457 to 4,589 (+132,
+`rci-runtime` only); the tokenizer-profile slice took them to 4,832 (+243),
+changing `rci-tokenizer.txt` (the `byte_bpe` module, `ByteBpe`,
+`Pretokenizer` and the retained `qwen` compatibility path) and
+`rci-runtime.txt` (`tokenizer_registry`, `load_llama3_bpe`, `build_byte_bpe`).
+Checkpoint identities are unchanged.
 `manifest.json` records the regenerated hashes and source fingerprint.
 
 ## Reproduce and review changes

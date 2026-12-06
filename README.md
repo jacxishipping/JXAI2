@@ -37,7 +37,9 @@ FP32 kernels, incremental decoding, chunked prefill, greedy generation and bound
 concurrent request hosting. Four strict architecture profiles cover seven exact
 qualified GGUF artifacts; retained Q4_0/Q8_0/F16/BF16 weights use FP32 activations
 (F16 is widened exactly and has synthetic loader coverage only).
-Text support is limited to the explicitly qualified Llama/Qwen2 tokenizer profiles.
+Text support is limited to the explicitly qualified Llama/Qwen2 tokenizer profiles;
+a separate metadata-selected byte-BPE registry also covers the Llama 3 split
+rules with synthetic-fixture evidence only.
 The **1.0.0 source SDK is accepted and published** at tag `v1.0.0`, exact commit
 `bac79680ae7049f9cc230726d975fe25ef29f07e`. The release provides source/checksums,
 versioned API HTML and the complete qualification bundle. See the
@@ -215,7 +217,10 @@ Additional tokenizer modes and chat templates remain unsupported. A separate
 Qwen2.5-0.5B Q8_0 checkpoint with F32 activations, attention biases and split-half
 RoPE. [Qwen2 byte BPE](docs/QWEN2_TOKENIZER.md) adds bounded raw text input,
 explicit special parsing and exact byte output for that trained checkpoint.
-`qwen2-tokenize` and `qwen2-text` demonstrate these paths; chat templates remain open.
+`qwen2-tokenize` and `qwen2-text` demonstrate these paths. Byte-BPE loading now
+selects the Qwen2 or Llama 3 profile from exact GGUF metadata
+([tokenizer profiles](docs/TOKENIZER_PROFILES.md)); the Llama 3 profile has
+synthetic-fixture evidence only.
 An [explicit Mistral sliding-window adapter](docs/MISTRAL_GGUF.md) adds trained
 TinyMistral-248M Q8_0 token-ID inference with boundary-crossing reference checks.
 The old GGUF omits its window field, so this profile requires the caller to

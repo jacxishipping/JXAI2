@@ -1,10 +1,19 @@
 //! Token-ID validation and tokenizer contracts. The byte tokenizer is a synthetic
-//! UTF-8 fixture. `SentencePieceBpe` implements original Llama score-based BPE.
+//! UTF-8 fixture. `ByteBpe` implements byte-level ranked BPE with selectable
+//! Qwen2 or Llama 3/GPT-style pretokenizers; `SentencePieceBpe` implements
+//! original Llama score-based BPE.
 
 #![deny(unsafe_code)]
 
-pub mod qwen;
-pub use qwen::{BpeLimits, BpeMerge, BpeToken, BpeTokenKind, Qwen2Bpe};
+pub mod byte_bpe;
+/// Historical name for the Qwen2-profile builder; same type as [`ByteBpe`].
+pub use byte_bpe::ByteBpe as Qwen2Bpe;
+pub use byte_bpe::{BpeLimits, BpeMerge, BpeToken, BpeTokenKind, ByteBpe, Pretokenizer};
+/// Compatibility path for the module's original Qwen2-only name.
+pub mod qwen {
+    pub use super::byte_bpe::ByteBpe as Qwen2Bpe;
+    pub use super::byte_bpe::{BpeLimits, BpeMerge, BpeToken, BpeTokenKind, ByteBpe, Pretokenizer};
+}
 pub mod spm;
 pub use spm::{SentencePieceBpe, SpmLimits, SpmToken, SpmTokenKind};
 

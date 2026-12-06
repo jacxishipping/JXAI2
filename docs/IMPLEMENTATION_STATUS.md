@@ -1526,9 +1526,10 @@ the `StopIds` check with an unconditional miss fails three of those tests, so
 they exercise the new path. The public API snapshot gained 87 lines in
 `rci-runtime` only (4,372 per target) and was regenerated, not hand-edited.
 
-Chat-template execution and generalized tokenizer profiles remain unimplemented,
-and the stop-string matcher performs exact case-sensitive matching with no
-Unicode normalization. See [CHAT_AND_SAMPLING.md](CHAT_AND_SAMPLING.md).
+Chat-template execution landed in the M12 text layer (see
+[CHAT_AND_SAMPLING.md](CHAT_AND_SAMPLING.md)); the remaining tokenizer-profile
+work is tracked below. The stop-string matcher performs exact case-sensitive
+matching with no Unicode normalization.
 
 ## M10 — Multi-part GGUF shards and catalogue schema 3 (2026-12-05)
 
@@ -1606,3 +1607,41 @@ trip through `render_chat_tokens`, and each documented exclusion. Removing the
 unsupported-tag error, the unknown-variable error, the unclosed-block error or
 the filter allowlist each makes the exclusion test fail. No per-family pinned
 conversation corpus and no tools/multi-modal rendering are measured or claimed.
+
+## M12 — Byte-BPE tokenizer profiles and metadata registry (2026-12-05)
+
+`rci-tokenizer` now exposes one byte-level ranked BPE engine, `ByteBpe`, with a
+`Pretokenizer` selector. `Qwen2` keeps the pinned Qwen2 split rules (each number
+is one pretoken); `Llama3` implements the GPT-style Llama 3 split rules (number
+runs group up to three digits, contractions case-insensitive). Both profiles use
+the GPT-2 byte alphabet, the same ranked-merge algorithm and the same Unicode
+category tables, so the engine and its validation are shared.
+`Qwen2Bpe` and the `rci_tokenizer::qwen` module path remain as aliases, so
+existing imports still compile.
+
+`rci_runtime::tokenizer_registry` selects the profile from exact GGUF metadata
+only: `tokenizer.ggml.model=gpt2` with `pre=qwen2` or `pre=llama-bpe`. A missing
+key, a non-string key, any other model (including SentencePiece's `llama`) and
+any other `pre` value fail with a typed `TokenizerRegistryError`
+(`Missing`/`NotAString`/`UnsupportedModel`/`UnsupportedPre`/`Load`); there is no
+default, filename inference or nearest-profile fallback. `load_tokenizer` parses
+the directory, selects the family and builds it through the same strict
+validation as the fixed loaders (allowlisted `tokenizer.*` keys, budget checks,
+byte alphabet, merge outputs, unique unknown token, control BOS/EOS, and the
+Qwen2-only `</s>` overlay). `load_llama3_bpe` and `load_qwen2_bpe` are
+fixed-profile entry points that reject each other's metadata.
+
+`crates/rci-tokenizer/tests/byte_bpe.rs` (4 tests) pins the profile difference
+(`"12"` merges under Llama3 but not Qwen2; `"1234"` splits `12|3|4` vs
+`1|2|3|4`), case-insensitive contractions, UTF-8/whitespace round trips and the
+retained Qwen2 builder. `crates/rci-runtime/tests/tokenizer_registry.rs` (4
+tests) pins every selection row, loads both profiles end to end from a synthetic
+metadata-only GGUF, and checks fixed-loader cross-rejection and unknown-key
+failure. Forcing an unknown `pre` to fall back to Qwen2 fails two registry
+tests; disabling the Llama 3 number rule fails the grouping test.
+
+No real Llama 3 GGUF, trained vocabulary or pinned differential text corpus is
+used, so this is synthetic-fixture evidence for the split rules and selection,
+not a qualified per-family tokenizer. Other `pre` values, SentencePiece through
+the registry, precompiled character maps and `rci-core` tokenizer configuration
+remain open.
