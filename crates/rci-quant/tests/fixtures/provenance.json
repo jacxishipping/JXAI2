@@ -1,6 +1,6 @@
 {
   "reference_revision": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
-  "library_sha256": "b7cfe467afdb90aced39e5ecf05725ce356bbb6c513b4222e5ab815d9a2d8784",
+  "library_sha256": "54872f85565415f85d5b645dc4c086322387c092c78aa41ba5e8902749e466c4",
   "files": {
     "q4_0.blocks.bin": {
       "bytes": 144,
@@ -18,10 +18,75 @@
       "bytes": 1024,
       "sha256": "26be24a615d88570a7fea11cb79adbcd2039142ab5315330d5747455ef980a32"
     },
+    "q2_k.blocks.bin": {
+      "bytes": 336,
+      "sha256": "7dccc2665d0cb86ca3675470c8362ad2a1d6509920a289dc9a94535c98ecff48"
+    },
+    "q2_k.decoded.bin": {
+      "bytes": 4096,
+      "sha256": "3b64d04e68b619d29617e9d153d47075c8b6605711dea73c87dc54b12719e657"
+    },
+    "q3_k.blocks.bin": {
+      "bytes": 440,
+      "sha256": "6c19056fa45cbf8849ec612b9f7f3ad83692f2e3fd7e4fe856e37b607b669829"
+    },
+    "q3_k.decoded.bin": {
+      "bytes": 4096,
+      "sha256": "1bce80e6f7c49d30d227008d8abae2f9ed44eca11777c34103656caa30e72fc1"
+    },
+    "q4_k.blocks.bin": {
+      "bytes": 576,
+      "sha256": "234bd5767d2716cf174a83601976395617af0ff4e63d457a5ae5b6c60e06b762"
+    },
+    "q4_k.decoded.bin": {
+      "bytes": 4096,
+      "sha256": "0506019d4029dcbe306ce6161bc6ea0d041b040caf8d4926c1da028d4d6c7d7d"
+    },
+    "q5_k.blocks.bin": {
+      "bytes": 704,
+      "sha256": "c892bfb7a2d237c3238fa5f0e66d348bad01d90b4dbc6d6e648e8264c78a9a1f"
+    },
+    "q5_k.decoded.bin": {
+      "bytes": 4096,
+      "sha256": "9ab0b450e55e1853b446159c96b933932110b618c6188d95ccf10c050feb74c0"
+    },
+    "q6_k.blocks.bin": {
+      "bytes": 840,
+      "sha256": "572d078728d721c56bc7c9422c2620691c2ee4d3a115cab34095b6d69dedb710"
+    },
+    "q6_k.decoded.bin": {
+      "bytes": 4096,
+      "sha256": "ae132640766018316567fa03a17cbf957ae6a30a3693810614b747a2cc88c57e"
+    },
     "bf16.decoded.bin": {
       "bytes": 262144,
       "sha256": "9207d7eb28680a098c73dbe536d1ff7b94311dc417b9a385e0af6660683e93ca"
     }
+  },
+  "k_quant_scales": [
+    {
+      "d": "0x0",
+      "dmin": "0x0"
+    },
+    {
+      "d": "0x3c00",
+      "dmin": "0x3800"
+    },
+    {
+      "d": "0xb800",
+      "dmin": "0x3400"
+    },
+    {
+      "d": "0x400",
+      "dmin": "0x1"
+    }
+  ],
+  "build": {
+    "sources": [
+      "ggml/src/ggml-quants.c"
+    ],
+    "command": "gcc -D_GNU_SOURCE -O2 -fPIC -shared -I ggml/include -I ggml/src -I ggml/src/ggml-cpu -I <generated ggml-version.h> ggml/src/ggml-quants.c <fp16-table-stub.c> -o libggml-quants.so -lm",
+    "note": "The FP16 lookup-table stub only satisfies an unused data relocation; every dequantizer converts scales with ggml's software GGML_FP16_TO_FP32."
   },
   "bf16_input": "all uint16 encodings in increasing order, including NaN payloads"
 }

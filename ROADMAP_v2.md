@@ -81,12 +81,19 @@ models large enough to produce useful text.
 - Define K-quant super-block descriptors (`Q2_K` through `Q6_K`) and F16
   element storage, including per-block scales/mins and sub-block layouts, in
   `rci-quant` (`QuantFormat`, `QuantMatrix`, `OwnedQuantMatrix`).
+  **Storage and scalar decode are done**: `Q2K`–`Q6K` (GGUF ids 10–14) follow
+  the pinned ggml layouts, bit-exact fixtures and loader execution are covered,
+  and [K_QUANTS.md](docs/K_QUANTS.md) records them. A pinned real K-quant
+  checkpoint per format family remains open.
 - Extend the GGUF type table and validation in `rci-gguf` (`parser.rs`) without
   silently accepting unknown type IDs; keep fail-closed behavior for IQ variants
   and other unsupported encodings.
 - Add scalar reference decode, dot, GEMV and GEMM for every new format in
   `rci-kernels::scalar`, validated against pinned ggml C dequantizers, following
   the existing Q4_0/Q8_0 fixture pattern.
+  **Done for the retained weight path**: `QuantMatrix` decodes one super-block
+  into a 256-value stack buffer and performs dot/GEMV/GEMM/embedding with FP32
+  activations ([K_QUANTS.md](docs/K_QUANTS.md)).
 - Wire the new formats through the four strict loaders in `rci-runtime`
   (`llama.rs`, `qwen2.rs`, `mistral.rs`, `gemma3.rs`) and the dense storage
   preflight, preserving the no-full-model-FP32-expansion rule.

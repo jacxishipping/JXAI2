@@ -66,7 +66,12 @@ pub rci_gguf::TensorType::I16
 pub rci_gguf::TensorType::I32
 pub rci_gguf::TensorType::I64
 pub rci_gguf::TensorType::I8
+pub rci_gguf::TensorType::Q2K
+pub rci_gguf::TensorType::Q3K
+pub rci_gguf::TensorType::Q4K
 pub rci_gguf::TensorType::Q4_0
+pub rci_gguf::TensorType::Q5K
+pub rci_gguf::TensorType::Q6K
 pub rci_gguf::TensorType::Q8_0
 impl rci_gguf::TensorType
 pub fn rci_gguf::TensorType::block_bytes(self) -> u64

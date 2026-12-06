@@ -3,7 +3,7 @@
 `rci_runtime::llama::load_llama` reads a little-endian v2/v3 GGUF and
 constructs explicit decoder weights. It supports conventional dense Llama
 pre-norm RMS/SiLU-SwiGLU blocks with MHA/GQA/MQA, equal full rotary key/value
-head widths, no biases and no RoPE scaling. It accepts FP32 normalization weights and FP32/Q4_0/Q8_0/F16/BF16 matrices.
+head widths, no biases and no RoPE scaling. It accepts FP32 normalization weights and FP32/Q4_0/Q8_0/F16/BF16/Q2_K/Q3_K/Q4_K/Q5_K/Q6_K matrices; the K-quant layouts and their synthetic-only evidence are described in [K_QUANTS.md](K_QUANTS.md).
 `load_llama_f32` remains a strict FP32-only entry point. The example uses
 `load_llama`. F16 matrices are direct two-byte half-precision reads widened
 exactly to FP32; F16 normalization vectors and other matrix formats fail

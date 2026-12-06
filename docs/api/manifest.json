@@ -6,7 +6,7 @@
   "omitted": [
     "blanket-impls"
   ],
-  "rust_source_sha256": "0ae47ab51720019fb5a72f0015a9127d8a6458582c85ba5b724c1de843b7f820",
+  "rust_source_sha256": "c78c51e63f916a74056940bc59314da4fd984a9a3b386decbcf9dfb0941fd6c1",
   "records": [
     {
       "package": "rci-attention",
@@ -93,8 +93,8 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "5f2a202fb065f15d9d530a428b3c63fd225f0a9f726b9af82523310314077605",
-      "snapshot_sha256": "2391d8afd626cf78bb721ac5d555e460450658f722af99571f8f0441eec87df1"
+      "rustdoc_json_sha256": "f7c038bdee1b19bc2776d4122c868e092751bbe4d505b7531f87bc09c06e75c8",
+      "snapshot_sha256": "8ef90407827ef83b0f5b01fc24b448fb052688d58e60913294f56c6b634e904c"
     },
     {
       "package": "rci-hardware",
@@ -203,8 +203,8 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "564dddb2418e218e4d93f5b478cf4eda5a7b840812bdbac647a095fde84938fc",
-      "snapshot_sha256": "980ee154e96b239c559cda0ea961753bfee491d3cd9f0befc0ca3ad311551f59"
+      "rustdoc_json_sha256": "eb85bf2773280d600c5eaebe8256665cdffc5de9b917ac7f619ac051d70d4766",
+      "snapshot_sha256": "97d2edefe3acf22eaeec1823a16636c0a82125f5c1961dede58229e33d881372"
     },
     {
       "package": "rci-runtime",
@@ -225,7 +225,7 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "95a6839a5fb38b540c9a2da7d750a1f6ff68a394de399a57f24883034033de45",
+      "rustdoc_json_sha256": "758bcf41687960a5f749f609e2b6bb9b67a5718b8b20ff61c7441529c42d0b09",
       "snapshot_sha256": "fbc10856010df27eb0402966dc4d5d3fe234561562bdb3611139d1f9e3259f01"
     },
     {
@@ -379,8 +379,8 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "bc437f1a5ab066ebccfbac19f982287a825ed87d8f537578f69e9f3ec1637e04",
-      "snapshot_sha256": "2391d8afd626cf78bb721ac5d555e460450658f722af99571f8f0441eec87df1"
+      "rustdoc_json_sha256": "8e698e8d04024fdc840e7369676aced8533ce23753bcf76c5ef794efa7e1495c",
+      "snapshot_sha256": "8ef90407827ef83b0f5b01fc24b448fb052688d58e60913294f56c6b634e904c"
     },
     {
       "package": "rci-hardware",
@@ -489,8 +489,8 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "1f7d0464a374a599e8baef68204678f63cce67e18a2ef3f9486e4152d3653b2a",
-      "snapshot_sha256": "980ee154e96b239c559cda0ea961753bfee491d3cd9f0befc0ca3ad311551f59"
+      "rustdoc_json_sha256": "28756b1ffc21afaf9bd6c534575be19ee32f46202521d3e1b87f4c7d3e09a3e5",
+      "snapshot_sha256": "97d2edefe3acf22eaeec1823a16636c0a82125f5c1961dede58229e33d881372"
     },
     {
       "package": "rci-runtime",
@@ -511,7 +511,7 @@
         "--output-format",
         "json"
       ],
-      "rustdoc_json_sha256": "2904921e7f8304b029df5de2530d6d405052533415e1ab8add6a97b6a89d3c66",
+      "rustdoc_json_sha256": "756077da834aa49c8eb5c2822a973bddddd8634f7e67133515b908f858c05e2e",
       "snapshot_sha256": "fbc10856010df27eb0402966dc4d5d3fe234561562bdb3611139d1f9e3259f01"
     },
     {

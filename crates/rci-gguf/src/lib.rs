@@ -111,6 +111,16 @@ pub enum TensorType {
     BF16,
     Q4_0,
     Q8_0,
+    /// GGUF type 10: 256-element super-blocks of 84 bytes.
+    Q2K,
+    /// GGUF type 11: 256-element super-blocks of 110 bytes.
+    Q3K,
+    /// GGUF type 12: 256-element super-blocks of 144 bytes.
+    Q4K,
+    /// GGUF type 13: 256-element super-blocks of 176 bytes.
+    Q5K,
+    /// GGUF type 14: 256-element super-blocks of 210 bytes.
+    Q6K,
     I8,
     I16,
     I32,
@@ -125,12 +135,15 @@ impl TensorType {
             Self::F16 | Self::BF16 | Self::I16 => Some(2),
             Self::F32 | Self::I32 => Some(4),
             Self::F64 | Self::I64 => Some(8),
-            Self::Q4_0 | Self::Q8_0 => None,
+            Self::Q4_0 | Self::Q8_0 | Self::Q2K | Self::Q3K | Self::Q4K | Self::Q5K | Self::Q6K => {
+                None
+            }
         }
     }
     pub fn block_elements(self) -> u64 {
         match self {
             Self::Q4_0 | Self::Q8_0 => 32,
+            Self::Q2K | Self::Q3K | Self::Q4K | Self::Q5K | Self::Q6K => 256,
             _ => 1,
         }
     }
@@ -138,6 +151,11 @@ impl TensorType {
         match self {
             Self::Q4_0 => 18,
             Self::Q8_0 => 34,
+            Self::Q2K => 84,
+            Self::Q3K => 110,
+            Self::Q4K => 144,
+            Self::Q5K => 176,
+            Self::Q6K => 210,
             _ => self.element_bytes().expect("unpacked scalar width"),
         }
     }

@@ -32,7 +32,12 @@ impl core::panic::unwind_safe::UnwindSafe for rci_quant::QuantError
 pub enum rci_quant::QuantFormat
 pub rci_quant::QuantFormat::BF16
 pub rci_quant::QuantFormat::F16
+pub rci_quant::QuantFormat::Q2K
+pub rci_quant::QuantFormat::Q3K
+pub rci_quant::QuantFormat::Q4K
 pub rci_quant::QuantFormat::Q4_0
+pub rci_quant::QuantFormat::Q5K
+pub rci_quant::QuantFormat::Q6K
 pub rci_quant::QuantFormat::Q8_0
 impl rci_quant::QuantFormat
 pub const fn rci_quant::QuantFormat::block_bytes(self) -> usize

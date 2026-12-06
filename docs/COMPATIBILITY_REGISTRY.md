@@ -126,6 +126,10 @@ sharded: `part_count` is the authority. A multi-part artifact would need its own
 catalogue identity and complete per-part identity record before it could be
 listed here, and none is registered yet.
 
+The catalogue is unchanged by K-quant support: the loaders now accept Q2_K–Q6_K
+matrices ([K_QUANTS.md](K_QUANTS.md)), but no registered artifact uses them and
+no schema field changed.
+
 The Q4_0/Q8_0 stories files retain F32 FFN-down matrices because their input width
 172 is not a complete 32-element block width. BF16 is a separate retained format.
 The original/derived model descriptions point to their actual reference reports;

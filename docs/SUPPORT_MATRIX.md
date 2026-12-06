@@ -15,20 +15,22 @@ authority for a file's metadata, names, shapes, formats and budgets.
 
 | Explicit adapter | Synthetic matrix-format coverage | Individually measured trained files | Qualified text profile |
 |---|---|---|---|
-| Conventional dense Llama | F32, Q4_0, Q8_0, F16, BF16; F32 norms | stories260K F32; derived Q4_0/Q8_0 with F32 FFN down; derived BF16 | Original Llama SentencePiece BPE for the pinned 512-token vocabulary |
-| Dense Qwen2 | F32, Q4_0, Q8_0, F16, BF16; F32 norms and Q/K/V biases | Qwen2.5-0.5B-Instruct Q8_0 | Pinned Qwen2 byte BPE; raw text and explicit special parsing |
-| Explicit dense Mistral SWA | F32, Q4_0, Q8_0, F16, BF16; F32 norms | Converted TinyMistral-248M Q8_0, explicit window 32 | Token IDs only; old converted tokenizer metadata is unsupported |
-| Gemma 3 text | F32, Q4_0, Q8_0, F16, BF16; F32 head/branch norms | Converted Gemma 3 270M Q8_0, window 512, full-attention interval 6 | Token IDs only; no Gemma tokenizer/chat qualification |
+| Conventional dense Llama | F32, Q4_0, Q8_0, F16, BF16, Q2_K–Q6_K (synthetic only); F32 norms | stories260K F32; derived Q4_0/Q8_0 with F32 FFN down; derived BF16 | Original Llama SentencePiece BPE for the pinned 512-token vocabulary |
+| Dense Qwen2 | F32, Q4_0, Q8_0, F16, BF16, Q2_K–Q6_K (synthetic only); F32 norms and Q/K/V biases | Qwen2.5-0.5B-Instruct Q8_0 | Pinned Qwen2 byte BPE; raw text and explicit special parsing |
+| Explicit dense Mistral SWA | F32, Q4_0, Q8_0, F16, BF16, Q2_K–Q6_K (synthetic only); F32 norms | Converted TinyMistral-248M Q8_0, explicit window 32 | Token IDs only; old converted tokenizer metadata is unsupported |
+| Gemma 3 text | F32, Q4_0, Q8_0, F16, BF16, Q2_K–Q6_K (synthetic only); F32 head/branch norms | Converted Gemma 3 270M Q8_0, window 512, full-attention interval 6 | Token IDs only; no Gemma tokenizer/chat qualification |
 
-All four compute with FP32 activations. Q4_0/Q8_0 matrices retain block data and
-use direct scalar compute, not native llama.cpp quantized-activation arithmetic.
-BF16 and F16 are retained one-element/two-byte storage; F16 is widened exactly
-to FP32 and is not a quantized block format. Norms and supported biases must be
-F32. Typed/shape-aware loader validation still applies to each tensor. F16 has
-synthetic end-to-end loader coverage only; no trained F16 checkpoint is measured
-yet.
+All four compute with FP32 activations. Q4_0/Q8_0 and Q2_K–Q6_K matrices retain
+block data and use direct scalar compute, not native llama.cpp
+quantized-activation arithmetic. K-quants need 256-element-aligned rows and are
+covered by synthetic loader evidence only
+([K_QUANTS.md](K_QUANTS.md)). BF16 and F16 are retained one-element/two-byte
+storage; F16 is widened exactly to FP32 and is not a quantized block format. Norms and supported biases must be
+F32. Typed/shape-aware loader validation still applies to each tensor. F16 and every K-quant format have
+synthetic end-to-end loader coverage only; no trained F16 or K-quant checkpoint
+is measured yet.
 
-Unsupported execution includes K-quants/IQ variants, scaled/partial rotary
+Unsupported execution includes IQ variants, scaled/partial rotary
 profiles, unimplemented architecture names, MoE, fused projections, unsupported
 biases/softcaps, vision/audio paths and family-specific variants not explicitly
 mapped. The Gemma 3 27B attention-scale variant rejects. A general architecture

@@ -254,9 +254,13 @@ fn q4_q8_gguf_matrices_stay_compressed_and_match_expanded_weights_including_tied
                     for block in 0..blocks {
                         raw.extend(0x2400u16.to_le_bytes());
                         match format {
-                            QuantFormat::F16 | QuantFormat::BF16 => {
-                                unreachable!("Q4/Q8 fixture")
-                            }
+                            QuantFormat::F16
+                            | QuantFormat::BF16
+                            | QuantFormat::Q2K
+                            | QuantFormat::Q3K
+                            | QuantFormat::Q4K
+                            | QuantFormat::Q5K
+                            | QuantFormat::Q6K => unreachable!("Q4/Q8 fixture"),
                             QuantFormat::Q4_0 => {
                                 let codes: Vec<u8> = (0..16)
                                     .map(|k| ((block * 7 + index * 3 + k * 11) % 256) as u8)
@@ -305,6 +309,155 @@ fn q4_q8_gguf_matrices_stay_compressed_and_match_expanded_weights_including_tied
         }
     }
 }
+/// Super-block byte offsets of the finite FP16 scale/min fields, per format.
+fn k_quant_scale_offsets(format: rci_quant::QuantFormat) -> &'static [usize] {
+    use rci_quant::QuantFormat;
+    match format {
+        QuantFormat::Q2K => &[80, 82],
+        QuantFormat::Q3K => &[108],
+        QuantFormat::Q4K | QuantFormat::Q5K => &[0, 2],
+        QuantFormat::Q6K => &[208],
+        _ => unreachable!("K-quant fixture"),
+    }
+}
+
+/// Build a dense model whose two-dimensional projections are stored as K-quants
+/// plus an F32 twin holding exactly the decoded values. Projections whose
+/// contiguous dimension is not a whole number of 256-value super-blocks (the
+/// tiny vocabulary embedding and output rows) stay F32.
+fn k_quant_fixture(format: rci_quant::QuantFormat) -> (gguf::File, gguf::File) {
+    use rci_quant::QuantMatrix;
+    // Two 128-wide heads give a 256-wide model: every attention and FFN
+    // projection has a contiguous dimension of exactly one super-block.
+    let f = transformer::fixture(2, 1, 128, 256, 1, vec![1]).unwrap();
+    let mut file = gguf::File::from_weights(2, 1, 128, 256, 1, &f.inputs);
+    let mut expanded = gguf::File {
+        metadata: file.metadata.clone(),
+        tensors: file.tensors.clone(),
+    };
+    let scale: u16 = if k_quant_scale_offsets(format).len() == 2 {
+        0x3400
+    } else {
+        0x3800
+    };
+    let mut converted = 0;
+    for (index, (tensor, reference)) in file
+        .tensors
+        .iter_mut()
+        .zip(&mut expanded.tensors)
+        .enumerate()
+    {
+        if tensor.dims.len() == 1 || tensor.dims[0] % 256 != 0 {
+            continue;
+        }
+        let mut raw = Vec::new();
+        let blocks = tensor.values.len() / 256;
+        for block in 0..blocks {
+            let mut bytes = vec![0u8; format.block_bytes()];
+            for (offset, byte) in bytes.iter_mut().enumerate() {
+                *byte = ((block * 17 + index * 5 + offset * 7) % 251) as u8;
+            }
+            for &offset in k_quant_scale_offsets(format) {
+                bytes[offset..offset + 2].copy_from_slice(&scale.to_le_bytes());
+            }
+            raw.extend(bytes);
+        }
+        let matrix = QuantMatrix::new(format, blocks, 256, &raw).unwrap();
+        let mut decoded = vec![0f32; tensor.values.len()];
+        for row in 0..blocks {
+            matrix
+                .decode_row(row, &mut decoded[row * 256..(row + 1) * 256])
+                .unwrap();
+        }
+        reference.values = decoded;
+        tensor.kind = format.gguf_type_id();
+        tensor.raw = Some(raw);
+        converted += 1;
+    }
+    assert!(
+        converted >= 3,
+        "fixture converted only {converted} matrices"
+    );
+    (file, expanded)
+}
+
+#[test]
+fn k_quant_gguf_matrices_execute_and_match_expanded_fp32_weights() {
+    use rci_quant::QuantFormat;
+    use rci_runtime::llama::load_llama;
+    for format in [
+        QuantFormat::Q2K,
+        QuantFormat::Q3K,
+        QuantFormat::Q4K,
+        QuantFormat::Q5K,
+        QuantFormat::Q6K,
+    ] {
+        let (file, expanded) = k_quant_fixture(format);
+        let (bytes, _) = file.bytes();
+        let loaded = load_llama(&mut Cursor::new(&bytes), &LlamaLoadOptions::default()).unwrap();
+        let expected = load(&expanded).unwrap();
+        assert!(
+            loaded.weights.retained_payload_bytes() < expected.weights.retained_payload_bytes(),
+            "{format:?} did not retain compressed bytes"
+        );
+        assert!(load_llama_f32(&mut Cursor::new(&bytes), &LlamaLoadOptions::default()).is_err());
+        let mut actual = IncrementalDecoder::new(loaded.weights, BUDGET).unwrap();
+        let mut expected = IncrementalDecoder::new(expected.weights, BUDGET).unwrap();
+        for ids in [&[1, 4][..], &[2, 0, 6][..]] {
+            let a = actual.step(ids).unwrap();
+            let b = expected.step(ids).unwrap();
+            assert!(!a.quantized_reports.is_empty());
+            assert_eq!(a.logits.as_slice(), b.logits.as_slice(), "{format:?}");
+        }
+    }
+}
+
+#[test]
+fn k_quant_malformed_rows_and_nonfinite_superblock_scales_reject() {
+    use rci_quant::{QuantError, QuantFormat};
+    use rci_runtime::llama::load_llama;
+    fn first_quantized(file: &gguf::File) -> usize {
+        file.tensors
+            .iter()
+            .position(|t| t.raw.is_some())
+            .expect("quantized fixture tensor")
+    }
+    let (mut file, _) = k_quant_fixture(QuantFormat::Q4K);
+    // A narrower row cannot be split into whole super-blocks; the directory
+    // parser rejects it before any payload read.
+    let index = first_quantized(&file);
+    file.tensors[index].dims[0] = 128;
+    assert!(
+        load_llama(
+            &mut Cursor::new(file.bytes().0),
+            &LlamaLoadOptions::default()
+        )
+        .is_err()
+    );
+    let (mut file, _) = k_quant_fixture(QuantFormat::Q4K);
+    let index = first_quantized(&file);
+    let raw = file.tensors[index].raw.as_mut().unwrap();
+    raw[2..4].copy_from_slice(&0x7c00u16.to_le_bytes());
+    assert!(matches!(
+        load_llama(
+            &mut Cursor::new(file.bytes().0),
+            &LlamaLoadOptions::default()
+        ),
+        Err(LlamaLoadError::Quant(QuantError::NonFiniteScale { .. }))
+    ));
+    let (mut file, _) = k_quant_fixture(QuantFormat::Q2K);
+    let index = first_quantized(&file);
+    let raw = file.tensors[index].raw.as_mut().unwrap();
+    raw[82..84].copy_from_slice(&0xfc00u16.to_le_bytes());
+    assert!(matches!(
+        load_llama(
+            &mut Cursor::new(file.bytes().0),
+            &LlamaLoadOptions::default()
+        ),
+        Err(LlamaLoadError::Quant(QuantError::NonFiniteScale { .. }))
+    ));
+}
+
 #[test]
 fn compressed_loader_rejects_bad_norms_and_budgets_before_payload_and_nonfinite_scales_on_read() {
     use rci_runtime::llama::load_llama;

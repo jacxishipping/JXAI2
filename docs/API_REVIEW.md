@@ -70,14 +70,24 @@ also adds `rci_model::compatibility::SPLIT_METADATA_KEYS` and
 separate external-asset schema, not a Rust semver change.
 
 The pinned snapshots were regenerated with the same tooling on 2026-12-05:
-`docs/api/{x86_64,aarch64}-unknown-linux-gnu/*.txt` now render 4,832 lines per
-target. The chat slice took them from 4,457 to 4,589 (+132,
+`docs/api/{x86_64,aarch64}-unknown-linux-gnu/*.txt` rendered 4,832 lines per
+target at that point. The chat slice took them from 4,457 to 4,589 (+132,
 `rci-runtime` only); the tokenizer-profile slice took them to 4,832 (+243),
 changing `rci-tokenizer.txt` (the `byte_bpe` module, `ByteBpe`,
 `Pretokenizer` and the retained `qwen` compatibility path) and
 `rci-runtime.txt` (`tokenizer_registry`, `load_llama3_bpe`, `build_byte_bpe`).
 Checkpoint identities are unchanged.
-`manifest.json` records the regenerated hashes and source fingerprint. The
+`manifest.json` records the regenerated hashes and source fingerprint.
+
+The K-quant slice took the pinned snapshots from 4,832 to 4,842 lines per target
+(+10: five `rci-quant.txt` and five `rci-gguf.txt` variant lines);
+`manifest.json` records the regenerated hashes and source fingerprint. It adds
+five variants to the exhausted public enum
+`rci_quant::QuantFormat` (`Q2K`, `Q3K`, `Q4K`, `Q5K`, `Q6K`) and five new
+`rci_gguf::TensorType` variants (`Q2K`–`Q6K`, also an exhaustive public enum).
+Both are **not** harmless additions: per [API policy](API_POLICY.md) each needs a
+minor version and a migration note because downstream exhaustive matches gain an
+arm. No function signature, item name or module path changed. The
 `qwen2-tokenize` example moving to `load_tokenizer` changes no library item:
 examples are not part of the pinned public-API surface, and the snapshots and
 checkpoint identities are byte-identical after that change.

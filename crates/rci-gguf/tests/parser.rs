@@ -535,6 +535,47 @@ proptest! {
 }
 
 #[test]
+fn k_quant_ranges_use_complete_256_element_super_blocks_per_row() {
+    for (id, kind, size) in [
+        (10, TensorType::Q2K, 84),
+        (11, TensorType::Q3K, 110),
+        (12, TensorType::Q4K, 144),
+        (13, TensorType::Q5K, 176),
+        (14, TensorType::Q6K, 210),
+    ] {
+        let mut bytes = header(3, 1, 0);
+        tensor(&mut bytes, "k-quant", &[512, 3], id, 0);
+        pad(&mut bytes, 32);
+        let start = bytes.len();
+        bytes.resize(start + 6 * size, 0);
+        let info = parse(&bytes).unwrap();
+        let t = &info.tensors[0];
+        assert_eq!(t.tensor_type, kind);
+        assert_eq!(t.byte_len, (6 * size) as u64);
+        assert_eq!(t.file_offset, start as u64);
+        assert_eq!(kind.element_bytes(), None);
+        assert_eq!(kind.block_elements(), 256);
+        assert_eq!(kind.block_bytes(), size as u64);
+        assert!(parse(&bytes[..bytes.len() - 1]).is_err());
+        // A total count divisible by 256 cannot compensate a partial row.
+        for width in [128u64, 255, 257, 511] {
+            let mut bytes = header(3, 1, 0);
+            tensor(&mut bytes, "bad-row", &[width, 2], id, 0);
+            assert!(parse(&bytes).is_err(), "type {id} width {width}");
+        }
+    }
+    // IQ variants and unassigned ids stay rejected rather than mapped.
+    for id in [15u32, 16, 19, 20, 29] {
+        let mut bytes = header(3, 1, 0);
+        tensor(&mut bytes, "unsupported", &[256, 1], id, 0);
+        assert!(matches!(
+            parse(&bytes),
+            Err(GgufError::UnsupportedTensorType { .. })
+        ));
+    }
+}
+
+#[test]
 fn q4_q8_ranges_use_complete_blocks_per_row() {
     for (id, kind, size) in [(2, TensorType::Q4_0, 18), (8, TensorType::Q8_0, 34)] {
         for version in [2, 3] {

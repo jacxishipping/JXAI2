@@ -1499,8 +1499,55 @@ removing the loader admission or the `from_gguf_type_id(1)` mapping makes the
 new tests fail, confirming they exercise the new path.
 
 No trained F16 checkpoint is measured; F16 does not become a qualified
-checkpoint format. K-quants, sharded GGUF and the compatibility-catalogue schema
-change remain open, as do the other M10/M11/M12/M13/M14/M15 items.
+checkpoint format. At that point K-quants were still open; they are implemented
+below (synthetic evidence only). The other M10/M11/M12/M13/M14/M15 items remain
+as listed in the milestone entries.
+
+## M10 — K-quant GGUF formats Q2_K–Q6_K (2026-12-06)
+
+`rci-quant` now retains and decodes the five standard 256-value K-quant
+super-block layouts: `QuantFormat::{Q2K, Q3K, Q4K, Q5K, Q6K}` map to GGUF ids
+10–14 with 84/110/144/176/210-byte super-blocks. Layouts, byte offsets and
+packed-scale unpacking follow pinned ggml revision
+`59b716523f1ba73be12a9f0f51eb4c072b7fa523` rather than a written description.
+Decode reproduces ggml's arithmetic order (separate scale multiply and minimum
+subtraction), and one shared 256-value stack buffer serves `decode_row`,
+`embedding`, `dot_row`, `gemv` and `gemm`, so no format expands a matrix.
+
+Construction now requires 256-element-aligned rows and checks every FP16 scale
+and min field (`d` and, where present, `dmin`) for finiteness before any read;
+`QuantFormat::scale_offsets` is the single source for that rule. `rci-gguf`
+maps ids 10–14 to `TensorType::{Q2K..Q6K}` with the same alignment rule and keeps
+IQ ids unsupported. The shared dense loader (`load_llama`/`load_arch`, used by
+the Llama, Qwen2, explicit-Mistral and Gemma 3 adapters) admits them for
+two-dimensional matrices, keeps the compressed payload and passes it to
+`OwnedQuantMatrix`; rank-one norms stay F32 and `load_llama_f32` still rejects
+them.
+
+`scripts/generate_quant_fixtures.py` builds a reduced shared library from the
+pinned revision (only `ggml-quants.c` plus a link-only FP16 table stub; the
+dequantizers use ggml's own software FP16 conversion) and emits `q2_k`–`q6_k`
+fixtures covering zero, positive, negative and subnormal scale/min pairs.
+Regenerating the older Q4_0/Q8_0/BF16 fixtures from that library reproduces them
+byte-for-byte, and the provenance file records the revision, library hash and
+every fixture hash.
+
+`crates/rci-quant/tests/k_quants.rs` (5 tests) pins id/byte/element descriptors,
+bit-exact decode of all five fixtures as one 1024-wide row and as four 256-wide
+rows, fused dot/GEMV/GEMM/embedding parity against the expanded reference,
+non-finite `d`/`dmin` rejection at each offset, and unchanged caller output on
+argument errors. `crates/rci-gguf/tests/parser.rs` gained a K-quant range test
+(ids 10–14, byte lengths, alignment, unassigned ids still rejected).
+`crates/rci-runtime/tests/llama_loader.rs` gained two tests: a synthetic 256-wide
+model whose attention/FFN projections are stored in each K-quant format executes
+identically to its expanded F32 twin over two incremental steps while retaining
+fewer bytes, and malformed rows or non-finite super-block scales reject. Shifting
+the `Q3K` packed-scale field one position fails the two fixture tests; removing
+the K-quant ids from the loader preflight fails the execution test.
+
+No trained K-quant checkpoint, real-artifact continuation parity, catalogue entry,
+IQ variant or optimized kernel is claimed; those M10 exit criteria and the M11
+work remain open.
 
 ## M12 — Generation stop conditions (2026-12-05)
 

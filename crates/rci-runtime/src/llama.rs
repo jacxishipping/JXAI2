@@ -605,11 +605,19 @@ fn load_validated<R: Read + Seek>(
                 && m.shape.len() == 2
                 && matches!(
                     tensor.tensor_type,
-                    TensorType::Q4_0 | TensorType::Q8_0 | TensorType::F16 | TensorType::BF16
+                    TensorType::Q4_0
+                        | TensorType::Q8_0
+                        | TensorType::F16
+                        | TensorType::BF16
+                        | TensorType::Q2K
+                        | TensorType::Q3K
+                        | TensorType::Q4K
+                        | TensorType::Q5K
+                        | TensorType::Q6K
                 ))
         {
             return Err(LlamaLoadError::Unsupported(format!(
-                "{}: {:?}; expected F32, or Q4_0/Q8_0/F16/BF16 for matrices in dense loader",
+                "{}: {:?}; expected F32, or Q4_0/Q8_0/F16/BF16/Q2_K/Q3_K/Q4_K/Q5_K/Q6_K for matrices in dense loader",
                 m.name, tensor.tensor_type
             )));
         }
@@ -643,6 +651,11 @@ fn load_validated<R: Read + Seek>(
                 TensorType::Q8_0 => QuantFormat::Q8_0,
                 TensorType::F16 => QuantFormat::F16,
                 TensorType::BF16 => QuantFormat::BF16,
+                TensorType::Q2K => QuantFormat::Q2K,
+                TensorType::Q3K => QuantFormat::Q3K,
+                TensorType::Q4K => QuantFormat::Q4K,
+                TensorType::Q5K => QuantFormat::Q5K,
+                TensorType::Q6K => QuantFormat::Q6K,
                 _ => unreachable!("types checked in preflight"),
             };
             let len =

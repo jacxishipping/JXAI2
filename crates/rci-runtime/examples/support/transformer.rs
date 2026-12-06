@@ -51,8 +51,10 @@ pub fn fixture_with_window(
     let kv_width = kv_heads
         .checked_mul(head_width)
         .ok_or(RuntimeError::LimitExceeded("decoder KV width"))?;
-    // Bound fixture construction separately from runtime plan admission.
-    if layers > 8 || width > 64 || hidden > 128 {
+    // Bound fixture construction separately from runtime plan admission. Width
+    // and hidden size reach 256 so a fixture can hold whole K-quant super-block
+    // rows (256 values) in loader tests.
+    if layers > 8 || width > 256 || hidden > 256 {
         return Err(RuntimeError::LimitExceeded("synthetic fixture dimensions"));
     }
     let mut shapes = vec![TensorShape::new(&[VOCABULARY, width])?];

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Retain and execute K-quant GGUF matrices. `rci_quant::QuantFormat` gains
+  `Q2K`/`Q3K`/`Q4K`/`Q5K`/`Q6K` (GGUF types 10–14) with the pinned ggml
+  super-block layouts, 256-value row alignment, finite `d`/`dmin` validation and
+  one-super-block-at-a-time decode shared by decode/dot/GEMV/GEMM/embedding. The
+  dense GGUF loaders accept them for two-dimensional matrices in all four
+  adapters; `load_llama_f32` still rejects them. Fixtures are generated from
+  pinned ggml `59b7165` and reproduce the existing Q4_0/Q8_0/BF16 fixtures
+  byte-for-byte. Synthetic loader evidence only: no trained K-quant checkpoint
+  is qualified. See [K_QUANTS.md](docs/K_QUANTS.md).
+- **API compatibility (K-quant slice).** `rci_quant::QuantFormat` is an
+  exhaustive public enum; five new variants mean downstream matches must add
+  arms, so this requires a minor version and a migration note under
+  [API policy](docs/API_POLICY.md). No function signature changed.
 - Generalize byte-level tokenization. `rci_tokenizer::ByteBpe` now supports two
   pinned pretokenizer profiles through `Pretokenizer`: `Qwen2` (`\p{N}`) and
   `Llama3` (GPT-style `\p{N}{1,3}` number grouping). `Qwen2Bpe` and the

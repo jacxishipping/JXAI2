@@ -35,7 +35,8 @@
 The workspace implements checked tensors/GGUF loading, scalar and AVX2/NEON
 FP32 kernels, incremental decoding, chunked prefill, greedy generation and bounded
 concurrent request hosting. Four strict architecture profiles cover seven exact
-qualified GGUF artifacts; retained Q4_0/Q8_0/F16/BF16 weights use FP32 activations
+qualified GGUF artifacts; retained Q4_0/Q8_0/F16/BF16/Q2_K–Q6_K weights use FP32
+activations
 (F16 is widened exactly and has synthetic loader coverage only).
 Text support is limited to the explicitly qualified Llama/Qwen2 tokenizer profiles;
 a separate metadata-selected byte-BPE registry also covers the Llama 3 split
@@ -103,7 +104,8 @@ cargo run -p rci-gguf --example inspect-model --locked -- /path/to/model.gguf
 ```
 
 See [GGUF inspection](docs/GGUF_INSPECTION.md) for limits and supported tensor
-types, including the implemented Q4_0/Q8_0 layouts. Unsupported types reject
+types, including the implemented Q4_0/Q8_0 and Q2_K–Q6_K layouts. Unsupported
+types reject
 rather than guessing a block layout.
 
 `rci-memory` provides file storage, aligned scratch bytes, arenas and advisory
@@ -238,6 +240,9 @@ attention. Its pinned 270M Q8_0 token-ID checkpoint is compared to independent
 FP32 Transformers and pinned llama.cpp, including the 512-position boundary.
 
 Q4_0/Q8_0 block decoding and compressed scalar dot/GEMV/GEMM references are
+joined by [K-quant storage and scalar compute](docs/K_QUANTS.md) for Q2_K–Q6_K,
+which is synthetic-fixture evidence only and is not checkpoint-qualified;
+[Q4_0/Q8_0 qualification](docs/QUANTIZED_QUALIFICATION.md) is unchanged, and
 available in `rci-quant`. The GGUF loader and incremental decoder also execute
 compressed Q4_0/Q8_0 matrices with FP32 activations. [Tiny-checkpoint numerical
 and perplexity measurements](docs/QUANTIZED_QUALIFICATION.md) and a

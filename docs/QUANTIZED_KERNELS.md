@@ -1,4 +1,4 @@
-# Q4_0 and Q8_0 scalar references
+# Q4_0, Q8_0 and K-quant scalar references
 
 `rci-quant` provides explicit little-endian GGML Q4_0/Q8_0 descriptors,
 validated borrowed and owning compressed matrices, row/embedding decoding and scalar FP32-activation
@@ -69,7 +69,9 @@ and [incremental decoder](INCREMENTAL_DECODER.md) retain and execute Q4_0/Q8_0
 weights with FP32 activations and caches. Synthetic GGUF tests compare all
 compressed projections and embeddings against expanded weights, including tied
 output, mixed storage, chunking and reset. Direct compressed scalar operations
-are reported separately from the FP32 registry. [Tiny checkpoint comparisons
+are reported separately from the FP32 registry. K-quant formats (Q2_K–Q6_K) use
+the same descriptor, decode and compute contract with 256-value super-blocks;
+see [K_QUANTS.md](K_QUANTS.md) for their layouts, provenance and limits. [Tiny checkpoint comparisons
 and toy-corpus perplexity](QUANTIZED_QUALIFICATION.md) are recorded. Optimized
 quantized dispatch and broader model/downstream task measurements remain open.
 [Held-out tiny-checkpoint quality](HELDOUT_QUALITY.md) now has a pinned
