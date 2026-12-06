@@ -1577,3 +1577,32 @@ K-quants remain untouched: they need pinned ggml dequantizer fixtures, which
 this environment does not have, and inventing block layouts would not meet the
 milestone's evidence rule. No sharded real checkpoint is measured; the shard
 coverage is synthetic.
+
+## M12 — Chat-template execution (2026-12-05)
+
+`rci-runtime::chat` renders a GGUF `tokenizer.chat_template` string through a
+bounded mini-Jinja subset: `{{ }}`/`{% %}`/`{# #}` delimiters with `-` whitespace
+control, `if`/`elif`/`else`/`endif`, `for ... in ...`/`endfor` with
+`loop.index0`/`index`/`first`/`last`, `set`, `==`/`!=`, string concatenation and
+integer `+`, `and`/`or`/`not`, the `trim` filter, string/integer/boolean
+literals, and `ident`, `ident.name`, `ident[expr]` paths over `messages`,
+`add_generation_prompt`, `bos_token`, `eos_token`, loop variables and `set`
+names. Integers and booleans are stringified on output; lists and maps are
+rejected. Output is capped at 8 MiB. `render_chat_tokens` encodes the rendered
+text with a caller tokenizer, so the path is exercised end to end rather than
+stopping at a string.
+
+Everything outside the subset fails with `ChatTemplateError` carrying a byte
+offset: unsupported tags and filters, function calls, unknown variables and
+properties, wrong or out-of-range indexes, mismatched types, unclosed or
+mismatched blocks, `elif`/`else` misuse, malformed delimiters/expressions, `for`
+over a non-list, container output, empty roles and the output cap. Registry
+loading still never executes a template; the caller supplies the string.
+
+`crates/rci-runtime/tests/chat.rs` (10 tests) pins exact Llama-3-style and
+ChatML-style prompt bytes, determinism, comments and whitespace trimming,
+`for`/`set` scoping, the output cap boundary, empty roles, a ByteTokenizer round
+trip through `render_chat_tokens`, and each documented exclusion. Removing the
+unsupported-tag error, the unknown-variable error, the unclosed-block error or
+the filter allowlist each makes the exclusion test fail. No per-family pinned
+conversation corpus and no tools/multi-modal rendering are measured or claimed.

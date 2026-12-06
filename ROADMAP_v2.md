@@ -18,9 +18,13 @@ blocked on pinned ggml reference fixtures (this milestone's own named risk).
 Shard sets can be verified against caller-supplied complete-file identities
 (`registry::load_sharded_architecture`) before loading; no multi-part artifact is
 registered in the catalogue, so the remaining M10 evidence item is a real split
-checkpoint, which needs an external artifact. Chat-template execution, tokenizer
-profiles and every other item below
-remain open. Exit criteria that need external pinned fixtures, trained
+checkpoint, which needs an external artifact. M12 chat-template execution is
+implemented as a bounded mini-Jinja subset in `rci_runtime::chat`, with
+`render_chat_tokens` encoding the rendered prompt through a real tokenizer and
+typed rejection of every constructed outside the subset
+([CHAT_AND_SAMPLING.md](docs/CHAT_AND_SAMPLING.md)). M12 tokenizer
+generalization, a per-family pinned conversation corpus, and every other item
+below remain open. Exit criteria that need external pinned fixtures, trained
 checkpoints, ARM64/x86-64 native hosts or an independent auditor are blocked on
 those resources rather than implemented.
 **Scheduling model:** Milestone-based; estimates are indicative and depend on model/hardware availability
@@ -175,6 +179,13 @@ No claim of parity with llama.cpp; results stay workload-specific. No GPU path.
   metadata (a documented mini-Jinja subset with explicit rejection of unsupported
   constructs), render messages/tools/system prompts, and return the exact token
   stream. Keep templates inert data, never executable code.
+  **Done for messages/system prompts/`add_generation_prompt`** in
+  `rci_runtime::chat`: `ChatTemplate::parse`/`render` plus `render_chat_tokens`
+  through the caller's tokenizer, with every construct outside the subset
+  rejected by a typed, byte-indexed error. Tools are not rendered and fail
+  explicitly, as does any other unsupported construct; the subset is specified
+  in [CHAT_AND_SAMPLING.md](docs/CHAT_AND_SAMPLING.md). Pinned per-family
+  conversation corpora remain open.
 - Add generation stop handling in `rci-runtime` (`generation.rs`): multiple
   EOG/stop IDs, string stops, and stop-reason reporting that preserves prior
   progress.

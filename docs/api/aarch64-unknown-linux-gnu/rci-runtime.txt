@@ -113,6 +113,138 @@ impl core::marker::Sync for rci_runtime::cancellation::CancellationToken
 impl core::marker::Unpin for rci_runtime::cancellation::CancellationToken
 impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::cancellation::CancellationToken
 impl core::panic::unwind_safe::UnwindSafe for rci_runtime::cancellation::CancellationToken
+pub mod rci_runtime::chat
+pub enum rci_runtime::chat::ChatPromptError
+pub rci_runtime::chat::ChatPromptError::Template(rci_runtime::chat::ChatTemplateError)
+pub rci_runtime::chat::ChatPromptError::Tokenizer(rci_tokenizer::TokenizerError)
+impl core::convert::From<rci_runtime::chat::ChatTemplateError> for rci_runtime::chat::ChatPromptError
+pub fn rci_runtime::chat::ChatPromptError::from(e: rci_runtime::chat::ChatTemplateError) -> Self
+impl core::convert::From<rci_tokenizer::TokenizerError> for rci_runtime::chat::ChatPromptError
+pub fn rci_runtime::chat::ChatPromptError::from(e: rci_tokenizer::TokenizerError) -> Self
+impl core::error::Error for rci_runtime::chat::ChatPromptError
+pub fn rci_runtime::chat::ChatPromptError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for rci_runtime::chat::ChatPromptError
+pub fn rci_runtime::chat::ChatPromptError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::chat::ChatPromptError
+pub fn rci_runtime::chat::ChatPromptError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::chat::ChatPromptError
+impl core::marker::Send for rci_runtime::chat::ChatPromptError
+impl core::marker::Sync for rci_runtime::chat::ChatPromptError
+impl core::marker::Unpin for rci_runtime::chat::ChatPromptError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::chat::ChatPromptError
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::chat::ChatPromptError
+pub enum rci_runtime::chat::ChatTemplateError
+pub rci_runtime::chat::ChatTemplateError::EmptyRole
+pub rci_runtime::chat::ChatTemplateError::EmptyRole::index: usize
+pub rci_runtime::chat::ChatTemplateError::InvalidIndex
+pub rci_runtime::chat::ChatTemplateError::InvalidIndex::offset: usize
+pub rci_runtime::chat::ChatTemplateError::InvalidIndex::reason: &'static str
+pub rci_runtime::chat::ChatTemplateError::MalformedExpression
+pub rci_runtime::chat::ChatTemplateError::MalformedExpression::offset: usize
+pub rci_runtime::chat::ChatTemplateError::MalformedExpression::reason: &'static str
+pub rci_runtime::chat::ChatTemplateError::MalformedTag
+pub rci_runtime::chat::ChatTemplateError::MalformedTag::offset: usize
+pub rci_runtime::chat::ChatTemplateError::MalformedTag::reason: &'static str
+pub rci_runtime::chat::ChatTemplateError::RenderLimitExceeded
+pub rci_runtime::chat::ChatTemplateError::RenderLimitExceeded::limit: usize
+pub rci_runtime::chat::ChatTemplateError::TypeMismatch
+pub rci_runtime::chat::ChatTemplateError::TypeMismatch::offset: usize
+pub rci_runtime::chat::ChatTemplateError::TypeMismatch::operation: &'static str
+pub rci_runtime::chat::ChatTemplateError::UnclosedBlock
+pub rci_runtime::chat::ChatTemplateError::UnclosedBlock::block: &'static str
+pub rci_runtime::chat::ChatTemplateError::UnclosedBlock::offset: usize
+pub rci_runtime::chat::ChatTemplateError::UnclosedDelimiter
+pub rci_runtime::chat::ChatTemplateError::UnclosedDelimiter::delimiter: &'static str
+pub rci_runtime::chat::ChatTemplateError::UnclosedDelimiter::offset: usize
+pub rci_runtime::chat::ChatTemplateError::UnexpectedEndTag
+pub rci_runtime::chat::ChatTemplateError::UnexpectedEndTag::offset: usize
+pub rci_runtime::chat::ChatTemplateError::UnexpectedEndTag::tag: alloc::string::String
+pub rci_runtime::chat::ChatTemplateError::UnknownProperty
+pub rci_runtime::chat::ChatTemplateError::UnknownProperty::offset: usize
+pub rci_runtime::chat::ChatTemplateError::UnknownProperty::property: alloc::string::String
+pub rci_runtime::chat::ChatTemplateError::UnknownVariable
+pub rci_runtime::chat::ChatTemplateError::UnknownVariable::name: alloc::string::String
+pub rci_runtime::chat::ChatTemplateError::UnknownVariable::offset: usize
+pub rci_runtime::chat::ChatTemplateError::UnsupportedCall
+pub rci_runtime::chat::ChatTemplateError::UnsupportedCall::offset: usize
+pub rci_runtime::chat::ChatTemplateError::UnsupportedFilter
+pub rci_runtime::chat::ChatTemplateError::UnsupportedFilter::filter: alloc::string::String
+pub rci_runtime::chat::ChatTemplateError::UnsupportedFilter::offset: usize
+pub rci_runtime::chat::ChatTemplateError::UnsupportedTag
+pub rci_runtime::chat::ChatTemplateError::UnsupportedTag::offset: usize
+pub rci_runtime::chat::ChatTemplateError::UnsupportedTag::tag: alloc::string::String
+impl core::clone::Clone for rci_runtime::chat::ChatTemplateError
+pub fn rci_runtime::chat::ChatTemplateError::clone(&self) -> rci_runtime::chat::ChatTemplateError
+impl core::cmp::Eq for rci_runtime::chat::ChatTemplateError
+impl core::cmp::PartialEq for rci_runtime::chat::ChatTemplateError
+pub fn rci_runtime::chat::ChatTemplateError::eq(&self, other: &rci_runtime::chat::ChatTemplateError) -> bool
+impl core::convert::From<rci_runtime::chat::ChatTemplateError> for rci_runtime::chat::ChatPromptError
+pub fn rci_runtime::chat::ChatPromptError::from(e: rci_runtime::chat::ChatTemplateError) -> Self
+impl core::error::Error for rci_runtime::chat::ChatTemplateError
+impl core::fmt::Debug for rci_runtime::chat::ChatTemplateError
+pub fn rci_runtime::chat::ChatTemplateError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for rci_runtime::chat::ChatTemplateError
+pub fn rci_runtime::chat::ChatTemplateError::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_runtime::chat::ChatTemplateError
+impl core::marker::Freeze for rci_runtime::chat::ChatTemplateError
+impl core::marker::Send for rci_runtime::chat::ChatTemplateError
+impl core::marker::Sync for rci_runtime::chat::ChatTemplateError
+impl core::marker::Unpin for rci_runtime::chat::ChatTemplateError
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::chat::ChatTemplateError
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::chat::ChatTemplateError
+pub struct rci_runtime::chat::ChatMessage
+pub rci_runtime::chat::ChatMessage::content: alloc::string::String
+pub rci_runtime::chat::ChatMessage::role: alloc::string::String
+impl rci_runtime::chat::ChatMessage
+pub fn rci_runtime::chat::ChatMessage::new(role: impl core::convert::Into<alloc::string::String>, content: impl core::convert::Into<alloc::string::String>) -> Self
+impl core::clone::Clone for rci_runtime::chat::ChatMessage
+pub fn rci_runtime::chat::ChatMessage::clone(&self) -> rci_runtime::chat::ChatMessage
+impl core::cmp::Eq for rci_runtime::chat::ChatMessage
+impl core::cmp::PartialEq for rci_runtime::chat::ChatMessage
+pub fn rci_runtime::chat::ChatMessage::eq(&self, other: &rci_runtime::chat::ChatMessage) -> bool
+impl core::fmt::Debug for rci_runtime::chat::ChatMessage
+pub fn rci_runtime::chat::ChatMessage::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for rci_runtime::chat::ChatMessage
+impl core::marker::Freeze for rci_runtime::chat::ChatMessage
+impl core::marker::Send for rci_runtime::chat::ChatMessage
+impl core::marker::Sync for rci_runtime::chat::ChatMessage
+impl core::marker::Unpin for rci_runtime::chat::ChatMessage
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::chat::ChatMessage
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::chat::ChatMessage
+pub struct rci_runtime::chat::ChatRequest<'a>
+pub rci_runtime::chat::ChatRequest::add_generation_prompt: bool
+pub rci_runtime::chat::ChatRequest::bos_token: &'a str
+pub rci_runtime::chat::ChatRequest::eos_token: &'a str
+pub rci_runtime::chat::ChatRequest::messages: &'a [rci_runtime::chat::ChatMessage]
+impl<'a> core::clone::Clone for rci_runtime::chat::ChatRequest<'a>
+pub fn rci_runtime::chat::ChatRequest<'a>::clone(&self) -> rci_runtime::chat::ChatRequest<'a>
+impl<'a> core::default::Default for rci_runtime::chat::ChatRequest<'a>
+pub fn rci_runtime::chat::ChatRequest<'a>::default() -> rci_runtime::chat::ChatRequest<'a>
+impl<'a> core::fmt::Debug for rci_runtime::chat::ChatRequest<'a>
+pub fn rci_runtime::chat::ChatRequest<'a>::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Freeze for rci_runtime::chat::ChatRequest<'a>
+impl<'a> core::marker::Send for rci_runtime::chat::ChatRequest<'a>
+impl<'a> core::marker::Sync for rci_runtime::chat::ChatRequest<'a>
+impl<'a> core::marker::Unpin for rci_runtime::chat::ChatRequest<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for rci_runtime::chat::ChatRequest<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for rci_runtime::chat::ChatRequest<'a>
+pub struct rci_runtime::chat::ChatTemplate
+impl rci_runtime::chat::ChatTemplate
+pub fn rci_runtime::chat::ChatTemplate::parse(source: &str) -> core::result::Result<Self, rci_runtime::chat::ChatTemplateError>
+pub fn rci_runtime::chat::ChatTemplate::render(&self, request: &rci_runtime::chat::ChatRequest<'_>) -> core::result::Result<alloc::string::String, rci_runtime::chat::ChatTemplateError>
+pub fn rci_runtime::chat::ChatTemplate::source(&self) -> &str
+impl core::clone::Clone for rci_runtime::chat::ChatTemplate
+pub fn rci_runtime::chat::ChatTemplate::clone(&self) -> rci_runtime::chat::ChatTemplate
+impl core::fmt::Debug for rci_runtime::chat::ChatTemplate
+pub fn rci_runtime::chat::ChatTemplate::fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for rci_runtime::chat::ChatTemplate
+impl core::marker::Send for rci_runtime::chat::ChatTemplate
+impl core::marker::Sync for rci_runtime::chat::ChatTemplate
+impl core::marker::Unpin for rci_runtime::chat::ChatTemplate
+impl core::panic::unwind_safe::RefUnwindSafe for rci_runtime::chat::ChatTemplate
+impl core::panic::unwind_safe::UnwindSafe for rci_runtime::chat::ChatTemplate
+pub const rci_runtime::chat::MAX_RENDERED_BYTES: usize
+pub fn rci_runtime::chat::render_chat_tokens(template: &rci_runtime::chat::ChatTemplate, request: &rci_runtime::chat::ChatRequest<'_>, tokenizer: &dyn rci_tokenizer::Tokenizer, options: rci_tokenizer::EncodeOptions) -> core::result::Result<alloc::vec::Vec<rci_tokenizer::TokenId>, rci_runtime::chat::ChatPromptError>
 pub mod rci_runtime::decoder
 pub enum rci_runtime::decoder::AttentionBackend
 pub rci_runtime::decoder::AttentionBackend::Online

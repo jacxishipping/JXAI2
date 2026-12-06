@@ -42,14 +42,18 @@ on exact release-candidate qualification and publication, as required by
 
 ## Post-1.0 additive surfaces (2026-12-05)
 
-Five additions landed after the 1.0 freeze review: the seeded sampling API
+Six additions landed after the 1.0 freeze review: the seeded sampling API
 (`rci_runtime::sampling`, `SamplingGenerator`), retained F16 matrices
 (`QuantFormat::F16`, `rci_quant::f16_to_f32`), explicit stop conditions
 (`rci_runtime::stop::{StopIds, TextStopMatcher, StopEvent, StopError}`,
 `with_stop_ids` on both generators), multi-part GGUF loading (`load_*_shards` on
-all four dense adapters) and shard-set identity verification
-(`registry::{ShardIdentity, ShardSetIdentity, load_sharded_architecture}`). All
-are additive surface. Four exhaustive public enums gained variants:
+all four dense adapters), shard-set identity verification
+(`registry::{ShardIdentity, ShardSetIdentity, load_sharded_architecture}`) and
+bounded chat-template rendering (`rci_runtime::chat::{ChatTemplate, ChatMessage,
+ChatRequest, render_chat_tokens, MAX_RENDERED_BYTES}`). All are additive
+surface. `ChatTemplateError` and `ChatPromptError` are new exhaustive enums, not
+new variants of an existing one, so nothing that compiled before must change.
+Four existing exhaustive public enums gained variants:
 `QuantFormat::F16`, `StopReason::StopId(u32)`,
 `LlamaLoadError::{Shard, ShardDirectory}` (also re-exported as the
 Qwen2/Mistral/Gemma 3 load errors) and `RegistryError::{InvalidShardIdentity,
@@ -62,9 +66,9 @@ also adds `rci_model::compatibility::SPLIT_METADATA_KEYS` and
 separate external-asset schema, not a Rust semver change.
 
 The pinned snapshots were regenerated with the same tooling on 2026-12-05:
-4,457 rendered lines per target, with only `rci-model` and `rci-runtime`
-changing on both targets (stop handling +87, multi-part loading +34, shard-set
-identity +51). Checkpoint identities are unchanged.
+`docs/api/{x86_64,aarch64}-unknown-linux-gnu/*.txt` now render 4,589 lines per
+target (4,457 before the chat slice), with only `rci-runtime.txt` changing, by
++132 lines from `rci_runtime::chat`. Checkpoint identities are unchanged.
 `manifest.json` records the regenerated hashes and source fingerprint.
 
 ## Reproduce and review changes

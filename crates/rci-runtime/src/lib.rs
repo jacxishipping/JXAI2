@@ -31,6 +31,7 @@ use rci_tensor::{OwnedTensor, TensorError, TensorShape};
 
 pub mod batching;
 pub mod cancellation;
+pub mod chat;
 mod config;
 pub mod decoder;
 pub mod gemma3;

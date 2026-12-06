@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Render chat templates. `rci_runtime::chat` parses and renders the GGUF
+  `tokenizer.chat_template` string with a documented mini-Jinja subset (output
+  and statement delimiters with whitespace control, `if`/`elif`/`else`/`endif`,
+  `for`/`endfor` with `loop.index0`/`index`/`first`/`last`, `set`, `==`/`!=`,
+  `+`, `and`/`or`/`not`, the `trim` filter, strings/ints/bools and map/list
+  paths). Everything outside the subset is rejected with a typed, byte-indexed
+  `ChatTemplateError` instead of a fallback, output is capped at 8 MiB, and
+  `render_chat_tokens` encodes the rendered prompt through the caller's
+  tokenizer. See [CHAT_AND_SAMPLING.md](docs/CHAT_AND_SAMPLING.md).
+- **API compatibility (chat slice).** `rci-runtime` gains the public `chat`
+  module (`ChatTemplate`, `ChatMessage`, `ChatRequest`, `ChatTemplateError`,
+  `ChatPromptError`, `render_chat_tokens`, `MAX_RENDERED_BYTES`). This is additive
+  surface; the new error enums are exhaustive public enums, so downstream
+  exhaustive matches over them must account for every variant from the start.
 - Verify complete-file identities across shard sets. `ShardIdentity`,
   `ShardSetIdentity` and `load_sharded_architecture` take caller-supplied exact
   part lengths and SHA-256 digests, reject a part-count mismatch, and verify each

@@ -67,15 +67,80 @@ Temporarily removing the `StopIds` check in `next_controlled` makes the new
 stop-ID tests fail, so they exercise the new path rather than the existing
 limit checks.
 
-## Open: chat templates
+## Implemented: chat templates
 
-Not implemented. No module parses `tokenizer.chat_template`, renders messages,
-tools or system prompts, or returns a rendered token stream. The template string
-is currently retained as inert metadata by the Qwen2 tokenizer loader and is
-never executed, which remains the intended safety model: templates stay data.
-The roadmap calls for a documented mini-Jinja subset with explicit rejection of
-unsupported constructs and pinned reference conversations per family; that work,
-its rejection tests and its per-family corpus are outstanding.
+`rci_runtime::chat` renders a GGUF `tokenizer.chat_template` string. It is a
+bounded mini-Jinja subset implemented in the runtime, not a general Jinja engine
+and not a template execution facility: templates remain data, and every construct
+outside the subset is rejected with a typed error carrying a byte offset. No
+construct is silently dropped or approximated.
+
+### Supported subset
+
+| Area | Supported |
+|---|---|
+| Delimiters | `{{ expr }}`, `{% statement %}`, `{# comment #}` |
+| Whitespace control | `{{-`, `-}}`, `{%-`, `-%}`, `{#-`, `-#}` trim adjacent whitespace |
+| Statements | `if` / `elif` / `else` / `endif`, `for name in expr` / `endfor`, `set name = expr` |
+| Loop data | `loop.index0` (0-based), `loop.index` (1-based), `loop.first`, `loop.last` |
+| Operators | `==`, `!=`, `+` (string concat for two strings, integer add for two integers), `and`, `or`, `not` |
+| Filters | `trim` only |
+| Literals | single/double-quoted strings with `\n`, `\r`, `\t`, `\\`, `\'`, `\"`; decimal integers; `true`/`false` (`True`/`False`) |
+| Paths | `ident`, `ident.name`, `ident[expr]` (string key on a map, integer index on a list), parentheses |
+| Output | strings as-is; integers and booleans stringified (`1`, `true`) |
+
+Available values are exactly `messages` (list of maps with `role` and
+`content`), `add_generation_prompt`, `bos_token`, `eos_token`, the loop variable
+inside `for`, `loop`, and names created by `{% set %}`. Special-token insertion
+points are ordinary text: a template that writes `<|im_start|>` or `bos_token`
+emits exactly those bytes.
+
+### Explicitly rejected
+
+Every other tag (`macro`, `call`, `filter`, `include`, `import`, `raw`, `with`,
+`block`, `extends`, `do`, ...); every other filter; function calls such as
+`raise_exception(...)`; property access on non-maps; indexing with the wrong key
+type or out of range; unknown variables (including `tools`) and properties;
+`elif`/`else` outside an `if` or after `else`; unclosed or mismatched blocks;
+malformed delimiters, tags and expressions; `for` over a non-list; mixed-type
+`+`; printing a list or a map; empty message roles; and output above
+`MAX_RENDERED_BYTES` (8 MiB).
+
+### API
+
+```rust
+let template = ChatTemplate::parse(gguf_chat_template)?;
+let prompt = template.render(&ChatRequest {
+    messages: &[ChatMessage::new("user", "hello")],
+    add_generation_prompt: true,
+    bos_token: "<|begin_of_text|>",
+    eos_token: "<|eot_id|>",
+})?;
+let ids = render_chat_tokens(&template, &request, &tokenizer, EncodeOptions::default())?;
+```
+
+`render_chat_tokens` encodes the rendered text with the caller's `Tokenizer`, so
+the template path is exercised together with a real tokenizer rather than
+producing a string nobody encodes. Errors are `ChatTemplateError` (typed,
+offset-indexed) or `ChatPromptError` for tokenizer failures.
+
+### Evidence
+
+`crates/rci-runtime/tests/chat.rs` (10 tests) covers exact Llama-3-style and
+ChatML-style prompt bytes (including `{% set %}`, `loop.*`, `trim`, `if`/`elif`,
+comments and whitespace control), determinism, `for`/`set` scoping, the output
+cap, empty roles, a tokenizer round trip via `ByteTokenizer`, and one assertion
+per documented exclusion. Replacing the unsupported-tag error, the unknown-
+variable error, the unclosed-block error or the filter allowlist each makes the
+exclusion test fail.
+
+### Remaining limits
+
+No tools/multi-modal message rendering, no template inheritance or macros, no
+slicing such as `messages[1:]`, and no `raise_exception`. Not every GGUF
+`tokenizer.chat_template` in the wild uses only this subset, so an unsupported
+string fails loudly instead of rendering incorrectly. No per-family pinned
+conversation corpus is measured yet: the vector for that claim is still open.
 
 ## Open: tokenizer profiles
 

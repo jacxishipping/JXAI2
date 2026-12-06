@@ -140,7 +140,10 @@ Mistral file, callers must still supply an authoritative window themselves.
 Tokenizer labels in the catalogue identify separately qualified original Llama
 SPM and Qwen2 BPE profiles, with separate tokenizer evidence reports. Registry
 loading does not construct a tokenizer, execute chat templates or infer additional
-EOG/stop IDs. Mistral and Gemma rows currently expose raw token IDs only. Loading
+EOG/stop IDs. Chat templates are never executed by the registry: the runtime's
+`chat` module renders a template only when the caller supplies the template
+string and messages, using the bounded subset documented in
+[CHAT_AND_SAMPLING.md](CHAT_AND_SAMPLING.md), and rejects anything outside it. Mistral and Gemma rows currently expose raw token IDs only. Loading
 weights successfully does not widen those text-interface claims.
 
 ## Identity, resource limits and ownership
