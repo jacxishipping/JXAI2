@@ -21,7 +21,7 @@ permissions:
 jobs:
   reproduce:
     name: Verify source archive and rebuild without Git metadata
-    runs-on: ubuntu-24.04
+    runs-on: runcloud-standard-4
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

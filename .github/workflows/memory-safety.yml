@@ -58,7 +58,7 @@ jobs:
   miri:
     name: Miri ownership and concurrent blocks
     timeout-minutes: 20
-    runs-on: ubuntu-24.04
+    runs-on: runcloud-standard-4
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned interpreter and sources
@@ -76,7 +76,7 @@ jobs:
   tsan:
     name: ThreadSanitizer pool and block ownership
     timeout-minutes: 20
-    runs-on: ubuntu-24.04
+    runs-on: runcloud-standard-4
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned race detector compiler and standard-library sources
